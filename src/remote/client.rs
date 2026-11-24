@@ -733,7 +733,6 @@ mod tests {
         use std::time::Instant;
         gst::init().unwrap();
         let (Some(enc), Some(_)) = (crate::remote::host::encoder(), gst::ElementFactory::find("avdec_h264")) else {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("no H.264 encoder or avdec_h264 here; skipping");
             return;
         };
@@ -835,7 +834,6 @@ mod tests {
         gst::init().unwrap();
         let available = gst::ElementFactory::find("x264enc").is_some() && gst::ElementFactory::find("avdec_h264").is_some();
         if !available {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("x264enc/avdec_h264 missing; skipping");
         }
         available
@@ -893,7 +891,6 @@ mod tests {
     fn late_sound_keeps_only_60_ms() {
         gst::init().unwrap();
         if gst::ElementFactory::find("opusenc").is_none() {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("opusenc missing; skipping");
             return;
         }
