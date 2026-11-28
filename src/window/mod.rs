@@ -1528,7 +1528,7 @@ fn setup_menu(ctx: &Ctx) {
         let action = gtk4::gio::SimpleAction::new("create-network", None);
         let ctx2 = ctx.clone();
         action.connect_activate(move |_, _| {
-            create_network::show(&ctx2.ui.win, &ctx2.ui.toast, &ctx2.cfg, &ctx2.ui.sidebar);
+            create_network::show(&ctx2.ui.win, &ctx2.cfg, &ctx2.ui.sidebar);
         });
         ctx.ui.win.add_action(&action);
     }

@@ -3675,3 +3675,7 @@ msgstr "自分のネットワークを作成…"
 #: src/window/create_network.rs
 msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr "インストールをキャンセルしました。もう一度実行すると、止まったところから再開します。"
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "サーバーのSSHキーです。プロバイダーのコンソールに表示されるものと一致するはずです。"

@@ -3669,3 +3669,7 @@ msgstr "Loo minu võrk…"
 msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr ""
 "Paigaldus katkestati. Uuesti käivitades jätkab see sealt, kus pooleli jäi."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Serveri SSH-võti. See peaks ühtima sellega, mida näitab sinu teenusepakkuja konsool."

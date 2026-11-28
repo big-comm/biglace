@@ -3635,3 +3635,7 @@ msgstr "내 네트워크 만들기…"
 #: src/window/create_network.rs
 msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr "설치를 취소했습니다. 다시 실행하면 멈춘 곳부터 이어서 진행합니다."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "서버의 SSH 키입니다. 제공업체 콘솔에 표시되는 키와 같아야 합니다."

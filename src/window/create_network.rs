@@ -171,7 +171,7 @@ fn heading(text: &str) -> gtk4::Label {
 }
 
 fn sslip_host(address: &str) -> Option<String> {
-    let ip: std::net::Ipv4Addr = address.trim().parse().ok()?;
+    let ip = server_setup::public_ipv4(address)?;
     Some(format!("{}.sslip.io", ip.to_string().replace('.', "-")))
 }
 
@@ -235,6 +235,8 @@ struct AccessPage {
     user: libadwaita::EntryRow,
     pass: libadwaita::PasswordEntryRow,
     name: libadwaita::EntryRow,
+    /// Why the details can't be used yet; hidden while they look right.
+    problem: gtk4::Label,
 }
 
 fn access_page(cfg: &Rc<RefCell<config::Config>>) -> AccessPage {
@@ -303,12 +305,21 @@ fn access_page(cfg: &Rc<RefCell<config::Config>>) -> AccessPage {
     note.add_css_class("caption");
     note.add_css_class("dim-label");
     access.append(&note);
+    let problem = gtk4::Label::builder()
+        .wrap(true)
+        .xalign(0.0)
+        .visible(false)
+        .build();
+    problem.add_css_class("error");
+    problem.set_accessible_role(gtk4::AccessibleRole::Alert);
+    access.append(&problem);
     AccessPage {
         page: access,
         ip: e_ip,
         user: e_user,
         pass: e_pass,
         name: e_name,
+        problem,
     }
 }
 
@@ -352,6 +363,7 @@ fn progress_page() -> ProgressPage {
 struct DonePage {
     page: gtk4::Box,
     url_row: libadwaita::ActionRow,
+    key_row: libadwaita::ActionRow,
     copy: gtk4::Button,
     phone: gtk4::Button,
     invite: gtk4::Button,
@@ -389,6 +401,15 @@ fn done_page() -> DonePage {
     copy.add_css_class("flat");
     url_row.add_suffix(&copy);
     url_group.add(&url_row);
+    let key_row = libadwaita::ActionRow::builder()
+        .subtitle(tr!(
+            "The server's SSH key. It should match the one your provider's console shows."
+        ))
+        .visible(false)
+        .build();
+    key_row.set_title_selectable(true);
+    key_row.add_prefix(&gtk4::Image::from_icon_name("channel-secure-symbolic"));
+    url_group.add(&key_row);
     done.append(&url_group);
     let after = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     let b_phone = gtk4::Button::with_label(&tr!("Connect a phone"));
@@ -405,6 +426,7 @@ fn done_page() -> DonePage {
     DonePage {
         page: done,
         url_row,
+        key_row,
         copy,
         phone: b_phone,
         invite: b_invite,
@@ -461,9 +483,10 @@ enum Report {
 struct Wizard {
     dlg: glib::WeakRef<libadwaita::Window>,
     parent: libadwaita::ApplicationWindow,
-    overlay: libadwaita::ToastOverlay,
     cfg: Rc<RefCell<config::Config>>,
     sidebar: Sidebar,
+    /// The wizard's own: the main window's toasts would show behind it.
+    overlay: libadwaita::ToastOverlay,
     title: libadwaita::WindowTitle,
     stack: gtk4::Stack,
     back: gtk4::Button,
@@ -474,6 +497,7 @@ struct Wizard {
     steps: Rc<StepRows>,
     error: gtk4::Label,
     url_row: libadwaita::ActionRow,
+    key_row: libadwaita::ActionRow,
     /// An installation or join runs: the window refuses to close.
     busy: Cell<bool>,
     /// The installation in progress, so Cancel can stop it.
@@ -483,7 +507,6 @@ struct Wizard {
 
 pub(super) fn show(
     parent: &libadwaita::ApplicationWindow,
-    overlay: &libadwaita::ToastOverlay,
     cfg: &Rc<RefCell<config::Config>>,
     sidebar: &Sidebar,
 ) {
@@ -512,12 +535,13 @@ pub(super) fn show(
     let next = gtk4::Button::new();
     next.add_css_class("suggested-action");
     let actions = action_bar(&cancel, &next);
-    let dlg = wizard_window(parent, &header, &stack, &actions);
+    let overlay = libadwaita::ToastOverlay::new();
+    let dlg = wizard_window(parent, &header, &stack, &actions, &overlay);
 
     let wizard = Rc::new(Wizard {
         dlg: dlg.downgrade(),
         parent: parent.clone(),
-        overlay: overlay.clone(),
+        overlay,
         cfg: cfg.clone(),
         sidebar: sidebar.clone(),
         title,
@@ -530,6 +554,7 @@ pub(super) fn show(
         steps,
         error,
         url_row: done.url_row.clone(),
+        key_row: done.key_row.clone(),
         busy: Cell::new(false),
         running: RefCell::new(None),
         panel_url: RefCell::new(String::new()),
@@ -577,18 +602,20 @@ fn wizard_window(
     header: &libadwaita::HeaderBar,
     stack: &gtk4::Stack,
     actions: &gtk4::Box,
+    overlay: &libadwaita::ToastOverlay,
 ) -> libadwaita::Window {
     let toolbar = libadwaita::ToolbarView::new();
     toolbar.add_top_bar(header);
     toolbar.set_content(Some(stack));
     toolbar.add_bottom_bar(actions);
+    overlay.set_child(Some(&toolbar));
     let dlg = libadwaita::Window::builder()
         .transient_for(parent)
         .modal(true)
         .title(tr!("Create my network"))
         .default_width(560)
         .default_height(700)
-        .content(&toolbar)
+        .content(overlay)
         .build();
     super::dialogs::close_on_escape(&dlg);
     dlg
@@ -687,9 +714,12 @@ impl Wizard {
             self.access.ip.grab_focus();
             return;
         }
+        let problem = &self.access.problem;
+        problem.set_visible(false);
         let hostname = self.access.name.text().to_string();
         if let Err(message) = validate_hostname(&hostname) {
-            super::show_toast(&self.overlay, &message, 4);
+            problem.set_text(&message);
+            problem.set_visible(true);
             return;
         }
         let address = self.access.ip.text().to_string();
@@ -698,7 +728,8 @@ impl Wizard {
                 code: "bad-ip".into(),
                 detail: address,
             };
-            super::show_toast(&self.overlay, &explain(&err), 5);
+            problem.set_text(&explain(&err));
+            problem.set_visible(true);
             return;
         }
         let target = Target {
@@ -764,6 +795,8 @@ impl Wizard {
         self.ended();
         self.steps.finish();
         self.url_row.set_title(&created.panel_url);
+        self.key_row.set_title(&created.host_key);
+        self.key_row.set_visible(!created.host_key.is_empty());
         *self.panel_url.borrow_mut() = created.panel_url;
         self.show_page("done");
         Ok(())

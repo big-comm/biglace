@@ -3689,3 +3689,7 @@ msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr ""
 "Uppsetningu var hætt. Ef þú keyrir hana aftur heldur hún áfram þar sem frá "
 "var horfið."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "SSH-lykill þjónsins. Hann ætti að passa við þann sem stjórnborð þjónustuaðilans sýnir."

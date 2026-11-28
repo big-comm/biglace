@@ -3779,3 +3779,7 @@ msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr ""
 "Η εγκατάσταση ακυρώθηκε. Αν την ξεκινήσετε ξανά, συνεχίζει από εκεί που "
 "σταμάτησε."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Το κλειδί SSH του διακομιστή. Πρέπει να ταιριάζει με αυτό που δείχνει η κονσόλα του παρόχου σας."

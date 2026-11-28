@@ -3700,3 +3700,7 @@ msgstr "Skapa mitt nätverk…"
 msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr ""
 "Installationen avbröts. Kör du den igen fortsätter den där den slutade."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Serverns SSH-nyckel. Den ska stämma med den som din leverantörs konsol visar."

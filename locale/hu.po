@@ -3723,3 +3723,7 @@ msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr ""
 "A telepítés megszakítva. Ha újra elindítod, onnan folytatja, ahol "
 "abbamaradt."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "A szerver SSH-kulcsa. Egyeznie kell azzal, amelyet a szolgáltatód konzolja mutat."

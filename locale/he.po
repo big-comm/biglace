@@ -3576,3 +3576,7 @@ msgstr "יצירת הרשת שלי…"
 #: src/window/create_network.rs
 msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr "ההתקנה בוטלה. אם תריץ אותה שוב, היא תמשיך מהנקודה שבה נעצרה."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "מפתח ה-SSH של השרת. הוא אמור להתאים למפתח שמוצג במסוף של הספק שלך."

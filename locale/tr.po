@@ -3678,3 +3678,7 @@ msgstr "Ağımı oluştur…"
 msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr ""
 "Kurulum iptal edildi. Yeniden çalıştırdığınızda kaldığı yerden devam eder."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Sunucunun SSH anahtarı. Sağlayıcınızın konsolunda görünenle aynı olmalıdır."

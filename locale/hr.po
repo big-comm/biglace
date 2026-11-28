@@ -3693,3 +3693,7 @@ msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr ""
 "Instalacija je otkazana. Ako je ponovno pokrenete, nastavit će ondje gdje je"
 " stala."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "SSH ključ poslužitelja. Trebao bi odgovarati onome koji prikazuje konzola vašeg pružatelja usluga."

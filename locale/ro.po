@@ -3730,3 +3730,7 @@ msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr ""
 "Instalarea a fost anulată. Dacă o rulați din nou, continuă de unde s-a "
 "oprit."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Cheia SSH a serverului. Ar trebui să coincidă cu cea afișată în consola furnizorului dvs."

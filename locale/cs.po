@@ -3666,3 +3666,7 @@ msgstr "Vytvořit moji síť…"
 msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr ""
 "Instalace byla zrušena. Po opětovném spuštění pokračuje tam, kde skončila."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "SSH klíč serveru. Měl by se shodovat s tím, který ukazuje konzole vašeho poskytovatele."

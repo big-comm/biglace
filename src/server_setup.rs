@@ -34,6 +34,10 @@ pub struct Created {
     pub admin_user: String,
     /// Empty when the server already had an admin from an earlier install.
     pub admin_password: String,
+    /// The server's SSH key as stored on first contact ("ED25519 SHA256:…"),
+    /// for comparing with the provider's console; empty if ssh-keygen can't say.
+    #[serde(skip)]
+    pub host_key: String,
 }
 
 /// A failure the wizard explains: `code` names the cause, `detail` is the
@@ -96,17 +100,30 @@ impl Cancel {
     }
 }
 
+/// `address` as an IPv4 address the internet can reach: Let's Encrypt and
+/// every device of the network connect to it, so private and local ranges
+/// (including carrier-grade NAT, 100.64.0.0/10) are refused.
+pub fn public_ipv4(address: &str) -> Option<std::net::Ipv4Addr> {
+    let ip: std::net::Ipv4Addr = address.trim().parse().ok()?;
+    let [a, b, ..] = ip.octets();
+    let shared = a == 100 && (b & 0xc0) == 64;
+    let local = ip.is_private()
+        || ip.is_loopback()
+        || ip.is_link_local()
+        || ip.is_unspecified()
+        || ip.is_broadcast()
+        || ip.is_multicast();
+    (!local && !shared).then_some(ip)
+}
+
 /// Run the installer on `target`, reporting each stage ID through `on_step`.
 pub fn install(
     target: &Target,
     on_step: &dyn Fn(&str),
     cancel: &Cancel,
 ) -> Result<Created, SetupError> {
-    let ip: std::net::Ipv4Addr = target
-        .address
-        .trim()
-        .parse()
-        .map_err(|_| SetupError::new("bad-ip", target.address.trim()))?;
+    let ip = public_ipv4(&target.address)
+        .ok_or_else(|| SetupError::new("bad-ip", target.address.trim()))?;
     let (mut ssh, askpass) = ssh_command(target, ip)?;
 
     on_step("connect");
@@ -149,7 +166,10 @@ pub fn install(
         return Err(err);
     }
     match done.filter(|_| status.is_some_and(|s| s.success())) {
-        Some(json) => parse_done(&json, ip),
+        Some(json) => parse_done(&json, ip).map(|created| Created {
+            host_key: host_fingerprint(ip).unwrap_or_default(),
+            ..created
+        }),
         None => Err(ssh_failure(&ssh_said)),
     }
 }
@@ -265,6 +285,26 @@ fn follow(
     (done, failure)
 }
 
+/// The type and SHA-256 fingerprint of the key `ip` showed when ssh first
+/// reached it, from BigLace's own known_hosts.
+fn host_fingerprint(ip: std::net::Ipv4Addr) -> Option<String> {
+    let out = Command::new("ssh-keygen")
+        .args(["-l", "-E", "sha256", "-F"])
+        .arg(ip.to_string())
+        .arg("-f")
+        .arg(crate::config::private_file("known_hosts"))
+        .output()
+        .ok()?;
+    // "# Host … found" comments, then "HOST TYPE SHA256:…" per key.
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .find_map(|line| {
+            let mut fields = line.split_whitespace().skip(1);
+            Some(format!("{} {}", fields.next()?, fields.next()?))
+        })
+}
+
 /// The TCP ports of `ip` this computer can't connect to.
 fn closed_ports(ip: std::net::Ipv4Addr, ports: &[u16]) -> Vec<String> {
     let mut closed = Vec::new();
@@ -334,6 +374,34 @@ impl Drop for AskpassFile {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn public_addresses_only() {
+        // Ranges from RFC 1918, 6598 (shared), 3927 (link-local) and 1122.
+        let cases = [
+            ("203.0.113.5", true),
+            (" 92.6.108.137 ", true),
+            ("100.63.255.255", true),
+            ("100.128.0.1", true),
+            ("172.32.0.1", true),
+            ("10.0.0.1", false),
+            ("172.16.5.4", false),
+            ("192.168.0.10", false),
+            ("100.64.0.3", false),
+            ("100.127.255.255", false),
+            ("127.0.0.1", false),
+            ("169.254.1.1", false),
+            ("0.0.0.0", false),
+            ("255.255.255.255", false),
+            ("224.0.0.1", false),
+            ("example.com", false),
+            ("256.1.1.1", false),
+            ("", false),
+        ];
+        for (address, public) in cases {
+            assert_eq!(public_ipv4(address).is_some(), public, "{address:?}");
+        }
+    }
 
     #[test]
     fn ssh_failures_named() {

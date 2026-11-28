@@ -3731,3 +3731,7 @@ msgid "Installation cancelled. Running it again picks up where it stopped."
 msgstr ""
 "Installatie geannuleerd. Als je die opnieuw start, gaat die verder waar die "
 "gestopt is."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "De SSH-sleutel van de server. Die hoort overeen te komen met de sleutel die de console van je provider toont."
