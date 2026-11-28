@@ -148,18 +148,22 @@ pub fn install(
     if let Some(err) = failure {
         return Err(err);
     }
-    if let Some(json) = done.filter(|_| status.is_some_and(|s| s.success())) {
-        let created: Created =
-            serde_json::from_str(&json).map_err(|e| SetupError::new("protocol", e.to_string()))?;
-        // The address is opened in the browser and trusted for the network:
-        // only the one the installer was asked to make is accepted.
-        let expected = format!("https://{}.sslip.io", ip.to_string().replace('.', "-"));
-        if created.panel_url != expected {
-            return Err(SetupError::new("protocol", created.panel_url));
-        }
-        return Ok(created);
+    match done.filter(|_| status.is_some_and(|s| s.success())) {
+        Some(json) => parse_done(&json, ip),
+        None => Err(ssh_failure(&ssh_said)),
     }
-    Err(ssh_failure(&ssh_said))
+}
+
+/// The installer's "::done" report, refused unless it names the address it was
+/// asked to make: that address is opened in the browser and trusted for the network.
+fn parse_done(json: &str, ip: std::net::Ipv4Addr) -> Result<Created, SetupError> {
+    let created: Created =
+        serde_json::from_str(json).map_err(|e| SetupError::new("protocol", e.to_string()))?;
+    let expected = format!("https://{}.sslip.io", ip.to_string().replace('.', "-"));
+    if created.panel_url != expected {
+        return Err(SetupError::new("protocol", created.panel_url));
+    }
+    Ok(created)
 }
 
 /// The ssh that feeds the installer to `target`, and the password file it
@@ -207,22 +211,26 @@ fn ssh_command(
         ssh.args(["-o", "BatchMode=yes"]);
         None
     } else {
-        let file = AskpassFile::write(&target.password)
-            .map_err(|e| SetupError::new("local", e.to_string()))?;
-        let me = std::env::current_exe().map_err(|e| SetupError::new("local", e.to_string()))?;
-        ssh.env("SSH_ASKPASS", me)
-            .env("SSH_ASKPASS_REQUIRE", "force")
-            .env(ASKPASS_ENV, &file.0)
-            .args([
-                "-o",
-                "PubkeyAuthentication=no",
-                "-o",
-                "NumberOfPasswordPrompts=1",
-            ]);
-        Some(file)
+        Some(log_in_with_password(&mut ssh, &target.password)?)
     };
     ssh.arg(format!("{user}@{ip}")).arg(remote);
     Ok((ssh, askpass))
+}
+
+/// Make `ssh` ask this binary for `password` instead of a terminal.
+fn log_in_with_password(ssh: &mut Command, password: &str) -> Result<AskpassFile, SetupError> {
+    let file = AskpassFile::write(password).map_err(|e| SetupError::new("local", e.to_string()))?;
+    let me = std::env::current_exe().map_err(|e| SetupError::new("local", e.to_string()))?;
+    ssh.env("SSH_ASKPASS", me)
+        .env("SSH_ASKPASS_REQUIRE", "force")
+        .env(ASKPASS_ENV, &file.0)
+        .args([
+            "-o",
+            "PubkeyAuthentication=no",
+            "-o",
+            "NumberOfPasswordPrompts=1",
+        ]);
+    Ok(file)
 }
 
 /// Read the installer's report lines until it ends: the "::done" JSON, or the

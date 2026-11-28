@@ -4,7 +4,7 @@
 
 use gtk4::{glib, prelude::*};
 use libadwaita::prelude::*;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -450,21 +450,43 @@ async fn join_new_network(
     Ok(())
 }
 
+/// What the installer thread sends to the window.
+enum Report {
+    Step(String),
+    Ended(Result<Created, SetupError>),
+}
+
+/// The wizard's widgets and the state its pages share. The window holds it;
+/// its buttons only point to it, so closing the window frees it.
+struct Wizard {
+    dlg: glib::WeakRef<libadwaita::Window>,
+    parent: libadwaita::ApplicationWindow,
+    overlay: libadwaita::ToastOverlay,
+    cfg: Rc<RefCell<config::Config>>,
+    sidebar: Sidebar,
+    title: libadwaita::WindowTitle,
+    stack: gtk4::Stack,
+    back: gtk4::Button,
+    cancel: gtk4::Button,
+    next: gtk4::Button,
+    actions: gtk4::Box,
+    access: AccessPage,
+    steps: Rc<StepRows>,
+    error: gtk4::Label,
+    url_row: libadwaita::ActionRow,
+    /// An installation or join runs: the window refuses to close.
+    busy: Cell<bool>,
+    /// The installation in progress, so Cancel can stop it.
+    running: RefCell<Option<Arc<Cancel>>>,
+    panel_url: RefCell<String>,
+}
+
 pub(super) fn show(
     parent: &libadwaita::ApplicationWindow,
     overlay: &libadwaita::ToastOverlay,
     cfg: &Rc<RefCell<config::Config>>,
     sidebar: &Sidebar,
 ) {
-    let dlg = libadwaita::Window::builder()
-        .transient_for(parent)
-        .modal(true)
-        .title(tr!("Create my network"))
-        .default_width(560)
-        .default_height(700)
-        .build();
-    super::dialogs::close_on_escape(&dlg);
-
     let title = libadwaita::WindowTitle::new(&tr!("Create my network"), "");
     let header = libadwaita::HeaderBar::new();
     header.set_title_widget(Some(&title));
@@ -472,38 +494,56 @@ pub(super) fn show(
     back.set_tooltip_text(Some(&tr!("Back")));
     header.pack_start(&back);
 
-    let stack = gtk4::Stack::builder()
-        .transition_type(gtk4::StackTransitionType::SlideLeftRight)
-        .build();
-
-    let intro = intro_page();
-    let AccessPage {
-        page: access,
-        ip: e_ip,
-        user: e_user,
-        pass: e_pass,
-        name: e_name,
-    } = access_page(cfg);
+    let access = access_page(cfg);
     let ProgressPage {
         page: progress,
         steps,
-        error: error_label,
+        error,
     } = progress_page();
-    let DonePage {
-        page: done,
-        url_row,
-        copy,
-        phone: b_phone,
-        invite: b_invite,
-        panel: b_panel,
-    } = done_page();
-
-    for (name, child) in [
-        ("intro", &intro),
-        ("access", &access),
+    let done = done_page();
+    let stack = page_stack([
+        ("intro", &intro_page()),
+        ("access", &access.page),
         ("progress", &progress),
-        ("done", &done),
-    ] {
+        ("done", &done.page),
+    ]);
+
+    let cancel = gtk4::Button::with_label(&tr!("Cancel"));
+    let next = gtk4::Button::new();
+    next.add_css_class("suggested-action");
+    let actions = action_bar(&cancel, &next);
+    let dlg = wizard_window(parent, &header, &stack, &actions);
+
+    let wizard = Rc::new(Wizard {
+        dlg: dlg.downgrade(),
+        parent: parent.clone(),
+        overlay: overlay.clone(),
+        cfg: cfg.clone(),
+        sidebar: sidebar.clone(),
+        title,
+        stack,
+        back,
+        cancel,
+        next,
+        actions,
+        access,
+        steps,
+        error,
+        url_row: done.url_row.clone(),
+        busy: Cell::new(false),
+        running: RefCell::new(None),
+        panel_url: RefCell::new(String::new()),
+    });
+    wizard.connect(&dlg, &done);
+    wizard.show_page("intro");
+    dlg.present();
+}
+
+fn page_stack(pages: [(&str, &gtk4::Box); 4]) -> gtk4::Stack {
+    let stack = gtk4::Stack::builder()
+        .transition_type(gtk4::StackTransitionType::SlideLeftRight)
+        .build();
+    for (name, child) in pages {
         let scroller = gtk4::ScrolledWindow::builder()
             .hscrollbar_policy(gtk4::PolicyType::Never)
             .propagate_natural_height(true)
@@ -516,10 +556,10 @@ pub(super) fn show(
             .build();
         stack.add_named(&scroller, Some(name));
     }
+    stack
+}
 
-    let cancel = gtk4::Button::with_label(&tr!("Cancel"));
-    let next = gtk4::Button::new();
-    next.add_css_class("suggested-action");
+fn action_bar(cancel: &gtk4::Button, next: &gtk4::Button) -> gtk4::Box {
     let actions = gtk4::Box::builder()
         .halign(gtk4::Align::End)
         .spacing(8)
@@ -527,243 +567,221 @@ pub(super) fn show(
         .margin_bottom(12)
         .margin_end(24)
         .build();
-    actions.append(&cancel);
-    actions.append(&next);
+    actions.append(cancel);
+    actions.append(next);
+    actions
+}
 
+fn wizard_window(
+    parent: &libadwaita::ApplicationWindow,
+    header: &libadwaita::HeaderBar,
+    stack: &gtk4::Stack,
+    actions: &gtk4::Box,
+) -> libadwaita::Window {
     let toolbar = libadwaita::ToolbarView::new();
-    toolbar.add_top_bar(&header);
-    toolbar.set_content(Some(&stack));
-    toolbar.add_bottom_bar(&actions);
-    dlg.set_content(Some(&toolbar));
+    toolbar.add_top_bar(header);
+    toolbar.set_content(Some(stack));
+    toolbar.add_bottom_bar(actions);
+    let dlg = libadwaita::Window::builder()
+        .transient_for(parent)
+        .modal(true)
+        .title(tr!("Create my network"))
+        .default_width(560)
+        .default_height(700)
+        .content(&toolbar)
+        .build();
+    super::dialogs::close_on_escape(&dlg);
+    dlg
+}
 
-    // Which page shows, and what the buttons say there.
-    let show_page = {
-        let (stack, title, back, next, actions) = (
-            stack.clone(),
-            title.clone(),
-            back.clone(),
-            next.clone(),
-            actions.clone(),
-        );
-        move |name: &str| {
-            stack.set_visible_child_name(name);
-            let (n, primary) = match name {
-                "intro" => (1, Some(tr!("Continue"))),
-                "access" => (2, Some(tr!("Create network"))),
-                "progress" => (3, None),
-                _ => (4, None),
-            };
-            title.set_subtitle(&trf!("Step {n} of 4", "n" => n));
-            back.set_visible(name == "access");
-            // While installing, only Cancel stays: it stops the installation.
-            actions.set_visible(name != "done");
-            next.set_visible(primary.is_some());
-            if let Some(label) = primary {
-                next.set_label(&label);
-            }
-        }
-    };
-    let show_page = Rc::new(show_page);
-    show_page("intro");
-
-    let busy = Rc::new(std::cell::Cell::new(false));
-    dlg.connect_close_request({
-        let busy = busy.clone();
-        move |_| {
-            if busy.get() {
+impl Wizard {
+    fn connect(self: &Rc<Self>, dlg: &libadwaita::Window, done: &DonePage) {
+        let wizard = self.clone();
+        dlg.connect_close_request(move |_| {
+            if wizard.busy.get() {
                 glib::Propagation::Stop
             } else {
                 glib::Propagation::Proceed
             }
-        }
-    });
-    // The installation in progress, so Cancel can stop it.
-    let running: Rc<RefCell<Option<Arc<Cancel>>>> = Rc::default();
-    cancel.connect_clicked({
-        let (dlg, running) = (dlg.downgrade(), running.clone());
-        move |button| match running.borrow().as_ref() {
-            Some(stop) => {
-                button.set_sensitive(false);
-                stop.cancel();
+        });
+        self.on_click(&self.cancel, |w, button| w.on_cancel(button));
+        self.on_click(&self.back, |w, _| {
+            // From a failed installation, back means "fix the access details".
+            if w.stack.visible_child_name().as_deref() == Some("progress") {
+                w.show_page("access");
+            } else {
+                w.show_page("intro");
             }
-            None => {
-                if let Some(dlg) = dlg.upgrade() {
+        });
+        self.on_click(&self.next, |w, _| w.on_next());
+        self.on_click(&done.copy, |w, button| {
+            button.clipboard().set_text(&w.panel_url.borrow());
+            super::show_toast(&w.overlay, &tr!("Address copied"), 2);
+        });
+        for (button, action) in [
+            (&done.phone, "win.pair-phone"),
+            (&done.invite, "win.invite-person"),
+        ] {
+            self.on_click(button, move |w, _| {
+                if let Some(dlg) = w.dlg.upgrade() {
                     dlg.close();
                 }
-            }
-        }
-    });
-    back.connect_clicked({
-        let (show_page, stack) = (show_page.clone(), stack.clone());
-        // From a failed installation, back means "fix the access details".
-        move |_| match stack.visible_child_name().as_deref() {
-            Some("progress") => show_page("access"),
-            _ => show_page("intro"),
-        }
-    });
-
-    let panel_url = Rc::new(RefCell::new(String::new()));
-    {
-        let (stack, show_page, steps, error_label) = (
-            stack.clone(),
-            show_page.clone(),
-            steps.clone(),
-            error_label.clone(),
-        );
-        let (e_ip, e_user, e_pass, e_name) =
-            (e_ip.clone(), e_user.clone(), e_pass.clone(), e_name.clone());
-        let (cfg, sidebar, parent, overlay, url_row) = (
-            cfg.clone(),
-            sidebar.clone(),
-            parent.clone(),
-            overlay.clone(),
-            url_row.clone(),
-        );
-        let (busy, panel_url, back) = (busy.clone(), panel_url.clone(), back.clone());
-        let (running, cancel) = (running.clone(), cancel.clone());
-        next.connect_clicked(move |_| {
-            if stack.visible_child_name().as_deref() == Some("intro") {
-                show_page("access");
-                e_ip.grab_focus();
-                return;
-            }
-            let hostname = e_name.text().to_string();
-            if let Err(message) = validate_hostname(&hostname) {
-                super::show_toast(&overlay, &message, 4);
-                return;
-            }
-            if sslip_host(&e_ip.text()).is_none() {
-                super::show_toast(
-                    &overlay,
-                    &explain(&SetupError {
-                        code: "bad-ip".into(),
-                        detail: e_ip.text().to_string(),
-                    }),
-                    5,
-                );
-                return;
-            }
-            let target = Target {
-                address: e_ip.text().to_string(),
-                user: e_user.text().to_string(),
-                password: e_pass.text().to_string(),
-            };
-            e_pass.set_text("");
-            steps.reset();
-            error_label.set_visible(false);
-            show_page("progress");
-            busy.set(true);
-
-            let (tx, rx) =
-                async_channel::unbounded::<Result<String, Result<Created, SetupError>>>();
-            let stop = Arc::new(Cancel::default());
-            *running.borrow_mut() = Some(stop.clone());
-            std::thread::spawn(move || {
-                let progress = |id: &str| {
-                    let _ = tx.send_blocking(Ok(id.to_owned()));
-                };
-                let result = server_setup::install(&target, &progress, &stop);
-                let _ = tx.send_blocking(Err(result));
+                gtk4::prelude::WidgetExt::activate_action(&w.parent, action, None).ok();
             });
-
-            let (steps, error_label, show_page, busy) = (
-                steps.clone(),
-                error_label.clone(),
-                show_page.clone(),
-                busy.clone(),
-            );
-            let (running, cancel) = (running.clone(), cancel.clone());
-            let (cfg, sidebar, parent, url_row, panel_url, back) = (
-                cfg.clone(),
-                sidebar.clone(),
-                parent.clone(),
-                url_row.clone(),
-                panel_url.clone(),
-                back.clone(),
-            );
-            glib::spawn_future_local(async move {
-                let ended = || {
-                    running.borrow_mut().take();
-                    cancel.set_sensitive(true);
-                    busy.set(false);
-                };
-                let fail = |err: SetupError| {
-                    ended();
-                    steps.fail();
-                    error_label.set_text(&explain(&err));
-                    error_label.set_visible(true);
-                    // Back leads to the access page: fix the address or the
-                    // login, or try again once the ports are open.
-                    back.set_visible(true);
-                };
-                while let Ok(message) = rx.recv().await {
-                    match message {
-                        Ok(id) => steps.start(&id),
-                        Err(Err(err)) => return fail(err),
-                        Err(Ok(created)) => {
-                            if created.admin_password.is_empty() {
-                                return fail(SetupError {
-                                    code: "existing".into(),
-                                    detail: created.panel_url,
-                                });
-                            }
-                            steps.start("join");
-                            if let Err(detail) =
-                                join_new_network(&cfg, &sidebar, &created, &hostname).await
-                            {
-                                return fail(SetupError {
-                                    code: "join".into(),
-                                    detail,
-                                });
-                            }
-                            super::join_dialog::start_connecting(&parent, &sidebar);
-                            ended();
-                            steps.finish();
-                            url_row.set_title(&created.panel_url);
-                            *panel_url.borrow_mut() = created.panel_url;
-                            show_page("done");
-                            return;
-                        }
-                    }
-                }
-            });
-        });
-    }
-
-    copy.connect_clicked({
-        let panel_url = panel_url.clone();
-        let overlay = overlay.clone();
-        move |button| {
-            button.clipboard().set_text(&panel_url.borrow());
-            super::show_toast(&overlay, &tr!("Address copied"), 2);
         }
-    });
-    for (button, action) in [
-        (&b_phone, "win.pair-phone"),
-        (&b_invite, "win.invite-person"),
-    ] {
-        let parent = parent.downgrade();
-        let dlg = dlg.downgrade();
-        button.connect_clicked(move |_| {
-            if let Some(dlg) = dlg.upgrade() {
-                dlg.close();
-            }
-            if let Some(parent) = parent.upgrade() {
-                gtk4::prelude::WidgetExt::activate_action(&parent, action, None).ok();
-            }
-        });
-    }
-    b_panel.connect_clicked({
-        let dlg = dlg.downgrade();
-        move |_| {
-            let Some(dlg) = dlg.upgrade() else { return };
-            gtk4::UriLauncher::new(&panel_url.borrow()).launch(
+        self.on_click(&done.panel, |w, _| {
+            let Some(dlg) = w.dlg.upgrade() else { return };
+            gtk4::UriLauncher::new(&w.panel_url.borrow()).launch(
                 Some(&dlg),
                 gtk4::gio::Cancellable::NONE,
                 |_| {},
             );
-        }
-    });
+        });
+    }
 
-    dlg.present();
+    /// Run `act` on click without the button keeping the wizard alive.
+    fn on_click(
+        self: &Rc<Self>,
+        button: &gtk4::Button,
+        act: impl Fn(&Rc<Self>, &gtk4::Button) + 'static,
+    ) {
+        let wizard = Rc::downgrade(self);
+        button.connect_clicked(move |button| {
+            if let Some(wizard) = wizard.upgrade() {
+                act(&wizard, button);
+            }
+        });
+    }
+
+    /// Which page shows, and what the buttons say there.
+    fn show_page(&self, name: &str) {
+        self.stack.set_visible_child_name(name);
+        let (n, primary) = match name {
+            "intro" => (1, Some(tr!("Continue"))),
+            "access" => (2, Some(tr!("Create network"))),
+            "progress" => (3, None),
+            _ => (4, None),
+        };
+        self.title.set_subtitle(&trf!("Step {n} of 4", "n" => n));
+        self.back.set_visible(name == "access");
+        // While installing, only Cancel stays: it stops the installation.
+        self.actions.set_visible(name != "done");
+        self.next.set_visible(primary.is_some());
+        if let Some(label) = primary {
+            self.next.set_label(&label);
+        }
+    }
+
+    fn on_cancel(&self, button: &gtk4::Button) {
+        if let Some(stop) = self.running.borrow().as_ref() {
+            button.set_sensitive(false);
+            stop.cancel();
+        } else if let Some(dlg) = self.dlg.upgrade() {
+            dlg.close();
+        }
+    }
+
+    fn on_next(self: &Rc<Self>) {
+        if self.stack.visible_child_name().as_deref() == Some("intro") {
+            self.show_page("access");
+            self.access.ip.grab_focus();
+            return;
+        }
+        let hostname = self.access.name.text().to_string();
+        if let Err(message) = validate_hostname(&hostname) {
+            super::show_toast(&self.overlay, &message, 4);
+            return;
+        }
+        let address = self.access.ip.text().to_string();
+        if sslip_host(&address).is_none() {
+            let err = SetupError {
+                code: "bad-ip".into(),
+                detail: address,
+            };
+            super::show_toast(&self.overlay, &explain(&err), 5);
+            return;
+        }
+        let target = Target {
+            address,
+            user: self.access.user.text().to_string(),
+            password: self.access.pass.text().to_string(),
+        };
+        self.access.pass.set_text("");
+        self.install(target, hostname);
+    }
+
+    fn install(self: &Rc<Self>, target: Target, hostname: String) {
+        self.steps.reset();
+        self.error.set_visible(false);
+        self.show_page("progress");
+        self.busy.set(true);
+        let (tx, rx) = async_channel::unbounded();
+        let stop = Arc::new(Cancel::default());
+        *self.running.borrow_mut() = Some(stop.clone());
+        std::thread::spawn(move || {
+            let progress = |id: &str| {
+                let _ = tx.send_blocking(Report::Step(id.to_owned()));
+            };
+            let result = server_setup::install(&target, &progress, &stop);
+            let _ = tx.send_blocking(Report::Ended(result));
+        });
+        let wizard = self.clone();
+        glib::spawn_future_local(async move {
+            while let Ok(report) = rx.recv().await {
+                match report {
+                    Report::Step(id) => wizard.steps.start(&id),
+                    Report::Ended(result) => {
+                        let joined = match result {
+                            Ok(created) => wizard.join(created, &hostname).await,
+                            Err(err) => Err(err),
+                        };
+                        if let Err(err) = joined {
+                            wizard.fail(&err);
+                        }
+                        return;
+                    }
+                }
+            }
+        });
+    }
+
+    /// Join the network the installer made and show the last page.
+    async fn join(&self, created: Created, hostname: &str) -> Result<(), SetupError> {
+        if created.admin_password.is_empty() {
+            return Err(SetupError {
+                code: "existing".into(),
+                detail: created.panel_url,
+            });
+        }
+        self.steps.start("join");
+        join_new_network(&self.cfg, &self.sidebar, &created, hostname)
+            .await
+            .map_err(|detail| SetupError {
+                code: "join".into(),
+                detail,
+            })?;
+        super::join_dialog::start_connecting(&self.parent, &self.sidebar);
+        self.ended();
+        self.steps.finish();
+        self.url_row.set_title(&created.panel_url);
+        *self.panel_url.borrow_mut() = created.panel_url;
+        self.show_page("done");
+        Ok(())
+    }
+
+    fn ended(&self) {
+        self.running.borrow_mut().take();
+        self.cancel.set_sensitive(true);
+        self.busy.set(false);
+    }
+
+    fn fail(&self, err: &SetupError) {
+        self.ended();
+        self.steps.fail();
+        self.error.set_text(&explain(err));
+        self.error.set_visible(true);
+        // Back leads to the access page: fix the address or the login, or try
+        // again once the ports are open.
+        self.back.set_visible(true);
+    }
 }
