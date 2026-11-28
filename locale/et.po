@@ -3367,3 +3367,300 @@ msgstr "Interneti kaudu · {n} peeri"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "Vali telefonis „Kohtvõrk“ ja seejärel puuduta „Skanni arvuti kood“."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Ühendumine serveriga"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Süsteemi ettevalmistamine"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Dockeri paigaldamine"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Portide avamine"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Portide kontrollimine internetist"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "BigScale'i käivitamine"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "HTTPS-sertifikaadi hankimine"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Uuenduste ja varunduste seadistamine"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Selle arvuti liitmine võrguga"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}“ ei ole avalik IPv4-aadress. Kasuta IP-d, mida sinu "
+"teenusepakkuja serveri jaoks näitab."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Sisesta kasutaja, kellena serverisse sisse logid, näiteks root või ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (käsk ssh) pole selles arvutis paigaldatud."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Server keeldus sisselogimisest. Kontrolli kasutajat ja parooli või jäta "
+"parool tühjaks, et kasutada selle arvuti SSH-võtit."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Serverini ei jõutud SSH kaudu (port 22). Kontrolli aadressi ja seda, et "
+"server töötab."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Selle serveri identiteet on pärast viimast ühendust muutunud. Kui "
+"paigaldasid selle uuesti, eemalda selle rida BigLace'i known_hosts-failist "
+"ja proovi uuesti."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"See kasutaja vajab administraatorina tegutsemiseks parooli. Logi sisse root-"
+"kasutajana või kasutajana, kellel on sudo ilma paroolita."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale vajab Ubuntu 22.04 või uuemat või Debian 12 või uuemat. Server "
+"vastas: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Serveri automaatset aadressi ei saa veel lahendada. Oota minut ja proovi "
+"uuesti."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"See arvuti ei jõua serverini TCP {ports} kaudu. Ava oma teenusepakkuja "
+"tulemüüris TCP 80 ja 443 ning UDP 3478 liiklusele kõikjalt (Oracle Cloudis: "
+"alamvõrgu Security List, sissetulev 0.0.0.0/0-st) ja proovi siis uuesti."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale töötab, aga internetist ei jõuta selleni. Ava oma teenusepakkuja "
+"tulemüüris TCP 80 ja 443 ning UDP 3478 (Oracle Cloudis: alamvõrgu Security "
+"List) ja proovi siis uuesti: paigaldus jätkab sealt, kus see pooleli jäi."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Selles serveris on juba BigScale'i võrk. Kasuta valikut „Mina olen "
+"administraator“ selle paneeli parooliga."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Võrk töötab, kuid see arvuti ei saanud sellega liituda: {detail}. Proovi "
+"avakuval valikut „Mina olen administraator“; paneeli parool on sinu "
+"võtmehoidlas."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Paigaldus peatus: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Sinu oma BigScale'i võrk"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace paigaldab kõik sinu serverisse ja liidab selle arvuti uue võrguga "
+"selle administraatorina. Seejärel kutsu, keda soovid."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Mida on vaja"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Server (VPS) avaliku IP-ga"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 või uuem või Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Administraatori ligipääs SSH kaudu"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Kasutaja root või sudo-õigustega kasutaja"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Avatud pordid teenusepakkuja paneelis"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 ja 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Serverit veel pole? Kuidas saada tasuta server"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Ligipääs serverile"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Avalik IP-aadress"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Kasutaja"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Parool (tühi: kasuta oma SSH-võtit)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Selle arvuti nimi võrgus"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Sinu võrgu aadress"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Sisesta ülal serveri IP"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Moodustatakse IP-st, automaatse HTTPS-iga. See on kutsetes kirjas; keegi ei "
+"pea seda sisestama."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Parooli kasutatakse ainult praegu serverisse sisselogimiseks; seda ei "
+"salvestata."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Sinu võrgu loomine"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "See võtab mõne minuti. Hoia see aken lahti."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Sinu võrk töötab!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "See arvuti liitus sellega administraatorina."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Serveri tulemüür on sees: see laseb läbi ainult SSH ja BigScale'i pordid."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Võrgu ja paneeli aadress"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Ava paneel brauseris"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Loo minu võrk"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Tagasi"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Jätka"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Loo võrk"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Samm {n} 4-st"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Aadress kopeeritud"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Paigalda BigScale oma serverisse ja ole selle administraator."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Loo minu võrk…"

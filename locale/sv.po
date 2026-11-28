@@ -3398,3 +3398,300 @@ msgstr "Via internet · {n} anslutningar"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "Välj ”Lokalt nätverk” på telefonen och tryck sedan på ”Skanna en dators kod”."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Ansluter till servern"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Förbereder systemet"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Installerar Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Öppnar portarna"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Kontrollerar portarna från internet"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Startar BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Hämtar HTTPS-certifikatet"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Ställer in uppdateringar och säkerhetskopior"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Ansluter den här datorn till nätverket"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"”{address}” är inte en offentlig IPv4-adress. Använd den IP som din "
+"leverantör visar för servern."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Ange användaren du loggar in på servern med, till exempel root eller ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (kommandot ssh) är inte installerat på den här datorn."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Servern nekade inloggningen. Kontrollera användaren och lösenordet, eller "
+"lämna lösenordet tomt för att använda den här datorns SSH-nyckel."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Kunde inte nå servern via SSH (port 22). Kontrollera adressen och att "
+"servern är igång."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Serverns identitet har ändrats sedan senaste anslutningen. Om du har "
+"installerat om den, ta bort dess rad från BigLaces known_hosts-fil och "
+"försök igen."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Den här användaren behöver ett lösenord för att agera som administratör. "
+"Logga in som root, eller med en användare som har sudo utan lösenord."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale kräver Ubuntu 22.04 eller senare, eller Debian 12 eller senare. "
+"Servern svarade: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Serverns automatiska adress går inte att slå upp än. Vänta en minut och "
+"försök igen."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Den här datorn når inte servern på TCP {ports}. Öppna TCP 80 och 443 och UDP"
+" 3478 i leverantörens brandvägg, för trafik från alla källor (på Oracle "
+"Cloud: subnätets Security List, inkommande från 0.0.0.0/0), och försök sedan"
+" igen."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale körs, men internet når den inte. Öppna TCP 80 och 443 och UDP 3478 "
+"i leverantörens brandvägg (på Oracle Cloud: subnätets Security List) och "
+"försök sedan igen: installationen fortsätter där den stannade."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Den här servern har redan ett BigScale-nätverk. Använd ”Jag är "
+"administratör” med dess panellösenord."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Nätverket är igång, men den här datorn kunde inte ansluta till det: "
+"{detail}. Prova ”Jag är administratör” på startskärmen; panellösenordet "
+"finns i din nyckelring."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Installationen stoppades: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Ditt eget BigScale-nätverk"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace installerar allt på din server och ansluter den här datorn till det "
+"nya nätverket som administratör. Sedan bjuder du in vem du vill."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Det här behöver du"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "En server (VPS) med offentlig IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 eller senare, eller Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Administratörsåtkomst via SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Användaren root, eller en användare med sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Öppna portar i leverantörens panel"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 och 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Ingen server än? Så skaffar du en gratis"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Serveråtkomst"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Offentlig IP-adress"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Användare"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Lösenord (tomt: använd din SSH-nyckel)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Den här datorns namn i nätverket"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Nätverkets adress"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Ange serverns IP ovan"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Skapad från IP:n, med automatisk HTTPS. Den ingår i inbjudningarna; ingen "
+"behöver skriva den."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Lösenordet används bara nu, för att logga in på servern; det sparas inte."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Skapar ditt nätverk"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Det tar några minuter. Håll det här fönstret öppet."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Ditt nätverk är igång!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Den här datorn anslöt som administratör."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Serverns brandvägg är på: den släpper bara in SSH och BigScales portar."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Nätverkets och panelens adress"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Öppna panelen i webbläsaren"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Skapa mitt nätverk"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Tillbaka"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Fortsätt"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Skapa nätverk"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Steg {n} av 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Adressen kopierad"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Installera BigScale på din egen server och bli dess administratör."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Skapa mitt nätverk…"

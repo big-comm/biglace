@@ -3424,3 +3424,304 @@ msgstr "Via internet · {n} peers"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "Kies op de telefoon ‘Lokaal netwerk’ en tik daarna op ‘Code van een computer scannen’."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Verbinden met de server"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Systeem voorbereiden"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Docker installeren"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Poorten openen"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Poorten controleren vanaf internet"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "BigScale starten"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "HTTPS-certificaat ophalen"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Updates en back-ups instellen"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Deze computer aan het netwerk toevoegen"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"‘{address}’ is geen openbaar IPv4-adres. Gebruik het IP dat je provider voor"
+" de server toont."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Typ de gebruiker waarmee je op de server inlogt, zoals root of ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (het ssh-commando) is niet geïnstalleerd op deze computer."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"De server weigerde de aanmelding. Controleer de gebruiker en het wachtwoord,"
+" of laat het wachtwoord leeg om de SSH-sleutel van deze computer te "
+"gebruiken."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Kon de server niet bereiken via SSH (poort 22). Controleer het adres en of "
+"de server draait."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"De identiteit van deze server is veranderd sinds de laatste verbinding. Als "
+"je hem opnieuw hebt geïnstalleerd, verwijder dan zijn regel uit het "
+"known_hosts-bestand van BigLace en probeer het opnieuw."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Deze gebruiker heeft een wachtwoord nodig om als beheerder te handelen. Log "
+"in als root, of met een gebruiker die sudo zonder wachtwoord heeft."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale vereist Ubuntu 22.04 of nieuwer, of Debian 12 of nieuwer. De server"
+" meldde: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Het automatische adres van de server wordt nog niet omgezet. Wacht een "
+"minuut en probeer het opnieuw."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Deze computer kan de server niet bereiken op TCP {ports}. Open TCP 80 en 443"
+" en UDP 3478 in de firewall van je provider, voor verkeer van overal (bij "
+"Oracle Cloud: de Security List van het subnet, inkomend vanaf 0.0.0.0/0), en"
+" probeer het daarna opnieuw."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale draait, maar is niet bereikbaar vanaf internet. Open TCP 80 en 443 "
+"en UDP 3478 in de firewall van je provider (bij Oracle Cloud: de Security "
+"List van het subnet) en probeer het daarna opnieuw: de installatie gaat "
+"verder waar ze gestopt is."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Deze server heeft al een BigScale-netwerk. Gebruik ‘Ik ben de beheerder’ met"
+" het wachtwoord van het paneel."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Het netwerk draait, maar deze computer kon er niet aan deelnemen: {detail}. "
+"Probeer ‘Ik ben de beheerder’ op het startscherm; het paneelwachtwoord staat"
+" in je sleutelopslag."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "De installatie is gestopt: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Je eigen BigScale-netwerk"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace installeert alles op je server en voegt deze computer als beheerder "
+"toe aan het nieuwe netwerk. Daarna nodig je uit wie je wilt."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Wat je nodig hebt"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Een server (VPS) met een openbaar IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 of nieuwer, of Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Beheerderstoegang via SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "De gebruiker root, of een gebruiker met sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Poorten open in het paneel van de provider"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 en 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Nog geen server? Zo krijg je er gratis een"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Toegang tot de server"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Openbaar IP-adres"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Gebruiker"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Wachtwoord (leeg: je SSH-sleutel gebruiken)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Naam van deze computer op het netwerk"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Adres van je netwerk"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Typ hierboven het IP van de server"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Gemaakt van het IP, met automatische HTTPS. Het komt in de uitnodigingen; "
+"niemand hoeft het te typen."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Het wachtwoord wordt alleen nu gebruikt om op de server in te loggen; het "
+"wordt niet bewaard."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Je netwerk wordt gemaakt"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Dit duurt een paar minuten. Houd dit venster open."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Je netwerk draait!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Deze computer is er als beheerder aan toegevoegd."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"De firewall van de server staat aan: die laat alleen SSH en de poorten van "
+"BigScale door."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Adres van het netwerk en het paneel"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Het paneel openen in de browser"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Mijn netwerk maken"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Terug"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Doorgaan"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Netwerk maken"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Stap {n} van 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Adres gekopieerd"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Installeer BigScale op je eigen server en word de beheerder."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Mijn netwerk maken…"

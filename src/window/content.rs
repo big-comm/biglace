@@ -302,11 +302,18 @@ fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita:
         &tr!("Sign in with the BigScale panel's admin username and password."),
         "win.panel-login",
     );
+    let row_create = choice(
+        "network-server-symbolic",
+        &tr!("Create my network"),
+        &tr!("Install BigScale on your own server and be its administrator."),
+        "win.create-network",
+    );
     choices.append(&row_rejoin);
     choices.append(&row_phone);
     choices.append(&row_invite);
     choices.append(&row_key);
     choices.append(&row_admin);
+    choices.append(&row_create);
 
     let body = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     body.append(&choices);

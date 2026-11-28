@@ -3259,3 +3259,270 @@ msgstr "通过互联网 · {n} 个对等点"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "在手机上选择“局域网”，然后点按“扫描电脑的代码”。"
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "正在连接服务器"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "正在准备系统"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "正在安装 Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "正在开放端口"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "正在从互联网检查端口"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "正在启动 BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "正在获取 HTTPS 证书"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "正在设置更新和备份"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "正在将此电脑加入网络"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr "“{address}”不是公网 IPv4 地址。请使用服务商为该服务器显示的 IP。"
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr "输入你登录服务器所用的用户，例如 root 或 ubuntu。"
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "此电脑未安装 OpenSSH（ssh 命令）。"
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr "服务器拒绝了登录。请检查用户和密码，或将密码留空以使用此电脑的 SSH 密钥。"
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr "无法通过 SSH（端口 22）连接到服务器。请检查地址，并确认服务器正在运行。"
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr "此服务器的身份自上次连接以来已更改。如果你重装了它，请从 BigLace 的 known_hosts 文件中删除它对应的那一行，然后重试。"
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr "此用户需要密码才能以管理员身份操作。请以 root 登录，或使用可免密码 sudo 的用户。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr "BigScale 需要 Ubuntu 22.04 或更新版本，或 Debian 12 或更新版本。服务器返回：{detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr "服务器的自动地址尚无法解析。请等待一分钟后重试。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"此电脑无法通过 TCP {ports} 连接到服务器。请在服务商的防火墙中为来自任何地址的流量开放 TCP 80 和 443 以及 UDP 3478（在"
+" Oracle Cloud 上：子网的 Security List，入站来源 0.0.0.0/0），然后重试。"
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale 正在运行，但无法从互联网访问。请在服务商的防火墙中开放 TCP 80 和 443 以及 UDP 3478（在 Oracle Cloud"
+" 上：子网的 Security List），然后重试：安装会从中断处继续。"
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr "此服务器已有一个 BigScale 网络。请使用“我是管理员”并输入其面板密码。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr "网络已运行，但此电脑无法加入：{detail}。请在开始屏幕上尝试“我是管理员”；面板密码保存在你的密钥环中。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "安装已停止：{detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "你自己的 BigScale 网络"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr "BigLace 会在你的服务器上安装所需的一切，并将此电脑以管理员身份加入新网络。之后就可以邀请任何人。"
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "你需要"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "一台有公网 IP 的服务器（VPS）"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 或更新版本，或 Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "通过 SSH 的管理员权限"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "root 用户，或有 sudo 权限的用户"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "在服务商面板中开放的端口"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 和 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "还没有服务器？如何免费获取一台"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "服务器访问"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "公网 IP 地址"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "用户"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "密码（留空：使用你的 SSH 密钥）"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "此电脑在网络上的名称"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "你的网络地址"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "请在上方输入服务器的 IP"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr "由 IP 生成，自动启用 HTTPS。它会包含在邀请中，无需任何人输入。"
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "密码仅用于本次登录服务器，不会被保存。"
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "正在创建你的网络"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "需要几分钟。请保持此窗口打开。"
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "你的网络已就绪！"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "此电脑已以管理员身份加入。"
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr "服务器防火墙已开启：只放行 SSH 和 BigScale 的端口。"
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "网络和面板的地址"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "在浏览器中打开面板"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "创建我的网络"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "返回"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "继续"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "创建网络"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "第 {n} 步，共 4 步"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "地址已复制"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "在你自己的服务器上安装 BigScale 并成为其管理员。"
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "创建我的网络…"

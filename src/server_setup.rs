@@ -1,0 +1,302 @@
+//! "Create my network": installs BigScale on the person's own server over SSH.
+//!
+//! The installer (`server_setup/install-bigscale.sh`, kept in step with
+//! BigScale's `scripts/install.sh`) is embedded and fed to the remote shell on
+//! stdin, so nothing is downloaded from the internet to run it. It reports
+//! "::step ID", "::error CODE text" and a final "::done JSON" line.
+//!
+//! SSH is the system's OpenSSH. A password, when given, reaches it through
+//! `SSH_ASKPASS`: this same binary, started by ssh with [`ASKPASS_ENV`] set,
+//! prints the password from a 0600 file that is removed as soon as ssh ends.
+
+use std::io::{BufRead, BufReader, Read, Write};
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+
+const INSTALLER: &str = include_str!("server_setup/install-bigscale.sh");
+/// Set by [`install`] for the ssh it starts; makes this binary answer as askpass.
+pub const ASKPASS_ENV: &str = "BIGLACE_ASKPASS_FILE";
+
+/// Where the person's server is and how to log in to it.
+pub struct Target {
+    pub address: String,
+    pub user: String,
+    /// Empty: log in with the SSH keys this computer already has.
+    pub password: String,
+}
+
+/// What the installer reported once BigScale answered over HTTPS.
+#[derive(Debug, serde::Deserialize)]
+pub struct Created {
+    pub panel_url: String,
+    pub admin_user: String,
+    /// Empty when the server already had an admin from an earlier install.
+    pub admin_password: String,
+}
+
+/// A failure the wizard explains: `code` names the cause, `detail` is the
+/// installer's or ssh's own words.
+#[derive(Debug)]
+pub struct SetupError {
+    pub code: String,
+    pub detail: String,
+}
+
+impl SetupError {
+    fn new(code: &str, detail: impl Into<String>) -> Self {
+        Self {
+            code: code.into(),
+            detail: detail.into(),
+        }
+    }
+}
+
+/// If this process was started by ssh as its askpass helper, print the password
+/// and return true; the caller then exits without opening any window.
+pub fn answer_askpass() -> bool {
+    let Some(path) = std::env::var_os(ASKPASS_ENV) else {
+        return false;
+    };
+    // The SSH_ASKPASS protocol: the answer is this helper's standard output,
+    // read by the ssh that started it, never shown or logged.
+    if let Ok(password) = std::fs::read(path) {
+        let mut out = std::io::stdout().lock();
+        let _ = out.write_all(&password).and_then(|()| out.write_all(b"\n"));
+    }
+    true
+}
+
+/// Run the installer on `target`, reporting each stage ID through `on_step`.
+pub fn install(target: &Target, on_step: &dyn Fn(&str)) -> Result<Created, SetupError> {
+    let ip: std::net::Ipv4Addr = target
+        .address
+        .trim()
+        .parse()
+        .map_err(|_| SetupError::new("bad-ip", target.address.trim()))?;
+    let user = target.user.trim();
+    if user.is_empty()
+        || !user
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))
+    {
+        return Err(SetupError::new("bad-user", user));
+    }
+    let known_hosts = crate::config::private_file("known_hosts");
+    if let Some(dir) = known_hosts.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| SetupError::new("local", e.to_string()))?;
+    }
+
+    let remote = if user == "root" {
+        format!("bash -s -- --ip {ip}")
+    } else {
+        format!("sudo -n bash -s -- --ip {ip}")
+    };
+    let mut ssh = Command::new("ssh");
+    ssh.args([
+        "-o",
+        "StrictHostKeyChecking=accept-new",
+        "-o",
+        "ConnectTimeout=20",
+    ])
+    .args([
+        "-o",
+        "ServerAliveInterval=15",
+        "-o",
+        "ServerAliveCountMax=4",
+    ])
+    .arg("-o")
+    .arg(format!("UserKnownHostsFile={}", known_hosts.display()))
+    .stdin(Stdio::piped())
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped());
+    let askpass = if target.password.is_empty() {
+        ssh.args(["-o", "BatchMode=yes"]);
+        None
+    } else {
+        let file = AskpassFile::write(&target.password)
+            .map_err(|e| SetupError::new("local", e.to_string()))?;
+        let me = std::env::current_exe().map_err(|e| SetupError::new("local", e.to_string()))?;
+        ssh.env("SSH_ASKPASS", me)
+            .env("SSH_ASKPASS_REQUIRE", "force")
+            .env(ASKPASS_ENV, &file.0)
+            .args([
+                "-o",
+                "PubkeyAuthentication=no",
+                "-o",
+                "NumberOfPasswordPrompts=1",
+            ]);
+        Some(file)
+    };
+    ssh.arg(format!("{user}@{ip}")).arg(remote);
+
+    on_step("connect");
+    let mut child = ssh
+        .spawn()
+        .map_err(|e| SetupError::new("no-ssh", e.to_string()))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        // A closed pipe here means ssh already gave up; its stderr says why.
+        let _ = stdin.write_all(INSTALLER.as_bytes());
+    }
+    let stderr = child.stderr.take().map(|mut pipe| {
+        std::thread::spawn(move || {
+            let mut text = String::new();
+            let _ = pipe.by_ref().take(64 * 1024).read_to_string(&mut text);
+            text
+        })
+    });
+
+    let (done, failure) = follow(&mut child, ip, on_step);
+    // ServerAliveInterval ends the session when the server stops answering;
+    // the installer bounds its own slow stages.
+    let status = child
+        .wait()
+        .map_err(|e| SetupError::new("local", e.to_string()))?;
+    drop(askpass);
+    let ssh_said = stderr.and_then(|t| t.join().ok()).unwrap_or_default();
+
+    if let Some(err) = failure {
+        return Err(err);
+    }
+    if let Some(json) = done.filter(|_| status.success()) {
+        let created: Created =
+            serde_json::from_str(&json).map_err(|e| SetupError::new("protocol", e.to_string()))?;
+        // The address is opened in the browser and trusted for the network:
+        // only the one the installer was asked to make is accepted.
+        let expected = format!("https://{}.sslip.io", ip.to_string().replace('.', "-"));
+        if created.panel_url != expected {
+            return Err(SetupError::new("protocol", created.panel_url));
+        }
+        return Ok(created);
+    }
+    Err(ssh_failure(&ssh_said))
+}
+
+/// Read the installer's report lines until it ends: the "::done" JSON, or the
+/// failure it named. Stops it when its ports turn out unreachable from here.
+fn follow(
+    child: &mut std::process::Child,
+    ip: std::net::Ipv4Addr,
+    on_step: &dyn Fn(&str),
+) -> (Option<String>, Option<SetupError>) {
+    let mut done = None;
+    let mut failure = None;
+    if let Some(stdout) = child.stdout.take() {
+        for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+            if let Some(id) = line.strip_prefix("::step ") {
+                on_step(id.trim());
+            } else if let Some(rest) = line.strip_prefix("::error ") {
+                let (code, text) = rest.split_once(' ').unwrap_or((rest, ""));
+                failure = Some(SetupError::new(code, text));
+            } else if let Some(json) = line.strip_prefix("::done ") {
+                done = Some(json.to_owned());
+            } else if line.starts_with("::listening") {
+                // The server answers on its ports for a short while: try them
+                // from here, which is from the internet, before going on.
+                let closed = closed_ports(ip, &[80, 443]);
+                if !closed.is_empty() {
+                    let _ = child.kill();
+                    failure = Some(SetupError::new("ports", closed.join(", ")));
+                    break;
+                }
+            }
+        }
+    }
+    (done, failure)
+}
+
+/// The TCP ports of `ip` this computer can't connect to.
+fn closed_ports(ip: std::net::Ipv4Addr, ports: &[u16]) -> Vec<String> {
+    let mut closed = Vec::new();
+    for &port in ports {
+        let address = std::net::SocketAddr::from((ip, port));
+        if std::net::TcpStream::connect_timeout(&address, std::time::Duration::from_secs(8))
+            .is_err()
+        {
+            closed.push(port.to_string());
+        }
+    }
+    closed
+}
+
+/// Name the cause of an ssh exit that happened before the installer spoke.
+fn ssh_failure(stderr: &str) -> SetupError {
+    let last = stderr
+        .lines()
+        .rev()
+        .find(|l| !l.trim().is_empty())
+        .unwrap_or("")
+        .trim()
+        .to_owned();
+    let code = if stderr.contains("Permission denied") {
+        "ssh-auth"
+    } else if stderr.contains("sudo: a password is required")
+        || stderr.contains("sudo: a terminal is required")
+    {
+        "sudo-password"
+    } else if stderr.contains("REMOTE HOST IDENTIFICATION HAS CHANGED") {
+        "host-changed"
+    } else if stderr.contains("timed out")
+        || stderr.contains("No route to host")
+        || stderr.contains("Connection refused")
+    {
+        "unreachable"
+    } else {
+        "ssh"
+    };
+    SetupError::new(code, last)
+}
+
+/// The password file ssh's askpass reads; removed when dropped.
+struct AskpassFile(PathBuf);
+
+impl AskpassFile {
+    fn write(password: &str) -> std::io::Result<Self> {
+        let dir =
+            std::env::var_os("XDG_RUNTIME_DIR").map_or_else(std::env::temp_dir, PathBuf::from);
+        let path = dir.join(format!("biglace-askpass-{}", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        options.open(&path)?.write_all(password.as_bytes())?;
+        Ok(Self(path))
+    }
+}
+
+impl Drop for AskpassFile {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ssh_failures_named() {
+        let cases = [
+            (
+                "ubuntu@203.0.113.5: Permission denied (publickey).",
+                "ssh-auth",
+            ),
+            (
+                "ssh: connect to host 203.0.113.5 port 22: Connection timed out",
+                "unreachable",
+            ),
+            ("sudo: a password is required", "sudo-password"),
+            (
+                "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!",
+                "host-changed",
+            ),
+            (
+                "kex_exchange_identification: read: Connection reset by peer",
+                "ssh",
+            ),
+        ];
+        for (stderr, code) in cases {
+            assert_eq!(ssh_failure(stderr).code, code, "{stderr}");
+        }
+    }
+}

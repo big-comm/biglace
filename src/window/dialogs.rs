@@ -585,30 +585,13 @@ pub fn show_panel_login(
                         // The server may return a loopback (127.0.0.1) URL
                         // when its public_url isn't configured — fall back
                         // to whatever the user actually typed in panel URL.
-                        let server_url = sanitize_server_url(&resp.server_url, &panel_url);
-                        sidebar3.entry_server.set_text(&server_url);
-                        sidebar3.entry_key.set_text(&resp.authkey);
-                        sidebar3.entry_host.set_text(&creds.hostname);
-                        // Collapse the manual-key expander — the key was just
-                        // generated for the user, no need to show the field.
-                        sidebar3.expander_manual.set_expanded(false);
-                        let saved = {
-                            let mut c = cfg3.borrow_mut();
-                            c.panel_url = panel_url.clone();
-                            c.panel_username = username.clone();
-                            // Signed in as a panel account now, not as the
-                            // invite-made one this installation had.
-                            c.account_user.clear();
-                            c.server_url = server_url.clone();
-                            c.authkey = resp.authkey.clone();
-                            c.hostname = creds.hostname.clone();
-                            c.enrolled = true;
-                            c.pending_key = true;
-                            config::save_with_authkey(&c)
-                        };
-                        // Stash the password in the OS-native keyring so the
-                        // user doesn't retype it next time they sign in.
-                        secrets::save(&panel_url, &username, &password);
+                        let saved = apply_admin_sign_in(
+                            &cfg3,
+                            &sidebar3,
+                            &AdminSignIn { panel_url: &panel_url, username: &username, password: &password },
+                            &creds.hostname,
+                            &resp,
+                        );
                         match saved {
                             Ok(None) => super::show_toast(
                                 &toast3,
@@ -987,6 +970,50 @@ pub(super) fn sanitize_hostname_while_typing(input: &str) -> String {
 /// and was set up with the default), fall back to whatever the user typed
 /// as the panel URL. The user clearly reaches the panel from outside, so
 /// that URL is also the right `--login-server` for tailscale.
+/// Panel credentials that just worked, as [`apply_admin_sign_in`] stores them.
+pub(super) struct AdminSignIn<'a> {
+    pub panel_url: &'a str,
+    pub username: &'a str,
+    pub password: &'a str,
+}
+
+/// Make this installation the panel admin's device: config and sidebar get
+/// the key the panel issued, the keyring the password. Returns what
+/// [`config::save_with_authkey`] returned (a keyring warning, if any).
+pub(super) fn apply_admin_sign_in(
+    cfg: &Rc<RefCell<config::Config>>,
+    sidebar: &Sidebar,
+    admin: &AdminSignIn,
+    hostname: &str,
+    resp: &panel::PreAuthResponse,
+) -> anyhow::Result<Option<String>> {
+    // The server may return a loopback (127.0.0.1) URL when its public_url
+    // isn't configured; fall back to the panel URL then.
+    let server_url = sanitize_server_url(&resp.server_url, admin.panel_url);
+    sidebar.entry_server.set_text(&server_url);
+    sidebar.entry_key.set_text(&resp.authkey);
+    sidebar.entry_host.set_text(hostname);
+    // The key was generated for the user: no need to show the manual field.
+    sidebar.expander_manual.set_expanded(false);
+    let saved = {
+        let mut c = cfg.borrow_mut();
+        c.panel_url = admin.panel_url.to_owned();
+        c.panel_username = admin.username.to_owned();
+        // Signed in as a panel account now, not as the invite-made one this
+        // installation had.
+        c.account_user.clear();
+        c.server_url = server_url;
+        c.authkey = resp.authkey.clone();
+        c.hostname = hostname.to_owned();
+        c.enrolled = true;
+        c.pending_key = true;
+        config::save_with_authkey(&c)
+    };
+    // In the OS keyring, so the user doesn't retype it next time.
+    secrets::save(admin.panel_url, admin.username, admin.password);
+    saved
+}
+
 pub(super) fn sanitize_server_url(server_from_response: &str, panel_url_typed: &str) -> String {
     let s = server_from_response.trim();
     let is_loopback = panel::url_is_local_server_response(s);

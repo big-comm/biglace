@@ -10,6 +10,7 @@
 //! - `i18n`: gettext translation.
 //! - `lan`: the local network without a server: pairing by code, then TLS between paired devices.
 //! - `invite`, `panel`: joining a network and talking to the BigScale panel.
+//! - `server_setup`: installing BigScale on the person's own server over SSH ("Create my network").
 //! - `launchers`: the terminal, file manager and log viewer this app spawns.
 //! - `ssh_watch`: people coming into this computer over SSH (terminal or files).
 //! - `link`: our phones' connection (battery, calls, links, notifications).
@@ -38,6 +39,7 @@ mod config;
 mod device_key;
 mod i18n;
 mod invite;
+mod server_setup;
 #[cfg(target_os = "linux")]
 mod lan;
 mod launchers;
@@ -90,7 +92,7 @@ pub static MALLOC_CONF: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muz
 /// creates (feat → minor, fix/perf/docs/… → patch, breaking → major) by
 /// rewriting this assignment. Reading it from `CARGO_PKG_VERSION` hid it from
 /// gitrepo, which is how the version sat at 1.0.0 through dozens of releases.
-pub const APP_VERSION: &str = "1.80.1";
+pub const APP_VERSION: &str = "1.81.0";
 pub const APP_ID: &str = "org.communitybig.biglace";
 
 /// Date-based build stamp (`YY.MM.DD-HHMM`) — the scheme the GitHub release
@@ -164,6 +166,11 @@ fn quit_on_signals(app: &libadwaita::Application) {
 }
 
 fn main() {
+    // ssh starts this binary as its askpass helper while "Create my network"
+    // logs in to the person's server with a password: answer and leave.
+    if server_setup::answer_askpass() {
+        return;
+    }
     i18n::init();
     avoid_software_vulkan();
 

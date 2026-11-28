@@ -8,6 +8,7 @@ src/tray/windows.rs
 src/window/mod.rs
 src/window/sidebar.rs
 src/window/content.rs
+src/window/create_network.rs
 src/window/peer_row.rs
 src/window/dialogs.rs
 usr/share/applications/org.communitybig.biglace.desktop

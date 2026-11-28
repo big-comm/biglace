@@ -3401,3 +3401,302 @@ msgstr "През интернет · {n} peer-а"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "На телефона изберете „Локална мрежа“, след това докоснете „Сканиране на кода на компютър“."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Свързване със сървъра"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Подготовка на системата"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Инсталиране на Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Отваряне на портовете"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Проверка на портовете от интернет"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Стартиране на BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Получаване на HTTPS сертификата"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Настройване на обновления и резервни копия"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Присъединяване на този компютър към мрежата"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}“ не е публичен IPv4 адрес. Използвайте IP адреса, който "
+"доставчикът ви показва за сървъра."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Въведете потребителя, с който влизате в сървъра, например root или ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (командата ssh) не е инсталиран на този компютър."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Сървърът отказа влизането. Проверете потребителя и паролата или оставете "
+"паролата празна, за да се използва SSH ключът на този компютър."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Неуспешна връзка със сървъра през SSH (порт 22). Проверете адреса и дали "
+"сървърът работи."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Самоличността на този сървър се е променила от последната връзка. Ако сте го"
+" преинсталирали, премахнете реда му от файла known_hosts на BigLace и "
+"опитайте отново."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Този потребител се нуждае от парола, за да действа като администратор. "
+"Влезте като root или с потребител, който има sudo без парола."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale изисква Ubuntu 22.04 или по-нова, или Debian 12 или по-нова. "
+"Сървърът отговори: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Автоматичният адрес на сървъра все още не се открива в DNS. Изчакайте минута"
+" и опитайте отново."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Този компютър не може да достигне сървъра по TCP {ports}. Отворете TCP 80 и "
+"443 и UDP 3478 в защитната стена на доставчика си за трафик от всякъде (в "
+"Oracle Cloud: Security List на подмрежата, входящ от 0.0.0.0/0), след което "
+"опитайте отново."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale работи, но не е достъпен от интернет. Отворете TCP 80 и 443 и UDP "
+"3478 в защитната стена на доставчика си (в Oracle Cloud: Security List на "
+"подмрежата), след което опитайте отново: инсталацията продължава оттам, "
+"където е спряла."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"На този сървър вече има мрежа BigScale. Използвайте „Аз съм администраторът“"
+" с паролата за нейния панел."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Мрежата работи, но този компютър не успя да се присъедини: {detail}. "
+"Опитайте „Аз съм администраторът“ на началния екран; паролата за панела е "
+"във вашия ключодържател."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Инсталацията спря: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Ваша собствена мрежа BigScale"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace инсталира всичко на вашия сървър и присъединява този компютър към "
+"новата мрежа като неин администратор. След това поканете когото искате."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Какво ви е нужно"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Сървър (VPS) с публичен IP адрес"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 или по-нова, или Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Администраторски достъп през SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Потребител root или потребител със sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Отворени портове в панела на доставчика"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 и 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Още нямате сървър? Как да получите безплатен"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Достъп до сървъра"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Публичен IP адрес"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Потребител"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Парола (празно: използване на вашия SSH ключ)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Име на този компютър в мрежата"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Адрес на вашата мрежа"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Въведете IP адреса на сървъра по-горе"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Създаден от IP адреса, с автоматичен HTTPS. Включва се в поканите; никой не "
+"трябва да го въвежда."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "Паролата се използва само за влизане в сървъра сега; не се запазва."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Създаване на вашата мрежа"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Отнема няколко минути. Оставете този прозорец отворен."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Мрежата ви работи!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Този компютър се присъедини към нея като администратор."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Защитната стена на сървъра е включена: пропуска само SSH и портовете на "
+"BigScale."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Адрес на мрежата и на панела"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Отваряне на панела в браузъра"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Създаване на моя мрежа"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Назад"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Продължаване"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Създаване на мрежа"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Стъпка {n} от 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Адресът е копиран"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+"Инсталирайте BigScale на собствен сървър и станете негов администратор."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Създаване на моя мрежа…"

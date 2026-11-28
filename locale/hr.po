@@ -3387,3 +3387,303 @@ msgstr "Preko interneta · {n} vršnjaka"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "Na telefonu odaberite „Lokalna mreža”, a zatim dodirnite „Skeniraj kôd računala”."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Povezivanje s poslužiteljem"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Priprema sustava"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Instaliranje Dockera"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Otvaranje portova"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Provjera portova s interneta"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Pokretanje BigScalea"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Dohvaćanje HTTPS certifikata"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Postavljanje ažuriranja i sigurnosnih kopija"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Pridruživanje ovog računala mreži"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}” nije javna IPv4 adresa. Upotrijebite IP koji vaš pružatelj "
+"usluga prikazuje za poslužitelj."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Upišite korisnika s kojim se prijavljujete na poslužitelj, npr. root ili "
+"ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (naredba ssh) nije instaliran na ovom računalu."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Poslužitelj je odbio prijavu. Provjerite korisnika i lozinku ili ostavite "
+"lozinku praznom kako biste koristili SSH ključ ovog računala."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Poslužitelj nije dostupan preko SSH-a (port 22). Provjerite adresu i radi li"
+" poslužitelj."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Identitet ovog poslužitelja promijenio se od posljednjeg povezivanja. Ako "
+"ste ga ponovno instalirali, uklonite njegov redak iz datoteke known_hosts "
+"aplikacije BigLace i pokušajte ponovno."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Ovaj korisnik treba lozinku za rad kao administrator. Prijavite se kao root "
+"ili s korisnikom koji ima sudo bez lozinke."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale zahtijeva Ubuntu 22.04 ili noviji, ili Debian 12 ili noviji. "
+"Poslužitelj je odgovorio: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Automatska adresa poslužitelja još se ne razrješava. Pričekajte minutu i "
+"pokušajte ponovno."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Ovo računalo ne može doći do poslužitelja na TCP {ports}. Otvorite TCP 80 i "
+"443 te UDP 3478 u vatrozidu svojeg pružatelja usluga za promet s bilo koje "
+"adrese (na Oracle Cloudu: Security List podmreže, ulazni promet s "
+"0.0.0.0/0), a zatim pokušajte ponovno."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale radi, ali internet ne može doći do njega. Otvorite TCP 80 i 443 te "
+"UDP 3478 u vatrozidu svojeg pružatelja usluga (na Oracle Cloudu: Security "
+"List podmreže), a zatim pokušajte ponovno: instalacija se nastavlja ondje "
+"gdje je stala."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Na ovom poslužitelju već postoji BigScale mreža. Upotrijebite „Ja sam "
+"administrator” s lozinkom njezine ploče."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Mreža radi, ali ovo se računalo nije uspjelo pridružiti: {detail}. Pokušajte"
+" „Ja sam administrator” na početnom zaslonu; lozinka ploče nalazi se u vašem"
+" spremištu ključeva."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Instalacija se zaustavila: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Vaša vlastita BigScale mreža"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace instalira sve na vaš poslužitelj i pridružuje ovo računalo novoj "
+"mreži kao njezina administratora. Zatim pozovite koga god želite."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Što vam treba"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Poslužitelj (VPS) s javnim IP-om"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 ili noviji, ili Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Administratorski pristup preko SSH-a"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Korisnik root ili korisnik sa sudo ovlastima"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Portovi otvoreni na ploči pružatelja usluga"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 i 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Još nemate poslužitelj? Kako dobiti besplatni"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Pristup poslužitelju"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Javna IP adresa"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Korisnik"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Lozinka (prazno: koristi se vaš SSH ključ)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Naziv ovog računala na mreži"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Adresa vaše mreže"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Gore upišite IP poslužitelja"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Izvedena iz IP-a, s automatskim HTTPS-om. Nalazi se u pozivnicama; nitko je "
+"ne mora upisivati."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Lozinka se koristi samo za sadašnju prijavu na poslužitelj; ne sprema se."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Stvaranje vaše mreže"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Traje nekoliko minuta. Ne zatvarajte ovaj prozor."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Vaša mreža radi!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Ovo se računalo pridružilo kao administrator."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Vatrozid poslužitelja je uključen: propušta samo SSH i portove BigScalea."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Adresa mreže i ploče"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Otvori ploču u pregledniku"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Stvori moju mrežu"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Natrag"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Nastavi"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Stvori mrežu"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Korak {n} od 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Adresa kopirana"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+"Instalirajte BigScale na vlastiti poslužitelj i budite njegov administrator."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Stvori moju mrežu…"

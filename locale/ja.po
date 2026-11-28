@@ -3396,3 +3396,278 @@ msgstr "インターネット経由 · {n}ピア"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "スマートフォンで「ローカルネットワーク」を選び、「コンピューターのコードを読み取る」をタップします。"
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "サーバーに接続中"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "システムを準備中"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Dockerをインストール中"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "ポートを開放中"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "インターネットからポートを確認中"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "BigScaleを起動中"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "HTTPS証明書を取得中"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "アップデートとバックアップを設定中"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "このコンピューターをネットワークに追加中"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr "「{address}」はパブリックIPv4アドレスではありません。プロバイダーがサーバー用に表示しているIPを使用してください。"
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr "サーバーへのログインに使うユーザー（rootやubuntuなど）を入力してください。"
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "このコンピューターにOpenSSH（sshコマンド）がインストールされていません。"
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"サーバーがログインを拒否しました。ユーザーとパスワードを確認するか、パスワードを空欄にしてこのコンピューターのSSHキーを使用してください。"
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr "SSH（ポート22）でサーバーに到達できませんでした。アドレスと、サーバーが稼働していることを確認してください。"
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"前回の接続以降、このサーバーの識別情報が変わりました。再インストールした場合は、BigLaceのknown_hostsファイルから該当する行を削除して、もう一度お試しください。"
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"このユーザーが管理者として操作するにはパスワードが必要です。rootでログインするか、パスワードなしでsudoを使えるユーザーでログインしてください。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr "BigScaleにはUbuntu 22.04以降、またはDebian 12以降が必要です。サーバーの応答: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr "サーバーの自動アドレスはまだ名前解決できません。1分ほど待ってから、もう一度お試しください。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"このコンピューターからTCP {ports}でサーバーに到達できません。プロバイダーのファイアウォールで、すべての送信元からの通信に対してTCP "
+"80と443、UDP 3478を開放し（Oracle Cloudの場合: サブネットのSecurity "
+"Listで0.0.0.0/0からのイングレスを許可）、もう一度お試しください。"
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScaleは動作していますが、インターネットから到達できません。プロバイダーのファイアウォールでTCP 80と443、UDP "
+"3478を開放し（Oracle Cloudの場合: サブネットのSecurity "
+"List）、もう一度お試しください。インストールは中断したところから再開されます。"
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr "このサーバーにはすでにBigScaleネットワークがあります。そのパネルのパスワードで「管理者です」を使用してください。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"ネットワークは稼働していますが、このコンピューターは参加できませんでした: "
+"{detail}。開始画面で「管理者です」をお試しください。パネルのパスワードはキーリングに保存されています。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "インストールが中断しました: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "自分専用のBigScaleネットワーク"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLaceがサーバーにすべてをインストールし、このコンピューターを管理者として新しいネットワークに参加させます。あとは好きな人を招待できます。"
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "必要なもの"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "パブリックIPを持つサーバー（VPS）"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04以降、またはDebian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "SSHによる管理者アクセス"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "rootユーザー、またはsudoを使えるユーザー"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "プロバイダーのパネルで開放したポート"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80と443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "サーバーがまだない？無料で入手する方法"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "サーバーへのアクセス"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "パブリックIPアドレス"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "ユーザー"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "パスワード（空欄: SSHキーを使用）"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "ネットワーク上でのこのコンピューターの名前"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "ネットワークのアドレス"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "上にサーバーのIPを入力してください"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr "IPから自動生成され、HTTPSも自動で設定されます。招待に含まれるため、誰も入力する必要はありません。"
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "パスワードは今回サーバーにログインするためだけに使用され、保存されません。"
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "ネットワークを作成中"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "数分かかります。このウィンドウは開いたままにしてください。"
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "ネットワークの準備ができました！"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "このコンピューターは管理者として参加しました。"
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr "サーバーのファイアウォールは有効です。SSH と BigScale のポートだけを通します。"
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "ネットワークとパネルのアドレス"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "ブラウザーでパネルを開く"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "自分のネットワークを作成"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "戻る"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "続行"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "ネットワークを作成"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "ステップ {n}/4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "アドレスをコピーしました"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "自分のサーバーにBigScaleをインストールして、その管理者になります。"
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "自分のネットワークを作成…"

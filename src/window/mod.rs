@@ -7,6 +7,7 @@ mod media_viewer;
 mod chat_theme;
 mod composer;
 mod content;
+mod create_network;
 mod emoji_picker;
 mod dialogs;
 mod groups;
@@ -1467,6 +1468,7 @@ fn setup_menu(ctx: &Ctx) {
         Some(&tr!("Sign in with panel account")),
         Some("win.panel-login"),
     );
+    account.append(Some(&tr!("Create my network…")), Some("win.create-network"));
     account.append(Some(&tr!("Leave the network…")), Some("win.sign-out"));
     menu.append_section(None, &account);
     menu.append_section(None, &ctx.ui.admin_menu);
@@ -1516,6 +1518,15 @@ fn setup_menu(ctx: &Ctx) {
         let sidebar_w = ctx.ui.sidebar.clone();
         action.connect_activate(move |_, _| {
             dialogs::show_panel_login(&win_w, &toast_w, &cfg2, &sidebar_w);
+        });
+        ctx.ui.win.add_action(&action);
+    }
+
+    {
+        let action = gtk4::gio::SimpleAction::new("create-network", None);
+        let ctx2 = ctx.clone();
+        action.connect_activate(move |_, _| {
+            create_network::show(&ctx2.ui.win, &ctx2.ui.toast, &ctx2.cfg, &ctx2.ui.sidebar);
         });
         ctx.ui.win.add_action(&action);
     }

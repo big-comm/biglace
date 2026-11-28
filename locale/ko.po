@@ -3356,3 +3356,278 @@ msgstr "인터넷을 통해 · 피어 {n}개"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "휴대폰에서 “로컬 네트워크”를 선택한 다음 “컴퓨터 코드 스캔”을 탭하세요."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "서버에 연결하는 중"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "시스템 준비 중"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Docker 설치 중"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "포트 여는 중"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "인터넷에서 포트 확인 중"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "BigScale 시작 중"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "HTTPS 인증서 받는 중"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "업데이트 및 백업 설정 중"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "이 컴퓨터를 네트워크에 참여시키는 중"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr "“{address}”은(는) 공인 IPv4 주소가 아닙니다. 제공업체가 서버에 표시하는 IP를 사용하세요."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr "서버에 로그인할 때 쓰는 사용자를 입력하세요(예: root 또는 ubuntu)."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "이 컴퓨터에 OpenSSH(ssh 명령)가 설치되어 있지 않습니다."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr "서버가 로그인을 거부했습니다. 사용자와 비밀번호를 확인하거나, 이 컴퓨터의 SSH 키를 사용하려면 비밀번호를 비워 두세요."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr "SSH(포트 22)로 서버에 연결할 수 없습니다. 주소와 서버가 실행 중인지 확인하세요."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"마지막 연결 이후 이 서버의 신원이 바뀌었습니다. 서버를 다시 설치했다면 BigLace의 known_hosts 파일에서 해당 줄을 "
+"삭제하고 다시 시도하세요."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"이 사용자는 관리자로 작업하려면 비밀번호가 필요합니다. root로 로그인하거나, 비밀번호 없이 sudo를 쓸 수 있는 사용자로 "
+"로그인하세요."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr "BigScale에는 Ubuntu 22.04 이상 또는 Debian 12 이상이 필요합니다. 서버 응답: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr "서버의 자동 주소가 아직 확인되지 않습니다. 1분 정도 기다린 후 다시 시도하세요."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"이 컴퓨터에서 TCP {ports}로 서버에 연결할 수 없습니다. 제공업체 방화벽에서 모든 곳에서 오는 트래픽에 대해 TCP 80 및 "
+"443과 UDP 3478을 연 다음(Oracle Cloud: 서브넷의 Security List, 0.0.0.0/0에서 들어오는 트래픽) "
+"다시 시도하세요."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale은 실행 중이지만 인터넷에서 연결할 수 없습니다. 제공업체 방화벽에서 TCP 80 및 443과 UDP 3478을 연 "
+"다음(Oracle Cloud: 서브넷의 Security List) 다시 시도하세요. 설치는 멈춘 곳부터 이어서 진행됩니다."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr "이 서버에는 이미 BigScale 네트워크가 있습니다. 해당 패널 비밀번호로 “관리자입니다”를 사용하세요."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"네트워크는 작동 중이지만 이 컴퓨터가 참여하지 못했습니다: {detail}. 시작 화면에서 “관리자입니다”를 시도하세요. 패널 비밀번호는"
+" 키링에 있습니다."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "설치가 중단되었습니다: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "나만의 BigScale 네트워크"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace가 서버에 모든 것을 설치하고 이 컴퓨터를 관리자로 새 네트워크에 참여시킵니다. 그런 다음 원하는 사람을 초대하세요."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "필요한 것"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "공인 IP가 있는 서버(VPS)"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 이상 또는 Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "SSH를 통한 관리자 접근"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "root 사용자 또는 sudo 권한이 있는 사용자"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "제공업체 패널에서 열린 포트"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 및 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "아직 서버가 없나요? 무료로 구하는 방법"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "서버 접근"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "공인 IP 주소"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "사용자"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "비밀번호(비워 두면 SSH 키 사용)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "네트워크에서 이 컴퓨터의 이름"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "내 네트워크 주소"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "위에 서버 IP를 입력하세요"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr "IP로 만들어지며 HTTPS가 자동으로 적용됩니다. 초대에 포함되므로 아무도 입력할 필요가 없습니다."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "비밀번호는 지금 서버에 로그인하는 데만 사용되며 저장되지 않습니다."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "네트워크 만드는 중"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "몇 분 걸립니다. 이 창을 열어 두세요."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "네트워크가 준비되었습니다!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "이 컴퓨터가 관리자로 참여했습니다."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr "서버 방화벽이 켜져 있습니다. SSH와 BigScale 포트만 허용합니다."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "네트워크 및 패널 주소"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "브라우저에서 패널 열기"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "내 네트워크 만들기"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "뒤로"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "계속"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "네트워크 만들기"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "{n}/4단계"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "주소 복사됨"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "내 서버에 BigScale을 설치하고 관리자가 되세요."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "내 네트워크 만들기…"

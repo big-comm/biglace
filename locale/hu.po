@@ -3413,3 +3413,307 @@ msgstr "Az interneten keresztül · {n} társ"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "A telefonon válaszd a „Helyi hálózat” lehetőséget, majd koppints a „Számítógép kódjának beolvasása” gombra."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Kapcsolódás a szerverhez"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "A rendszer előkészítése"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "A Docker telepítése"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "A portok megnyitása"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "A portok ellenőrzése az internet felől"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "A BigScale indítása"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "A HTTPS-tanúsítvány beszerzése"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Frissítések és biztonsági mentések beállítása"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "A számítógép csatlakoztatása a hálózathoz"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}” nem nyilvános IPv4-cím. Azt az IP-t használd, amelyet a "
+"szolgáltatód a szerverhez mutat."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Írd be a felhasználót, amellyel a szerverre bejelentkezel, például root vagy"
+" ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "Az OpenSSH (az ssh parancs) nincs telepítve ezen a számítógépen."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"A szerver elutasította a bejelentkezést. Ellenőrizd a felhasználót és a "
+"jelszót, vagy hagyd üresen a jelszót, hogy ennek a számítógépnek az SSH-"
+"kulcsát használd."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Nem sikerült elérni a szervert SSH-n (22-es port). Ellenőrizd a címet, és "
+"hogy fut-e a szerver."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"A szerver azonosítója megváltozott a legutóbbi kapcsolat óta. Ha "
+"újratelepítetted, töröld a sorát a BigLace known_hosts fájljából, és próbáld"
+" újra."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Ennek a felhasználónak jelszó kell ahhoz, hogy rendszergazdaként működjön. "
+"Jelentkezz be root-ként, vagy olyan felhasználóval, amelynek jelszó nélküli "
+"sudo joga van."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"A BigScale-hez Ubuntu 22.04 vagy újabb, illetve Debian 12 vagy újabb kell. A"
+" szerver válasza: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"A szerver automatikus címe még nem oldható fel. Várj egy percet, és próbáld "
+"újra."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Ez a számítógép nem éri el a szervert a TCP {ports} porton. Nyisd meg a TCP "
+"80-as és 443-as, valamint az UDP 3478-as portot a szolgáltatód tűzfalában, "
+"bárhonnan érkező forgalom számára (Oracle Cloudon: az alhálózat Security "
+"Listje, bejövő forgalom innen: 0.0.0.0/0), majd próbáld újra."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"A BigScale fut, de az internetről nem érhető el. Nyisd meg a TCP 80-as és "
+"443-as, valamint az UDP 3478-as portot a szolgáltatód tűzfalában (Oracle "
+"Cloudon: az alhálózat Security Listje), majd próbáld újra: a telepítés ott "
+"folytatódik, ahol abbamaradt."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Ezen a szerveren már van BigScale hálózat. Használd az „Én vagyok a "
+"rendszergazda” lehetőséget a panel jelszavával."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"A hálózat működik, de ez a számítógép nem tudott csatlakozni hozzá: "
+"{detail}. Próbáld az „Én vagyok a rendszergazda” lehetőséget a "
+"kezdőképernyőn; a panel jelszava a kulcstartódban van."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "A telepítés leállt: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Saját BigScale hálózatod"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"A BigLace mindent telepít a szerveredre, és rendszergazdaként csatlakoztatja"
+" ezt a számítógépet az új hálózathoz. Utána meghívhatsz bárkit."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Amire szükséged van"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Szerver (VPS) nyilvános IP-címmel"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 vagy újabb, illetve Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Rendszergazdai hozzáférés SSH-n"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "A root felhasználó vagy egy sudo joggal rendelkező felhasználó"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Nyitott portok a szolgáltató paneljén"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 és 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Még nincs szervered? Így szerezhetsz ingyen egyet"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Hozzáférés a szerverhez"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Nyilvános IP-cím"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Felhasználó"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Jelszó (üresen: az SSH-kulcsod használata)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "A számítógép neve a hálózaton"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "A hálózatod címe"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Fent írd be a szerver IP-címét"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Az IP-ből készül, automatikus HTTPS-sel. A meghívókba kerül; senkinek sem "
+"kell begépelnie."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"A jelszót csak a mostani bejelentkezéshez használjuk a szerverre; nem "
+"tároljuk."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "A hálózat létrehozása"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Ez néhány percig tart. Hagyd nyitva ezt az ablakot."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "A hálózatod működik!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Ez a számítógép rendszergazdaként csatlakozott hozzá."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"A szerver tűzfala be van kapcsolva: csak az SSH-t és a BigScale portjait "
+"engedi be."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "A hálózat és a panel címe"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "A panel megnyitása a böngészőben"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Saját hálózat létrehozása"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Vissza"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Folytatás"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Hálózat létrehozása"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "{n}/4. lépés"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Cím másolva"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+"Telepítsd a BigScale-t a saját szerveredre, és légy a rendszergazdája."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Saját hálózat létrehozása…"

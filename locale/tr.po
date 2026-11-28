@@ -3376,3 +3376,300 @@ msgstr "İnternet üzerinden · {n} eş"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "Telefonda “Yerel ağ”ı seçin, ardından “Bir bilgisayarın kodunu tara”ya dokunun."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Sunucuya bağlanılıyor"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Sistem hazırlanıyor"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Docker kuruluyor"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Portlar açılıyor"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Portlar internetten denetleniyor"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "BigScale başlatılıyor"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "HTTPS sertifikası alınıyor"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Güncellemeler ve yedekler ayarlanıyor"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Bu bilgisayar ağa katılıyor"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"“{address}” genel bir IPv4 adresi değil. Sağlayıcınızın sunucu için "
+"gösterdiği IP'yi kullanın."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Sunucuya giriş yaptığınız kullanıcıyı yazın, örneğin root veya ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (ssh komutu) bu bilgisayarda kurulu değil."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Sunucu girişi reddetti. Kullanıcıyı ve şifreyi kontrol edin ya da bu "
+"bilgisayarın SSH anahtarını kullanmak için şifreyi boş bırakın."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Sunucuya SSH üzerinden (port 22) ulaşılamadı. Adresi ve sunucunun çalışıp "
+"çalışmadığını kontrol edin."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Bu sunucunun kimliği son bağlantıdan beri değişti. Sunucuyu yeniden "
+"kurduysanız BigLace'in known_hosts dosyasından satırını silip tekrar "
+"deneyin."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Bu kullanıcının yönetici olarak işlem yapması için şifre gerekiyor. root "
+"olarak ya da şifresiz sudo yetkisi olan bir kullanıcıyla giriş yapın."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale, Ubuntu 22.04 veya üstü ya da Debian 12 veya üstü gerektirir. "
+"Sunucunun yanıtı: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Sunucunun otomatik adresi henüz çözümlenmiyor. Bir dakika bekleyip tekrar "
+"deneyin."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Bu bilgisayar sunucuya TCP {ports} üzerinden ulaşamıyor. Sağlayıcınızın "
+"güvenlik duvarında her yerden gelen trafik için TCP 80 ve 443 ile UDP 3478'i"
+" açın (Oracle Cloud'da: alt ağın Security List'i, 0.0.0.0/0 kaynaklı gelen "
+"trafik), ardından tekrar deneyin."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale çalışıyor ama internetten erişilemiyor. Sağlayıcınızın güvenlik "
+"duvarında TCP 80 ve 443 ile UDP 3478'i açın (Oracle Cloud'da: alt ağın "
+"Security List'i), ardından tekrar deneyin: kurulum kaldığı yerden devam "
+"eder."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Bu sunucuda zaten bir BigScale ağı var. Panel şifresiyle “Yöneticiyim” "
+"seçeneğini kullanın."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Ağ çalışıyor ama bu bilgisayar ağa katılamadı: {detail}. Başlangıç ekranında"
+" “Yöneticiyim” seçeneğini deneyin; panel şifresi anahtar zincirinizde."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Kurulum durdu: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Kendi BigScale ağınız"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace her şeyi sunucunuza kurar ve bu bilgisayarı yeni ağa yönetici olarak"
+" katar. Sonra istediğiniz kişiyi davet edin."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Gerekenler"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Genel IP'ye sahip bir sunucu (VPS)"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 veya üstü ya da Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "SSH üzerinden yönetici erişimi"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "root kullanıcısı veya sudo yetkisi olan bir kullanıcı"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Sağlayıcının panelinde açık portlar"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 ve 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Henüz sunucunuz yok mu? Ücretsiz bir tane nasıl alınır"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Sunucu erişimi"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Genel IP adresi"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Kullanıcı"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Şifre (boş: SSH anahtarınız kullanılır)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Bu bilgisayarın ağdaki adı"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Ağınızın adresi"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Sunucunun IP'sini yukarıya yazın"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"IP'den oluşturulur, otomatik HTTPS ile. Davetlerde yer alır; kimsenin "
+"yazması gerekmez."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "Şifre yalnızca şimdi, sunucuya giriş için kullanılır; saklanmaz."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Ağınız oluşturuluyor"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Birkaç dakika sürer. Bu pencereyi açık tutun."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Ağınız hazır!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Bu bilgisayar ağa yönetici olarak katıldı."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Sunucunun güvenlik duvarı etkin: yalnızca SSH'ye ve BigScale'in portlarına "
+"izin veriyor."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Ağın ve panelin adresi"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Paneli tarayıcıda aç"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Ağımı oluştur"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Geri"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Devam"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Ağ oluştur"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Adım {n} / 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Adres kopyalandı"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "BigScale'i kendi sunucunuza kurun ve yöneticisi olun."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Ağımı oluştur…"

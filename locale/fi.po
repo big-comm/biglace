@@ -3386,3 +3386,303 @@ msgstr "Internetin kautta · {n} vertaislaitetta"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "Valitse puhelimessa ”Lähiverkko” ja napauta sitten ”Skannaa tietokoneen koodi”."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Yhdistetään palvelimeen"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Valmistellaan järjestelmää"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Asennetaan Dockeria"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Avataan portteja"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Tarkistetaan portteja internetistä"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Käynnistetään BigScalea"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Haetaan HTTPS-varmennetta"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Määritetään päivityksiä ja varmuuskopioita"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Liitetään tämä tietokone verkkoon"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"”{address}” ei ole julkinen IPv4-osoite. Käytä IP-osoitetta, jonka "
+"palveluntarjoajasi näyttää palvelimelle."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Kirjoita käyttäjä, jolla kirjaudut palvelimelle, esim. root tai ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (ssh-komento) ei ole asennettuna tähän tietokoneeseen."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Palvelin hylkäsi kirjautumisen. Tarkista käyttäjä ja salasana tai jätä "
+"salasana tyhjäksi, jolloin käytetään tämän tietokoneen SSH-avainta."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Palvelinta ei tavoitettu SSH:n kautta (portti 22). Tarkista osoite ja että "
+"palvelin on käynnissä."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Tämän palvelimen identiteetti on muuttunut edellisen yhteyden jälkeen. Jos "
+"asensit sen uudelleen, poista sen rivi BigLacen known_hosts-tiedostosta ja "
+"yritä uudelleen."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Tämä käyttäjä tarvitsee salasanan toimiakseen ylläpitäjänä. Kirjaudu rootina"
+" tai käyttäjänä, jolla on sudo ilman salasanaa."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale vaatii Ubuntu 22.04:n tai uudemman tai Debian 12:n tai uudemman. "
+"Palvelin vastasi: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Palvelimen automaattinen osoite ei vielä selviä. Odota minuutti ja yritä "
+"uudelleen."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Tämä tietokone ei tavoita palvelinta porteissa TCP {ports}. Avaa TCP 80 ja "
+"443 sekä UDP 3478 palveluntarjoajasi palomuurissa liikenteelle mistä tahansa"
+" (Oracle Cloudissa: aliverkon Security List, saapuva liikenne osoitteesta "
+"0.0.0.0/0) ja yritä sitten uudelleen."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale on käynnissä, mutta internetistä ei saada siihen yhteyttä. Avaa TCP"
+" 80 ja 443 sekä UDP 3478 palveluntarjoajasi palomuurissa (Oracle Cloudissa: "
+"aliverkon Security List) ja yritä sitten uudelleen: asennus jatkuu siitä, "
+"mihin se jäi."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Tällä palvelimella on jo BigScale-verkko. Käytä kohtaa ”Olen ylläpitäjä” sen"
+" paneelin salasanalla."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Verkko on käynnissä, mutta tämä tietokone ei voinut liittyä siihen: "
+"{detail}. Kokeile kohtaa ”Olen ylläpitäjä” aloitusnäkymässä; paneelin "
+"salasana on avainnipussasi."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Asennus pysähtyi: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Oma BigScale-verkkosi"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace asentaa kaiken palvelimellesi ja liittää tämän tietokoneen uuteen "
+"verkkoon sen ylläpitäjänä. Kutsu sitten kenet haluat."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Mitä tarvitset"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Palvelin (VPS), jolla on julkinen IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 tai uudempi tai Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Ylläpitäjän pääsy SSH:n kautta"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Käyttäjä root tai käyttäjä, jolla on sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Avoimet portit palveluntarjoajan paneelissa"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 ja 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Ei vielä palvelinta? Näin saat ilmaisen"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Pääsy palvelimelle"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Julkinen IP-osoite"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Käyttäjä"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Salasana (tyhjä: käytä SSH-avaintasi)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Tämän tietokoneen nimi verkossa"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Verkkosi osoite"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Kirjoita palvelimen IP yllä"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Muodostetaan IP-osoitteesta, automaattisella HTTPS:llä. Se tulee kutsuihin; "
+"kenenkään ei tarvitse kirjoittaa sitä."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Salasanaa käytetään vain nyt palvelimelle kirjautumiseen; sitä ei "
+"tallenneta."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Luodaan verkkoasi"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Tämä kestää muutaman minuutin. Pidä tämä ikkuna auki."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Verkkosi on käynnissä!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Tämä tietokone liittyi siihen ylläpitäjänä."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Palvelimen palomuuri on päällä: se päästää läpi vain SSH:n ja BigScalen "
+"portit."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Verkon ja paneelin osoite"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Avaa paneeli selaimessa"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Luo oma verkkoni"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Takaisin"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Jatka"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Luo verkko"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Vaihe {n}/4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Osoite kopioitu"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Asenna BigScale omalle palvelimellesi ja ole sen ylläpitäjä."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Luo oma verkkoni…"

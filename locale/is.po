@@ -3384,3 +3384,302 @@ msgstr "Í gegnum netið · {n} jafningar"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "Í símanum skaltu velja „Staðarnet“ og ýta svo á „Skanna kóða tölvu“."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Tengist þjóninum"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Undirbý kerfið"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Set upp Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Opna gáttirnar"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Athuga gáttirnar frá netinu"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Ræsi BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Sæki HTTPS-skilríki"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Set upp uppfærslur og afritun"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Tengi þessa tölvu við netið"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}“ er ekki opinbert IPv4-vistfang. Notaðu IP-töluna sem "
+"þjónustuaðilinn sýnir fyrir þjóninn."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Sláðu inn notandann sem þú skráir þig inn á þjóninn með, t.d. root eða "
+"ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (ssh-skipunin) er ekki uppsett á þessari tölvu."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Þjónninn hafnaði innskráningunni. Athugaðu notandann og lykilorðið, eða "
+"skildu lykilorðið eftir autt til að nota SSH-lykil þessarar tölvu."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Ekki náðist í þjóninn um SSH (gátt 22). Athugaðu vistfangið og hvort "
+"þjónninn sé í gangi."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Auðkenni þessa þjóns hefur breyst frá síðustu tengingu. Ef þú settir hann "
+"upp aftur skaltu fjarlægja línu hans úr known_hosts-skrá BigLace og reyna "
+"aftur."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Þessi notandi þarf lykilorð til að starfa sem kerfisstjóri. Skráðu þig inn "
+"sem root eða með notanda sem hefur sudo án lykilorðs."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale þarf Ubuntu 22.04 eða nýrra, eða Debian 12 eða nýrra. Þjónninn "
+"svaraði: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Sjálfvirkt vistfang þjónsins leysist ekki upp enn. Bíddu í mínútu og reyndu "
+"aftur."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Þessi tölva nær ekki í þjóninn á TCP {ports}. Opnaðu TCP 80 og 443 og UDP "
+"3478 í eldvegg þjónustuaðilans fyrir umferð hvaðan sem er (á Oracle Cloud: "
+"Security List undirnetsins, innleið frá 0.0.0.0/0) og reyndu svo aftur."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale er í gangi en netið nær ekki í það. Opnaðu TCP 80 og 443 og UDP "
+"3478 í eldvegg þjónustuaðilans (á Oracle Cloud: Security List undirnetsins) "
+"og reyndu svo aftur: uppsetningin heldur áfram þar sem hún stöðvaðist."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Þessi þjónn er þegar með BigScale-net. Notaðu „Ég er kerfisstjórinn“ með "
+"lykilorði stjórnborðsins."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Netið er komið upp en þessi tölva gat ekki tengst því: {detail}. Prófaðu „Ég"
+" er kerfisstjórinn“ á upphafsskjánum; lykilorð stjórnborðsins er í "
+"lyklageymslunni þinni."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Uppsetningin stöðvaðist: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Þitt eigið BigScale-net"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace setur allt upp á þjóninum þínum og tengir þessa tölvu við nýja netið"
+" sem kerfisstjóra þess. Svo geturðu boðið hverjum sem þú vilt."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Það sem þú þarft"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Þjónn (VPS) með opinbera IP-tölu"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 eða nýrra, eða Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Kerfisstjóraaðgangur um SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Notandinn root, eða notandi með sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Opnar gáttir í stjórnborði þjónustuaðilans"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 og 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Enginn þjónn enn? Svona færðu ókeypis"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Aðgangur að þjóni"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Opinbert IP-vistfang"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Notandi"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Lykilorð (autt: nota SSH-lykilinn þinn)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Heiti þessarar tölvu á netinu"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Vistfang netsins þíns"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Sláðu inn IP-tölu þjónsins hér að ofan"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Búið til úr IP-tölunni, með sjálfvirku HTTPS. Það fer í boðin; enginn þarf "
+"að slá það inn."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Lykilorðið er aðeins notað til að skrá inn á þjóninn núna; það er ekki "
+"geymt."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Bý til netið þitt"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Þetta tekur nokkrar mínútur. Hafðu þennan glugga opinn."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Netið þitt er komið upp!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Þessi tölva tengdist því sem kerfisstjóri."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Eldveggur þjónsins er virkur: hann hleypir aðeins SSH og gáttum BigScale "
+"inn."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Vistfang netsins og stjórnborðsins"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Opna stjórnborðið í vafranum"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Búa til netið mitt"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Til baka"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Halda áfram"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Búa til net"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Skref {n} af 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Vistfang afritað"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Settu BigScale upp á eigin þjóni og vertu kerfisstjóri hans."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Búa til netið mitt…"

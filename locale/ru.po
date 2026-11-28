@@ -3403,3 +3403,302 @@ msgstr "Через интернет · {n} пиров"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "На телефоне выберите «Локальная сеть», затем нажмите «Сканировать код компьютера»."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Подключение к серверу"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Подготовка системы"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Установка Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Открытие портов"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Проверка портов из интернета"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Запуск BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Получение сертификата HTTPS"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Настройка обновлений и резервного копирования"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Подключение этого компьютера к сети"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"«{address}» — не публичный IPv4-адрес. Укажите IP, который ваш провайдер "
+"показывает для сервера."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Введите пользователя, под которым вы входите на сервер, например root или "
+"ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (команда ssh) не установлен на этом компьютере."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Сервер отклонил вход. Проверьте пользователя и пароль или оставьте пароль "
+"пустым, чтобы использовать SSH-ключ этого компьютера."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Не удалось связаться с сервером по SSH (порт 22). Проверьте адрес и что "
+"сервер включён."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Идентификатор этого сервера изменился с последнего подключения. Если вы его "
+"переустановили, удалите его строку из файла known_hosts BigLace и повторите "
+"попытку."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Этому пользователю нужен пароль для действий от имени администратора. "
+"Войдите как root или под пользователем с sudo без пароля."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale требует Ubuntu 22.04 или новее либо Debian 12 или новее. Ответ "
+"сервера: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Автоматический адрес сервера пока не разрешается. Подождите минуту и "
+"повторите попытку."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Этот компьютер не может связаться с сервером по TCP {ports}. Откройте TCP 80"
+" и 443 и UDP 3478 в брандмауэре провайдера для трафика из любого источника "
+"(в Oracle Cloud: Security List подсети, входящий трафик с 0.0.0.0/0), затем "
+"повторите попытку."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale работает, но из интернета он недоступен. Откройте TCP 80 и 443 и "
+"UDP 3478 в брандмауэре провайдера (в Oracle Cloud: Security List подсети), "
+"затем повторите попытку: установка продолжится с того места, где "
+"остановилась."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"На этом сервере уже есть сеть BigScale. Используйте «Я администратор» с "
+"паролем её панели."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Сеть работает, но этому компьютеру не удалось к ней подключиться: {detail}. "
+"Попробуйте «Я администратор» на начальном экране; пароль панели хранится в "
+"вашей связке ключей."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Установка остановилась: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Ваша собственная сеть BigScale"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace установит всё на ваш сервер и подключит этот компьютер к новой сети "
+"как администратора. Затем приглашайте кого захотите."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Что понадобится"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Сервер (VPS) с публичным IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 или новее либо Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Доступ администратора по SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Пользователь root или пользователь с sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Порты, открытые в панели провайдера"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 и 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Ещё нет сервера? Как получить бесплатный"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Доступ к серверу"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Публичный IP-адрес"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Пользователь"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Пароль (пусто: использовать ваш SSH-ключ)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Имя этого компьютера в сети"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Адрес вашей сети"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Введите IP сервера выше"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Создаётся из IP, с автоматическим HTTPS. Он указывается в приглашениях, "
+"вводить его никому не нужно."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Пароль используется только сейчас для входа на сервер и не сохраняется."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Создание вашей сети"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Это займёт несколько минут. Не закрывайте это окно."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Ваша сеть работает!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Этот компьютер подключился к ней как администратор."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Брандмауэр сервера включён: он пропускает только SSH и порты BigScale."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Адрес сети и панели"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Открыть панель в браузере"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Создать мою сеть"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Назад"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Продолжить"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Создать сеть"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Шаг {n} из 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Адрес скопирован"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Установите BigScale на свой сервер и станьте его администратором."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Создать мою сеть…"

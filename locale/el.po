@@ -3467,3 +3467,309 @@ msgstr "Μέσω διαδικτύου · {n} peers"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "Στο τηλέφωνο, επιλέξτε «Τοπικό δίκτυο» και, στη συνέχεια, πατήστε «Σάρωση κωδικού υπολογιστή»."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Σύνδεση με τον διακομιστή"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Προετοιμασία του συστήματος"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Εγκατάσταση του Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Άνοιγμα των θυρών"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Έλεγχος των θυρών από το διαδίκτυο"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Εκκίνηση του BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Λήψη του πιστοποιητικού HTTPS"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Ρύθμιση ενημερώσεων και αντιγράφων ασφαλείας"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Σύνδεση αυτού του υπολογιστή στο δίκτυο"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"Το «{address}» δεν είναι δημόσια διεύθυνση IPv4. Χρησιμοποιήστε την IP που "
+"εμφανίζει ο πάροχός σας για τον διακομιστή."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Πληκτρολογήστε τον χρήστη με τον οποίο συνδέεστε στον διακομιστή, π.χ. root "
+"ή ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr ""
+"Το OpenSSH (η εντολή ssh) δεν είναι εγκατεστημένο σε αυτόν τον υπολογιστή."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Ο διακομιστής απέρριψε τη σύνδεση. Ελέγξτε τον χρήστη και τον κωδικό "
+"πρόσβασης ή αφήστε τον κωδικό κενό για να χρησιμοποιηθεί το κλειδί SSH αυτού"
+" του υπολογιστή."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή μέσω SSH (θύρα 22). Ελέγξτε "
+"τη διεύθυνση και ότι ο διακομιστής λειτουργεί."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Η ταυτότητα αυτού του διακομιστή άλλαξε από την τελευταία σύνδεση. Αν τον "
+"επανεγκαταστήσατε, αφαιρέστε τη γραμμή του από το αρχείο known_hosts του "
+"BigLace και δοκιμάστε ξανά."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Αυτός ο χρήστης χρειάζεται κωδικό πρόσβασης για να ενεργεί ως διαχειριστής. "
+"Συνδεθείτε ως root ή με χρήστη που έχει sudo χωρίς κωδικό."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"Το BigScale χρειάζεται Ubuntu 22.04 ή νεότερο, ή Debian 12 ή νεότερο. Ο "
+"διακομιστής απάντησε: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Η αυτόματη διεύθυνση του διακομιστή δεν επιλύεται ακόμη. Περιμένετε ένα "
+"λεπτό και δοκιμάστε ξανά."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Αυτός ο υπολογιστής δεν φτάνει στον διακομιστή μέσω TCP {ports}. Ανοίξτε τις"
+" TCP 80 και 443 και UDP 3478 στο τείχος προστασίας του παρόχου σας, για "
+"κίνηση από οπουδήποτε (στο Oracle Cloud: η Security List του υποδικτύου, "
+"εισερχόμενη από 0.0.0.0/0), και δοκιμάστε ξανά."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"Το BigScale λειτουργεί, αλλά δεν είναι προσβάσιμο από το διαδίκτυο. Ανοίξτε "
+"τις TCP 80 και 443 και UDP 3478 στο τείχος προστασίας του παρόχου σας (στο "
+"Oracle Cloud: η Security List του υποδικτύου) και δοκιμάστε ξανά: η "
+"εγκατάσταση συνεχίζει από εκεί που σταμάτησε."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Αυτός ο διακομιστής έχει ήδη δίκτυο BigScale. Χρησιμοποιήστε το «Είμαι ο "
+"διαχειριστής» με τον κωδικό πρόσβασης του πίνακά του."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Το δίκτυο λειτουργεί, αλλά αυτός ο υπολογιστής δεν μπόρεσε να συνδεθεί σε "
+"αυτό: {detail}. Δοκιμάστε το «Είμαι ο διαχειριστής» στην αρχική οθόνη. Ο "
+"κωδικός πρόσβασης του πίνακα βρίσκεται στην αποθήκη κλειδιών σας."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Η εγκατάσταση σταμάτησε: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Το δικό σας δίκτυο BigScale"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"Το BigLace εγκαθιστά τα πάντα στον διακομιστή σας και συνδέει αυτόν τον "
+"υπολογιστή στο νέο δίκτυο ως διαχειριστή του. Έπειτα προσκαλέστε όποιον "
+"θέλετε."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Τι χρειάζεστε"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Έναν διακομιστή (VPS) με δημόσια IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 ή νεότερο, ή Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Πρόσβαση διαχειριστή μέσω SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Τον χρήστη root ή έναν χρήστη με sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Ανοιχτές θύρες στον πίνακα του παρόχου"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 και 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Δεν έχετε ακόμη διακομιστή; Πώς να αποκτήσετε έναν δωρεάν"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Πρόσβαση στον διακομιστή"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Δημόσια διεύθυνση IP"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Χρήστης"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Κωδικός πρόσβασης (κενό: χρήση του κλειδιού SSH σας)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Όνομα αυτού του υπολογιστή στο δίκτυο"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Διεύθυνση του δικτύου σας"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Πληκτρολογήστε παραπάνω την IP του διακομιστή"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Προκύπτει από την IP, με αυτόματο HTTPS. Περιλαμβάνεται στις προσκλήσεις. "
+"Κανείς δεν χρειάζεται να την πληκτρολογήσει."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Ο κωδικός πρόσβασης χρησιμοποιείται μόνο για τη σύνδεση στον διακομιστή "
+"τώρα. Δεν αποθηκεύεται."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Δημιουργία του δικτύου σας"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Διαρκεί λίγα λεπτά. Κρατήστε αυτό το παράθυρο ανοιχτό."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Το δίκτυό σας λειτουργεί!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Αυτός ο υπολογιστής συνδέθηκε σε αυτό ως διαχειριστής."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Το τείχος προστασίας του διακομιστή είναι ενεργό: επιτρέπει μόνο το SSH και "
+"τις θύρες του BigScale."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Διεύθυνση του δικτύου και του πίνακα"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Άνοιγμα του πίνακα στο πρόγραμμα περιήγησης"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Δημιουργία του δικτύου μου"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Πίσω"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Συνέχεια"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Δημιουργία δικτύου"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Βήμα {n} από 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Η διεύθυνση αντιγράφηκε"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+"Εγκαταστήστε το BigScale στον δικό σας διακομιστή και γίνετε ο διαχειριστής "
+"του."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Δημιουργία του δικτύου μου…"

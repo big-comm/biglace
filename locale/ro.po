@@ -3422,3 +3422,305 @@ msgstr "Prin internet · {n} peeri"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "Pe telefon, alegeți „Rețea locală”, apoi atingeți „Scanează codul unui calculator”."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Conectare la server"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Pregătirea sistemului"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Instalarea Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Deschiderea porturilor"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Verificarea porturilor din internet"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Pornirea BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Obținerea certificatului HTTPS"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Configurarea actualizărilor și a copiilor de rezervă"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Alăturarea acestui calculator la rețea"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}” nu este o adresă IPv4 publică. Folosiți IP-ul pe care furnizorul"
+" îl afișează pentru server."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Introduceți utilizatorul cu care vă autentificați pe server, de exemplu root"
+" sau ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (comanda ssh) nu este instalat pe acest calculator."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Serverul a refuzat autentificarea. Verificați utilizatorul și parola sau "
+"lăsați parola goală pentru a folosi cheia SSH a acestui calculator."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Serverul nu a putut fi contactat prin SSH (portul 22). Verificați adresa și "
+"dacă serverul este pornit."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Identitatea acestui server s-a schimbat de la ultima conexiune. Dacă l-ați "
+"reinstalat, ștergeți linia lui din fișierul known_hosts al BigLace și "
+"încercați din nou."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Acest utilizator are nevoie de parolă pentru a acționa ca administrator. "
+"Autentificați-vă ca root sau cu un utilizator care are sudo fără parolă."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale necesită Ubuntu 22.04 sau mai nou ori Debian 12 sau mai nou. "
+"Serverul a răspuns: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Adresa automată a serverului nu se rezolvă încă. Așteptați un minut și "
+"încercați din nou."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Acest calculator nu poate ajunge la server pe TCP {ports}. Deschideți TCP 80"
+" și 443 și UDP 3478 în firewallul furnizorului, pentru trafic din orice "
+"sursă (pe Oracle Cloud: Security List a subrețelei, intrare de la "
+"0.0.0.0/0), apoi încercați din nou."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale rulează, dar nu poate fi accesat din internet. Deschideți TCP 80 și"
+" 443 și UDP 3478 în firewallul furnizorului (pe Oracle Cloud: Security List "
+"a subrețelei), apoi încercați din nou: instalarea continuă de unde s-a "
+"oprit."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Acest server are deja o rețea BigScale. Folosiți „Sunt administratorul” cu "
+"parola panoului ei."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Rețeaua funcționează, dar acest calculator nu i s-a putut alătura: {detail}."
+" Încercați „Sunt administratorul” pe ecranul de start; parola panoului se "
+"află în setul de chei."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Instalarea s-a oprit: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Propria dvs. rețea BigScale"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace instalează totul pe serverul dvs. și alătură acest calculator noii "
+"rețele ca administrator. Apoi invitați pe cine doriți."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "De ce aveți nevoie"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Un server (VPS) cu IP public"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 sau mai nou ori Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Acces de administrator prin SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Utilizatorul root sau un utilizator cu sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Porturi deschise în panoul furnizorului"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 și 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Nu aveți încă un server? Cum obțineți unul gratuit"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Acces la server"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Adresă IP publică"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Utilizator"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Parolă (goală: se folosește cheia SSH)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Numele acestui calculator în rețea"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Adresa rețelei dvs."
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Introduceți mai sus IP-ul serverului"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Generată din IP, cu HTTPS automat. Apare în invitații; nimeni nu trebuie să "
+"o tasteze."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Parola este folosită doar acum, pentru autentificarea pe server; nu este "
+"păstrată."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Se creează rețeaua dvs."
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Durează câteva minute. Țineți această fereastră deschisă."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Rețeaua dvs. funcționează!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Acest calculator s-a alăturat rețelei ca administrator."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Firewallul serverului este pornit: lasă să treacă doar SSH și porturile "
+"BigScale."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Adresa rețelei și a panoului"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Deschide panoul în browser"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Creează rețeaua mea"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Înapoi"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Continuă"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Creează rețeaua"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Pasul {n} din 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Adresă copiată"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+"Instalați BigScale pe propriul server și deveniți administratorul lui."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Creează rețeaua mea…"

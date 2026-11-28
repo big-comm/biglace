@@ -3367,3 +3367,297 @@ msgstr "Přes internet · {n} peerů"
 #: src/window/lan_ui.rs
 msgid "On the phone, choose Local network, then tap Scan a computer's code."
 msgstr "V telefonu zvolte „Místní síť“ a pak klepněte na „Naskenovat kód počítače“."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Připojování k serveru"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Příprava systému"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Instalace Dockeru"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Otevírání portů"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Kontrola portů z internetu"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Spouštění BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Získávání certifikátu HTTPS"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Nastavení aktualizací a záloh"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Připojování tohoto počítače k síti"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}“ není veřejná adresa IPv4. Použijte IP, kterou pro server uvádí "
+"váš poskytovatel."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Napište uživatele, kterým se přihlašujete k serveru, například root nebo "
+"ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (příkaz ssh) není na tomto počítači nainstalováno."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Server odmítl přihlášení. Zkontrolujte uživatele a heslo, nebo nechte heslo "
+"prázdné a použije se SSH klíč tohoto počítače."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Server není přes SSH (port 22) dostupný. Zkontrolujte adresu a to, zda "
+"server běží."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Identita tohoto serveru se od posledního připojení změnila. Pokud jste ho "
+"přeinstalovali, odstraňte jeho řádek ze souboru known_hosts aplikace BigLace"
+" a zkuste to znovu."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Tento uživatel potřebuje heslo, aby mohl jednat jako správce. Přihlaste se "
+"jako root nebo uživatelem, který má sudo bez hesla."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale vyžaduje Ubuntu 22.04 nebo novější, případně Debian 12 nebo "
+"novější. Server odpověděl: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Automatickou adresu serveru zatím nelze přeložit. Počkejte minutu a zkuste "
+"to znovu."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Tento počítač se k serveru nedostane přes TCP {ports}. Otevřete TCP 80 a 443"
+" a UDP 3478 ve firewallu svého poskytovatele pro provoz odkudkoli (v Oracle "
+"Cloud: Security List podsítě, příchozí z 0.0.0.0/0) a zkuste to znovu."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale běží, ale z internetu není dostupný. Otevřete TCP 80 a 443 a UDP "
+"3478 ve firewallu svého poskytovatele (v Oracle Cloud: Security List "
+"podsítě) a zkuste to znovu: instalace naváže tam, kde skončila."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Na tomto serveru už síť BigScale je. Použijte „Jsem správce“ s heslem k "
+"jejímu panelu."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Síť běží, ale tento počítač se k ní nemohl připojit: {detail}. Zkuste „Jsem "
+"správce“ na úvodní obrazovce; heslo k panelu je ve vaší úschovně klíčů."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Instalace se zastavila: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Vaše vlastní síť BigScale"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace nainstaluje vše na váš server a připojí tento počítač k nové síti "
+"jako jejího správce. Pak pozvěte, koho chcete."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Co potřebujete"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Server (VPS) s veřejnou IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 nebo novější, nebo Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Přístup správce přes SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Uživatel root nebo uživatel se sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Otevřené porty v panelu poskytovatele"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 a 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Ještě nemáte server? Jak získat jeden zdarma"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Přístup k serveru"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Veřejná IP adresa"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Uživatel"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Heslo (prázdné: použít váš SSH klíč)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Název tohoto počítače v síti"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Adresa vaší sítě"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Nahoře zadejte IP serveru"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Vytvořena z IP, s automatickým HTTPS. Je součástí pozvánek; nikdo ji nemusí "
+"psát."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "Heslo se použije jen teď k přihlášení k serveru; neukládá se."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Vytváření vaší sítě"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Trvá to několik minut. Nechte toto okno otevřené."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Vaše síť běží!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Tento počítač se k ní připojil jako správce."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr "Firewall serveru je zapnutý: propouští jen SSH a porty BigScale."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Adresa sítě a panelu"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Otevřít panel v prohlížeči"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Vytvořit moji síť"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Zpět"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Pokračovat"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Vytvořit síť"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Krok {n} ze 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Adresa zkopírována"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Nainstalujte BigScale na vlastní server a buďte jeho správcem."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Vytvořit moji síť…"
