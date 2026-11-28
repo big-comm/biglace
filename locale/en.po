@@ -3670,3 +3670,7 @@ msgstr "Install BigScale on your own server and be its administrator."
 #: src/window/mod.rs
 msgid "Create my network…"
 msgstr "Create my network…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr "Installation cancelled. Running it again picks up where it stopped."

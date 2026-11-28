@@ -6,11 +6,12 @@ use gtk4::{glib, prelude::*};
 use libadwaita::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use crate::config;
 use crate::panel::{self, PanelCredentials};
 use crate::secrets;
-use crate::server_setup::{self, Created, SetupError, Target};
+use crate::server_setup::{self, Cancel, Created, SetupError, Target};
 use crate::tr;
 use crate::trf;
 
@@ -62,6 +63,7 @@ fn explain(err: &SetupError) -> String {
         "dns" => tr!("The server's automatic address doesn't resolve yet. Wait a minute and try again."),
         "ports" => trf!("This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again.", "ports" => detail),
         "certificate" => tr!("BigScale is running, but the internet can't reach it. Open TCP 80 and 443 and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's Security List), then try again: the installation picks up where it stopped."),
+        "cancelled" => tr!("Installation cancelled. Running it again picks up where it stopped."),
         "existing" => tr!("This server already has a BigScale network. Use “I'm the administrator” with its panel password."),
         "join" => trf!("The network is up, but this computer couldn't join it: {detail}. Try “I'm the administrator” on the start screen; the panel password is in your keyring.", "detail" => detail),
         _ => trf!("The installation stopped: {detail}", "detail" => if detail.is_empty() { err.code.as_str() } else { detail }),
@@ -410,6 +412,44 @@ fn done_page() -> DonePage {
     }
 }
 
+/// Sign this computer in as the new network's admin, the way "I'm the
+/// administrator" does. The panel login is kept first, so a failed join still
+/// leaves a way in.
+async fn join_new_network(
+    cfg: &Rc<RefCell<config::Config>>,
+    sidebar: &Sidebar,
+    created: &Created,
+    hostname: &str,
+) -> Result<(), String> {
+    secrets::save(
+        &created.panel_url,
+        &created.admin_user,
+        &created.admin_password,
+    );
+    let creds = PanelCredentials {
+        url: created.panel_url.clone(),
+        username: created.admin_user.clone(),
+        password: created.admin_password.clone(),
+        node: hostname.to_owned(),
+        hostname: hostname.to_owned(),
+    };
+    let (reply_tx, reply_rx) = async_channel::bounded(1);
+    std::thread::spawn(move || {
+        let _ = reply_tx.send_blocking(panel::request_preauth(&creds).map_err(|e| e.to_string()));
+    });
+    let resp = reply_rx
+        .recv()
+        .await
+        .unwrap_or_else(|e| Err(e.to_string()))?;
+    let admin = AdminSignIn {
+        panel_url: &created.panel_url,
+        username: &created.admin_user,
+        password: &created.admin_password,
+    };
+    apply_admin_sign_in(cfg, sidebar, &admin, hostname, &resp).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 pub(super) fn show(
     parent: &libadwaita::ApplicationWindow,
     overlay: &libadwaita::ToastOverlay,
@@ -515,7 +555,9 @@ pub(super) fn show(
             };
             title.set_subtitle(&trf!("Step {n} of 4", "n" => n));
             back.set_visible(name == "access");
-            actions.set_visible(primary.is_some());
+            // While installing, only Cancel stays: it stops the installation.
+            actions.set_visible(name != "done");
+            next.set_visible(primary.is_some());
             if let Some(label) = primary {
                 next.set_label(&label);
             }
@@ -535,11 +577,19 @@ pub(super) fn show(
             }
         }
     });
+    // The installation in progress, so Cancel can stop it.
+    let running: Rc<RefCell<Option<Arc<Cancel>>>> = Rc::default();
     cancel.connect_clicked({
-        let dlg = dlg.downgrade();
-        move |_| {
-            if let Some(dlg) = dlg.upgrade() {
-                dlg.close();
+        let (dlg, running) = (dlg.downgrade(), running.clone());
+        move |button| match running.borrow().as_ref() {
+            Some(stop) => {
+                button.set_sensitive(false);
+                stop.cancel();
+            }
+            None => {
+                if let Some(dlg) = dlg.upgrade() {
+                    dlg.close();
+                }
             }
         }
     });
@@ -570,6 +620,7 @@ pub(super) fn show(
             url_row.clone(),
         );
         let (busy, panel_url, back) = (busy.clone(), panel_url.clone(), back.clone());
+        let (running, cancel) = (running.clone(), cancel.clone());
         next.connect_clicked(move |_| {
             if stack.visible_child_name().as_deref() == Some("intro") {
                 show_page("access");
@@ -605,11 +656,13 @@ pub(super) fn show(
 
             let (tx, rx) =
                 async_channel::unbounded::<Result<String, Result<Created, SetupError>>>();
+            let stop = Arc::new(Cancel::default());
+            *running.borrow_mut() = Some(stop.clone());
             std::thread::spawn(move || {
                 let progress = |id: &str| {
                     let _ = tx.send_blocking(Ok(id.to_owned()));
                 };
-                let result = server_setup::install(&target, &progress);
+                let result = server_setup::install(&target, &progress, &stop);
                 let _ = tx.send_blocking(Err(result));
             });
 
@@ -619,6 +672,7 @@ pub(super) fn show(
                 show_page.clone(),
                 busy.clone(),
             );
+            let (running, cancel) = (running.clone(), cancel.clone());
             let (cfg, sidebar, parent, url_row, panel_url, back) = (
                 cfg.clone(),
                 sidebar.clone(),
@@ -628,11 +682,16 @@ pub(super) fn show(
                 back.clone(),
             );
             glib::spawn_future_local(async move {
+                let ended = || {
+                    running.borrow_mut().take();
+                    cancel.set_sensitive(true);
+                    busy.set(false);
+                };
                 let fail = |err: SetupError| {
+                    ended();
                     steps.fail();
                     error_label.set_text(&explain(&err));
                     error_label.set_visible(true);
-                    busy.set(false);
                     // Back leads to the access page: fix the address or the
                     // login, or try again once the ports are open.
                     back.set_visible(true);
@@ -648,53 +707,18 @@ pub(super) fn show(
                                     detail: created.panel_url,
                                 });
                             }
-                            // Keep the panel login before anything else can
-                            // fail, so a failed join still leaves a way in.
-                            secrets::save(
-                                &created.panel_url,
-                                &created.admin_user,
-                                &created.admin_password,
-                            );
                             steps.start("join");
-                            let creds = PanelCredentials {
-                                url: created.panel_url.clone(),
-                                username: created.admin_user.clone(),
-                                password: created.admin_password.clone(),
-                                node: hostname.clone(),
-                                hostname: hostname.clone(),
-                            };
-                            let (reply_tx, reply_rx) = async_channel::bounded(1);
-                            std::thread::spawn(move || {
-                                let _ = reply_tx.send_blocking(
-                                    panel::request_preauth(&creds).map_err(|e| e.to_string()),
-                                );
-                            });
-                            let preauth =
-                                reply_rx.recv().await.unwrap_or_else(|e| Err(e.to_string()));
-                            let joined = match preauth {
-                                Ok(resp) => apply_admin_sign_in(
-                                    &cfg,
-                                    &sidebar,
-                                    &AdminSignIn {
-                                        panel_url: &created.panel_url,
-                                        username: &created.admin_user,
-                                        password: &created.admin_password,
-                                    },
-                                    &hostname,
-                                    &resp,
-                                )
-                                .map_err(|e| e.to_string()),
-                                Err(e) => Err(e),
-                            };
-                            if let Err(detail) = joined {
+                            if let Err(detail) =
+                                join_new_network(&cfg, &sidebar, &created, &hostname).await
+                            {
                                 return fail(SetupError {
                                     code: "join".into(),
                                     detail,
                                 });
                             }
                             super::join_dialog::start_connecting(&parent, &sidebar);
+                            ended();
                             steps.finish();
-                            busy.set(false);
                             url_row.set_title(&created.panel_url);
                             *panel_url.borrow_mut() = created.panel_url;
                             show_page("done");

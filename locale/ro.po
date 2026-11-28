@@ -3724,3 +3724,9 @@ msgstr ""
 #: src/window/mod.rs
 msgid "Create my network…"
 msgstr "Creează rețeaua mea…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Instalarea a fost anulată. Dacă o rulați din nou, continuă de unde s-a "
+"oprit."

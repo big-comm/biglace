@@ -3664,3 +3664,8 @@ msgstr "Paigalda BigScale oma serverisse ja ole selle administraator."
 #: src/window/mod.rs
 msgid "Create my network…"
 msgstr "Loo minu võrk…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Paigaldus katkestati. Uuesti käivitades jätkab see sealt, kus pooleli jäi."

@@ -3686,3 +3686,8 @@ msgstr "Asenna BigScale omalle palvelimellesi ja ole sen ylläpitäjä."
 #: src/window/mod.rs
 msgid "Create my network…"
 msgstr "Luo oma verkkoni…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Asennus peruttiin. Kun ajat sen uudelleen, se jatkaa siitä, mihin jäi."

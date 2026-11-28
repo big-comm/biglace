@@ -3572,3 +3572,7 @@ msgstr "התקן את BigScale בשרת משלך והיה המנהל שלו."
 #: src/window/mod.rs
 msgid "Create my network…"
 msgstr "יצירת הרשת שלי…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr "ההתקנה בוטלה. אם תריץ אותה שוב, היא תמשיך מהנקודה שבה נעצרה."

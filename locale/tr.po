@@ -3673,3 +3673,8 @@ msgstr "BigScale'i kendi sunucunuza kurun ve yöneticisi olun."
 #: src/window/mod.rs
 msgid "Create my network…"
 msgstr "Ağımı oluştur…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Kurulum iptal edildi. Yeniden çalıştırdığınızda kaldığı yerden devam eder."

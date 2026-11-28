@@ -11,7 +11,9 @@
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, PoisonError};
 
 const INSTALLER: &str = include_str!("server_setup/install-bigscale.sh");
 /// Set by [`install`] for the ssh it starts; makes this binary answer as askpass.
@@ -66,13 +68,106 @@ pub fn answer_askpass() -> bool {
     true
 }
 
+/// Lets the wizard stop an installation while it runs.
+#[derive(Default)]
+pub struct Cancel {
+    /// The running ssh; nobody holds the lock while reading its output.
+    child: Mutex<Option<Child>>,
+    asked: AtomicBool,
+}
+
+impl Cancel {
+    /// End the ssh session; the remote installer stops with it and a later
+    /// run picks up where it left off.
+    pub fn cancel(&self) {
+        self.asked.store(true, Ordering::Relaxed);
+        self.kill();
+    }
+
+    fn kill(&self) {
+        if let Some(child) = self
+            .child
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .as_mut()
+        {
+            let _ = child.kill();
+        }
+    }
+}
+
 /// Run the installer on `target`, reporting each stage ID through `on_step`.
-pub fn install(target: &Target, on_step: &dyn Fn(&str)) -> Result<Created, SetupError> {
+pub fn install(
+    target: &Target,
+    on_step: &dyn Fn(&str),
+    cancel: &Cancel,
+) -> Result<Created, SetupError> {
     let ip: std::net::Ipv4Addr = target
         .address
         .trim()
         .parse()
         .map_err(|_| SetupError::new("bad-ip", target.address.trim()))?;
+    let (mut ssh, askpass) = ssh_command(target, ip)?;
+
+    on_step("connect");
+    let mut child = ssh
+        .spawn()
+        .map_err(|e| SetupError::new("no-ssh", e.to_string()))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        // A closed pipe here means ssh already gave up; its stderr says why.
+        let _ = stdin.write_all(INSTALLER.as_bytes());
+    }
+    let stderr = child.stderr.take().map(|mut pipe| {
+        std::thread::spawn(move || {
+            let mut text = String::new();
+            let _ = pipe.by_ref().take(64 * 1024).read_to_string(&mut text);
+            text
+        })
+    });
+    let stdout = child.stdout.take();
+    *cancel.child.lock().unwrap_or_else(PoisonError::into_inner) = Some(child);
+
+    let (done, failure) = stdout.map_or((None, None), |out| follow(out, ip, on_step, cancel));
+    // ServerAliveInterval ends the session when the server stops answering;
+    // the installer bounds its own slow stages.
+    let child = cancel
+        .child
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .take();
+    let status = child
+        .map(|mut c| c.wait())
+        .transpose()
+        .map_err(|e| SetupError::new("local", e.to_string()))?;
+    drop(askpass);
+    let ssh_said = stderr.and_then(|t| t.join().ok()).unwrap_or_default();
+
+    if cancel.asked.load(Ordering::Relaxed) {
+        return Err(SetupError::new("cancelled", ""));
+    }
+    if let Some(err) = failure {
+        return Err(err);
+    }
+    if let Some(json) = done.filter(|_| status.is_some_and(|s| s.success())) {
+        let created: Created =
+            serde_json::from_str(&json).map_err(|e| SetupError::new("protocol", e.to_string()))?;
+        // The address is opened in the browser and trusted for the network:
+        // only the one the installer was asked to make is accepted.
+        let expected = format!("https://{}.sslip.io", ip.to_string().replace('.', "-"));
+        if created.panel_url != expected {
+            return Err(SetupError::new("protocol", created.panel_url));
+        }
+        return Ok(created);
+    }
+    Err(ssh_failure(&ssh_said))
+}
+
+/// The ssh that feeds the installer to `target`, and the password file it
+/// reads through askpass (kept until ssh ends).
+fn ssh_command(
+    target: &Target,
+    ip: std::net::Ipv4Addr,
+) -> Result<(Command, Option<AskpassFile>), SetupError> {
     let user = target.user.trim();
     if user.is_empty()
         || !user
@@ -85,7 +180,6 @@ pub fn install(target: &Target, on_step: &dyn Fn(&str)) -> Result<Created, Setup
     if let Some(dir) = known_hosts.parent() {
         std::fs::create_dir_all(dir).map_err(|e| SetupError::new("local", e.to_string()))?;
     }
-
     let remote = if user == "root" {
         format!("bash -s -- --ip {ip}")
     } else {
@@ -128,76 +222,35 @@ pub fn install(target: &Target, on_step: &dyn Fn(&str)) -> Result<Created, Setup
         Some(file)
     };
     ssh.arg(format!("{user}@{ip}")).arg(remote);
-
-    on_step("connect");
-    let mut child = ssh
-        .spawn()
-        .map_err(|e| SetupError::new("no-ssh", e.to_string()))?;
-    if let Some(mut stdin) = child.stdin.take() {
-        // A closed pipe here means ssh already gave up; its stderr says why.
-        let _ = stdin.write_all(INSTALLER.as_bytes());
-    }
-    let stderr = child.stderr.take().map(|mut pipe| {
-        std::thread::spawn(move || {
-            let mut text = String::new();
-            let _ = pipe.by_ref().take(64 * 1024).read_to_string(&mut text);
-            text
-        })
-    });
-
-    let (done, failure) = follow(&mut child, ip, on_step);
-    // ServerAliveInterval ends the session when the server stops answering;
-    // the installer bounds its own slow stages.
-    let status = child
-        .wait()
-        .map_err(|e| SetupError::new("local", e.to_string()))?;
-    drop(askpass);
-    let ssh_said = stderr.and_then(|t| t.join().ok()).unwrap_or_default();
-
-    if let Some(err) = failure {
-        return Err(err);
-    }
-    if let Some(json) = done.filter(|_| status.success()) {
-        let created: Created =
-            serde_json::from_str(&json).map_err(|e| SetupError::new("protocol", e.to_string()))?;
-        // The address is opened in the browser and trusted for the network:
-        // only the one the installer was asked to make is accepted.
-        let expected = format!("https://{}.sslip.io", ip.to_string().replace('.', "-"));
-        if created.panel_url != expected {
-            return Err(SetupError::new("protocol", created.panel_url));
-        }
-        return Ok(created);
-    }
-    Err(ssh_failure(&ssh_said))
+    Ok((ssh, askpass))
 }
 
 /// Read the installer's report lines until it ends: the "::done" JSON, or the
 /// failure it named. Stops it when its ports turn out unreachable from here.
 fn follow(
-    child: &mut std::process::Child,
+    stdout: std::process::ChildStdout,
     ip: std::net::Ipv4Addr,
     on_step: &dyn Fn(&str),
+    cancel: &Cancel,
 ) -> (Option<String>, Option<SetupError>) {
     let mut done = None;
     let mut failure = None;
-    if let Some(stdout) = child.stdout.take() {
-        for line in BufReader::new(stdout).lines().map_while(Result::ok) {
-            if let Some(id) = line.strip_prefix("::step ") {
-                on_step(id.trim());
-            } else if let Some(rest) = line.strip_prefix("::error ") {
-                let (code, text) = rest.split_once(' ').unwrap_or((rest, ""));
-                failure = Some(SetupError::new(code, text));
-            } else if let Some(json) = line.strip_prefix("::done ") {
-                done = Some(json.to_owned());
-            } else if line.starts_with("::listening") {
-                // The server answers on its ports for a short while: try them
-                // from here, which is from the internet, before going on.
-                let closed = closed_ports(ip, &[80, 443]);
-                if !closed.is_empty() {
-                    let _ = child.kill();
-                    failure = Some(SetupError::new("ports", closed.join(", ")));
-                    break;
-                }
+    for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+        if let Some(id) = line.strip_prefix("::step ") {
+            on_step(id.trim());
+        } else if let Some(rest) = line.strip_prefix("::error ") {
+            let (code, text) = rest.split_once(' ').unwrap_or((rest, ""));
+            failure = Some(SetupError::new(code, text));
+        } else if let Some(json) = line.strip_prefix("::done ") {
+            done = Some(json.to_owned());
+        } else if line.starts_with("::listening") {
+            // The server answers on its ports for a short while: try them
+            // from here, which is from the internet, before going on.
+            let closed = closed_ports(ip, &[80, 443]);
+            if !closed.is_empty() {
+                cancel.kill();
+                failure = Some(SetupError::new("ports", closed.join(", ")));
+                break;
             }
         }
     }

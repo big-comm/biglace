@@ -3717,3 +3717,9 @@ msgstr ""
 #: src/window/mod.rs
 msgid "Create my network…"
 msgstr "Saját hálózat létrehozása…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"A telepítés megszakítva. Ha újra elindítod, onnan folytatja, ahol "
+"abbamaradt."

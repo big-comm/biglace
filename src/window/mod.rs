@@ -1468,7 +1468,9 @@ fn setup_menu(ctx: &Ctx) {
         Some(&tr!("Sign in with panel account")),
         Some("win.panel-login"),
     );
-    account.append(Some(&tr!("Create my network…")), Some("win.create-network"));
+    if cfg!(target_os = "linux") {
+        account.append(Some(&tr!("Create my network…")), Some("win.create-network"));
+    }
     account.append(Some(&tr!("Leave the network…")), Some("win.sign-out"));
     menu.append_section(None, &account);
     menu.append_section(None, &ctx.ui.admin_menu);

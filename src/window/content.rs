@@ -308,6 +308,9 @@ fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita:
         &tr!("Install BigScale on your own server and be its administrator."),
         "win.create-network",
     );
+    // Logging in to the server with a password relies on OpenSSH's askpass,
+    // which only Linux builds have been checked with.
+    row_create.set_visible(cfg!(target_os = "linux"));
     choices.append(&row_rejoin);
     choices.append(&row_phone);
     choices.append(&row_invite);

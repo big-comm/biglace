@@ -3817,3 +3817,7 @@ msgstr ""
 #: src/window/mod.rs
 msgid "Create my network…"
 msgstr "Criar a minha rede…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr "Instalação cancelada. Se a executar de novo, continua onde parou."

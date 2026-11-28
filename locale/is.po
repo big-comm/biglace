@@ -3683,3 +3683,9 @@ msgstr "Settu BigScale upp á eigin þjóni og vertu kerfisstjóri hans."
 #: src/window/mod.rs
 msgid "Create my network…"
 msgstr "Búa til netið mitt…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Uppsetningu var hætt. Ef þú keyrir hana aftur heldur hún áfram þar sem frá "
+"var horfið."

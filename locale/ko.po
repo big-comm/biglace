@@ -3631,3 +3631,7 @@ msgstr "내 서버에 BigScale을 설치하고 관리자가 되세요."
 #: src/window/mod.rs
 msgid "Create my network…"
 msgstr "내 네트워크 만들기…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr "설치를 취소했습니다. 다시 실행하면 멈춘 곳부터 이어서 진행합니다."
