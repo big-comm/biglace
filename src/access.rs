@@ -53,10 +53,19 @@ fn log_path() -> PathBuf {
 
 fn rules_cache() -> &'static Mutex<BTreeMap<String, Rule>> {
     static R: OnceLock<Mutex<BTreeMap<String, Rule>>> = OnceLock::new();
-    R.get_or_init(|| {
-        let map = std::fs::read(rules_path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        Mutex::new(map)
-    })
+    R.get_or_init(|| Mutex::new(read_rules()))
+}
+
+fn read_rules() -> BTreeMap<String, Rule> {
+    std::fs::read(rules_path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+/// We moved to BigScale network `new` from `old`: account names mean other
+/// people there, so `old`'s rules wait for our return and `new`'s apply.
+pub fn switch_network(old: &str, new: &str) {
+    let Ok(mut r) = rules_cache().lock() else { return };
+    crate::network::swap(&rules_path(), old, new);
+    *r = read_rules();
 }
 
 /// The rule for `who` (ask, when none was set).

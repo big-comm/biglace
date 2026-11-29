@@ -202,7 +202,7 @@ impl History {
     pub fn conversations(&self) -> Vec<(ConvId, u32)> {
         logged(
             "list the conversations",
-            self.db.prepare_cached("SELECT kind, name, unread FROM conversation").and_then(|mut s| {
+            self.db.prepare_cached("SELECT kind, name, unread FROM conversation WHERE kind IN ('dm', 'group', 'lan')").and_then(|mut s| {
                 s.query_map([], |r| Ok((ConvId { kind: r.get(0)?, name: r.get(1)? }, r.get(2)?)))?.collect()
             }),
         )
@@ -382,6 +382,29 @@ impl History {
         let tx = self.db.transaction()?;
         tx.execute("DELETE FROM message WHERE kind = ?1 AND name = ?2", params![conv.kind, conv.name])?;
         tx.execute("DELETE FROM conversation WHERE kind = ?1 AND name = ?2", params![conv.kind, conv.name])?;
+        tx.commit()
+    }
+
+    /// Park the conversations held on BigScale network `old` and bring back
+    /// the ones network `new` had: a parked conversation's kind reads
+    /// `<kind>@<network>`, which no query of a current one asks for. The
+    /// local network's stay. A row whose place is taken stays where it is.
+    pub fn switch_network(&mut self, old: &str, new: &str) {
+        logged("switch networks", self.try_switch(old, new));
+    }
+
+    fn try_switch(&mut self, old: &str, new: &str) -> rusqlite::Result<()> {
+        let tx = self.db.transaction()?;
+        tx.execute("UPDATE OR IGNORE conversation SET kind = kind || '@' || ?1 WHERE kind IN ('dm', 'group')", params![old])?;
+        tx.execute("UPDATE OR IGNORE message SET kind = kind || '@' || ?1 WHERE kind IN ('dm', 'group')", params![old])?;
+        tx.execute(
+            "UPDATE OR IGNORE conversation SET kind = substr(kind, 1, instr(kind, '@') - 1) WHERE kind IN ('dm@' || ?1, 'group@' || ?1)",
+            params![new],
+        )?;
+        tx.execute(
+            "UPDATE OR IGNORE message SET kind = substr(kind, 1, instr(kind, '@') - 1) WHERE kind IN ('dm@' || ?1, 'group@' || ?1)",
+            params![new],
+        )?;
         tx.commit()
     }
 

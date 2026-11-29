@@ -1122,7 +1122,8 @@ impl ChatPage {
                 self.update_badge();
             }
             ChatEvent::ShownChanged => {
-                let hidden = self.state.current.borrow().as_ref().is_some_and(|c| !chat::shown(c));
+                // A BigScale conversation open now may be another network's.
+                let hidden = self.state.current.borrow().as_ref().is_some_and(|c| !(c.is_lan() && chat::shown(c)));
                 if hidden {
                     *self.state.current.borrow_mut() = None;
                     self.stack.set_visible_child_name("none");

@@ -248,9 +248,35 @@ fn own_path() -> PathBuf {
     glib::user_config_dir().join("biglace").join("avatar.jpg")
 }
 
+/// Where the photos of the groups we created are kept.
+fn own_groups_dir() -> PathBuf {
+    glib::user_config_dir().join("biglace").join("groups")
+}
+
 /// The photo of a group we created (set here, served to its members).
 fn own_group_path(group: &str) -> PathBuf {
-    glib::user_config_dir().join("biglace").join("groups").join(format!("{group}.jpg"))
+    own_groups_dir().join(format!("{group}.jpg"))
+}
+
+/// We moved to BigScale network `new` from `old`: its account and group
+/// names mean others, so `old`'s photos wait for our return and `new`'s come
+/// back. Photos of devices paired on the local network stay. Main thread.
+pub fn switch_network(old: &str, new: &str) {
+    let cache = cache_dir();
+    let (leaving, back) = (crate::network::parked(&cache, old), crate::network::parked(&cache, new));
+    for e in std::fs::read_dir(&cache).into_iter().flatten().flatten() {
+        if !e.file_name().to_string_lossy().starts_with(LAN_KEY) {
+            crate::network::move_to(&e.path(), &leaving.join(e.file_name()));
+        }
+    }
+    for e in std::fs::read_dir(&back).into_iter().flatten().flatten() {
+        crate::network::move_to(&e.path(), &cache.join(e.file_name()));
+    }
+    crate::network::swap(&own_groups_dir(), old, new);
+    if let Ok(mut k) = known().lock() {
+        k.clear();
+    }
+    TEXTURES.with(|t| t.borrow_mut().clear());
 }
 
 /// Our own photo as handed out, if we set one.

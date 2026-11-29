@@ -1,6 +1,10 @@
 use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, fs, path::PathBuf};
+use std::{
+    collections::{BTreeMap, HashMap},
+    fs,
+    path::PathBuf,
+};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Config {
@@ -45,6 +49,11 @@ pub struct Config {
     #[serde(default)]
     pub account_user: String,
 
+    /// The network the favorites, logins and the rest kept here belong to
+    /// (see crate::network); empty before the first one was known.
+    #[serde(default)]
+    pub network: String,
+
     /// Pinned peers, identified by hostname. Pinned peers sort to the top
     /// of the list regardless of online/offline state — handy when you have
     /// a frota of clients and only care about a handful day-to-day.
@@ -87,13 +96,38 @@ pub struct Config {
     #[serde(default)]
     pub peer_overrides: HashMap<String, String>,
 
+    /// Favorites and logins of the networks we're not in, by network.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub parked: BTreeMap<String, Parked>,
+
     /// Prevents a later UI save from overwriting a config that could not be
     /// read or backed up safely during startup.
     #[serde(skip)]
     pub recovery_blocked: bool,
 }
 
+/// What a network kept in the config while we're in another one.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Parked {
+    #[serde(default)]
+    pub favorites: Vec<String>,
+    #[serde(default)]
+    pub peer_overrides: HashMap<String, String>,
+}
+
 impl Config {
+    /// Keep this network's favorites and logins under `old`, and take up the ones `new` kept.
+    pub fn park_network(&mut self, old: &str, new: &str) {
+        let back = self.parked.remove(new).unwrap_or_default();
+        let leaving = Parked {
+            favorites: std::mem::replace(&mut self.favorites, back.favorites),
+            peer_overrides: std::mem::replace(&mut self.peer_overrides, back.peer_overrides),
+        };
+        if leaving != Parked::default() {
+            self.parked.insert(old.to_string(), leaving);
+        }
+    }
+
     pub fn is_favorite(&self, hostname: &str) -> bool {
         self.favorites.iter().any(|h| h == hostname)
     }
@@ -375,6 +409,30 @@ mod tests {
         assert!(warning.is_some(), "the unstored key must be reported");
         assert!(dir.join("biglace/config.toml").exists());
 
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn network_settings_come_back() {
+        let (_guard, dir) = isolated_env("parked");
+        let mut cfg = Config {
+            network: "aaaa".into(),
+            favorites: vec!["box".into()],
+            peer_overrides: HashMap::from([("box".into(), "root".into())]),
+            ..Config::default()
+        };
+        cfg.park_network("aaaa", "bbbb");
+        assert!(cfg.favorites.is_empty() && cfg.peer_overrides.is_empty(), "bbbb kept nothing");
+        cfg.favorites.push("other".into());
+        save(&cfg).expect("config saved");
+        let mut back = load();
+        assert_eq!(back.parked, cfg.parked, "parked settings survive the file");
+        back.park_network("bbbb", "aaaa");
+        assert_eq!(back.favorites, ["box"]);
+        assert_eq!(back.peer_overrides.get("box").map(String::as_str), Some("root"));
+        assert_eq!(back.parked.get("bbbb").map(|p| p.favorites.clone()), Some(vec!["other".to_string()]));
+        assert!(!back.parked.contains_key("aaaa"));
         let _ = fs::remove_dir_all(&dir);
     }
 

@@ -271,7 +271,8 @@ pub enum ChatEvent {
     Typing { conv: ConvId, user: String },
     /// Read on another of our devices: its notification goes.
     ReadElsewhere(ConvId),
-    /// The local network went on or off: other conversations show (see [`shown`]).
+    /// The local network went on or off, or we moved to another BigScale
+    /// network: other conversations show (see [`shown`]).
     ShownChanged,
     /// Removed from our list (see [`remove_conversation`]).
     Removed(ConvId),
@@ -343,6 +344,30 @@ impl Store {
             self.save_outbox();
         }
         true
+    }
+
+    /// Park what waits to go on BigScale network `old`, with its
+    /// conversations, and take up what `new` had; the local network's stays.
+    fn switch_network(&mut self, old: &str, new: &str) {
+        self.history.switch_network(old, new);
+        let read = |path: &Path| -> Vec<Pending> { std::fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default() };
+        let live = self.dir.join("outbox");
+        let (lan, mut leaving): (Vec<Pending>, Vec<Pending>) = std::mem::take(&mut self.outbox).into_iter().partition(|p| p.wire.conv.is_lan());
+        let parked_old = crate::network::parked(&live, old);
+        if !leaving.is_empty() {
+            leaving.extend(read(&parked_old));
+            if let Some(dir) = parked_old.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            if let Ok(json) = serde_json::to_vec(&leaving) {
+                write_private(&parked_old, &json);
+            }
+        }
+        let parked_new = crate::network::parked(&live, new);
+        self.outbox = lan;
+        self.outbox.extend(read(&parked_new));
+        self.save_outbox();
+        let _ = std::fs::remove_file(parked_new);
     }
 
     fn save_outbox(&self) {
@@ -783,6 +808,18 @@ pub fn conversations() -> Vec<Summary> {
     let mut all = store().lock().map(|s| s.summaries()).unwrap_or_default();
     all.retain(|c| shown(&c.id));
     all
+}
+
+/// We moved to BigScale network `new` from `old`: its conversations and
+/// what waits to go show instead of `old`'s (kept for when we're back).
+pub fn switch_network(old: &str, new: &str) {
+    if let Ok(mut s) = store().lock() {
+        s.switch_network(old, new);
+    }
+    if let Ok(mut me) = me_slot().lock() {
+        *me = Me::default();
+    }
+    emit(ChatEvent::ShownChanged);
 }
 
 /// Only the local network is on (BigScale left for it).
@@ -2029,6 +2066,38 @@ mod tests {
         let items = s.outbox.clone();
         s.unplace(&items, &[device("other", "bruna")]);
         assert_eq!(s.outbox.iter().map(|p| p.node.as_str()).collect::<Vec<_>>(), [""]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Another network's conversations and outbox go away and come back as they were; the local network's stay.
+    #[test]
+    fn networks_keep_their_own_chats() {
+        let dir = std::env::temp_dir().join(format!("biglace-chat-networks-{}", new_id()));
+        let (dm, lan) = (ConvId::direct("tales"), ConvId::lan("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
+        let mut s = Store::open(&dir);
+        s.add(&dm, plain("from-a", 1), true);
+        s.add(&lan, plain("near", 2), false);
+        let wire = |id: &str, conv: &ConvId| Wire { id: id.into(), conv: conv.clone(), text: "x".into(), at: 3, file: None, reply_to: None, forwarded_from: None, op: None, relayed: None };
+        s.outbox.push(Pending { wire: wire("wa", &dm), to_user: "tales".into(), node: "n".into() });
+        s.outbox.push(Pending { wire: wire("wl", &lan), to_user: "k".into(), node: "lan:k".into() });
+
+        s.switch_network("aaaa", "bbbb");
+        let listed = |s: &Store| s.history.conversations().into_iter().map(|(c, _)| c).collect::<Vec<_>>();
+        assert_eq!(listed(&s), std::slice::from_ref(&lan));
+        assert!(s.history.recent(&dm, 5).is_empty(), "another tales, another conversation");
+        assert_eq!(s.outbox.iter().map(|p| p.wire.id.as_str()).collect::<Vec<_>>(), ["wl"]);
+        s.add(&dm, plain("from-b", 4), false);
+
+        let mut s = Store::open(&dir);
+        s.switch_network("bbbb", "aaaa");
+        assert_eq!(ids_of(&s, &dm), ["from-a"]);
+        assert_eq!(s.history.unread(&dm), 1);
+        assert_eq!(ids_of(&s, &lan), ["near"]);
+        let mut waiting: Vec<_> = s.outbox.iter().map(|p| p.wire.id.as_str()).collect();
+        waiting.sort_unstable();
+        assert_eq!(waiting, ["wa", "wl"]);
+        s.switch_network("aaaa", "bbbb");
+        assert_eq!(ids_of(&s, &dm), ["from-b"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

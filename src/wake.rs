@@ -127,10 +127,19 @@ fn known_path() -> PathBuf {
 
 fn known_map() -> &'static Mutex<HashMap<String, Vec<Lan>>> {
     static K: OnceLock<Mutex<HashMap<String, Vec<Lan>>>> = OnceLock::new();
-    K.get_or_init(|| {
-        let map = std::fs::read(known_path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        Mutex::new(map)
-    })
+    K.get_or_init(|| Mutex::new(read_known()))
+}
+
+fn read_known() -> HashMap<String, Vec<Lan>> {
+    std::fs::read(known_path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+/// We moved to BigScale network `new` from `old`: its addresses name other
+/// devices, so `old`'s cards wait for our return and `new`'s are known.
+pub fn switch_network(old: &str, new: &str) {
+    let Ok(mut k) = known_map().lock() else { return };
+    crate::network::swap(&known_path(), old, new);
+    *k = read_known();
 }
 
 /// The peer at tailnet address `ip` announced these cards (it's on now).

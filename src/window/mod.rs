@@ -72,7 +72,8 @@ enum AppState {
 /// subprocess.
 enum RefreshData {
     ServiceStopped,
-    Live { status: Status, peers: Vec<Peer> },
+    /// `network`: the BigScale network we're connected to, once its server said (see crate::network).
+    Live { status: Status, peers: Vec<Peer>, network: Option<String> },
 }
 
 #[derive(Clone)]
@@ -2244,6 +2245,7 @@ fn refresh_state(ctx: &Ctx) {
     let device_meta = ctx.device_meta.clone();
     let in_flight = ctx.refresh_in_flight.clone();
     let pending = ctx.refresh_pending.clone();
+    let server_url = ctx.cfg.borrow().server_url.clone();
     std::thread::spawn(move || {
         loop {
             let data = if !tailscale::is_service_active() {
@@ -2282,7 +2284,8 @@ fn refresh_state(ctx: &Ctx) {
                 agent::client::refresh(&peers, move || {
                     let _ = tx.try_send(());
                 });
-                RefreshData::Live { status, peers }
+                let network = (status.online && !server_url.is_empty()).then(|| crate::network::network_of(&server_url)).flatten();
+                RefreshData::Live { status, peers, network }
             };
             let _ = done.try_send(data);
 
@@ -2315,9 +2318,17 @@ fn apply_refresh(ctx: &Ctx, data: RefreshData) {
             }
             apply_state(ctx, AppState::ServiceStopped, &Status::default(), &[]);
         }
-        RefreshData::Live { status, peers } => {
+        RefreshData::Live { status, peers, network } => {
             if busy && !status.online {
                 return;
+            }
+            if let Some(network) = network.filter(|n| *n != ctx.cfg.borrow().network) {
+                let mut cfg = ctx.cfg.borrow().clone();
+                match crate::network::enter(&mut cfg, &network) {
+                    Ok(()) => *ctx.cfg.borrow_mut() = cfg,
+                    // allow-noisy-log: the config could not be saved; the next refresh tries again.
+                    Err(e) => eprintln!("[biglace] network: could not keep {network}'s data apart: {e:#}"),
+                }
             }
             let state = if status.online {
                 AppState::Connected
