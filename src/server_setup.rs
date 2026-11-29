@@ -25,6 +25,8 @@ pub struct Target {
     pub user: String,
     /// Empty: log in with the SSH keys this computer already has.
     pub password: String,
+    /// The account this computer joins the new network as: its first administrator.
+    pub admin: String,
 }
 
 /// What the installer reported once BigScale answered over HTTPS.
@@ -200,14 +202,18 @@ fn ssh_command(
     {
         return Err(SetupError::new("bad-user", user));
     }
+    let admin = target.admin.as_str();
+    if admin.is_empty() || !admin.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-') {
+        return Err(SetupError::new("bad-admin", admin));
+    }
     let known_hosts = crate::config::private_file("known_hosts");
     if let Some(dir) = known_hosts.parent() {
         std::fs::create_dir_all(dir).map_err(|e| SetupError::new("local", e.to_string()))?;
     }
     let remote = if user == "root" {
-        format!("bash -s -- --ip {ip}")
+        format!("bash -s -- --ip {ip} --admin {admin}")
     } else {
-        format!("sudo -n bash -s -- --ip {ip}")
+        format!("sudo -n bash -s -- --ip {ip} --admin {admin}")
     };
     let mut ssh = Command::new("ssh");
     ssh.args([
@@ -400,6 +406,16 @@ mod tests {
         ];
         for (address, public) in cases {
             assert_eq!(public_ipv4(address).is_some(), public, "{address:?}");
+        }
+    }
+
+    /// The account goes into the remote command line: anything but a device name is refused before ssh starts.
+    #[test]
+    fn admin_account_checked() {
+        for admin in ["", "Tales", "x;reboot", "a b", "$(id)"] {
+            let target = Target { address: "203.0.113.5".into(), user: "root".into(), password: String::new(), admin: admin.into() };
+            let refused = install(&target, &|_| {}, &Cancel::default()).err().map(|e| e.code);
+            assert_eq!(refused.as_deref(), Some("bad-admin"), "{admin:?}");
         }
     }
 

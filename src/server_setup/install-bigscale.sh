@@ -4,7 +4,11 @@
 # with automatic HTTPS, so nobody needs to buy a domain. Running it again repairs
 # and updates the same install; data in /opt/bigscale stays.
 #
-#   sudo bash install.sh --ip 203.0.113.5
+#   sudo bash install.sh --ip 203.0.113.5 [--admin ACCOUNT]
+#
+# A new network starts closed, as BigScale keeps any network once it has
+# rules: everyone reaches their own devices and the panel, invites add the
+# rest, and ACCOUNT (the one the installing computer joins as) administers it.
 #
 # BigLace's "Create my network" runs it over SSH and follows its output: one
 # "::step ID" line as each stage starts, "::listening PORTS" while it waits to be
@@ -15,11 +19,18 @@ set -euo pipefail
 series=0.20 # image series: patch releases arrive by themselves, never a new minor
 dir=/opt/bigscale
 ip=""
+admin=""
 
-if [[ ${1:-} == --ip && -n ${2:-} ]]; then
-	ip=$2
-else
-	printf '::error usage usage: sudo bash install.sh --ip PUBLIC_IPV4\n'
+while (($# >= 2)); do
+	case $1 in
+	--ip) ip=$2 ;;
+	--admin) admin=$2 ;;
+	*) break ;;
+	esac
+	shift 2
+done
+if (($# > 0)) || [[ -z $ip ]]; then
+	printf '::error usage usage: sudo bash install.sh --ip PUBLIC_IPV4 [--admin ACCOUNT]\n'
 	exit 2
 fi
 
@@ -49,6 +60,7 @@ case $ip in
 	;;
 esac
 host="${ip//./-}.sslip.io"
+[[ -z $admin || $admin =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || fail bad-admin "not an account name: $admin"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q >/dev/null || fail packages "apt-get update failed"
@@ -160,6 +172,34 @@ services:
 EOF
 "${compose[@]}" pull -q 2>/dev/null || fail start "could not download the BigScale images"
 "${compose[@]}" up -d --remove-orphans >/dev/null 2>&1 || fail start "the containers did not start"
+# The rules the panel keeps for itself (policy-groups.ts) and the first
+# administrator, written only where no policy exists yet: a repeated run
+# leaves the network's rules as they are.
+policy=""
+for _ in $(seq 30); do
+	if policy=$(docker exec bigscale headscale policy get 2>&1); then
+		break
+	elif [[ $policy == *"not found"* ]]; then
+		policy=""
+		break
+	fi
+	policy=unanswered
+	sleep 2
+done
+[[ $policy != unanswered ]] || fail start "the BigScale engine did not answer"
+if [[ -z $policy ]]; then
+	groups="{}"
+	[[ -z $admin ]] || groups="{\"group:admins\":[\"$admin@\"]}"
+	cat >config/initial-policy.json <<EOF
+{"groups":$groups,"acls":[
+{"action":"accept","src":["*"],"dst":["_panel@:3000"]},
+{"action":"accept","src":["_panel@"],"dst":["*:41980"]},
+{"action":"accept","src":["autogroup:member"],"dst":["autogroup:self:*"]}]}
+EOF
+	docker exec bigscale headscale policy set -f /etc/bigscale/initial-policy.json >/dev/null 2>&1 ||
+		fail start "could not write the network's first rules"
+	rm -f config/initial-policy.json
+fi
 
 step certificate
 # Asked locally, but only a certificate for $host passes: Let's Encrypt issues

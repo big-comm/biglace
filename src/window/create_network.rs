@@ -736,6 +736,7 @@ impl Wizard {
             address,
             user: self.access.user.text().to_string(),
             password: self.access.pass.text().to_string(),
+            admin: hostname.clone(),
         };
         self.access.pass.set_text("");
         self.install(target, hostname);
