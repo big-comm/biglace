@@ -1160,6 +1160,29 @@ fn apply_config_to_widgets(ui: &Ui, c: &config::Config) {
 }
 
 /// Host part of a URL ("https://vpn.example.org:443/x" → "vpn.example.org:443").
+/// An invite link opened while signed in: on this network it adds us to its
+/// group; another network's needs signing out first.
+fn open_invite_on_network(ctx: &Ctx, inv: crate::invite::Invite, same_network: bool) {
+    if !same_network {
+        show_toast(
+            &ctx.ui.toast,
+            &trf!(
+                "This invite is for another network ({host}). Sign out first to join it.",
+                "host" => inv.host()
+            ),
+            8,
+        );
+    } else if ctx.current_online.get() {
+        ctx.ui.groups.open_link(inv);
+    } else {
+        show_toast(
+            &ctx.ui.toast,
+            &tr!("Connect to the network first, then open the invite link again."),
+            6,
+        );
+    }
+}
+
 fn url_host(url: &str) -> Option<&str> {
     let rest = url.trim().split_once("://")?.1;
     let host = rest.split('/').next()?;
@@ -1558,34 +1581,32 @@ fn setup_menu(ctx: &Ctx) {
             if has_connect_config(&ctx2.cfg.borrow()) {
                 // Already on a network: a link to that same network brings
                 // us into its group instead of creating another account.
-                let inv = link.as_deref().and_then(|l| crate::invite::parse(l).ok());
-                // BigScale serves panel and coordinator from the same host;
-                // devices signed in with a plain key have no panel URL saved.
-                let same_network = inv.as_ref().is_some_and(|i| {
-                    let c = ctx2.cfg.borrow();
-                    [&c.panel_url, &c.server_url].iter().any(|u| url_host(u) == Some(i.host()))
-                });
-                match inv {
-                    Some(inv) if same_network && ctx2.current_online.get() => ctx2.ui.groups.open_link(inv),
-                    Some(_) if same_network => show_toast(
-                        &ctx2.ui.toast,
-                        &tr!("Connect to the network first, then open the invite link again."),
-                        6,
-                    ),
-                    Some(inv) => show_toast(
-                        &ctx2.ui.toast,
-                        &trf!(
-                            "This invite is for another network ({host}). Sign out first to join it.",
-                            "host" => inv.host()
-                        ),
-                        8,
-                    ),
-                    None => show_toast(
+                let Some(inv) = link.as_deref().and_then(|l| crate::invite::parse(l).ok()) else {
+                    show_toast(
                         &ctx2.ui.toast,
                         &tr!("This device is already signed in. Sign out first to join with an invite."),
                         6,
-                    ),
+                    );
+                    return;
+                };
+                // BigScale serves panel and coordinator from the same host;
+                // devices signed in with a plain key have no panel URL saved.
+                let (same_host, network) = {
+                    let c = ctx2.cfg.borrow();
+                    let same_host = [&c.panel_url, &c.server_url].iter().any(|u| url_host(u) == Some(inv.host()));
+                    (same_host, c.network.clone())
+                };
+                if same_host || network.is_empty() {
+                    open_invite_on_network(&ctx2, inv, same_host);
+                    return;
                 }
+                // The server answers on several names; under each it has the same key.
+                let ctx3 = ctx2.clone();
+                let panel = inv.panel.clone();
+                run_in_background(
+                    move || crate::network::resolve(&panel).is_ok_and(|id| id == network),
+                    move |same| open_invite_on_network(&ctx3, inv, same),
+                );
                 return;
             }
             join_dialog::show(&ctx2.ui.win, &ctx2.ui.toast, &ctx2.cfg, &ctx2.ui.sidebar, link);
