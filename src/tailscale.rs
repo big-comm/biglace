@@ -1176,8 +1176,22 @@ pub fn connect(server: &str, authkey: &str, pending_key: bool, hostname: &str) -
     // (--force-reauth) can only fail and log the device out. Only a
     // different server, a dead registration, or a key the person has just
     // entered (`pending_key`) needs the key.
-    let same_server = current_control_url().is_some_and(|c| same_url(&c, server));
-    if pre_status.registered && !pending_key && (authkey.is_empty() || same_server) {
+    let prefs = daemon_prefs();
+    let same_server = prefs.control_url.as_deref().is_some_and(|c| same_url(c, server));
+    let registered = pre_status.registered || prefs.holds_node;
+    if registered && !pending_key && (authkey.is_empty() || same_server) {
+        if !pre_status.registered {
+            // The node is on disk but the daemon hasn't reached the server yet
+            // (just booted, network still coming up): `tailscale up` would start
+            // an interactive login that replaces the node key. The daemon logs
+            // back in by itself once the server answers.
+            dbg("connect: registration on disk, server not reached yet — waiting for the daemon");
+            if wait_for_daemon_login() {
+                apply_saved_hostname(hostname);
+                return Ok(());
+            }
+            bail!(tr!("Couldn't reconnect to the network. Try again in a moment."));
+        }
         dbg("connect: cached registration present — trying keyless reconnect");
         if try_reconnect(server, hostname).is_ok() && wait_until_online() {
             dbg("connect: reconnected via cached registration (no key needed)");
@@ -1190,7 +1204,7 @@ pub fn connect(server: &str, authkey: &str, pending_key: bool, hostname: &str) -
         bail!(tr!("Couldn't reconnect to the network. Try again in a moment."));
     }
 
-    let key = registration_key(server, authkey, pre_status.registered)?;
+    let key = registration_key(server, authkey, registered)?;
     register_with_key(server, &key, hostname)?;
     confirm_online()
 }
@@ -1225,16 +1239,58 @@ fn confirm_online() -> Result<()> {
     bail!(tr!("Failed to connect — check the server URL and key."))
 }
 
-/// Control server the daemon is configured for (`tailscale debug prefs`).
-fn current_control_url() -> Option<String> {
+/// What the daemon keeps on disk (`tailscale debug prefs`).
+#[derive(Default)]
+struct DaemonPrefs {
+    control_url: Option<String>,
+    /// A node registration survives in the daemon's state, whatever
+    /// `BackendState` says while the server is out of reach.
+    holds_node: bool,
+}
+
+/// An unreadable answer counts as nothing on disk: the key path then decides,
+/// as before the daemon's state was read.
+fn daemon_prefs() -> DaemonPrefs {
     let mut command = Command::new(tailscale_cmd());
     command.args(["debug", "prefs"]);
-    let out = command_output_timeout(&mut command, Duration::from_secs(5)).ok()?;
-    if !out.status.success() {
-        return None;
+    match command_output_timeout(&mut command, Duration::from_secs(5)) {
+        Ok(out) if out.status.success() => parse_daemon_prefs(&out.stdout),
+        _ => DaemonPrefs::default(),
     }
-    let v: serde_json::Value = serde_json::from_slice(&out.stdout).ok()?;
-    v.get("ControlURL")?.as_str().map(str::to_string)
+}
+
+fn parse_daemon_prefs(json: &[u8]) -> DaemonPrefs {
+    let Ok(v) = serde_json::from_slice::<serde_json::Value>(json) else {
+        return DaemonPrefs::default();
+    };
+    let logged_out = v
+        .get("LoggedOut")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(true);
+    let node_id = v
+        .pointer("/Config/NodeID")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    DaemonPrefs {
+        control_url: v
+            .get("ControlURL")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_string),
+        holds_node: !logged_out && !node_id.is_empty(),
+    }
+}
+
+/// The daemon reaching its server with the node it holds: up to 30 s, about
+/// what a network coming up at boot takes.
+fn wait_for_daemon_login() -> bool {
+    for _ in 0..100 {
+        invalidate_status_cache();
+        if get_status().online {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(300));
+    }
+    false
 }
 
 fn same_url(a: &str, b: &str) -> bool {
@@ -1641,6 +1697,29 @@ pub fn headscale_healthy(server_url: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Shaped as `tailscale debug prefs` prints them (1.104): a node that
+    /// hasn't reached its server at boot still has its `NodeID`.
+    #[test]
+    fn node_on_disk_counts_as_registered() {
+        let prefs = |logged_out: &str, node: &str| {
+            format!(r#"{{"ControlURL":"https://vpn.example.org","LoggedOut":{logged_out},"Config":{{"PrivateNodeKey":"privkey:0000","NodeID":"{node}"}}}}"#)
+        };
+        let cases = [
+            (prefs("false", "87"), true),
+            (prefs("true", "87"), false),
+            (prefs("false", ""), false),
+            (r#"{"ControlURL":"https://vpn.example.org","LoggedOut":false}"#.to_string(), false),
+            ("not json".to_string(), false),
+        ];
+        for (json, held) in &cases {
+            assert_eq!(parse_daemon_prefs(json.as_bytes()).holds_node, *held, "{json}");
+        }
+        assert_eq!(
+            parse_daemon_prefs(prefs("false", "87").as_bytes()).control_url.as_deref(),
+            Some("https://vpn.example.org")
+        );
+    }
 
     #[cfg(all(unix, not(target_os = "macos")))]
     #[test]
