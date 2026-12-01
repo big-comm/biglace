@@ -22,8 +22,11 @@ depends=(
     'gst-libav'
     # Screen capture on Wayland and the camera, both through PipeWire.
     'gst-plugin-pipewire'
-    # The phone webcam as a /dev/video camera, which browsers list (usr/lib/modprobe.d/biglace.conf).
+    # The phone webcam also as a /dev/video camera, for programs that only list those
+    # (usr/lib/biglace/biglace-camera adds it while a phone feeds it).
     'V4L2LOOPBACK-MODULE'
+    'v4l2loopback-utils'
+    'polkit'
     # Ringtone and ringback of calls.
     'sound-theme-freedesktop'
 )

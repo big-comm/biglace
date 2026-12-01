@@ -19,8 +19,8 @@ const PATH: &str = "/v1/webcam";
 /// so an upright phone shows with bars at its sides.
 const FRAME_WIDTH: u32 = 1280;
 const FRAME_HEIGHT: u32 = 720;
-/// `card_label` of the loopback camera, set in the package's modprobe.d/biglace.conf.
-const LOOPBACK_LABEL: &str = "BigLace";
+/// Adds and removes the `/dev/video` camera named "BigLace" (v4l2loopback), as root through polkit.
+const CAMERA_HELPER: &str = "/usr/lib/biglace/biglace-camera";
 
 /// What changed, for the window: the webcam started (`true`) or ended.
 #[derive(Clone, Debug)]
@@ -156,14 +156,25 @@ fn connect(target: &str, name: &str, video: bool, audio: bool, back: bool) -> Re
     Ok((stream, reader))
 }
 
+/// A pipeline that stops when dropped, on every way out of [`receive`].
+struct Playing(gst::Pipeline);
+
+impl Drop for Playing {
+    fn drop(&mut self) {
+        let _ = self.0.set_state(gst::State::Null);
+    }
+}
+
 /// A PipeWire node of `class` ("Video/Source", "Audio/Source") fed by `desc`'s appsrc.
-fn source(desc: &str, class: &str, name: &str) -> Result<(gst::Pipeline, gst_app::AppSrc), String> {
-    let pipeline = gst::parse::launch(desc)
-        .map_err(|e| e.to_string())?
-        .downcast::<gst::Pipeline>()
-        .map_err(|_| "not a pipeline".to_string())?;
-    let src = pipeline.by_name("src").and_then(|e| e.downcast::<gst_app::AppSrc>().ok()).ok_or("no appsrc")?;
-    let sink = pipeline.by_name("sink").ok_or("no sink")?;
+fn source(desc: &str, class: &str, name: &str) -> Result<(Playing, gst_app::AppSrc), String> {
+    let pipeline = Playing(
+        gst::parse::launch(desc)
+            .map_err(|e| e.to_string())?
+            .downcast::<gst::Pipeline>()
+            .map_err(|_| "not a pipeline".to_string())?,
+    );
+    let src = pipeline.0.by_name("src").and_then(|e| e.downcast::<gst_app::AppSrc>().ok()).ok_or("no appsrc")?;
+    let sink = pipeline.0.by_name("sink").ok_or("no sink")?;
     let video = class.starts_with("Video");
     let mut props = gst::Structure::builder("props")
         .field("media.class", class)
@@ -175,25 +186,70 @@ fn source(desc: &str, class: &str, name: &str) -> Result<(gst::Pipeline, gst_app
         props.set("media.role", "Camera");
     }
     sink.set_property("stream-properties", props);
-    pipeline.set_state(gst::State::Playing).map_err(|e| e.to_string())?;
+    pipeline.0.set_state(gst::State::Playing).map_err(|e| e.to_string())?;
     Ok((pipeline, src))
 }
 
-/// The camera device the package's v4l2loopback configuration creates (`card_label=BigLace`), when loaded.
-fn loopback_device() -> Option<std::path::PathBuf> {
-    let entries = std::fs::read_dir("/sys/class/video4linux").ok()?;
-    entries.flatten().find_map(|e| {
-        let label = std::fs::read_to_string(e.path().join("name")).ok()?;
-        (label.trim() == LOOPBACK_LABEL).then(|| std::path::Path::new("/dev").join(e.file_name()))
-    })
+/// Webcams feeding the `/dev/video` camera. Held while the helper runs, so a webcam that ends
+/// never removes the camera the next one (another phone) has just been given.
+static LOOPBACK_USERS: Mutex<u32> = Mutex::new(0);
+
+/// The `/dev/video` camera (its path) this webcam feeds; released when dropped.
+struct Loopback(String);
+
+impl Drop for Loopback {
+    fn drop(&mut self) {
+        remove_loopback();
+    }
 }
 
-/// H.264 from the phone to the PipeWire node and, when loaded, the loopback camera.
-fn video_pipeline() -> String {
-    // Browsers and most programs only list /dev/video cameras: feed the package's loopback one too.
-    let loopback = loopback_device()
-        .map(|dev| format!(" t. ! queue leaky=downstream ! v4l2sink device={} sync=false", dev.display()))
-        .unwrap_or_default();
+/// The `/dev/video` camera for programs that list only those, added for this webcam. `None` when
+/// the helper or v4l2loopback is missing or refused: the PipeWire camera still works.
+fn add_loopback() -> Option<Loopback> {
+    if !std::path::Path::new(CAMERA_HELPER).exists() {
+        return None;
+    }
+    let mut users = LOOPBACK_USERS.lock().unwrap_or_else(PoisonError::into_inner);
+    match std::process::Command::new("pkexec").args([CAMERA_HELPER, "add"]).output() {
+        Ok(out) if out.status.success() => {
+            let dev = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+            let valid = dev.strip_prefix("/dev/video").is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+            if valid {
+                *users += 1;
+                Some(Loopback(dev))
+            } else {
+                crate::tailscale::dbg(&format!("webcam: the camera helper answered {dev:?}"));
+                None
+            }
+        }
+        Ok(out) => {
+            crate::tailscale::dbg(&format!("webcam: no /dev/video camera: {}", String::from_utf8_lossy(&out.stderr).trim()));
+            None
+        }
+        Err(e) => {
+            crate::tailscale::dbg(&format!("webcam: no /dev/video camera: {e}"));
+            None
+        }
+    }
+}
+
+/// Ends this webcam's use of the `/dev/video` camera; the last user removes it.
+fn remove_loopback() {
+    let mut users = LOOPBACK_USERS.lock().unwrap_or_else(PoisonError::into_inner);
+    *users = users.saturating_sub(1);
+    if *users > 0 {
+        return;
+    }
+    match std::process::Command::new("pkexec").args([CAMERA_HELPER, "remove"]).output() {
+        Ok(out) if out.status.success() => {}
+        Ok(out) => crate::tailscale::dbg(&format!("webcam: the /dev/video camera stays: {}", String::from_utf8_lossy(&out.stderr).trim())),
+        Err(e) => crate::tailscale::dbg(&format!("webcam: the /dev/video camera stays: {e}")),
+    }
+}
+
+/// H.264 from the phone to the PipeWire node and, when there is one, the `/dev/video` camera.
+fn video_pipeline(loopback: Option<&str>) -> String {
+    let loopback = loopback.map(|dev| format!(" t. ! queue leaky=downstream ! v4l2sink device={dev} sync=false")).unwrap_or_default();
     format!(
         "appsrc name=src is-live=true format=time do-timestamp=true \
            caps=video/x-h264,stream-format=byte-stream,alignment=au \
@@ -207,8 +263,21 @@ fn video_pipeline() -> String {
 /// Feed the phone's frames into the PipeWire nodes until the connection ends. True when any arrived.
 fn receive(mut reader: BufReader<TcpStream>, name: &str, video: bool, audio: bool) -> Result<bool, String> {
     gst::init().map_err(|e| e.to_string())?;
+    // Programs that only list /dev/video cameras get one too, while this webcam lasts.
+    // Declared first, so it is released after the pipelines that write to it stop.
+    let loopback = if video { add_loopback() } else { None };
     let camera = if video {
-        Some(source(&video_pipeline(), "Video/Source", &crate::trf!("{name} (camera)", "name" => name))?)
+        let label = crate::trf!("{name} (camera)", "name" => name);
+        // A /dev/video camera that refuses the frames must not take the PipeWire one down with it.
+        let with_loopback = loopback.as_ref().map(|dev| source(&video_pipeline(Some(&dev.0)), "Video/Source", &label));
+        match with_loopback {
+            Some(Ok(camera)) => Some(camera),
+            Some(Err(e)) => {
+                crate::tailscale::dbg(&format!("webcam: only the PipeWire camera: {e}"));
+                Some(source(&video_pipeline(None), "Video/Source", &label)?)
+            }
+            None => Some(source(&video_pipeline(None), "Video/Source", &label)?),
+        }
     } else {
         None
     };
@@ -249,9 +318,7 @@ fn receive(mut reader: BufReader<TcpStream>, name: &str, video: bool, audio: boo
             Err(e) => break e,
         }
     };
-    for (pipeline, _) in camera.iter().chain(microphone.iter()) {
-        let _ = pipeline.set_state(gst::State::Null);
-    }
+    drop((microphone, camera));
     // The phone stopped, or we did (the connection shut here).
     match ended.kind() {
         std::io::ErrorKind::UnexpectedEof | std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::NotConnected => Ok(flowed),

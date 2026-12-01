@@ -1,0 +1,69 @@
+#!/bin/bash
+# biglace-camera: the /dev/video camera named "BigLace" that carries a phone's
+# webcam to programs that only list /dev/video devices. The PipeWire camera is
+# the main one; this one exists only while a phone feeds it.
+#
+#   pkexec biglace-camera add      (prints the device, e.g. /dev/video4)
+#   pkexec biglace-camera remove
+#
+# Devices go through v4l2loopback's control device. A module this helper
+# loaded is unloaded again with its last device, so programs that load it with
+# options of their own (OBS) or the administrator's modprobe.d still apply.
+
+set -euo pipefail
+
+LABEL=BigLace
+LOADED=/run/biglace-camera.loaded
+
+die() {
+    echo "biglace-camera: $*" >&2
+    exit 1
+}
+
+[[ $EUID -eq 0 ]] || die "must run as root"
+
+# One caller at a time: two adds must not create two cameras.
+exec 9>/run/lock/biglace-camera.lock
+/usr/bin/flock 9
+
+# Our devices: loopback ones (virtual, never a USB camera) named $LABEL.
+ours=()
+loopbacks=0
+for dir in /sys/devices/virtual/video4linux/video*; do
+    [[ -r $dir/name ]] || continue
+    loopbacks=$((loopbacks + 1))
+    if [[ $(<"$dir/name") == "$LABEL" ]]; then
+        ours+=("/dev/${dir##*/}")
+    fi
+done
+
+case ${1:-} in
+    add)
+        if [[ ! -d /sys/module/v4l2loopback ]]; then
+            /usr/bin/modprobe v4l2loopback devices=0 || die "the v4l2loopback module is not available"
+            : >"$LOADED"
+            /usr/bin/udevadm wait --settle --timeout=5 /dev/v4l2loopback || true
+        fi
+        dev=${ours[0]:-}
+        if [[ -z $dev ]]; then
+            # Exclusive caps: browsers list it as a camera only while it is fed.
+            if ! dev=$(/usr/bin/v4l2loopback-ctl add --name "$LABEL" --exclusive-caps 1); then
+                die "could not create the camera"
+            fi
+        fi
+        [[ $dev =~ ^/dev/video[0-9]+$ ]] || die "unexpected device: $dev"
+        # The person's access (uaccess) is set by udev after the node appears.
+        /usr/bin/udevadm wait --settle --timeout=5 "$dev" || true
+        printf '%s\n' "$dev"
+        ;;
+    remove)
+        for dev in "${ours[@]}"; do
+            /usr/bin/v4l2loopback-ctl delete "$dev" || die "could not remove $dev"
+        done
+        if [[ -e $LOADED ]] && ((loopbacks == ${#ours[@]})); then
+            /usr/bin/modprobe -r v4l2loopback || true
+            rm -f "$LOADED"
+        fi
+        ;;
+    *) die "usage: biglace-camera add | remove" ;;
+esac
