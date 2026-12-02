@@ -1397,6 +1397,37 @@ fn forget_account(ctx: &Ctx, panel: &str, user: &str) {
     gtk4::prelude::WidgetExt::activate_action(&ctx.ui.win, "win.refresh", None).ok();
 }
 
+/// Join the network tailscaled is already signed in to, keeping its login and
+/// settings as they are.
+fn use_existing_network(ctx: &Ctx) {
+    let btn = ctx.ui.content.btn_use_existing.clone();
+    btn.set_sensitive(false);
+    let ctx2 = ctx.clone();
+    run_in_background(tailscale::existing_login, move |login| {
+        btn.set_sensitive(true);
+        let Some(login) = login else {
+            show_toast(&ctx2.ui.toast, &tr!("Tailscale isn't signed in on this computer anymore."), 6);
+            refresh_state(&ctx2);
+            return;
+        };
+        let mut updated = ctx2.cfg.borrow().clone();
+        updated.server_url = login.server_url;
+        updated.hostname = login.hostname;
+        updated.authkey.clear();
+        updated.enrolled = true;
+        updated.pending_key = false;
+        updated.external_login = true;
+        if let Err(e) = config::save(&updated) {
+            show_toast(&ctx2.ui.toast, &trf!("Error: {error}", "error" => e), 6);
+            return;
+        }
+        ctx2.ui.sidebar.entry_server.set_text(&updated.server_url);
+        ctx2.ui.sidebar.entry_host.set_text(&updated.hostname);
+        *ctx2.cfg.borrow_mut() = updated.clone();
+        do_connect(&ctx2, updated.server_url, String::new(), updated.hostname);
+    });
+}
+
 /// The invite-made account this signed-out installation can come back as.
 fn rejoin_account(c: &config::Config) -> Option<String> {
     (!has_connect_config(c) && !c.account_user.is_empty() && !c.panel_url.is_empty())
@@ -1404,6 +1435,10 @@ fn rejoin_account(c: &config::Config) -> Option<String> {
 }
 
 fn mark_enrolled(mut c: config::Config) -> config::Config {
+    // A key just registered this device: the registration is BigLace's now.
+    if c.pending_key {
+        c.external_login = false;
+    }
     c.enrolled = true;
     c.pending_key = false;
     c
@@ -1689,6 +1724,13 @@ fn setup_menu(ctx: &Ctx) {
         let action = gtk4::gio::SimpleAction::new("rejoin", None);
         let ctx2 = ctx.clone();
         action.connect_activate(move |_, _| rejoin(&ctx2));
+        ctx.ui.win.add_action(&action);
+    }
+
+    {
+        let action = gtk4::gio::SimpleAction::new("use-existing-network", None);
+        let ctx2 = ctx.clone();
+        action.connect_activate(move |_, _| use_existing_network(&ctx2));
         ctx.ui.win.add_action(&action);
     }
 
@@ -2159,12 +2201,19 @@ fn do_connect(ctx: &Ctx, server: String, authkey: String, hostname: String) {
     // this attempt resolves (see apply_refresh).
     *ctx.connect_in_flight.borrow_mut() = true;
 
-    let pending_key = ctx.cfg.borrow().pending_key;
+    let (pending_key, external_login) = {
+        let c = ctx.cfg.borrow();
+        (c.pending_key, c.external_login && !c.pending_key)
+    };
     let ctx2 = ctx.clone();
     run_in_background(
         move || {
-            let r = tailscale::connect(&server, &authkey, pending_key, &hostname)
-                .map_err(|e| e.to_string());
+            let r = if external_login {
+                tailscale::resume()
+            } else {
+                tailscale::connect(&server, &authkey, pending_key, &hostname)
+            }
+            .map_err(|e| e.to_string());
             match &r {
                 Ok(()) => eprintln!("[biglace] connect: ok"),
                 Err(e) => eprintln!("[biglace] connect: failed: {e}"),
@@ -2473,7 +2522,7 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     };
     ui.content.stack.set_visible_child_name(page);
     // Inviting needs the panel, reached over the tunnel.
-    ui.content.btn_invite.set_visible(state == AppState::Connected);
+    ui.content.btn_invite.set_visible(state == AppState::Connected && !cfg_snap.external_login);
     ui.content.search.set_visible(state == AppState::Connected);
 
     // ── Identity card ──
@@ -2481,6 +2530,9 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     // Signed out but still holding an invite-made account: offer it first.
     let rejoin_as = rejoin_account(&cfg_snap);
     ui.content.btn_rejoin.set_visible(rejoin_as.is_some());
+    ui.content
+        .btn_use_existing
+        .set_visible(state == AppState::NotSignedIn && status.registered);
     if let Some(user) = &rejoin_as {
         ui.content
             .btn_rejoin
@@ -2553,14 +2605,15 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     {
         act.set_enabled(configured);
     }
-    // Inviting talks to the panel over the tunnel: only while connected.
+    // Inviting talks to the panel over the tunnel: only while connected, and
+    // a network signed in outside BigLace has no BigScale panel.
     for name in ["invite-person", "show-invites", "pair-phone"] {
         if let Some(act) = ui
             .win
             .lookup_action(name)
             .and_downcast::<gtk4::gio::SimpleAction>()
         {
-            act.set_enabled(state == AppState::Connected);
+            act.set_enabled(state == AppState::Connected && !cfg_snap.external_login);
         }
     }
 
@@ -3123,5 +3176,17 @@ mod tests {
         assert_eq!(enrolled.server_url, "https://vpn.example.org");
         assert_eq!(enrolled.authkey, "hskey-auth-secret");
         assert_eq!(enrolled.hostname, "workstation");
+    }
+
+    #[test]
+    fn key_takes_over_external_login() {
+        let external = config::Config {
+            server_url: "https://controlplane.tailscale.com".into(),
+            external_login: true,
+            ..config::Config::default()
+        };
+        assert!(mark_enrolled(external.clone()).external_login, "a resume keeps Tailscale's login");
+        let keyed = config::Config { pending_key: true, ..external };
+        assert!(!mark_enrolled(keyed).external_login, "a key registered the device");
     }
 }

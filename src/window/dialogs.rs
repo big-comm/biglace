@@ -96,8 +96,22 @@ pub fn confirm_sign_out(
         return;
     }
     let account = cfg.borrow().account_user.clone();
+    let external = cfg.borrow().external_login;
 
-    let dlg = if account.is_empty() {
+    let dlg = if external {
+        // Tailscale's own login: leaving only makes BigLace forget it.
+        let dlg = libadwaita::MessageDialog::new(
+            Some(parent),
+            Some(&tr!("Stop using this network?")),
+            Some(&tr!(
+                "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+            )),
+        );
+        dlg.add_response("cancel", &tr!("Cancel"));
+        dlg.add_response("forget", &tr!("Stop using"));
+        dlg.set_response_appearance("forget", libadwaita::ResponseAppearance::Destructive);
+        dlg
+    } else if account.is_empty() {
         let dlg = libadwaita::MessageDialog::new(
             Some(parent),
             Some(&tr!("Sign out of current account?")),
@@ -150,6 +164,7 @@ pub fn confirm_sign_out(
         match resp {
             "ok" => sign_out(&parent_w, &overlay_w, &cfg_w, &sidebar_w, false, online),
             "delete" => sign_out(&parent_w, &overlay_w, &cfg_w, &sidebar_w, true, online),
+            "forget" => forget_local_identity(&parent_w, &overlay_w, &cfg_w, false),
             _ => {}
         }
     });
@@ -241,6 +256,7 @@ fn signed_out(cfg: &config::Config) -> config::Config {
     updated.authkey.clear();
     updated.enrolled = false;
     updated.pending_key = false;
+    updated.external_login = false;
     updated
 }
 
@@ -1053,6 +1069,7 @@ mod tests {
             authkey: "hskey-auth-secret".into(),
             enrolled: true,
             pending_key: true,
+            external_login: true,
             favorites: vec!["box".into()],
             ..config::Config::default()
         };
@@ -1060,6 +1077,7 @@ mod tests {
         assert!(out.authkey.is_empty());
         assert!(!out.enrolled);
         assert!(!out.pending_key);
+        assert!(!out.external_login);
         assert_eq!(out.server_url, cfg.server_url);
         assert_eq!(out.favorites, cfg.favorites);
     }

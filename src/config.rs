@@ -28,6 +28,12 @@ pub struct Config {
     #[serde(default)]
     pub pending_key: bool,
 
+    /// The network is the one tailscaled was already signed in to (Tailscale,
+    /// or another client): BigLace brings it up without changing a setting and
+    /// never registers it again or logs it out.
+    #[serde(default)]
+    pub external_login: bool,
+
     /// Tailscale hostname for this device — the BigScale account identifier
     /// (e.g. `tales`), which becomes the device's DNS name (`tales.bigscale.net`).
     /// Distinct from the local OS user (`os_user()`) — that one is propagated

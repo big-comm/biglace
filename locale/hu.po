@@ -3727,3 +3727,27 @@ msgstr ""
 #: src/window/create_network.rs
 msgid "The server's SSH key. It should match the one your provider's console shows."
 msgstr "A szerver SSH-kulcsa. Egyeznie kell azzal, amelyet a szolgáltatód konzolja mutat."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "E számítógép hálózatának használata"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "A Tailscale már be van jelentkezve ezen a számítógépen. A BigLace változtatás nélkül használja ezt a hálózatot."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "A Tailscale már nincs bejelentkezve ezen a számítógépen."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Nem használod tovább ezt a hálózatot?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "A BigLace elfelejti ezt a hálózatot. A Tailscale bejelentkezve és csatlakozva marad ezen a számítógépen: a kijelentkezéshez használd magát a Tailscale-t."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Használat befejezése"

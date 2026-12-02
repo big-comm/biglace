@@ -3639,3 +3639,27 @@ msgstr "설치를 취소했습니다. 다시 실행하면 멈춘 곳부터 이�
 #: src/window/create_network.rs
 msgid "The server's SSH key. It should match the one your provider's console shows."
 msgstr "서버의 SSH 키입니다. 제공업체 콘솔에 표시되는 키와 같아야 합니다."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "이 컴퓨터의 네트워크 사용"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "이 컴퓨터의 Tailscale은 이미 로그인되어 있습니다. BigLace는 해당 네트워크를 그대로 사용합니다."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "이 컴퓨터의 Tailscale이 더 이상 로그인되어 있지 않습니다."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "이 네트워크 사용을 중지하시겠습니까?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace는 이 네트워크 정보를 삭제합니다. Tailscale은 이 컴퓨터에서 로그인 및 연결 상태를 유지합니다. 로그아웃하려면 Tailscale에서 직접 하세요."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "사용 중지"

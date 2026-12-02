@@ -3580,3 +3580,27 @@ msgstr "ההתקנה בוטלה. אם תריץ אותה שוב, היא תמשי�
 #: src/window/create_network.rs
 msgid "The server's SSH key. It should match the one your provider's console shows."
 msgstr "מפתח ה-SSH של השרת. הוא אמור להתאים למפתח שמוצג במסוף של הספק שלך."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "שימוש ברשת של מחשב זה"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Tailscale כבר מחובר לחשבון במחשב זה. BigLace משתמש ברשת הזו כפי שהיא."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Tailscale כבר לא מחובר לחשבון במחשב זה."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "להפסיק להשתמש ברשת זו?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace שוכח את הרשת הזו. Tailscale נשאר מחובר לחשבון ולרשת במחשב זה: כדי להתנתק ממנו, השתמש ב-Tailscale עצמו."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "הפסק להשתמש"

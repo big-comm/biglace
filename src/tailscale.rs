@@ -1411,6 +1411,35 @@ pub fn logout() -> Result<()> {
     r
 }
 
+/// The network tailscaled is signed in to without BigLace.
+pub struct ExistingLogin {
+    pub server_url: String,
+    pub hostname: String,
+}
+
+/// The registration tailscaled holds, whoever made it; None when it holds none.
+pub fn existing_login() -> Option<ExistingLogin> {
+    let prefs = daemon_prefs();
+    if !prefs.holds_node {
+        return None;
+    }
+    Some(ExistingLogin {
+        server_url: prefs.control_url?,
+        hostname: get_status().hostname.unwrap_or_default(),
+    })
+}
+
+/// Bring up the registration tailscaled already holds. Only a bare
+/// `tailscale up` changes no setting: given any flag, it refuses unless
+/// every setting that differs from the default is named again.
+pub fn resume() -> Result<()> {
+    run_tailscale_with_fallback(&["up"])?;
+    if wait_until_online() {
+        return Ok(());
+    }
+    bail!(tr!("Couldn't reconnect to the network. Try again in a moment."));
+}
+
 /// One-time setup: make `$USER` the tailscale operator so subsequent
 /// `up`/`down` calls don't need pkexec. Always runs through pkexec.
 #[cfg(unix)]

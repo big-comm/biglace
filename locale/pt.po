@@ -3825,3 +3825,27 @@ msgstr "Instalação cancelada. Se a executar de novo, continua onde parou."
 #: src/window/create_network.rs
 msgid "The server's SSH key. It should match the one your provider's console shows."
 msgstr "A chave SSH do servidor. Deve coincidir com a que a consola do seu fornecedor mostra."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Usar a rede deste computador"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "O Tailscale já tem sessão iniciada neste computador. O BigLace usa essa rede tal como está."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "O Tailscale já não tem sessão iniciada neste computador."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Deixar de usar esta rede?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "O BigLace esquece esta rede. O Tailscale mantém a sessão iniciada e a ligação ativa neste computador: para terminar a sessão, use o próprio Tailscale."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Deixar de usar"

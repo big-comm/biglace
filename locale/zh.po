@@ -3534,3 +3534,27 @@ msgstr "安装已取消。再次运行时，会从停下的地方继续。"
 #: src/window/create_network.rs
 msgid "The server's SSH key. It should match the one your provider's console shows."
 msgstr "服务器的 SSH 密钥。它应与你的服务商控制台显示的一致。"
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "使用这台计算机的网络"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "这台计算机上的 Tailscale 已登录。BigLace 将按原样使用该网络。"
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "这台计算机上的 Tailscale 已不再处于登录状态。"
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "停止使用此网络？"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace 将忘记此网络。Tailscale 在这台计算机上仍保持登录和连接：如需退出登录，请直接使用 Tailscale。"
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "停止使用"

@@ -3679,3 +3679,27 @@ msgstr "インストールをキャンセルしました。もう一度実行す
 #: src/window/create_network.rs
 msgid "The server's SSH key. It should match the one your provider's console shows."
 msgstr "サーバーのSSHキーです。プロバイダーのコンソールに表示されるものと一致するはずです。"
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "このコンピューターのネットワークを使用"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "このコンピューターの Tailscale はすでにサインインしています。BigLace はそのネットワークをそのまま使用します。"
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "このコンピューターの Tailscale はサインインしていない状態になっています。"
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "このネットワークの使用をやめますか？"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace はこのネットワークの情報を消去します。Tailscale はこのコンピューターでサインインしたまま接続を維持します。サインアウトするには、Tailscale 本体を使用してください。"
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "使用をやめる"

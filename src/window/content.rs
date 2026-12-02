@@ -22,6 +22,9 @@ pub struct Content {
     /// "Sign in again as …": shown when this installation keeps the secret
     /// of an account an invite created (see `invite::rejoin`).
     pub btn_rejoin: libadwaita::ActionRow,
+    /// "Use this computer's network": shown when tailscaled is signed in
+    /// without BigLace (see `tailscale::existing_login`).
+    pub btn_use_existing: libadwaita::ActionRow,
     pub stack: gtk4::Stack,
     pub btn_start_service: gtk4::Button,
     pub self_row: libadwaita::ActionRow,
@@ -138,7 +141,7 @@ pub fn build() -> Content {
     let (page_service, btn_start_service) = build_service_page();
     stack.add_named(&page_service, Some("service"));
 
-    let (signin_page, signin_extra, btn_rejoin) = build_not_signed_in_page();
+    let (signin_page, signin_extra, btn_rejoin, btn_use_existing) = build_not_signed_in_page();
     stack.add_named(&signin_page, Some("not-signed-in"));
 
     stack.add_named(
@@ -207,6 +210,7 @@ pub fn build() -> Content {
         btn_invite,
         signin_extra,
         btn_rejoin,
+        btn_use_existing,
         stack,
         btn_start_service,
         self_row,
@@ -246,7 +250,7 @@ fn build_status_page(icon: &str, title: &str, desc: &str) -> libadwaita::StatusP
 
 /// First-run page: the invite is the main way in; the panel account and the
 /// manual key (left sidebar) stay available for admins.
-fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita::ActionRow) {
+fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita::ActionRow, libadwaita::ActionRow) {
     let page = build_status_page(
         "dialog-password-symbolic",
         &tr!("Join the network"),
@@ -277,6 +281,13 @@ fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita:
         "win.rejoin",
     );
     row_rejoin.set_visible(false);
+    let row_existing = choice(
+        "network-vpn-symbolic",
+        &tr!("Use this computer's network"),
+        &tr!("Tailscale is already signed in on this computer. BigLace uses that network as it is."),
+        "win.use-existing-network",
+    );
+    row_existing.set_visible(false);
     let row_phone = choice(
         "phone-symbolic",
         &tr!("Sign in with my phone"),
@@ -312,6 +323,7 @@ fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita:
     // which only Linux builds have been checked with.
     row_create.set_visible(cfg!(target_os = "linux"));
     choices.append(&row_rejoin);
+    choices.append(&row_existing);
     choices.append(&row_phone);
     choices.append(&row_invite);
     choices.append(&row_key);
@@ -324,7 +336,7 @@ fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita:
     let extra = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     let clamp = libadwaita::Clamp::builder().maximum_size(480).child(&body).build();
     page.set_child(Some(&clamp));
-    (page, extra, row_rejoin)
+    (page, extra, row_rejoin, row_existing)
 }
 
 fn build_connecting_page() -> gtk4::Box {

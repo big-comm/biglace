@@ -3693,3 +3693,27 @@ msgstr ""
 #: src/window/create_network.rs
 msgid "The server's SSH key. It should match the one your provider's console shows."
 msgstr "SSH-lykill þjónsins. Hann ætti að passa við þann sem stjórnborð þjónustuaðilans sýnir."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Nota net þessarar tölvu"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Tailscale er þegar innskráð á þessari tölvu. BigLace notar það net óbreytt."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Tailscale er ekki lengur innskráð á þessari tölvu."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Hætta að nota þetta net?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace gleymir þessu neti. Tailscale verður áfram innskráð og tengt á þessari tölvu: til að skrá þig út úr því skaltu nota Tailscale sjálft."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Hætta að nota"
