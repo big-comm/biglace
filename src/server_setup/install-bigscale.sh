@@ -16,7 +16,7 @@
 # exit, and "::done JSON" at the end with the panel address and first password.
 set -euo pipefail
 
-series=0.20 # image series: patch releases arrive by themselves, never a new minor
+series=0.21 # image series: patch releases arrive by themselves, never a new minor
 dir=/opt/bigscale
 ip=""
 admin=""
