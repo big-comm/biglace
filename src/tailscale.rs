@@ -1461,11 +1461,8 @@ fn session_is_stale(status: &Status, silent_since: &mut Option<Instant>, now: In
     true
 }
 
-/// The session lives on its own connection, kept across `down` and `up`:
-/// breaking tailscaled's TCP connections makes the next request fail at once,
-/// and a bare `down` and `up` (no setting changes, the tunnel down about a
-/// second) sends that request now. Never asks for a password: unattended, a
-/// refusal is an error.
+/// `down` and `up` keep the dead connection, so it is broken first; a bare
+/// `down` and `up` then changes no setting. Never asks for a password.
 fn reopen_server_session() -> Result<()> {
     let run = |args: &[&str]| -> Result<()> {
         let mut command = Command::new(tailscale_cmd());
@@ -1866,7 +1863,7 @@ mod tests {
     }
 
     #[test]
-    fn online_follows_the_tunnel_not_the_server() {
+    fn online_means_running_with_address() {
         let online = |json: &str| build_status(&serde_json::from_str::<TsStatus>(json).unwrap()).online;
         assert!(online(r#"{"BackendState": "Running", "Self": {"Online": false, "TailscaleIPs": ["100.64.0.38"]}}"#));
         assert!(!online(r#"{"BackendState": "Running", "Self": {"Online": true}}"#));
@@ -1875,7 +1872,7 @@ mod tests {
     }
 
     #[test]
-    fn a_silent_session_is_reopened_once_per_period() {
+    fn silent_session_reopened_once_per_period() {
         let running = |in_sync| Status { online: true, server_in_sync: in_sync, ..Status::default() };
         let start = Instant::now();
         let mut since = None;
