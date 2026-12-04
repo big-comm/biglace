@@ -1445,6 +1445,7 @@ pub fn watch_server_session() {
                     continue;
                 }
                 dbg("session-watch: the server answers but the session is silent, reopening it");
+                watch.reopened();
                 if let Err(e) = reopen_server_session() {
                     // allow-noisy-log: at most once per wait, which doubles while it fails.
                     eprintln!("[biglace] session-watch: could not reopen the session: {e:#}");
@@ -1466,8 +1467,8 @@ impl Default for SessionWatch {
 }
 
 impl SessionWatch {
-    /// True once the tunnel ran `wait` without the server's updates. The count
-    /// then starts over with the wait doubled; an update resets both.
+    /// True once the tunnel ran `wait` without the server's updates; the count
+    /// then starts over. An update brings the first wait back.
     fn due(&mut self, status: &Status, now: Instant) -> bool {
         if !status.online || status.server_in_sync {
             self.silent_since = None;
@@ -1481,8 +1482,12 @@ impl SessionWatch {
             return false;
         }
         self.silent_since = None;
-        self.wait = (self.wait * 2).min(STALE_SESSION_MAX);
         true
+    }
+
+    /// A reopen that does not bring the session back doubles the wait.
+    fn reopened(&mut self) {
+        self.wait = (self.wait * 2).min(STALE_SESSION_MAX);
     }
 }
 
@@ -1899,8 +1904,13 @@ mod tests {
         assert!(!watch.due(&silent, start));
         assert!(!watch.due(&silent, start + STALE_SESSION - Duration::from_secs(1)));
         assert!(watch.due(&silent, start + STALE_SESSION));
-        // Still silent after the reopen: twice the wait before the next one.
+        // Not reopened (the server did not answer): the same wait again.
         let again = start + STALE_SESSION;
+        assert!(!watch.due(&silent, again));
+        assert!(watch.due(&silent, again + STALE_SESSION));
+        // Still silent after a reopen: twice the wait before the next one.
+        watch.reopened();
+        let again = again + STALE_SESSION;
         assert!(!watch.due(&silent, again));
         assert!(!watch.due(&silent, again + STALE_SESSION));
         assert!(watch.due(&silent, again + STALE_SESSION * 2));
