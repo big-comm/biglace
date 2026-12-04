@@ -2,7 +2,6 @@ use anyhow::{bail, Context, Result};
 use serde::Deserialize;
 use std::io::{self, Read};
 use std::process::{Command, Output, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -1404,7 +1403,6 @@ fn try_connect_with_key(server: &str, authkey: &str, hostname: &str) -> Result<(
 }
 
 pub fn disconnect() -> Result<()> {
-    LEFT_DOWN.store(false, Ordering::Release);
     let r = run_tailscale_with_fallback(&["down"]);
     invalidate_status_cache();
     r
@@ -1416,19 +1414,11 @@ const STALE_SESSION: Duration = Duration::from_secs(180);
 /// A reopen that did not bring the session back doubles the wait, up to this.
 const STALE_SESSION_MAX: Duration = Duration::from_secs(3600);
 
-/// The session watch stopped the tunnel and its `up` has not taken yet. A
-/// disconnect by the person clears it, so the watch never undoes one.
-static LEFT_DOWN: AtomicBool = AtomicBool::new(false);
-
 /// Reopen tailscaled's session with the server when the tunnel runs but the
 /// session went silent. A connection that died without a reset (the router
 /// changed its address) is only given up by TCP after about 15 minutes, and
-/// meanwhile no peer change reaches this device. Runs for the process's life;
-/// Linux only, like the agent: `break-tcp-conns` exists on Linux and macOS.
+/// meanwhile no peer change reaches this device. Runs for the process's life.
 pub fn watch_server_session() {
-    if !cfg!(target_os = "linux") {
-        return;
-    }
     static STARTED: OnceLock<()> = OnceLock::new();
     if STARTED.set(()).is_err() {
         return;
@@ -1439,14 +1429,6 @@ pub fn watch_server_session() {
             let mut watch = SessionWatch::default();
             loop {
                 std::thread::sleep(Duration::from_secs(30));
-                if LEFT_DOWN.load(Ordering::Acquire) {
-                    match run_unattended(&["up"]) {
-                        Ok(()) => LEFT_DOWN.store(false, Ordering::Release),
-                        Err(e) => dbg(&format!("session-watch: {e:#}")),
-                    }
-                    invalidate_status_cache();
-                    continue;
-                }
                 if !watch.due(&get_status(), Instant::now()) {
                     continue;
                 }
@@ -1504,19 +1486,12 @@ impl SessionWatch {
     }
 }
 
-/// `down` and `up` keep the dead connection, so it is broken first; a bare
-/// `down` and `up` then changes no setting.
+/// `down` and `up` keep the dead connection. A LocalAPI start with no options
+/// changes no setting and builds a new server client, so a new connection.
 fn reopen_server_session() -> Result<()> {
-    run_unattended(&["debug", "break-tcp-conns"])?;
-    LEFT_DOWN.store(true, Ordering::Release);
-    // Right after the break, `down` may apply and still lose its answer (EOF).
-    if let Err(e) = run_unattended(&["down"]) {
-        dbg(&format!("session-watch: {e:#}"));
-    }
-    run_unattended(&["up"])?;
-    LEFT_DOWN.store(false, Ordering::Release);
+    let r = run_unattended(&["debug", "localapi", "POST", "start", "{}"]);
     invalidate_status_cache();
-    Ok(())
+    r
 }
 
 /// A tailscale command from a background thread: never asks for a password.
@@ -1534,7 +1509,6 @@ fn run_unattended(args: &[&str]) -> Result<()> {
 /// to switch accounts — `down` only stops the tunnel but keeps the node
 /// registered, so the next `up` would silently rejoin the same account.
 pub fn logout() -> Result<()> {
-    LEFT_DOWN.store(false, Ordering::Release);
     let r = run_tailscale_with_fallback(&["logout"]);
     invalidate_status_cache();
     r
