@@ -594,6 +594,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     spawn_latency_worker(&ctx);
     // Answer other BigLace peers on this device's tailnet address.
     agent::server::start();
+    tailscale::watch_server_session();
     // Remote desktop: answer access requests and show "End access".
     remote_ui::start_host_listener(&ctx.ui.win, &ctx.ui.remote_banner);
     spawn_health_worker(&ctx);
