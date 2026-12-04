@@ -2,6 +2,7 @@ use anyhow::{bail, Context, Result};
 use serde::Deserialize;
 use std::io::{self, Read};
 use std::process::{Command, Output, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -1217,7 +1218,7 @@ pub fn connect(server: &str, authkey: &str, pending_key: bool, hostname: &str) -
 }
 
 /// `tailscale up` exits 0 even when the coordinator rejects the key. The real
-/// failure only shows up in Self.Online and the Health array: verify.
+/// failure only shows up in the server's answer and the Health array: verify.
 fn confirm_online() -> Result<()> {
     if wait_until_online() {
         let post = get_status();
@@ -1292,7 +1293,7 @@ fn parse_daemon_prefs(json: &[u8]) -> DaemonPrefs {
 fn wait_for_daemon_login() -> bool {
     for _ in 0..100 {
         invalidate_status_cache();
-        if get_status().online {
+        if get_status().server_in_sync {
             return true;
         }
         std::thread::sleep(Duration::from_millis(300));
@@ -1327,13 +1328,12 @@ fn hostname_needs_update(current: Option<&str>, wanted: &str) -> bool {
     !wanted.is_empty() && current.map(str::trim) != Some(wanted)
 }
 
-/// Poll for tailscaled to flip Online after an `up`, bypassing the status cache
-/// each tick so we don't spin at cache-TTL granularity. True once online, false
-/// after ~3s.
+/// Poll for the server to answer the node after an `up`, bypassing the status
+/// cache each tick so we don't spin at cache-TTL granularity. False after ~3s.
 fn wait_until_online() -> bool {
     for _ in 0..10 {
         invalidate_status_cache();
-        if get_status().online {
+        if get_status().server_in_sync {
             return true;
         }
         std::thread::sleep(std::time::Duration::from_millis(300));
@@ -1404,6 +1404,7 @@ fn try_connect_with_key(server: &str, authkey: &str, hostname: &str) -> Result<(
 }
 
 pub fn disconnect() -> Result<()> {
+    LEFT_DOWN.store(false, Ordering::Release);
     let r = run_tailscale_with_fallback(&["down"]);
     invalidate_status_cache();
     r
@@ -1412,12 +1413,22 @@ pub fn disconnect() -> Result<()> {
 /// Longer than tailscaled's own 2-minute wait for the server: a session silent
 /// this long has a dead connection, not a slow server.
 const STALE_SESSION: Duration = Duration::from_secs(180);
+/// A reopen that did not bring the session back doubles the wait, up to this.
+const STALE_SESSION_MAX: Duration = Duration::from_secs(3600);
+
+/// The session watch stopped the tunnel and its `up` has not taken yet. A
+/// disconnect by the person clears it, so the watch never undoes one.
+static LEFT_DOWN: AtomicBool = AtomicBool::new(false);
 
 /// Reopen tailscaled's session with the server when the tunnel runs but the
 /// session went silent. A connection that died without a reset (the router
 /// changed its address) is only given up by TCP after about 15 minutes, and
-/// meanwhile no peer change reaches this device. Runs for the process's life.
+/// meanwhile no peer change reaches this device. Runs for the process's life;
+/// Linux only, like the agent: `break-tcp-conns` exists on Linux and macOS.
 pub fn watch_server_session() {
+    if !cfg!(target_os = "linux") {
+        return;
+    }
     static STARTED: OnceLock<()> = OnceLock::new();
     if STARTED.set(()).is_err() {
         return;
@@ -1425,10 +1436,18 @@ pub fn watch_server_session() {
     let _ = std::thread::Builder::new()
         .name("biglace-session-watch".into())
         .spawn(|| {
-            let mut silent_since = None;
+            let mut watch = SessionWatch::default();
             loop {
                 std::thread::sleep(Duration::from_secs(30));
-                if !session_is_stale(&get_status(), &mut silent_since, Instant::now()) {
+                if LEFT_DOWN.load(Ordering::Acquire) {
+                    match run_unattended(&["up"]) {
+                        Ok(()) => LEFT_DOWN.store(false, Ordering::Release),
+                        Err(e) => dbg(&format!("session-watch: {e:#}")),
+                    }
+                    invalidate_status_cache();
+                    continue;
+                }
+                if !watch.due(&get_status(), Instant::now()) {
                     continue;
                 }
                 // A server that is really down is waited for: the tunnel keeps
@@ -1437,57 +1456,85 @@ pub fn watch_server_session() {
                 if !headscale_healthy(&url) {
                     continue;
                 }
+                // Read again just before acting: the person may have disconnected.
+                invalidate_status_cache();
+                let now = get_status();
+                if !now.online || now.server_in_sync {
+                    continue;
+                }
                 dbg("session-watch: the server answers but the session is silent, reopening it");
                 if let Err(e) = reopen_server_session() {
-                    // allow-noisy-log: at most once per STALE_SESSION, and only while the session is broken.
+                    // allow-noisy-log: at most once per wait, which doubles while it fails.
                     eprintln!("[biglace] session-watch: could not reopen the session: {e:#}");
                 }
             }
         });
 }
 
-/// True once the tunnel ran `STALE_SESSION` without the server's updates; the
-/// count then starts over, so a session is reopened at most once per period.
-fn session_is_stale(status: &Status, silent_since: &mut Option<Instant>, now: Instant) -> bool {
-    if !status.online || status.server_in_sync {
-        *silent_since = None;
-        return false;
+/// When a silent session is due for a reopen.
+struct SessionWatch {
+    silent_since: Option<Instant>,
+    wait: Duration,
+}
+
+impl Default for SessionWatch {
+    fn default() -> Self {
+        Self { silent_since: None, wait: STALE_SESSION }
     }
-    let since = *silent_since.get_or_insert(now);
-    if now.duration_since(since) < STALE_SESSION {
-        return false;
+}
+
+impl SessionWatch {
+    /// True once the tunnel ran `wait` without the server's updates. The count
+    /// then starts over with the wait doubled; an update resets both.
+    fn due(&mut self, status: &Status, now: Instant) -> bool {
+        if !status.online || status.server_in_sync {
+            self.silent_since = None;
+            if status.server_in_sync {
+                self.wait = STALE_SESSION;
+            }
+            return false;
+        }
+        let since = *self.silent_since.get_or_insert(now);
+        if now.duration_since(since) < self.wait {
+            return false;
+        }
+        self.silent_since = None;
+        self.wait = (self.wait * 2).min(STALE_SESSION_MAX);
+        true
     }
-    *silent_since = None;
-    true
 }
 
 /// `down` and `up` keep the dead connection, so it is broken first; a bare
-/// `down` and `up` then changes no setting. Never asks for a password.
+/// `down` and `up` then changes no setting.
 fn reopen_server_session() -> Result<()> {
-    let run = |args: &[&str]| -> Result<()> {
-        let mut command = Command::new(tailscale_cmd());
-        command.args(args);
-        let out = command_output_timeout(&mut command, Duration::from_secs(30))?;
-        if !out.status.success() {
-            bail!("tailscale {}: {}", args.join(" "), String::from_utf8_lossy(&out.stderr).trim());
-        }
-        Ok(())
-    };
-    run(&["debug", "break-tcp-conns"])?;
-    // Right after the break, `down` may apply and still lose its answer
-    // (EOF); `up` runs either way and its result is the one that counts.
-    if let Err(e) = run(&["down"]) {
+    run_unattended(&["debug", "break-tcp-conns"])?;
+    LEFT_DOWN.store(true, Ordering::Release);
+    // Right after the break, `down` may apply and still lose its answer (EOF).
+    if let Err(e) = run_unattended(&["down"]) {
         dbg(&format!("session-watch: {e:#}"));
     }
-    let up = run(&["up"]);
+    run_unattended(&["up"])?;
+    LEFT_DOWN.store(false, Ordering::Release);
     invalidate_status_cache();
-    up
+    Ok(())
+}
+
+/// A tailscale command from a background thread: never asks for a password.
+fn run_unattended(args: &[&str]) -> Result<()> {
+    let mut command = Command::new(tailscale_cmd());
+    command.args(args);
+    let out = command_output_timeout(&mut command, Duration::from_secs(30))?;
+    if !out.status.success() {
+        bail!("tailscale {}: {}", args.join(" "), String::from_utf8_lossy(&out.stderr).trim());
+    }
+    Ok(())
 }
 
 /// Sign the device out of its current control server. Use when the user wants
 /// to switch accounts — `down` only stops the tunnel but keeps the node
 /// registered, so the next `up` would silently rejoin the same account.
 pub fn logout() -> Result<()> {
+    LEFT_DOWN.store(false, Ordering::Release);
     let r = run_tailscale_with_fallback(&["logout"]);
     invalidate_status_cache();
     r
@@ -1780,9 +1827,8 @@ pub fn ping_ms(target: &str) -> Option<f64> {
 /// versions and reverse proxies vary on the exact code (200 vs 204), so we
 /// accept the whole 2xx range. Empty URL → false (we never reached out).
 ///
-/// The badge that consumes this is only shown while *disconnected*, so a
-/// false negative here can't surprise an already-connected user — see
-/// `apply_state` in `window/mod.rs`.
+/// The header badge shows it only while disconnected; the session watch asks
+/// it before reopening a silent session.
 pub fn headscale_healthy(server_url: &str) -> bool {
     let url = server_url.trim_end_matches('/');
     if url.is_empty() {
@@ -1872,22 +1918,24 @@ mod tests {
     }
 
     #[test]
-    fn silent_session_reopened_once_per_period() {
-        let running = |in_sync| Status { online: true, server_in_sync: in_sync, ..Status::default() };
+    fn silent_session_wait_doubles() {
+        let silent = Status { online: true, ..Status::default() };
         let start = Instant::now();
-        let mut since = None;
-        assert!(!session_is_stale(&running(false), &mut since, start));
-        assert!(!session_is_stale(&running(false), &mut since, start + STALE_SESSION - Duration::from_secs(1)));
-        assert!(session_is_stale(&running(false), &mut since, start + STALE_SESSION));
-        // The count starts over after a reopen.
-        assert!(!session_is_stale(&running(false), &mut since, start + STALE_SESSION + Duration::from_secs(30)));
-        // An update from the server, or a stopped tunnel, resets it.
-        let mut since = Some(start);
-        assert!(!session_is_stale(&running(true), &mut since, start + STALE_SESSION * 2));
-        assert!(since.is_none());
-        let mut since = Some(start);
-        assert!(!session_is_stale(&Status::default(), &mut since, start + STALE_SESSION * 2));
-        assert!(since.is_none());
+        let mut watch = SessionWatch::default();
+        assert!(!watch.due(&silent, start));
+        assert!(!watch.due(&silent, start + STALE_SESSION - Duration::from_secs(1)));
+        assert!(watch.due(&silent, start + STALE_SESSION));
+        // Still silent after the reopen: twice the wait before the next one.
+        let again = start + STALE_SESSION;
+        assert!(!watch.due(&silent, again));
+        assert!(!watch.due(&silent, again + STALE_SESSION));
+        assert!(watch.due(&silent, again + STALE_SESSION * 2));
+        // An update from the server brings the first wait back.
+        let in_sync = Status { online: true, server_in_sync: true, ..Status::default() };
+        assert!(!watch.due(&in_sync, again));
+        assert_eq!(watch.wait, STALE_SESSION);
+        // A stopped tunnel is not a silent session.
+        assert!(!watch.due(&Status::default(), again + STALE_SESSION_MAX));
     }
 
     #[test]
