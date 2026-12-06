@@ -75,6 +75,20 @@ impl Injector {
             .xtest_fake_input(kind, detail, x11rb::CURRENT_TIME, self.root, x, y, 0);
     }
 
+    /// A symbol typed with Shift ("!" on most layouts) as a phone sends it:
+    /// Shift around it here.
+    fn key(&self, keysym: u32, pressed: bool) {
+        let Some(&(code, shifted)) = self.keymap.get(&keysym) else { return };
+        let shift = self.keymap.get(&0xffe1).filter(|_| shifted && !self.shift_held).map(|(c, _)| *c);
+        if let (Some(s), true) = (shift, pressed) {
+            self.fake(KEY_PRESS, s, 0, 0);
+        }
+        self.fake(if pressed { KEY_PRESS } else { KEY_RELEASE }, code, 0, 0);
+        if let (Some(s), false) = (shift, pressed) {
+            self.fake(KEY_RELEASE, s, 0, 0);
+        }
+    }
+
     pub fn apply(&mut self, event: &Input) {
         match *event {
             Input::Move { x, y } => {
@@ -102,18 +116,16 @@ impl Injector {
                 if keysym == 0xffe1 || keysym == 0xffe2 {
                     self.shift_held = pressed;
                 }
-                if let Some(&(code, shifted)) = self.keymap.get(&keysym) {
-                    let shifted = shifted && !self.shift_held;
-                    // A symbol typed with Shift ("!" on most layouts) as a
-                    // phone sends it: Shift around it here.
-                    let shift = self.keymap.get(&0xffe1).filter(|_| shifted).map(|(c, _)| *c);
-                    if let (Some(s), true) = (shift, pressed) {
-                        self.fake(KEY_PRESS, s, 0, 0);
+                if self.keymap.contains_key(&keysym) {
+                    self.key(keysym, pressed);
+                } else if let Some((dead, base)) = super::dead_key_parts(keysym)
+                    .filter(|(dead, base)| self.keymap.contains_key(dead) && self.keymap.contains_key(base))
+                {
+                    if pressed {
+                        self.key(dead, true);
+                        self.key(dead, false);
                     }
-                    self.fake(if pressed { KEY_PRESS } else { KEY_RELEASE }, code, 0, 0);
-                    if let (Some(s), false) = (shift, pressed) {
-                        self.fake(KEY_RELEASE, s, 0, 0);
-                    }
+                    self.key(base, pressed);
                 }
             }
         }

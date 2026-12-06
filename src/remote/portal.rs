@@ -458,19 +458,22 @@ impl Libei {
             }
             Input::Key { keysym, pressed } => {
                 let Some(keyboard) = device.interface::<ei::Keyboard>() else { return };
-                let code = if pressed {
-                    let Some(code) = self.keys.press(keysym) else {
+                let keys = if pressed { self.keys.press(keysym) } else { self.keys.release(keysym) };
+                let Some(keys) = keys else {
+                    if pressed {
                         // Which keys, never: the log would record what the viewer types.
                         log_once(&mut self.warned_no_key, "remote: the viewer typed keys this keyboard layout has not");
-                        return;
-                    };
-                    code
-                } else {
-                    let Some(code) = self.keys.release(keysym) else { return };
-                    code
+                    }
+                    return;
                 };
-                let state = if pressed { ei::keyboard::KeyState::Press } else { ei::keyboard::KeyState::Released };
-                keyboard.key(code, state);
+                for (i, (code, down)) in keys.into_iter().enumerate() {
+                    // One key per frame, so the compositor sees a modifier down before the key it changes.
+                    if i > 0 {
+                        device.device().frame(self.connection.serial(), now_micros());
+                    }
+                    let state = if down { ei::keyboard::KeyState::Press } else { ei::keyboard::KeyState::Released };
+                    keyboard.key(code, state);
+                }
             }
         }
         device.device().frame(self.connection.serial(), now_micros());
@@ -555,17 +558,31 @@ fn load_keymap(keymap: &reis::event::Keymap) -> anyhow::Result<xkb::Keymap> {
         .ok_or_else(|| anyhow::anyhow!("libxkbcommon refused it"))
 }
 
-/// The server's keymap as the keys that type each keysym, and the key each
-/// held keysym went down on.
+const SHIFT_L: u32 = 0xffe1;
+const SHIFT_R: u32 = 0xffe2;
+const ISO_LEVEL3_SHIFT: u32 = 0xfe03;
+
+/// The key that types a keysym, and the modifiers it needs held.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Stroke {
+    code: u32,
+    shift: bool,
+    level3: bool,
+}
+
+/// The server's keymap as the keys that type each keysym, and the keys each
+/// held keysym put down.
 #[derive(Default)]
 struct Keys {
     keymap: Option<xkb::Keymap>,
     /// The keyboard's active layout.
     group: u32,
-    /// Keysym to evdev keycode, for `keymap` and `group`.
-    codes: HashMap<u32, u32>,
-    /// So a release lifts the key its press went down on.
-    held: HashMap<u32, u32>,
+    /// Keysym to its stroke, for `keymap` and `group`.
+    codes: HashMap<u32, Stroke>,
+    /// So a release lifts the keys its press put down, modifiers last.
+    held: HashMap<u32, Vec<u32>>,
+    /// The viewer holds a Shift of its own.
+    shift_held: bool,
 }
 
 impl Keys {
@@ -583,43 +600,89 @@ impl Keys {
         }
     }
 
-    fn press(&mut self, keysym: u32) -> Option<u32> {
-        let code = *self.codes.get(&keysym)?;
-        self.held.insert(keysym, code);
-        Some(code)
+    /// The evdev keys to put down (true) or lift (false) for `keysym`, in order.
+    /// A phone sends "?" or "á" bare: the Shift, AltGr or dead accent they need
+    /// on this layout come from here.
+    fn press(&mut self, keysym: u32) -> Option<Vec<(u32, bool)>> {
+        let mut events = Vec::new();
+        let stroke = match self.codes.get(&keysym) {
+            Some(&stroke) => stroke,
+            None => {
+                let (dead, base) = super::dead_key_parts(keysym)?;
+                let (dead, base) = (*self.codes.get(&dead)?, *self.codes.get(&base)?);
+                let keys = self.keys_for(dead)?;
+                events.extend(keys.iter().map(|&code| (code, true)));
+                events.extend(keys.iter().rev().map(|&code| (code, false)));
+                base
+            }
+        };
+        let keys = self.keys_for(stroke)?;
+        events.extend(keys.iter().map(|&code| (code, true)));
+        self.held.insert(keysym, keys);
+        if matches!(keysym, SHIFT_L | SHIFT_R) {
+            self.shift_held = true;
+        }
+        Some(events)
     }
 
-    fn release(&mut self, keysym: u32) -> Option<u32> {
-        self.held.remove(&keysym)
+    fn release(&mut self, keysym: u32) -> Option<Vec<(u32, bool)>> {
+        if matches!(keysym, SHIFT_L | SHIFT_R) {
+            self.shift_held = false;
+        }
+        let keys = self.held.remove(&keysym)?;
+        Some(keys.into_iter().rev().map(|code| (code, false)).collect())
+    }
+
+    /// The modifier keys `stroke` needs that the viewer doesn't hold, then its key.
+    fn keys_for(&self, stroke: Stroke) -> Option<Vec<u32>> {
+        let mut keys = Vec::with_capacity(3);
+        if stroke.shift && !self.shift_held {
+            keys.push(self.codes.get(&SHIFT_L)?.code);
+        }
+        if stroke.level3 {
+            keys.push(self.codes.get(&ISO_LEVEL3_SHIFT)?.code);
+        }
+        keys.push(stroke.code);
+        Some(keys)
     }
 
     /// A paused keyboard starts over with every key up.
     fn let_go(&mut self) {
         self.held.clear();
+        self.shift_held = false;
     }
 }
 
-/// Keysym to the evdev keycode of the key that types it: in layout `group`
-/// first, then at the lowest shift level (the viewer sends its own Shift).
-fn keycode_map(keymap: &xkb::Keymap, group: u32) -> HashMap<u32, u32> {
-    let mut best: HashMap<u32, (bool, u32, u32)> = HashMap::new();
+/// Keysym to the stroke that types it: in layout `group` first, then without
+/// AltGr, then without Shift ("?" is Shift + slash on ABNT2, not AltGr + w).
+/// Levels that need more than Shift and AltGr are left out.
+fn keycode_map(keymap: &xkb::Keymap, group: u32) -> HashMap<u32, Stroke> {
+    let bit = |name: &str| 1u32.checked_shl(keymap.mod_get_index(name)).unwrap_or(0);
+    let shift = bit(xkb::MOD_NAME_SHIFT);
+    let level3 = bit(xkb::MOD_NAME_ISO_LEVEL3_SHIFT);
+    let rank = |layout: u32, stroke: Stroke| (layout != group, stroke.level3, stroke.shift, stroke.code);
+    let mut best: HashMap<u32, (u32, Stroke)> = HashMap::new();
+    let mut masks = [xkb::ModMask::default(); 8];
     for raw in keymap.min_keycode().raw()..=keymap.max_keycode().raw() {
         // XKB keycodes are evdev ones plus 8.
         let Some(code) = raw.checked_sub(8) else { continue };
         let key = xkb::Keycode::new(raw);
         for layout in 0..keymap.num_layouts_for_key(key) {
             for level in 0..keymap.num_levels_for_key(key, layout) {
-                let rank = (layout != group, level, code);
+                let found = keymap.key_get_mods_for_level(key, layout, level, &mut masks);
+                let reachable = masks.iter().take(found).copied().filter(|m| m & !(shift | level3) == 0);
+                let Some(mask) = reachable.min_by_key(|m| m.count_ones()) else { continue };
+                let stroke = Stroke { code, shift: mask & shift != 0, level3: mask & level3 != 0 };
                 for sym in keymap.key_get_syms_by_level(key, layout, level) {
-                    let kept = best.entry(sym.raw()).or_insert(rank);
-                    if rank < *kept {
-                        *kept = rank;
+                    let kept = best.entry(sym.raw()).or_insert((layout, stroke));
+                    if rank(layout, stroke) < rank(kept.0, kept.1) {
+                        *kept = (layout, stroke);
                     }
                 }
             }
         }
     }
-    best.into_iter().map(|(sym, (_, _, code))| (sym, code)).collect()
+    best.into_iter().map(|(sym, (_, stroke))| (sym, stroke)).collect()
 }
 
 /// libei timestamps are CLOCK_MONOTONIC microseconds.
@@ -685,16 +748,32 @@ mod tests {
             .expect("xkeyboard-config has the us and de layouts")
     }
 
+    const DOWN: bool = true;
+    const UP: bool = false;
+
+    // Expected codes from linux/input-event-codes.h, keys from xkeyboard-config's symbols files.
+    const KEY_1: u32 = 2;
+    const KEY_Q: u32 = 16;
+    const KEY_E: u32 = 18;
+    const KEY_Y: u32 = 21;
+    const KEY_LEFTBRACE: u32 = 26;
+    const KEY_ENTER: u32 = 28;
+    const KEY_A: u32 = 30;
+    const KEY_APOSTROPHE: u32 = 40;
+    const KEY_LEFTSHIFT: u32 = 42;
+    const KEY_Z: u32 = 44;
+    const KEY_RO: u32 = 89;
+
     #[test]
     fn release_lifts_its_pressed_key() {
         let mut keys = Keys::default();
         keys.set_keymap(keymap("us,de"));
-        assert_eq!(keys.press(0x79), Some(21)); // y on KEY_Y in us
+        assert_eq!(keys.press(0x79), Some(vec![(KEY_Y, DOWN)])); // y in us
         keys.set_group(1);
-        assert_eq!(keys.release(0x79), Some(21), "not KEY_Z, where de has y");
+        assert_eq!(keys.release(0x79), Some(vec![(KEY_Y, UP)]), "not KEY_Z, where de has y");
         assert_eq!(keys.release(0x79), None, "already up");
         assert_eq!(keys.release(0x7a), None, "never pressed");
-        assert_eq!(keys.press(0x6c6), None, "on no key here");
+        assert_eq!(keys.press(0x6c6), None, "Cyrillic_ef: on no key here");
         assert_eq!(keys.release(0x6c6), None);
     }
 
@@ -702,26 +781,55 @@ mod tests {
     fn paused_keyboard_holds_no_key() {
         let mut keys = Keys::default();
         keys.set_keymap(keymap("us"));
-        assert_eq!(keys.press(0x61), Some(30));
+        assert_eq!(keys.press(0x61), Some(vec![(KEY_A, DOWN)]));
         keys.let_go();
         assert_eq!(keys.release(0x61), None, "the pause lifted it");
-        assert_eq!(keys.press(0x61), Some(30), "typing goes on after the resume");
+        assert_eq!(keys.press(0x61), Some(vec![(KEY_A, DOWN)]), "typing goes on after the resume");
     }
 
-    /// Expected codes from linux/input-event-codes.h.
+    /// The phone sends "?" and "á" without the Shift or accent key they need.
+    #[test]
+    fn bare_symbol_gets_its_modifiers() {
+        let mut br = Keys::default();
+        br.set_keymap(keymap("br"));
+        // question: Shift + the slash key.
+        assert_eq!(br.press(0x3f), Some(vec![(KEY_LEFTSHIFT, DOWN), (KEY_RO, DOWN)]));
+        assert_eq!(br.release(0x3f), Some(vec![(KEY_RO, UP), (KEY_LEFTSHIFT, UP)]));
+        assert_eq!(br.press(0x2f), Some(vec![(KEY_RO, DOWN)]), "slash takes no Shift");
+        // aacute: dead_acute, then a.
+        assert_eq!(br.press(0xe1), Some(vec![(KEY_LEFTBRACE, DOWN), (KEY_LEFTBRACE, UP), (KEY_A, DOWN)]));
+        assert_eq!(br.release(0xe1), Some(vec![(KEY_A, UP)]));
+        // ecircumflex: Shift + dead_tilde's key gives dead_circumflex, then e.
+        let circumflex = [(KEY_LEFTSHIFT, DOWN), (KEY_APOSTROPHE, DOWN), (KEY_APOSTROPHE, UP), (KEY_LEFTSHIFT, UP)];
+        assert_eq!(br.press(0xea), Some([&circumflex[..], &[(KEY_E, DOWN)]].concat()));
+        // A Shift the viewer holds is not pressed twice.
+        assert_eq!(br.press(SHIFT_L), Some(vec![(KEY_LEFTSHIFT, DOWN)]));
+        assert_eq!(br.press(0x3f), Some(vec![(KEY_RO, DOWN)]));
+
+        let mut de = Keys::default();
+        de.set_keymap(keymap("de"));
+        // at: AltGr (any key the keymap gives ISO_Level3_Shift) + q.
+        let altgr = de.codes[&ISO_LEVEL3_SHIFT].code;
+        assert_eq!(de.press(0x40), Some(vec![(altgr, DOWN), (KEY_Q, DOWN)]));
+
+        let mut us = Keys::default();
+        us.set_keymap(keymap("us"));
+        assert_eq!(us.press(0xe1), None, "no dead keys on us");
+    }
+
     #[test]
     fn keysym_finds_its_evdev_key() {
-        let us = keymap("us");
-        let us = keycode_map(&us, 0);
-        assert_eq!(us.get(&0x61), Some(&30)); // a: KEY_A
-        assert_eq!(us.get(&0x21), Some(&2)); // exclam: KEY_1, shifted
-        assert_eq!(us.get(&0xff0d), Some(&28)); // Return: KEY_ENTER
-        assert_eq!(us.get(&0xffe1), Some(&42)); // Shift_L: KEY_LEFTSHIFT
-        assert_eq!(us.get(&0x6c6), None); // Cyrillic_ef: not on a us keyboard
+        let code = |map: &HashMap<u32, Stroke>, sym: u32| map.get(&sym).map(|s| s.code);
+        let us = keycode_map(&keymap("us"), 0);
+        assert_eq!(code(&us, 0x61), Some(KEY_A));
+        assert_eq!(us.get(&0x21), Some(&Stroke { code: KEY_1, shift: true, level3: false })); // exclam
+        assert_eq!(code(&us, 0xff0d), Some(KEY_ENTER)); // Return
+        assert_eq!(code(&us, SHIFT_L), Some(KEY_LEFTSHIFT));
+        assert_eq!(code(&us, 0x6c6), None); // Cyrillic_ef
 
         let us_de = keymap("us,de");
-        assert_eq!(keycode_map(&us_de, 0).get(&0x79), Some(&21)); // y: KEY_Y in us
-        assert_eq!(keycode_map(&us_de, 1).get(&0x79), Some(&44)); // y: KEY_Z in de
-        assert_eq!(keycode_map(&us_de, 0).get(&0xfc), Some(&26)); // udiaeresis: KEY_LEFTBRACE, de only
+        assert_eq!(code(&keycode_map(&us_de, 0), 0x79), Some(KEY_Y));
+        assert_eq!(code(&keycode_map(&us_de, 1), 0x79), Some(KEY_Z));
+        assert_eq!(code(&keycode_map(&us_de, 0), 0xfc), Some(KEY_LEFTBRACE)); // udiaeresis, de only
     }
 }

@@ -216,6 +216,27 @@ pub enum Input {
     Key { keysym: u32, pressed: bool },
 }
 
+/// An accented letter as the dead accent and bare letter keysyms that type it
+/// on a layout with no key for the letter itself ("á" is "´" then "a" on ABNT2).
+#[cfg(target_os = "linux")]
+fn dead_key_parts(keysym: u32) -> Option<(u32, u32)> {
+    use unicode_normalization::UnicodeNormalization;
+    use xkbcommon::xkb;
+    let ch = char::from_u32(xkb::keysym_to_utf32(xkb::Keysym::new(keysym)))?;
+    let mut parts = ch.nfd();
+    let (Some(base), Some(mark), None) = (parts.next(), parts.next(), parts.next()) else { return None };
+    let dead = match mark {
+        '\u{300}' => 0xfe50, // dead_grave
+        '\u{301}' => 0xfe51, // dead_acute
+        '\u{302}' => 0xfe52, // dead_circumflex
+        '\u{303}' => 0xfe53, // dead_tilde
+        '\u{308}' => 0xfe57, // dead_diaeresis
+        '\u{327}' => 0xfe5b, // dead_cedilla
+        _ => return None,
+    };
+    Some((dead, xkb::utf32_to_keysym(u32::from(base)).raw()))
+}
+
 /// Drop pointer moves that a later move in the same batch supersedes, keeping
 /// every other event (clicks, keys, scroll) in order. A host that replays
 /// input slower than it arrives (each portal call is a D-Bus round trip)
