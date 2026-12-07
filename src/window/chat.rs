@@ -328,6 +328,8 @@ impl ChatPage {
         rec_bar.add_css_class("chat-composer");
         rec_bar.add_css_class("recording");
         rec_dot.set_margin_start(10);
+        rec_dot.connect_map(|dot| dot.add_css_class("pulsing"));
+        rec_dot.connect_unmap(|dot| dot.remove_css_class("pulsing"));
         rec_bar.append(&rec_dot);
         rec_bar.append(&rec_time);
         rec_bar.append(&rec_area);

@@ -192,12 +192,12 @@ impl GroupsPage {
             .child(&btn_first)
             .build();
         let loading = gtk4::Spinner::builder()
-            .spinning(true)
             .width_request(32)
             .height_request(32)
             .halign(gtk4::Align::Center)
             .valign(gtk4::Align::Center)
             .build();
+        super::spin_while_mapped(&loading);
         let error_page = libadwaita::StatusPage::builder()
             .icon_name("system-users-symbolic")
             .title(tr!("Groups unavailable"))

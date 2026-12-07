@@ -49,11 +49,13 @@ pub fn start_host_listener(win: &libadwaita::ApplicationWindow, banner: &libadwa
             let names: Vec<String> = list.iter().map(|s| format!("{} ({})", s.who, s.device)).collect();
             if names.is_empty() {
                 banner.set_revealed(false);
+                banner.remove_css_class("pulsing");
             } else {
                 banner.set_title(&trf!(
                     "{who} is seeing and controlling this screen",
                     "who" => names.join(", ")
                 ));
+                banner.add_css_class("pulsing");
                 banner.set_revealed(true);
             }
         }
