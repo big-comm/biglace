@@ -147,24 +147,32 @@ fn vbv_kbits(kbps: u32) -> u32 {
 
 /// Holds the bitrate to what the viewer's link carries: the socket's send
 /// buffer filling up (sending blocks) is the sign of a link slower than the
-/// video. Optimistic start, quick retreat, slow return.
+/// video. Optimistic start, quick retreat, slow return near the rate the link
+/// last held back and quick beyond it: a connection that starts through a
+/// relay and turns direct a few seconds later climbs back in seconds, not a
+/// minute.
 pub(crate) struct RateControl {
     ceiling: u32,
     current: u32,
     healthy_windows: u32,
+    /// What the link carried the last time sending blocked; 0 before then.
+    limit: u32,
 }
 
 /// How long one window of sending is.
 pub(crate) const RATE_WINDOW: std::time::Duration = std::time::Duration::from_millis(500);
 /// Never below this, whatever the link does.
 const FLOOR_KBPS: u32 = 300;
-/// Windows of free sending before the rate goes up again, so a quiet moment
-/// in a bad patch does not undo the retreat.
+/// Windows of free sending before the rate goes up again near the last
+/// limit, so a quiet moment in a bad patch does not undo the retreat.
 const HEALTHY_WINDOWS_BEFORE_RAISING: u32 = 4;
+/// Well past the last limit (a quarter above it), the link has shown it
+/// carries more: fewer windows and a bigger step.
+const HEALTHY_WINDOWS_BEFORE_RAISING_FAST: u32 = 2;
 
 impl RateControl {
     pub(crate) fn new(ceiling_kbps: u32) -> Self {
-        Self { ceiling: ceiling_kbps, current: ceiling_kbps, healthy_windows: 0 }
+        Self { ceiling: ceiling_kbps, current: ceiling_kbps, healthy_windows: 0, limit: 0 }
     }
 
     /// One window: the socket took `sent` bytes in `window`, `blocked` of it
@@ -177,12 +185,19 @@ impl RateControl {
             // backlog still draining at that rate is no reason to go lower.
             let millis = u64::try_from(window.as_millis()).unwrap_or(u64::MAX).max(1);
             let carried = u32::try_from(sent * 8 / millis).unwrap_or(u32::MAX);
+            self.limit = carried;
             self.current = (carried / 5 * 4).min(self.current).max(FLOOR_KBPS);
         } else {
             self.healthy_windows += 1;
-            if self.healthy_windows >= HEALTHY_WINDOWS_BEFORE_RAISING && self.current < self.ceiling {
+            let near_limit = self.current < self.limit / 4 * 5;
+            let (windows, raised) = if near_limit {
+                (HEALTHY_WINDOWS_BEFORE_RAISING, self.current / 10 * 11)
+            } else {
+                (HEALTHY_WINDOWS_BEFORE_RAISING_FAST, self.current / 4 * 5)
+            };
+            if self.healthy_windows >= windows && self.current < self.ceiling {
                 self.healthy_windows = 0;
-                self.current = (self.current / 10 * 11).min(self.ceiling);
+                self.current = raised.min(self.ceiling);
             }
         }
         (self.current != previous).then_some(self.current)
@@ -307,6 +322,31 @@ mod tests {
             }
         }
         assert_eq!(last, 30_000);
+    }
+
+    /// A start through a relay that carried 3.4 Mbit/s, then a direct path:
+    /// a tenth every 4 windows up to 4.25 Mbit/s (a quarter above it), then a
+    /// quarter every 2 windows to the 30 Mbit/s ceiling: 19 s instead of 52 s.
+    #[test]
+    fn freed_link_climbs_fast_past_its_limit() {
+        let mut rate = RateControl::new(30_000);
+        let carried = 3_400 * 1000 / 8 / 2;
+        assert_eq!(rate.observe(carried, WINDOW / 2, WINDOW), Some(2_720));
+        let mut windows = 0;
+        let mut raises = Vec::new();
+        while let Some(kbps) = (0..100).find_map(|_| {
+            windows += 1;
+            rate.observe(1_000, Duration::ZERO, WINDOW)
+        }) {
+            raises.push((windows, kbps));
+            if kbps == 30_000 {
+                break;
+            }
+        }
+        // Integer steps: 2720 -> 2992 -> 3289 -> 3608 -> 3960 -> 4356 (a tenth every
+        // 4 windows, while below 4250), then a quarter every 2 windows.
+        assert_eq!(&raises[..6], &[(4, 2_992), (8, 3_289), (12, 3_608), (16, 3_960), (20, 4_356), (22, 5_445)]);
+        assert_eq!(raises.last(), Some(&(38, 30_000)));
     }
 
     #[test]
