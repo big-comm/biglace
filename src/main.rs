@@ -1,20 +1,61 @@
+//! BigLace: a private network of your devices and people, on Tailscale.
+//!
+//! - `agent`: the HTTP service through which one BigLace talks to another.
+//! - `access`: who may use this computer remotely, and what happened.
+//! - `autostart`: starting BigLace at login.
+//! - `power`, `wake`: restart or shut down a helped computer; turn one on (Wake-on-LAN).
+//! - `avatars`: profile photos, served by each person's own computer.
+//! - `config`: this device's settings and identity on the network.
+//! - `device_key`: the key proving to the panel that a request comes from this device.
+//! - `i18n`: gettext translation.
+//! - `lan`: the local network without a server: pairing by code, then TLS between paired devices.
+//! - `invite`, `panel`: joining a network and talking to the BigScale panel.
+//! - `server_setup`: installing BigScale on the person's own server over SSH ("Create my network").
+//! - `launchers`: the terminal, file manager and log viewer this app spawns.
+//! - `ssh_watch`: people coming into this computer over SSH (terminal or files).
+//! - `link`: our phones' connection (battery, calls, links, notifications).
+//! - `clipboard`: the clipboard shared with our phones.
+//! - `remote`: remote desktop between devices.
+//! - `chat`, `room`: messages and voice rooms between people.
+//! - `call`: one-to-one voice and video calls (ringing, answering, the history).
+//! - `transfer`: sending files to a device, accepted or declined there.
+//! - `webcam`: one of our phones as this computer's camera and microphone (PipeWire).
+//! - `listeners`: events every part of the window hears.
+//! - `secrets`: the OS credential store.
+//! - `support`: someone's device reaching ours for a while to help (hidden from our lists).
+//! - `tailscale`: the tailscaled daemon and its state.
+//! - `tray`, `window`: the tray indicator and the main window.
+
 mod agent;
 mod access;
 mod autostart;
 mod power;
 mod wake;
 mod avatars;
+mod call;
+mod clipboard;
+mod listeners;
 mod config;
 mod device_key;
 mod i18n;
 mod invite;
+mod server_setup;
+#[cfg(target_os = "linux")]
+mod lan;
+mod network;
 mod launchers;
+#[cfg(target_os = "linux")]
+mod ssh_watch;
+mod link;
 mod panel;
 mod remote;
 mod chat;
 mod room;
 mod secrets;
+mod support;
 mod tailscale;
+mod transfer;
+mod webcam;
 // Cross-platform façade: ksni (StatusNotifierItem / D-Bus) on Linux,
 // Shell_NotifyIcon on Windows, no-op stub elsewhere. The submodule that
 // actually compiles is selected inside `tray.rs` via `#[cfg(target_os = …)]`,
@@ -52,7 +93,7 @@ pub static MALLOC_CONF: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muz
 /// creates (feat → minor, fix/perf/docs/… → patch, breaking → major) by
 /// rewriting this assignment. Reading it from `CARGO_PKG_VERSION` hid it from
 /// gitrepo, which is how the version sat at 1.0.0 through dozens of releases.
-pub const APP_VERSION: &str = "1.53.2";
+pub const APP_VERSION: &str = "1.85.10";
 pub const APP_ID: &str = "org.communitybig.biglace";
 
 /// Date-based build stamp (`YY.MM.DD-HHMM`) — the scheme the GitHub release
@@ -126,6 +167,11 @@ fn quit_on_signals(app: &libadwaita::Application) {
 }
 
 fn main() {
+    // ssh starts this binary as its askpass helper while "Create my network"
+    // logs in to the person's server with a password: answer and leave.
+    if server_setup::answer_askpass() {
+        return;
+    }
     i18n::init();
     avoid_software_vulkan();
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:43\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Turkish <tr@li.org>\n"
@@ -462,9 +462,9 @@ msgstr "{group} grubu"
 msgid "Cancel this invite: the link stops working"
 msgstr "Bu daveti iptal et: bağlantı çalışmayı bırakır"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr ""
-"Davet ettiğiniz kişi sizin cihazlarınıza, siz de onunkilere ulaşacaksınız."
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr ""
+#~ "Davet ettiğiniz kişi sizin cihazlarınıza, siz de onunkilere ulaşacaksınız."
 
 msgid "Who is it for? (optional)"
 msgstr "Kimin için? (isteğe bağlı)"
@@ -1671,25 +1671,6 @@ msgstr "URL, kullanıcı adı ve şifreyi doldurun."
 msgid "Signed in. Press Connect to join the network."
 msgstr "Oturum açıldı. Ağa katılmak için Bağlan'a basın."
 
-msgid "Rename this device"
-msgstr "Bu cihazı yeniden adlandır"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"Bu cihazın VPN'deki diğer eşlere gösterdiği ad. Küçük harfler, rakamlar ve "
-"tireler. Örnek: tales-laptop."
-
-msgid "Save & apply"
-msgstr "Kaydet ve uygula"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "Kaydedildi. Yeni ad, bir sonraki bağlantınızda geçerli olacak."
-
-msgid "Device renamed."
-msgstr "Cihaz yeniden adlandırıldı."
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "Yeniden adlandırma başarısız: {error}"
@@ -2070,13 +2051,6 @@ msgstr "{name} kişisinin ekranına erişim sona erdi: {error}"
 
 msgid "Give back control"
 msgstr "Denetimi geri ver"
-
-msgid "Connected · 1 peer"
-msgstr "Bağlandı · 1 eş"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "Bağlandı · {n} eş"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2522,9 +2496,6 @@ msgstr ""
 "oradaki ekran kilitli ve GNOME kilitli bir ekrana uzaktan erişime izin "
 "vermiyor — kişiden kilidi açmasını isteyin"
 
-msgid "access to the camera was refused"
-msgstr "kameraya erişim reddedildi"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "BigLace odasında mikrofonu kapat veya aç"
 
@@ -2547,11 +2518,475 @@ msgstr "Kayıtlı ön yetkilendirme anahtarı okunamadı: {error}"
 msgid "the screen capture ended"
 msgstr "ekran yakalama sona erdi"
 
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+msgid "Change the group's photo"
+msgstr "Grup fotoğrafını değiştir"
+
+msgid "Remove the group's photo"
+msgstr "Grup fotoğrafını kaldır"
+
+msgid "Choose the group's photo"
+msgstr "Grup fotoğrafını seçin"
+
+msgid "Group photo removed."
+msgstr "Grup fotoğrafı kaldırıldı."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "Grup fotoğrafı güncellendi. Gruptaki herkes görecek."
+
+msgid "battery {level}%"
+msgstr "pil %{level}"
+
+msgid "battery {level}%, charging"
+msgstr "pil %{level}, şarj oluyor"
+
+msgid "{device} is connected to your account."
+msgstr "{device} hesabınıza bağlandı."
+
+msgid "{free} free of {total}"
+msgstr "{total} içinde {free} boş"
+
+msgid "Opened a link from {device}"
+msgstr "{device} cihazından bir bağlantı açıldı"
+
+msgid "Reply to {who}"
+msgstr "{who} kişisine yanıt"
+
+msgid "Send"
+msgstr "Gönder"
+
+msgid "{text} (on {device})"
+msgstr "{text} ({device} üzerinde)"
+
+msgid "Sign in with my phone"
+msgstr "Telefonumla giriş yap"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr "Telefonunuz zaten BigLace ile ağda: onunla bir kod okutun."
+
+msgid "Rename group"
+msgstr "Grubu yeniden adlandır"
+
+msgid "Rename {group}"
+msgstr "{group} grubunu yeniden adlandır"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "Üyeler, sohbet, oda ve fotoğraf yeni adla devam eder."
+
+msgid "Rename"
+msgstr "Yeniden adlandır"
+
+msgid "The group is called {group} now."
+msgstr "Grubun adı artık {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"Telefonunuz BigLace ile zaten ağda olmalı. Bu bilgisayar aynı hesaba katılır."
+
+msgid "Network address"
+msgstr "Ağ adresi"
+
+msgid "Show the code"
+msgstr "Kodu göster"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"Telefonda BigLace’i açın, “QR kodunu tara”ya dokunun ve bu koda doğrultun. "
+"Sonra telefonda onaylayın."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Ağ adresini yazın, ör. vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Telefon bekleniyor · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "Bu bilgisayar {user} hesabına katıldı."
+
+msgid "Answer"
+msgstr "Yanıtla"
+
+msgid "busy"
+msgstr "meşgul"
+
+msgid "Call"
+msgstr "Ara"
+
+msgid "Calling…"
+msgstr "Aranıyor…"
+
+msgid "Call {user}"
+msgstr "{user} kişisini ara"
+
+msgid "Call with {user}"
+msgstr "{user} ile arama"
+
+msgid "declined"
+msgstr "reddedildi"
+
+msgid "Declined video call"
+msgstr "Reddedilen görüntülü arama"
+
+msgid "Declined voice call"
+msgstr "Reddedilen sesli arama"
+
+msgid "Hang up"
+msgstr "Kapat"
+
+msgid "In a call · {time}"
+msgstr "Aramada · {time}"
+
+msgid "Incoming video call"
+msgstr "Gelen görüntülü arama"
+
+msgid "Incoming voice call"
+msgstr "Gelen sesli arama"
+
+msgid "Leave the room you're in first."
+msgstr "Önce bulunduğunuz odadan çıkın."
+
+msgid "Missed video call"
+msgstr "Cevapsız görüntülü arama"
+
+msgid "Missed voice call"
+msgstr "Cevapsız sesli arama"
+
+msgid "no answer"
+msgstr "yanıt yok"
+
+msgid "Outgoing video call"
+msgstr "Giden görüntülü arama"
+
+msgid "Outgoing voice call"
+msgstr "Giden sesli arama"
+
+msgid "The call has ended."
+msgstr "Arama sona erdi."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} şu anda arama kabul edemiyor."
+
+msgid "{user} is calling you"
+msgstr "{user} sizi arıyor"
+
+msgid "{user} is video calling you"
+msgstr "{user} sizi görüntülü arıyor"
+
+msgid "Video call"
+msgstr "Görüntülü arama"
+
+msgid "Video calling…"
+msgstr "Görüntülü aranıyor…"
+
+msgid "Voice call"
+msgstr "Sesli arama"
+
+msgid "You're already in a call."
+msgstr "Zaten bir aramadasınız."
+
+msgid "Preparing the files for {name}…"
+msgstr "{name} için dosyalar hazırlanıyor…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "{name} kişisinin kabul etmesi bekleniyor…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} size bir dosya göndermek istiyor"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} size {count} dosya göndermek istiyor"
+
+msgid "Save to…"
+msgstr "Şuraya kaydet…"
+
+msgid "Receiving files from {user}"
+msgstr "{user} kişisinden dosyalar alınıyor"
+
+msgid "File received from {user}"
+msgstr "{user} kişisinden dosya alındı"
+
+msgid "{count} files received from {user}"
+msgstr "{user} kişisinden {count} dosya alındı"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "{user} kişisinden dosyalar alınamadı"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} kabul etti: gönderiliyor…"
+
+msgid "{user} declined the files"
+msgstr "{user} dosyaları reddetti"
+
+msgid "{user} received the file"
+msgstr "{user} dosyayı aldı"
+
+msgid "{user} received the {count} files"
+msgstr "{user} {count} dosyayı aldı"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} dosyaları alamadı"
+
+msgid "Pick between 1 and {count} files."
+msgstr "1 ile {count} arasında dosya seçin."
+
+msgid "{name} isn't a file."
+msgstr "{name} bir dosya değil."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} çok büyük (en fazla 4 GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name} gönderilemeyen bir ada sahip."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} orijinalinden farklı ulaştı (yolda bozuldu)."
+
+msgid "Send files to {name}"
+msgstr "{name} cihazına dosya gönder"
+
+msgid "Save the files in"
+msgstr "Dosyaları şuraya kaydet"
+
+msgid "Open folder"
+msgstr "Klasörü aç"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Panoyu telefonumla paylaş"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Birinde kopyala, diğerinde yapıştır: metin ve resimler"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Paylaşılan panoyu aç veya kapat"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "GNOME için BigLace uzantısı"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"BigLace arka plandayken kopyaladıklarınızın telefona gitmesi için gerekli"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Aç"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Sunucusuz yerel ağ"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "Bu ağdaki cihazlarla eşleşin ve doğrudan konuşun"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Yerel ağı aç veya kapat"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Yakındaki cihazlar"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "{name} ile eşleşildi"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "{name} ile eşleşilmedi"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "Yerel ağ açılamadı: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Yakında BigLace yok. Diğer cihazda da aynı ağda yerel ağın açık olması "
+"gerekir. Misafir Wi-Fi ağları ve bazı yönlendiriciler cihazları birbirinden "
+"ayırır: ana ağı kullanın."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Eşleş"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Bekleniyor…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "{name} ile eşleşilsin mi?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "{name} cihazının aynı kodu gösterdiğini kontrol edin:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Siz"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "Bu yerel ağda"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Unut"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Eşleşildi, yakında değil"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "yerel ağ kapalı"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr "{name} yerel ağda bulunamıyor — yakındayken yeniden deneyin"
+
+msgid "End remote access"
+msgstr "Uzaktan erişimi sonlandır"
+
+msgid "How everyone sees you in conversations."
+msgstr "Sohbetlerde herkesin sizi nasıl gördüğü."
+
+msgid "How this computer appears in the device list."
+msgstr "Bu bilgisayarın cihaz listesinde nasıl göründüğü."
+
+msgid "Your names"
+msgstr "Adlarınız"
+
+msgid "Checking…"
+msgstr "Denetleniyor…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} kullanılabilir."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} zaten alınmış. Başka bir ad seçin."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr "Ad panelde denetlenemedi. Birazdan tekrar deneyin."
+
+msgid "Names saved."
+msgstr "Adlar kaydedildi."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Biri bu adı az önce aldı. Başka bir ad seçin."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr "Adınızı az önce değiştirdiniz. Bir dakika bekleyip tekrar deneyin."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Adları değiştirmek için daha yeni bir BigScale sunucusu gerekir. "
+"Yöneticinizden sunucuyu güncellemesini isteyin."
+
+msgid "Opened a terminal"
+msgstr "Bir terminal açtı"
+
+msgid "Browsed the files"
+msgstr "Dosyalara göz attı"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} bu bilgisayarda bir terminal açtı"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} bu bilgisayardaki dosyalara göz atıyor"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "Karşı taraf kapatana veya siz sonlandırana kadar sürer."
+
+msgid "Couldn't end the access"
+msgstr "Erişim sonlandırılamadı"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · terminal"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · dosyalar"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "Ağa yeniden bağlanılamadı. Birazdan tekrar deneyin."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Yerel ağ"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Cihazlarım"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "Diğer cihazlarınıza"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Telefonla eşleş"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr "Ya da bu kodu telefondaki BigLace ile tarayın (Ayarlar, Yerel ağ)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Bu ağdaki bir cihazla eşleş"
+
+#~ msgid "Rename this device"
+#~ msgstr "Bu cihazı yeniden adlandır"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "Bu cihazın VPN'deki diğer eşlere gösterdiği ad. Küçük harfler, rakamlar "
+#~ "ve tireler. Örnek: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Kaydet ve uygula"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr "Kaydedildi. Yeni ad, bir sonraki bağlantınızda geçerli olacak."
+
+#~ msgid "Device renamed."
+#~ msgstr "Cihaz yeniden adlandırıldı."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "kameraya erişim reddedildi"
+
 #~ msgid "Panel credentials"
 #~ msgstr "Panel kimlik bilgileri"
-
-#~ msgid "Username"
-#~ msgstr "Kullanıcı adı"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "Bağlanmak için oturum açın"
@@ -2667,3 +3102,607 @@ msgstr "ekran yakalama sona erdi"
 
 #~ msgid "No other devices found."
 #~ msgstr "Başka cihaz bulunamadı."
+
+#~ msgid "Paired"
+#~ msgstr "Eşleşildi"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} bu bilgisayardaki terminali kapattı"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} bu bilgisayardaki dosyalara göz atmayı bıraktı"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · ekran"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Uzaktan erişim sona erdi"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) artık bu ekranı görmüyor."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "Odalar BigScale grupları içindir. Yerel ağda, eşleşmiş bir cihazı onunla olan sohbetten arayın."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Telefonum"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Bildirimleri, pili ve panoyu bu telefonla paylaş"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Yalnızca ben ulaşırım, yardım için"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "Bu bilgisayar bir süre kişinin cihazlarına ulaşır. Kişi sizinkileri görmez, onlara ulaşamaz ve istediği zaman sonlandırabilir"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "Ne kadar süreyle"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 saat"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 gün"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 hafta"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Destek erişimi"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device}, kişinin cihazlarına şu zamana kadar ulaşır: {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Sonlandır"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Bu erişimi şimdi sonlandır"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "yardım için, 1 saatliğine"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "yardım için, 1 günlüğüne"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "yardım için, 1 haftalığına"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Şimdi sonlandır"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "Erişim sona erdi."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user}, size yardım etmek için cihazlarınıza şu zamana kadar ulaşabilir: {time}"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "{user} size yardım etsin mi?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 saat boyunca {user} kullanıcısı cihazlarınıza ulaşacak. Siz onun cihazlarını göremeyecek ve onlara ulaşamayacaksınız; istediğiniz zaman sonlandırabilirsiniz."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 gün boyunca {user} kullanıcısı cihazlarınıza ulaşacak. Siz onun cihazlarını göremeyecek ve onlara ulaşamayacaksınız; istediğiniz zaman sonlandırabilirsiniz."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 hafta boyunca {user} kullanıcısı cihazlarınıza ulaşacak. Siz onun cihazlarını göremeyecek ve onlara ulaşamayacaksınız; istediğiniz zaman sonlandırabilirsiniz."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Tamam. Üstteki şerit erişimi gösterir ve sonlandırmanızı sağlar."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Sohbeti kaldır"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "{name} ile sohbet kaldırılsın mı?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Mesajları bu cihazdan silinir. Yeni bir mesaj gelirse sohbet geri gelir."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "Telefona yerel ağda ulaşılamıyor."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (kamera)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (mikrofon)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Web kamerası olarak kullan"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "{name} web kamerası olarak kullanılsın mı?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Bu bilgisayarın neyi kullanabileceğini seçin. Telefon başlamadan önce sorar ve iki taraftan biri bunu durdurabilir."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Mikrofon"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Başlat"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Başlatmak için telefonda onaylayın."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Web kamerası başlamadı: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Web kamerası bağlandı. Kamerayı veya mikrofonu kullanan uygulamada onu seçin."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Web kamerası durdu: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Web kamerası durdu."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "Telefon bu bilgisayarı doğrulayamadı. Her ikisinde de güncel bir BigLace çalıştığından emin olun."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Ön kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Arka kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Web kamerasını durdur"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Kamerayı değiştir"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Kamera değiştirilemedi: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "{name} başlatmadı."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "İnternet üzerinden"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Cihazlarınız her yerde, ağınızın sunucusu üzerinden"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Yalnızca aynı ağdaki cihazlar, sunucu yok"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "İnternet üzerinden bağlandı"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Yerel ağa geçilsin mi?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Yerel ağdayken internet üzerinden bağlantı kapalı kalır. “İnternet üzerinden” seçeneğine geçtiğinizde geri gelir."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Geç"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "İnternet üzerinden · 1 eş"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "İnternet üzerinden · {n} eş"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "Telefonda “Yerel ağ”ı seçin, ardından “Bir bilgisayarın kodunu tara”ya dokunun."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Sunucuya bağlanılıyor"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Sistem hazırlanıyor"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Docker kuruluyor"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Portlar açılıyor"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Portlar internetten denetleniyor"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "BigScale başlatılıyor"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "HTTPS sertifikası alınıyor"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Güncellemeler ve yedekler ayarlanıyor"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Bu bilgisayar ağa katılıyor"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"“{address}” genel bir IPv4 adresi değil. Sağlayıcınızın sunucu için "
+"gösterdiği IP'yi kullanın."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Sunucuya giriş yaptığınız kullanıcıyı yazın, örneğin root veya ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (ssh komutu) bu bilgisayarda kurulu değil."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Sunucu girişi reddetti. Kullanıcıyı ve şifreyi kontrol edin ya da bu "
+"bilgisayarın SSH anahtarını kullanmak için şifreyi boş bırakın."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Sunucuya SSH üzerinden (port 22) ulaşılamadı. Adresi ve sunucunun çalışıp "
+"çalışmadığını kontrol edin."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Bu sunucunun kimliği son bağlantıdan beri değişti. Sunucuyu yeniden "
+"kurduysanız BigLace'in known_hosts dosyasından satırını silip tekrar "
+"deneyin."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Bu kullanıcının yönetici olarak işlem yapması için şifre gerekiyor. root "
+"olarak ya da şifresiz sudo yetkisi olan bir kullanıcıyla giriş yapın."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale, Ubuntu 22.04 veya üstü ya da Debian 12 veya üstü gerektirir. "
+"Sunucunun yanıtı: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Sunucunun otomatik adresi henüz çözümlenmiyor. Bir dakika bekleyip tekrar "
+"deneyin."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Bu bilgisayar sunucuya TCP {ports} üzerinden ulaşamıyor. Sağlayıcınızın "
+"güvenlik duvarında her yerden gelen trafik için TCP 80 ve 443 ile UDP 3478'i"
+" açın (Oracle Cloud'da: alt ağın Security List'i, 0.0.0.0/0 kaynaklı gelen "
+"trafik), ardından tekrar deneyin."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale çalışıyor ama internetten erişilemiyor. Sağlayıcınızın güvenlik "
+"duvarında TCP 80 ve 443 ile UDP 3478'i açın (Oracle Cloud'da: alt ağın "
+"Security List'i), ardından tekrar deneyin: kurulum kaldığı yerden devam "
+"eder."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Bu sunucuda zaten bir BigScale ağı var. Panel şifresiyle “Yöneticiyim” "
+"seçeneğini kullanın."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Ağ çalışıyor ama bu bilgisayar ağa katılamadı: {detail}. Başlangıç ekranında"
+" “Yöneticiyim” seçeneğini deneyin; panel şifresi anahtar zincirinizde."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Kurulum durdu: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Kendi BigScale ağınız"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace her şeyi sunucunuza kurar ve bu bilgisayarı yeni ağa yönetici olarak"
+" katar. Sonra istediğiniz kişiyi davet edin."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Gerekenler"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Genel IP'ye sahip bir sunucu (VPS)"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 veya üstü ya da Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "SSH üzerinden yönetici erişimi"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "root kullanıcısı veya sudo yetkisi olan bir kullanıcı"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Sağlayıcının panelinde açık portlar"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 ve 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Henüz sunucunuz yok mu? Ücretsiz bir tane nasıl alınır"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Sunucu erişimi"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Genel IP adresi"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Kullanıcı"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Şifre (boş: SSH anahtarınız kullanılır)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Bu bilgisayarın ağdaki adı"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Ağınızın adresi"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Sunucunun IP'sini yukarıya yazın"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"IP'den oluşturulur, otomatik HTTPS ile. Davetlerde yer alır; kimsenin "
+"yazması gerekmez."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "Şifre yalnızca şimdi, sunucuya giriş için kullanılır; saklanmaz."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Ağınız oluşturuluyor"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Birkaç dakika sürer. Bu pencereyi açık tutun."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Ağınız hazır!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Bu bilgisayar ağa yönetici olarak katıldı."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Sunucunun güvenlik duvarı etkin: yalnızca SSH'ye ve BigScale'in portlarına "
+"izin veriyor."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Ağın ve panelin adresi"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Paneli tarayıcıda aç"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Ağımı oluştur"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Geri"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Devam"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Ağ oluştur"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Adım {n} / 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Adres kopyalandı"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "BigScale'i kendi sunucunuza kurun ve yöneticisi olun."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Ağımı oluştur…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Kurulum iptal edildi. Yeniden çalıştırdığınızda kaldığı yerden devam eder."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Sunucunun SSH anahtarı. Sağlayıcınızın konsolunda görünenle aynı olmalıdır."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Bu bilgisayarın ağını kullan"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Bu bilgisayarda Tailscale oturumu zaten açık. BigLace bu ağı olduğu gibi kullanır."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Bu bilgisayarda Tailscale oturumu artık açık değil."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Bu ağın kullanımı durdurulsun mu?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace bu ağı unutur. Tailscale'in bu bilgisayardaki oturumu açık ve bağlantısı etkin kalır: oturumu kapatmak için doğrudan Tailscale'i kullanın."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Kullanmayı bırak"

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:37\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Korean <ko@li.org>\n"
@@ -456,8 +456,8 @@ msgstr "{group} 그룹"
 msgid "Cancel this invite: the link stops working"
 msgstr "이 초대 취소: 링크가 더 이상 작동하지 않습니다"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr "초대한 사람은 내 기기에, 나는 그 사람의 기기에 연결할 수 있습니다."
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "초대한 사람은 내 기기에, 나는 그 사람의 기기에 연결할 수 있습니다."
 
 msgid "Who is it for? (optional)"
 msgstr "누구를 위한 초대인가요? (선택 사항)"
@@ -1659,25 +1659,6 @@ msgstr "URL, 사용자 이름, 비밀번호를 입력하세요."
 msgid "Signed in. Press Connect to join the network."
 msgstr "로그인되었습니다. 네트워크에 가입하려면 연결을 누르세요."
 
-msgid "Rename this device"
-msgstr "이 기기 이름 바꾸기"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"VPN에서 다른 피어에게 표시되는 기기 이름입니다. 소문자, 숫자, 하이픈만 사용 "
-"가능합니다. 예: tales-laptop."
-
-msgid "Save & apply"
-msgstr "저장 및 적용"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "저장되었습니다. 새 이름은 다음 연결 시 적용됩니다."
-
-msgid "Device renamed."
-msgstr "기기 이름이 변경되었습니다."
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "이름 변경 실패: {error}"
@@ -2052,13 +2033,6 @@ msgstr "{name}님의 화면에 대한 접근이 종료되었습니다: {error}"
 
 msgid "Give back control"
 msgstr "제어권 돌려주기"
-
-msgid "Connected · 1 peer"
-msgstr "연결됨 · 피어 1개"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "연결됨 · 피어 {n}개"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2502,9 +2476,6 @@ msgstr ""
 "상대방 화면이 잠겨 있으며 GNOME은 잠긴 화면에 대한 원격 접근을 허용하지 않습"
 "니다 — 잠금을 해제해 달라고 요청하세요"
 
-msgid "access to the camera was refused"
-msgstr "카메라 접근이 거부되었습니다"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "BigLace 룸에서 마이크 음소거 또는 음소거 해제"
 
@@ -2527,11 +2498,479 @@ msgstr "저장된 사전 인증 키를 읽을 수 없습니다: {error}"
 msgid "the screen capture ended"
 msgstr "화면 캡처가 종료되었습니다"
 
+msgid "Username"
+msgstr "사용자 이름"
+
+msgid "Change the group's photo"
+msgstr "그룹 사진 변경"
+
+msgid "Remove the group's photo"
+msgstr "그룹 사진 제거"
+
+msgid "Choose the group's photo"
+msgstr "그룹 사진 선택"
+
+msgid "Group photo removed."
+msgstr "그룹 사진을 제거했습니다."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "그룹 사진을 업데이트했습니다. 그룹의 모든 사람에게 보입니다."
+
+msgid "battery {level}%"
+msgstr "배터리 {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "배터리 {level}%, 충전 중"
+
+msgid "{device} is connected to your account."
+msgstr "{device}이(가) 계정에 연결되었습니다."
+
+msgid "{free} free of {total}"
+msgstr "{total} 중 {free} 사용 가능"
+
+msgid "Opened a link from {device}"
+msgstr "{device}에서 보낸 링크를 열었습니다"
+
+msgid "Reply to {who}"
+msgstr "{who}에게 답장"
+
+msgid "Send"
+msgstr "보내기"
+
+msgid "{text} (on {device})"
+msgstr "{text} ({device})"
+
+msgid "Sign in with my phone"
+msgstr "내 휴대폰으로 로그인"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr ""
+"휴대폰이 이미 BigLace로 네트워크에 있습니다. 휴대폰으로 코드를 스캔하세요."
+
+msgid "Rename group"
+msgstr "그룹 이름 바꾸기"
+
+msgid "Rename {group}"
+msgstr "{group} 이름 바꾸기"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "멤버, 대화, 방, 사진은 새 이름으로 계속됩니다."
+
+msgid "Rename"
+msgstr "이름 바꾸기"
+
+msgid "The group is called {group} now."
+msgstr "그룹 이름이 이제 {group}입니다."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"휴대폰이 이미 BigLace로 네트워크에 있어야 합니다. 이 컴퓨터는 같은 계정에 참"
+"여합니다."
+
+msgid "Network address"
+msgstr "네트워크 주소"
+
+msgid "Show the code"
+msgstr "코드 보기"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"휴대폰에서 BigLace를 열고 ‘QR 코드 스캔’을 눌러 이 코드를 비추세요. 그런 다"
+"음 휴대폰에서 확인하세요."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "네트워크 주소를 입력하세요(예: vpn.example.org)."
+
+msgid "Waiting for the phone · {time}"
+msgstr "휴대폰을 기다리는 중 · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "이 컴퓨터가 {user} 계정에 참여했습니다."
+
+msgid "Answer"
+msgstr "받기"
+
+msgid "busy"
+msgstr "통화 중"
+
+msgid "Call"
+msgstr "전화"
+
+msgid "Calling…"
+msgstr "전화 거는 중…"
+
+msgid "Call {user}"
+msgstr "{user}에게 전화"
+
+msgid "Call with {user}"
+msgstr "{user}와(과) 통화"
+
+msgid "declined"
+msgstr "거절됨"
+
+msgid "Declined video call"
+msgstr "거절한 영상 통화"
+
+msgid "Declined voice call"
+msgstr "거절한 음성 통화"
+
+msgid "Hang up"
+msgstr "끊기"
+
+msgid "In a call · {time}"
+msgstr "통화 중 · {time}"
+
+msgid "Incoming video call"
+msgstr "수신 영상 통화"
+
+msgid "Incoming voice call"
+msgstr "수신 음성 통화"
+
+msgid "Leave the room you're in first."
+msgstr "먼저 참여 중인 방에서 나가세요."
+
+msgid "Missed video call"
+msgstr "부재중 영상 통화"
+
+msgid "Missed voice call"
+msgstr "부재중 음성 통화"
+
+msgid "no answer"
+msgstr "응답 없음"
+
+msgid "Outgoing video call"
+msgstr "발신 영상 통화"
+
+msgid "Outgoing voice call"
+msgstr "발신 음성 통화"
+
+msgid "The call has ended."
+msgstr "통화가 종료되었습니다."
+
+msgid "{user} can't take calls right now."
+msgstr "{user}님은 지금 전화를 받을 수 없습니다."
+
+msgid "{user} is calling you"
+msgstr "{user}님이 전화를 걸고 있습니다"
+
+msgid "{user} is video calling you"
+msgstr "{user}님이 영상 통화를 걸고 있습니다"
+
+msgid "Video call"
+msgstr "영상 통화"
+
+msgid "Video calling…"
+msgstr "영상 통화 거는 중…"
+
+msgid "Voice call"
+msgstr "음성 통화"
+
+msgid "You're already in a call."
+msgstr "이미 통화 중입니다."
+
+msgid "Preparing the files for {name}…"
+msgstr "{name}에게 보낼 파일을 준비하는 중…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "{name}의 수락을 기다리는 중…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user}님이 파일을 보내려고 합니다"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user}님이 파일 {count}개를 보내려고 합니다"
+
+msgid "Save to…"
+msgstr "저장 위치…"
+
+msgid "Receiving files from {user}"
+msgstr "{user}님에게서 파일을 받는 중"
+
+msgid "File received from {user}"
+msgstr "{user}님에게서 파일을 받았습니다"
+
+msgid "{count} files received from {user}"
+msgstr "{user}님에게서 파일 {count}개를 받았습니다"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "{user}님의 파일을 받지 못했습니다"
+
+msgid "{user} accepted: sending…"
+msgstr "{user}님이 수락했습니다: 보내는 중…"
+
+msgid "{user} declined the files"
+msgstr "{user}님이 파일을 거절했습니다"
+
+msgid "{user} received the file"
+msgstr "{user}님이 파일을 받았습니다"
+
+msgid "{user} received the {count} files"
+msgstr "{user}님이 파일 {count}개를 받았습니다"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user}님이 파일을 받지 못했습니다"
+
+msgid "Pick between 1 and {count} files."
+msgstr "파일을 1개에서 {count}개 사이로 고르세요."
+
+msgid "{name} isn't a file."
+msgstr "{name}은(는) 파일이 아닙니다."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name}이(가) 너무 큽니다 (최대 4GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name}은(는) 보낼 수 없는 이름입니다."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name}이(가) 원본과 다르게 도착했습니다 (전송 중 손상)."
+
+msgid "Send files to {name}"
+msgstr "{name}에 파일 보내기"
+
+msgid "Save the files in"
+msgstr "파일 저장 위치"
+
+msgid "Open folder"
+msgstr "폴더 열기"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "휴대폰과 클립보드 공유"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "한쪽에서 복사하고 다른 쪽에 붙여 넣기: 텍스트와 그림"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "공유 클립보드 켜기/끄기"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "GNOME용 BigLace 확장"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"BigLace가 백그라운드에 있을 때 복사한 내용을 휴대폰이 받으려면 필요합니다"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "켜기"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "서버 없는 로컬 네트워크"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "이 네트워크의 기기와 페어링하고 직접 대화합니다"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "로컬 네트워크 켜기/끄기"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "주변 기기"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "{name}와(과) 페어링됨"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "{name}와(과) 페어링되지 않음"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "로컬 네트워크를 켤 수 없습니다: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"주변에 BigLace가 없습니다. 다른 기기도 같은 네트워크에서 로컬 네트워크를 켜"
+"야 합니다. 게스트 Wi-Fi와 일부 공유기는 기기끼리 서로 보지 못하게 합니다: 기"
+"본 네트워크를 사용하세요."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "페어링"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "기다리는 중…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "{name}와(과) 페어링할까요?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "{name}에 같은 코드가 표시되는지 확인하세요:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "나"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "이 로컬 네트워크에서"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "삭제"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "페어링됨, 주변에 없음"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "로컬 네트워크가 꺼져 있습니다"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+"로컬 네트워크에서 {name}에 연결할 수 없습니다 — 가까이 있을 때 다시 시도하세"
+"요"
+
+msgid "End remote access"
+msgstr "원격 접근 종료"
+
+msgid "How everyone sees you in conversations."
+msgstr "대화에서 모두에게 보이는 이름입니다."
+
+msgid "How this computer appears in the device list."
+msgstr "기기 목록에 이 컴퓨터가 표시되는 이름입니다."
+
+msgid "Your names"
+msgstr "내 이름"
+
+msgid "Checking…"
+msgstr "확인 중…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name}은(는) 사용할 수 있습니다."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name}은(는) 이미 사용 중입니다. 다른 이름을 선택하세요."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr "패널에서 이름을 확인할 수 없습니다. 잠시 후 다시 시도하세요."
+
+msgid "Names saved."
+msgstr "이름을 저장했습니다."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "방금 다른 사람이 그 이름을 사용했습니다. 다른 이름을 선택하세요."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr "방금 이름을 변경했습니다. 1분 후에 다시 시도하세요."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"이름을 변경하려면 더 새로운 BigScale 서버가 필요합니다. 관리자에게 업데이트"
+"를 요청하세요."
+
+msgid "Opened a terminal"
+msgstr "터미널을 열었음"
+
+msgid "Browsed the files"
+msgstr "파일을 탐색함"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user}님이 이 컴퓨터에서 터미널을 열었습니다"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user}님이 이 컴퓨터의 파일을 탐색하고 있습니다"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "상대가 닫거나 내가 종료할 때까지 계속됩니다."
+
+msgid "Couldn't end the access"
+msgstr "접근을 종료할 수 없음"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · 터미널"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · 파일"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "네트워크에 다시 연결할 수 없습니다. 잠시 후 다시 시도하세요."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "로컬 네트워크"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "내 기기"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "내 다른 기기로"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "휴대폰 페어링"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr "또는 휴대폰의 BigLace로 이 코드를 스캔하세요 (설정, 로컬 네트워크)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "이 네트워크의 기기와 페어링"
+
+#~ msgid "Rename this device"
+#~ msgstr "이 기기 이름 바꾸기"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "VPN에서 다른 피어에게 표시되는 기기 이름입니다. 소문자, 숫자, 하이픈만 사"
+#~ "용 가능합니다. 예: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "저장 및 적용"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr "저장되었습니다. 새 이름은 다음 연결 시 적용됩니다."
+
+#~ msgid "Device renamed."
+#~ msgstr "기기 이름이 변경되었습니다."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "카메라 접근이 거부되었습니다"
+
 #~ msgid "Panel credentials"
 #~ msgstr "패널 자격 증명"
-
-#~ msgid "Username"
-#~ msgstr "사용자 이름"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "로그인하여 연결"
@@ -2643,3 +3082,584 @@ msgstr "화면 캡처가 종료되었습니다"
 
 #~ msgid "No other devices found."
 #~ msgstr "다른 기기를 찾을 수 없습니다."
+
+#~ msgid "Paired"
+#~ msgstr "페어링됨"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user}님이 이 컴퓨터의 터미널을 닫았습니다"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user}님이 이 컴퓨터의 파일 탐색을 마쳤습니다"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · 화면"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "원격 접근 종료됨"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user}님({device})이 더 이상 이 화면을 보고 있지 않습니다."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "룸은 BigScale 그룹용입니다. 로컬 네트워크에서는 페어링된 기기의 대화에서 전화를 거세요."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "내 휴대폰"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "이 휴대폰과 알림, 배터리, 클립보드 공유"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "도움을 위해 나만 연결"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "이 컴퓨터가 일정 시간 상대방의 기기에 연결합니다. 상대방은 내 기기를 보거나 연결할 수 없으며 언제든지 종료할 수 있습니다"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "기간"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1시간"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1일"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1주"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "지원 접근"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device}에서 {time}까지 상대방의 기기에 연결합니다"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "종료"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "지금 이 접근 종료"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "도움을 위해, 1시간"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "도움을 위해, 1일"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "도움을 위해, 1주"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "지금 종료"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "접근이 종료되었습니다."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user}님이 도움을 위해 {time}까지 내 기기에 연결할 수 있습니다"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "{user}님의 도움을 받으시겠습니까?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1시간 동안 {user}님이 내 기기에 연결할 수 있습니다. 상대방의 기기는 보거나 연결할 수 없으며, 언제든지 종료할 수 있습니다."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1일 동안 {user}님이 내 기기에 연결할 수 있습니다. 상대방의 기기는 보거나 연결할 수 없으며, 언제든지 종료할 수 있습니다."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1주 동안 {user}님이 내 기기에 연결할 수 있습니다. 상대방의 기기는 보거나 연결할 수 없으며, 언제든지 종료할 수 있습니다."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "완료되었습니다. 상단 배너에 접근이 표시되며 거기서 종료할 수 있습니다."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "대화 제거"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "{name}과(와)의 대화를 제거할까요?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "메시지가 이 기기에서 삭제됩니다. 새 메시지가 도착하면 대화가 다시 나타납니다."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "로컬 네트워크에서 휴대폰에 연결할 수 없습니다."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (카메라)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (마이크)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "웹캠으로 사용"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "{name}을(를) 웹캠으로 사용할까요?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "이 컴퓨터가 받을 항목을 선택하세요. 시작하기 전에 휴대폰에서 확인하며, 어느 쪽에서든 중지할 수 있습니다."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "카메라"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "마이크"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "시작"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "시작하려면 휴대폰에서 확인하세요."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "웹캠을 시작하지 못했습니다: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "웹캠이 연결되었습니다. 카메라나 마이크를 사용하는 앱에서 선택하세요."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "웹캠이 종료되었습니다: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "웹캠이 종료되었습니다."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "휴대폰이 이 컴퓨터를 확인할 수 없습니다. 양쪽 모두 최신 BigLace를 사용하는지 확인하세요."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "전면 카메라"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "후면 카메라"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "웹캠 중지"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "카메라 전환"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "카메라를 전환하지 못했습니다: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "{name}에서 시작하지 않았습니다."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "인터넷을 통해"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "네트워크 서버를 통해 어디서나 내 기기에 연결"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "같은 네트워크의 기기만, 서버 없음"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "인터넷을 통해 연결됨"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "로컬 네트워크로 전환할까요?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "로컬 네트워크를 사용하는 동안에는 인터넷을 통한 연결이 꺼진 상태로 유지됩니다. “인터넷을 통해”로 전환하면 다시 켜집니다."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "전환"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "인터넷을 통해 · 피어 1개"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "인터넷을 통해 · 피어 {n}개"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "휴대폰에서 “로컬 네트워크”를 선택한 다음 “컴퓨터 코드 스캔”을 탭하세요."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "서버에 연결하는 중"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "시스템 준비 중"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Docker 설치 중"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "포트 여는 중"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "인터넷에서 포트 확인 중"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "BigScale 시작 중"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "HTTPS 인증서 받는 중"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "업데이트 및 백업 설정 중"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "이 컴퓨터를 네트워크에 참여시키는 중"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr "“{address}”은(는) 공인 IPv4 주소가 아닙니다. 제공업체가 서버에 표시하는 IP를 사용하세요."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr "서버에 로그인할 때 쓰는 사용자를 입력하세요(예: root 또는 ubuntu)."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "이 컴퓨터에 OpenSSH(ssh 명령)가 설치되어 있지 않습니다."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr "서버가 로그인을 거부했습니다. 사용자와 비밀번호를 확인하거나, 이 컴퓨터의 SSH 키를 사용하려면 비밀번호를 비워 두세요."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr "SSH(포트 22)로 서버에 연결할 수 없습니다. 주소와 서버가 실행 중인지 확인하세요."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"마지막 연결 이후 이 서버의 신원이 바뀌었습니다. 서버를 다시 설치했다면 BigLace의 known_hosts 파일에서 해당 줄을 "
+"삭제하고 다시 시도하세요."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"이 사용자는 관리자로 작업하려면 비밀번호가 필요합니다. root로 로그인하거나, 비밀번호 없이 sudo를 쓸 수 있는 사용자로 "
+"로그인하세요."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr "BigScale에는 Ubuntu 22.04 이상 또는 Debian 12 이상이 필요합니다. 서버 응답: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr "서버의 자동 주소가 아직 확인되지 않습니다. 1분 정도 기다린 후 다시 시도하세요."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"이 컴퓨터에서 TCP {ports}로 서버에 연결할 수 없습니다. 제공업체 방화벽에서 모든 곳에서 오는 트래픽에 대해 TCP 80 및 "
+"443과 UDP 3478을 연 다음(Oracle Cloud: 서브넷의 Security List, 0.0.0.0/0에서 들어오는 트래픽) "
+"다시 시도하세요."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale은 실행 중이지만 인터넷에서 연결할 수 없습니다. 제공업체 방화벽에서 TCP 80 및 443과 UDP 3478을 연 "
+"다음(Oracle Cloud: 서브넷의 Security List) 다시 시도하세요. 설치는 멈춘 곳부터 이어서 진행됩니다."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr "이 서버에는 이미 BigScale 네트워크가 있습니다. 해당 패널 비밀번호로 “관리자입니다”를 사용하세요."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"네트워크는 작동 중이지만 이 컴퓨터가 참여하지 못했습니다: {detail}. 시작 화면에서 “관리자입니다”를 시도하세요. 패널 비밀번호는"
+" 키링에 있습니다."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "설치가 중단되었습니다: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "나만의 BigScale 네트워크"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace가 서버에 모든 것을 설치하고 이 컴퓨터를 관리자로 새 네트워크에 참여시킵니다. 그런 다음 원하는 사람을 초대하세요."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "필요한 것"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "공인 IP가 있는 서버(VPS)"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 이상 또는 Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "SSH를 통한 관리자 접근"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "root 사용자 또는 sudo 권한이 있는 사용자"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "제공업체 패널에서 열린 포트"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 및 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "아직 서버가 없나요? 무료로 구하는 방법"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "서버 접근"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "공인 IP 주소"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "사용자"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "비밀번호(비워 두면 SSH 키 사용)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "네트워크에서 이 컴퓨터의 이름"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "내 네트워크 주소"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "위에 서버 IP를 입력하세요"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr "IP로 만들어지며 HTTPS가 자동으로 적용됩니다. 초대에 포함되므로 아무도 입력할 필요가 없습니다."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "비밀번호는 지금 서버에 로그인하는 데만 사용되며 저장되지 않습니다."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "네트워크 만드는 중"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "몇 분 걸립니다. 이 창을 열어 두세요."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "네트워크가 준비되었습니다!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "이 컴퓨터가 관리자로 참여했습니다."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr "서버 방화벽이 켜져 있습니다. SSH와 BigScale 포트만 허용합니다."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "네트워크 및 패널 주소"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "브라우저에서 패널 열기"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "내 네트워크 만들기"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "뒤로"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "계속"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "네트워크 만들기"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "{n}/4단계"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "주소 복사됨"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "내 서버에 BigScale을 설치하고 관리자가 되세요."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "내 네트워크 만들기…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr "설치를 취소했습니다. 다시 실행하면 멈춘 곳부터 이어서 진행합니다."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "서버의 SSH 키입니다. 제공업체 콘솔에 표시되는 키와 같아야 합니다."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "이 컴퓨터의 네트워크 사용"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "이 컴퓨터의 Tailscale은 이미 로그인되어 있습니다. BigLace는 해당 네트워크를 그대로 사용합니다."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "이 컴퓨터의 Tailscale이 더 이상 로그인되어 있지 않습니다."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "이 네트워크 사용을 중지하시겠습니까?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace는 이 네트워크 정보를 삭제합니다. Tailscale은 이 컴퓨터에서 로그인 및 연결 상태를 유지합니다. 로그아웃하려면 Tailscale에서 직접 하세요."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "사용 중지"

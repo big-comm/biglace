@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:37\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Norwegian <no@li.org>\n"
@@ -469,8 +469,8 @@ msgstr "gruppen {group}"
 msgid "Cancel this invite: the link stops working"
 msgstr "Avbryt denne invitasjonen: lenken slutter å virke"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr "Personen du inviterer, vil nå enhetene dine, og du deres."
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "Personen du inviterer, vil nå enhetene dine, og du deres."
 
 msgid "Who is it for? (optional)"
 msgstr "Hvem er den til? (valgfritt)"
@@ -1688,25 +1688,6 @@ msgstr "Fyll inn URL, brukernavn og passord."
 msgid "Signed in. Press Connect to join the network."
 msgstr "Logget inn. Trykk Koble til for å bli med i nettverket."
 
-msgid "Rename this device"
-msgstr "Gi nytt navn til denne enheten"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"Navnet denne enheten viser til andre peere på VPN-en. Små bokstaver, sifre "
-"og bindestreker. Eksempel: tales-laptop."
-
-msgid "Save & apply"
-msgstr "Lagre og bruk"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "Lagret. Det nye navnet trer i kraft neste gang du kobler til."
-
-msgid "Device renamed."
-msgstr "Enheten har fått nytt navn."
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "Omdøping mislyktes: {error}"
@@ -2086,13 +2067,6 @@ msgstr "Tilgangen til skjermen til {name} er avsluttet: {error}"
 
 msgid "Give back control"
 msgstr "Gi tilbake kontrollen"
-
-msgid "Connected · 1 peer"
-msgstr "Tilkoblet · 1 peer"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "Tilkoblet · {n} peere"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2542,9 +2516,6 @@ msgstr ""
 "skjermen der er låst, og GNOME tillater ikke ekstern tilgang til en låst "
 "skjerm — be personen låse den opp"
 
-msgid "access to the camera was refused"
-msgstr "tilgang til kameraet ble nektet"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Slå mikrofonen av eller på i et BigLace-rom"
 
@@ -2567,11 +2538,483 @@ msgstr "Kunne ikke lese den lagrede forhåndsgodkjenningsnøkkelen: {error}"
 msgid "the screen capture ended"
 msgstr "skjermopptaket ble avsluttet"
 
+msgid "Username"
+msgstr "Brukernavn"
+
+msgid "Change the group's photo"
+msgstr "Endre gruppebildet"
+
+msgid "Remove the group's photo"
+msgstr "Fjern gruppebildet"
+
+msgid "Choose the group's photo"
+msgstr "Velg gruppebildet"
+
+msgid "Group photo removed."
+msgstr "Gruppebildet er fjernet."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "Gruppebildet er oppdatert. Alle i gruppen ser det."
+
+msgid "battery {level}%"
+msgstr "batteri {level} %"
+
+msgid "battery {level}%, charging"
+msgstr "batteri {level} %, lader"
+
+msgid "{device} is connected to your account."
+msgstr "{device} er koblet til kontoen din."
+
+msgid "{free} free of {total}"
+msgstr "{free} ledig av {total}"
+
+msgid "Opened a link from {device}"
+msgstr "Åpnet en lenke fra {device}"
+
+msgid "Reply to {who}"
+msgstr "Svar til {who}"
+
+msgid "Send"
+msgstr "Send"
+
+msgid "{text} (on {device})"
+msgstr "{text} (på {device})"
+
+msgid "Sign in with my phone"
+msgstr "Logg inn med telefonen min"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr ""
+"Telefonen din er allerede på nettverket med BigLace: skann en kode med den."
+
+msgid "Rename group"
+msgstr "Gi gruppen nytt navn"
+
+msgid "Rename {group}"
+msgstr "Gi {group} nytt navn"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "Medlemmer, samtale, rom og bilde fortsetter under det nye navnet."
+
+msgid "Rename"
+msgstr "Gi nytt navn"
+
+msgid "The group is called {group} now."
+msgstr "Gruppen heter nå {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"Telefonen din må allerede være på nettverket med BigLace. Denne datamaskinen "
+"kommer inn på samme konto."
+
+msgid "Network address"
+msgstr "Nettverksadresse"
+
+msgid "Show the code"
+msgstr "Vis koden"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"Åpne BigLace på telefonen, trykk på «Skann QR-kode» og pek mot denne koden. "
+"Bekreft deretter på telefonen."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Skriv nettverksadressen, f.eks. vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Venter på telefonen · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "Denne datamaskinen kom inn på kontoen {user}."
+
+msgid "Answer"
+msgstr "Svar"
+
+msgid "busy"
+msgstr "opptatt"
+
+msgid "Call"
+msgstr "Ring"
+
+msgid "Calling…"
+msgstr "Ringer…"
+
+msgid "Call {user}"
+msgstr "Ring {user}"
+
+msgid "Call with {user}"
+msgstr "Samtale med {user}"
+
+msgid "declined"
+msgstr "avvist"
+
+msgid "Declined video call"
+msgstr "Avvist videosamtale"
+
+msgid "Declined voice call"
+msgstr "Avvist taleanrop"
+
+msgid "Hang up"
+msgstr "Legg på"
+
+msgid "In a call · {time}"
+msgstr "I samtale · {time}"
+
+msgid "Incoming video call"
+msgstr "Innkommende videosamtale"
+
+msgid "Incoming voice call"
+msgstr "Innkommende taleanrop"
+
+msgid "Leave the room you're in first."
+msgstr "Forlat først rommet du er i."
+
+msgid "Missed video call"
+msgstr "Tapt videosamtale"
+
+msgid "Missed voice call"
+msgstr "Tapt taleanrop"
+
+msgid "no answer"
+msgstr "ikke svar"
+
+msgid "Outgoing video call"
+msgstr "Utgående videosamtale"
+
+msgid "Outgoing voice call"
+msgstr "Utgående taleanrop"
+
+msgid "The call has ended."
+msgstr "Samtalen er avsluttet."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} kan ikke ta imot anrop nå."
+
+msgid "{user} is calling you"
+msgstr "{user} ringer deg"
+
+msgid "{user} is video calling you"
+msgstr "{user} videoringer deg"
+
+msgid "Video call"
+msgstr "Videosamtale"
+
+msgid "Video calling…"
+msgstr "Videoringer…"
+
+msgid "Voice call"
+msgstr "Taleanrop"
+
+msgid "You're already in a call."
+msgstr "Du er allerede i en samtale."
+
+msgid "Preparing the files for {name}…"
+msgstr "Forbereder filene til {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "Venter på at {name} godtar…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} vil sende deg en fil"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} vil sende deg {count} filer"
+
+msgid "Save to…"
+msgstr "Lagre i…"
+
+msgid "Receiving files from {user}"
+msgstr "Mottar filer fra {user}"
+
+msgid "File received from {user}"
+msgstr "Fil mottatt fra {user}"
+
+msgid "{count} files received from {user}"
+msgstr "{count} filer mottatt fra {user}"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "Kunne ikke motta filene fra {user}"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} godtok: sender…"
+
+msgid "{user} declined the files"
+msgstr "{user} avslo filene"
+
+msgid "{user} received the file"
+msgstr "{user} mottok filen"
+
+msgid "{user} received the {count} files"
+msgstr "{user} mottok de {count} filene"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} kunne ikke motta filene"
+
+msgid "Pick between 1 and {count} files."
+msgstr "Velg mellom 1 og {count} filer."
+
+msgid "{name} isn't a file."
+msgstr "{name} er ikke en fil."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} er for stor (maks 4 GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name} har et navn som ikke kan sendes."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} kom frem annerledes enn originalen (skadet underveis)."
+
+msgid "Send files to {name}"
+msgstr "Send filer til {name}"
+
+msgid "Save the files in"
+msgstr "Lagre filene i"
+
+msgid "Open folder"
+msgstr "Åpne mappe"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Del utklippstavlen med telefonen min"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Kopier på den ene, lim inn på den andre: tekst og bilder"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Slå delt utklippstavle av eller på"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "BigLace-utvidelse for GNOME"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"Trengs for at telefonen skal få det du kopierer mens BigLace kjører i "
+"bakgrunnen"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Slå på"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Lokalt nettverk uten server"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "Koble sammen enheter på dette nettverket og snakk direkte med dem"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Slå det lokale nettverket av eller på"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Enheter i nærheten"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "Sammenkoblet med {name}"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "Ikke sammenkoblet med {name}"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "Kunne ikke slå på det lokale nettverket: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Ingen BigLace i nærheten. Den andre enheten må ha det lokale nettverket "
+"slått på, på samme nettverk. Gjestenett og enkelte rutere holder enhetene "
+"adskilt: bruk hovednettverket."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Koble sammen"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Venter…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "Koble sammen med {name}?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "Kontroller at {name} viser samme kode:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Deg"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "På dette lokale nettverket"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Glem"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Sammenkoblet, ikke i nærheten"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "det lokale nettverket er slått av"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+"{name} kan ikke nås på det lokale nettverket — prøv igjen når den er i "
+"nærheten"
+
+msgid "End remote access"
+msgstr "Avslutt fjerntilgang"
+
+msgid "How everyone sees you in conversations."
+msgstr "Slik ser alle deg i samtaler."
+
+msgid "How this computer appears in the device list."
+msgstr "Slik vises denne datamaskinen i enhetslisten."
+
+msgid "Your names"
+msgstr "Navnene dine"
+
+msgid "Checking…"
+msgstr "Kontrollerer…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} er ledig."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} er allerede tatt. Velg et annet navn."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr "Kunne ikke kontrollere navnet hos panelet. Prøv igjen om et øyeblikk."
+
+msgid "Names saved."
+msgstr "Navnene er lagret."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Noen tok nettopp det navnet. Velg et annet navn."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr ""
+"Du endret navnet ditt for et øyeblikk siden. Vent ett minutt og prøv igjen."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Endring av navn krever en nyere BigScale-server. Be administratoren din om å "
+"oppdatere den."
+
+msgid "Opened a terminal"
+msgstr "Åpnet en terminal"
+
+msgid "Browsed the files"
+msgstr "Bladde gjennom filene"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} åpnet en terminal på denne datamaskinen"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} blar gjennom filene på denne datamaskinen"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "Det varer til vedkommende lukker det, eller til du avslutter det."
+
+msgid "Couldn't end the access"
+msgstr "Kunne ikke avslutte tilgangen"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · terminal"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · filer"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "Kunne ikke koble til nettverket på nytt. Prøv igjen om et øyeblikk."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Lokalt nettverk"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Mine enheter"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "Til dine andre enheter"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Koble sammen med en telefon"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr ""
+#~ "Eller skann denne koden med BigLace på telefonen (Innstillinger, Lokalt "
+#~ "nettverk)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Koble sammen en enhet på dette nettverket"
+
+#~ msgid "Rename this device"
+#~ msgstr "Gi nytt navn til denne enheten"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "Navnet denne enheten viser til andre peere på VPN-en. Små bokstaver, "
+#~ "sifre og bindestreker. Eksempel: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Lagre og bruk"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr "Lagret. Det nye navnet trer i kraft neste gang du kobler til."
+
+#~ msgid "Device renamed."
+#~ msgstr "Enheten har fått nytt navn."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "tilgang til kameraet ble nektet"
+
 #~ msgid "Panel credentials"
 #~ msgstr "Panel-legitimasjon"
-
-#~ msgid "Username"
-#~ msgstr "Brukernavn"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "Logg inn for å koble til"
@@ -2687,3 +3130,609 @@ msgstr "skjermopptaket ble avsluttet"
 
 #~ msgid "No other devices found."
 #~ msgstr "Ingen andre enheter funnet."
+
+#~ msgid "Paired"
+#~ msgstr "Sammenkoblet"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} lukket terminalen på denne datamaskinen"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} sluttet å bla gjennom filene på denne datamaskinen"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · skjerm"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Fjerntilgang avsluttet"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) ser ikke lenger denne skjermen."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "Rom er for BigScale-grupper. På det lokale nettverket ringer du en sammenkoblet enhet fra samtalen med den."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Min telefon"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Del varsler, batteri og utklippstavle med denne telefonen"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Bare jeg når enhetene deres, for å hjelpe"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "Denne datamaskinen når enhetene deres en stund. De verken ser eller når dine, og kan avslutte når som helst"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "Hvor lenge"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 time"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 dag"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 uke"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Hjelpetilgang"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} når enhetene deres til {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Avslutt"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Avslutt denne tilgangen nå"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "for å hjelpe, i 1 time"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "for å hjelpe, i 1 dag"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "for å hjelpe, i 1 uke"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Avslutt nå"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "Tilgangen er avsluttet."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} kan nå enhetene dine til {time} for å hjelpe deg"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "La {user} hjelpe deg?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "I 1 time vil {user} nå enhetene dine. Du verken ser eller når deres, og du kan avslutte når som helst."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "I 1 dag vil {user} nå enhetene dine. Du verken ser eller når deres, og du kan avslutte når som helst."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "I 1 uke vil {user} nå enhetene dine. Du verken ser eller når deres, og du kan avslutte når som helst."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Ferdig. Banneret øverst viser tilgangen, og der kan du avslutte den."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Fjern samtale"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "Vil du fjerne samtalen med {name}?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Meldingene i den slettes fra denne enheten. Hvis en ny melding kommer, kommer samtalen tilbake."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "Telefonen kan ikke nås på det lokale nettverket."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (kamera)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (mikrofon)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Bruk som webkamera"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "Vil du bruke {name} som webkamera?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Velg hva denne datamaskinen kan bruke. Telefonen spør før det starter, og begge sider kan stoppe det."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Mikrofon"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Start"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Bekreft på telefonen for å starte."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Webkameraet startet ikke: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Webkamera tilkoblet. Velg det i appen som bruker kameraet eller mikrofonen."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Webkameraet ble avsluttet: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Webkameraet ble avsluttet."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "Telefonen kunne ikke bekrefte denne datamaskinen. Sørg for at begge kjører en oppdatert BigLace."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Frontkamera"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Bakkamera"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Stopp webkameraet"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Bytt kamera"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Kameraet ble ikke byttet: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "{name} startet det ikke."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "Via internett"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Enhetene dine hvor som helst, via serveren til nettverket ditt"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Bare enheter på det samme nettverket, ingen server"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "Tilkoblet via internett"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Bytte til det lokale nettverket?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Mens du er på det lokale nettverket, er tilkoblingen via internett slått av. Den kommer tilbake når du bytter til «Via internett»."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Bytt"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "Via internett · 1 peer"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "Via internett · {n} peere"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "Velg «Lokalt nettverk» på telefonen, og trykk deretter på «Skann en datamaskins kode»."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Kobler til serveren"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Forbereder systemet"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Installerer Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Åpner portene"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Sjekker portene fra internett"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Starter BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Henter HTTPS-sertifikatet"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Setter opp oppdateringer og sikkerhetskopier"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Kobler denne datamaskinen til nettverket"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"«{address}» er ikke en offentlig IPv4-adresse. Bruk IP-en leverandøren din "
+"viser for serveren."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Skriv inn brukeren du logger inn på serveren med, for eksempel root eller "
+"ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (ssh-kommandoen) er ikke installert på denne datamaskinen."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Serveren avviste påloggingen. Kontroller brukeren og passordet, eller la "
+"passordet stå tomt for å bruke SSH-nøkkelen til denne datamaskinen."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Kunne ikke nå serveren over SSH (port 22). Kontroller adressen og at "
+"serveren kjører."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Identiteten til denne serveren har endret seg siden forrige tilkobling. Hvis"
+" du installerte den på nytt, fjerner du linjen dens fra known_hosts-filen "
+"til BigLace og prøver igjen."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Denne brukeren trenger et passord for å handle som administrator. Logg inn "
+"som root, eller med en bruker som har sudo uten passord."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale krever Ubuntu 22.04 eller nyere, eller Debian 12 eller nyere. "
+"Serveren svarte: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Den automatiske adressen til serveren kan ikke slås opp ennå. Vent et minutt"
+" og prøv igjen."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Denne datamaskinen når ikke serveren på TCP {ports}. Åpne TCP 80 og 443 og "
+"UDP 3478 i brannmuren til leverandøren din, for trafikk fra hvor som helst "
+"(på Oracle Cloud: Security List for subnettet, inngående fra 0.0.0.0/0), og "
+"prøv igjen."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale kjører, men internett når den ikke. Åpne TCP 80 og 443 og UDP 3478 "
+"i brannmuren til leverandøren din (på Oracle Cloud: Security List for "
+"subnettet), og prøv igjen: installasjonen fortsetter der den stoppet."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Denne serveren har allerede et BigScale-nettverk. Bruk «Jeg er "
+"administratoren» med panelpassordet."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Nettverket er oppe, men denne datamaskinen kunne ikke bli med: {detail}. "
+"Prøv «Jeg er administratoren» på startskjermen; panelpassordet ligger i "
+"nøkkelringen din."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Installasjonen stoppet: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Ditt eget BigScale-nettverk"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace installerer alt på serveren din og kobler denne datamaskinen til det"
+" nye nettverket som administrator. Deretter kan du invitere hvem du vil."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Dette trenger du"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "En server (VPS) med offentlig IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 eller nyere, eller Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Administratortilgang over SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Brukeren root, eller en bruker med sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Porter åpnet i leverandørens panel"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 og 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Ingen server ennå? Slik får du en gratis"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Servertilgang"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Offentlig IP-adresse"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Bruker"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Passord (tomt: bruk SSH-nøkkelen din)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Navnet på denne datamaskinen i nettverket"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Adressen til nettverket ditt"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Skriv inn serverens IP ovenfor"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Laget fra IP-en, med automatisk HTTPS. Den står i invitasjonene; ingen "
+"trenger å skrive den inn."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Passordet brukes bare til å logge inn på serveren nå; det lagres ikke."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Oppretter nettverket ditt"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Det tar noen minutter. La dette vinduet stå åpent."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Nettverket ditt er oppe!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Denne datamaskinen ble med som administrator."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Serverens brannmur er på: den slipper bare inn SSH og BigScales porter."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Adressen til nettverket og panelet"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Åpne panelet i nettleseren"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Opprett nettverket mitt"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Tilbake"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Fortsett"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Opprett nettverk"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Trinn {n} av 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Adressen er kopiert"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Installer BigScale på din egen server og bli administratoren."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Opprett nettverket mitt…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Installasjonen er avbrutt. Kjører du den igjen, fortsetter den der den "
+"stoppet."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Serverens SSH-nøkkel. Den skal stemme med den som konsollen til leverandøren din viser."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Bruk nettverket til denne datamaskinen"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Tailscale er allerede logget inn på denne datamaskinen. BigLace bruker nettverket slik det er."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Tailscale er ikke lenger logget inn på denne datamaskinen."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Slutte å bruke dette nettverket?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace glemmer dette nettverket. Tailscale forblir logget inn og tilkoblet på denne datamaskinen: Bruk Tailscale selv for å logge ut av det."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Slutt å bruke"

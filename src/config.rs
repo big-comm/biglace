@@ -1,6 +1,10 @@
 use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, fs, path::PathBuf};
+use std::{
+    collections::{BTreeMap, HashMap},
+    fs,
+    path::PathBuf,
+};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Config {
@@ -24,6 +28,12 @@ pub struct Config {
     #[serde(default)]
     pub pending_key: bool,
 
+    /// The network is the one tailscaled was already signed in to (Tailscale,
+    /// or another client): BigLace brings it up without changing a setting and
+    /// never registers it again or logs it out.
+    #[serde(default)]
+    pub external_login: bool,
+
     /// Tailscale hostname for this device — the BigScale account identifier
     /// (e.g. `tales`), which becomes the device's DNS name (`tales.bigscale.net`).
     /// Distinct from the local OS user (`os_user()`) — that one is propagated
@@ -45,6 +55,11 @@ pub struct Config {
     #[serde(default)]
     pub account_user: String,
 
+    /// The network the favorites, logins and the rest kept here belong to
+    /// (see crate::network); empty before the first one was known.
+    #[serde(default)]
+    pub network: String,
+
     /// Pinned peers, identified by hostname. Pinned peers sort to the top
     /// of the list regardless of online/offline state — handy when you have
     /// a frota of clients and only care about a handful day-to-day.
@@ -62,6 +77,23 @@ pub struct Config {
     #[serde(default)]
     pub notify_peer_changes: bool,
 
+    /// The clipboard stays on this computer instead of going to and from our
+    /// phones (shared unless the person turned it off).
+    #[serde(default)]
+    pub no_clipboard_sharing: bool,
+    /// We turned the GNOME extension on once, when we first found it; since
+    /// then it is on or off as the person leaves it.
+    #[serde(default)]
+    pub gnome_extension_turned_on: bool,
+    /// Announce us and talk to paired devices on the local network, with
+    /// no server (off until the person turns it on: it shows us to the network).
+    #[serde(default)]
+    pub lan_enabled: bool,
+    /// We left BigScale when the local network was turned on: turning it
+    /// off connects again. The two never run together.
+    #[serde(default)]
+    pub left_for_lan: bool,
+
     /// Per-peer SSH login overrides, keyed by hostname. Takes precedence over
     /// the `os_user` propagated by the panel (Option D), which itself falls
     /// back to the peer's hostname. Lets the user override the login on a
@@ -70,13 +102,38 @@ pub struct Config {
     #[serde(default)]
     pub peer_overrides: HashMap<String, String>,
 
+    /// Favorites and logins of the networks we're not in, by network.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub parked: BTreeMap<String, Parked>,
+
     /// Prevents a later UI save from overwriting a config that could not be
     /// read or backed up safely during startup.
     #[serde(skip)]
     pub recovery_blocked: bool,
 }
 
+/// What a network kept in the config while we're in another one.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Parked {
+    #[serde(default)]
+    pub favorites: Vec<String>,
+    #[serde(default)]
+    pub peer_overrides: HashMap<String, String>,
+}
+
 impl Config {
+    /// Keep this network's favorites and logins under `old`, and take up the ones `new` kept.
+    pub fn park_network(&mut self, old: &str, new: &str) {
+        let back = self.parked.remove(new).unwrap_or_default();
+        let leaving = Parked {
+            favorites: std::mem::replace(&mut self.favorites, back.favorites),
+            peer_overrides: std::mem::replace(&mut self.peer_overrides, back.peer_overrides),
+        };
+        if leaving != Parked::default() {
+            self.parked.insert(old.to_string(), leaving);
+        }
+    }
+
     pub fn is_favorite(&self, hostname: &str) -> bool {
         self.favorites.iter().any(|h| h == hostname)
     }
@@ -358,6 +415,30 @@ mod tests {
         assert!(warning.is_some(), "the unstored key must be reported");
         assert!(dir.join("biglace/config.toml").exists());
 
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn network_settings_come_back() {
+        let (_guard, dir) = isolated_env("parked");
+        let mut cfg = Config {
+            network: "aaaa".into(),
+            favorites: vec!["box".into()],
+            peer_overrides: HashMap::from([("box".into(), "root".into())]),
+            ..Config::default()
+        };
+        cfg.park_network("aaaa", "bbbb");
+        assert!(cfg.favorites.is_empty() && cfg.peer_overrides.is_empty(), "bbbb kept nothing");
+        cfg.favorites.push("other".into());
+        save(&cfg).expect("config saved");
+        let mut back = load();
+        assert_eq!(back.parked, cfg.parked, "parked settings survive the file");
+        back.park_network("bbbb", "aaaa");
+        assert_eq!(back.favorites, ["box"]);
+        assert_eq!(back.peer_overrides.get("box").map(String::as_str), Some("root"));
+        assert_eq!(back.parked.get("bbbb").map(|p| p.favorites.clone()), Some(vec!["other".to_string()]));
+        assert!(!back.parked.contains_key("aaaa"));
         let _ = fs::remove_dir_all(&dir);
     }
 

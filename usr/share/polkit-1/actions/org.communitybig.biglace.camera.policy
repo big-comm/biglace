@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/software/polkit/policyconfig-1.dtd">
+<policyconfig>
+  <vendor>BigCommunity</vendor>
+  <vendor_url>https://github.com/big-comm/biglace</vendor_url>
+  <!-- Adds or removes the loopback camera named "BigLace" while a phone is
+       this computer's webcam. It touches no other camera. -->
+  <action id="org.communitybig.biglace.camera">
+    <description>Show a phone's camera to programs that only list video devices</description>
+    <description xml:lang="pt_BR">Mostrar a câmera do celular para programas que só listam dispositivos de vídeo</description>
+    <message>BigLace needs to add its camera device</message>
+    <message xml:lang="pt_BR">O BigLace precisa adicionar o dispositivo da câmera</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/biglace/biglace-camera</annotate>
+  </action>
+</policyconfig>

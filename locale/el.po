@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:34\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Greek <el@li.org>\n"
@@ -479,10 +479,10 @@ msgstr "ομάδα {group}"
 msgid "Cancel this invite: the link stops working"
 msgstr "Ακύρωση αυτής της πρόσκλησης: ο σύνδεσμος σταματά να λειτουργεί"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr ""
-"Το άτομο που προσκαλείτε θα προσεγγίζει τις συσκευές σας, και εσείς τις "
-"δικές του."
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr ""
+#~ "Το άτομο που προσκαλείτε θα προσεγγίζει τις συσκευές σας, και εσείς τις "
+#~ "δικές του."
 
 msgid "Who is it for? (optional)"
 msgstr "Για ποιον είναι; (προαιρετικό)"
@@ -1726,27 +1726,6 @@ msgstr "Συμπληρώστε το URL, το όνομα χρήστη και τ�
 msgid "Signed in. Press Connect to join the network."
 msgstr "Έχετε συνδεθεί. Πατήστε Σύνδεση για να συμμετάσχετε στο δίκτυο."
 
-msgid "Rename this device"
-msgstr "Μετονομασία αυτής της συσκευής"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"Το όνομα με το οποίο εμφανίζεται αυτή η συσκευή στα άλλα μέλη του VPN. Πεζά "
-"γράμματα, ψηφία και παύλες. Παράδειγμα: tales-laptop."
-
-msgid "Save & apply"
-msgstr "Αποθήκευση & εφαρμογή"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr ""
-"Αποθηκεύτηκε. Το νέο όνομα θα τεθεί σε ισχύ την επόμενη φορά που θα "
-"συνδεθείτε."
-
-msgid "Device renamed."
-msgstr "Η συσκευή μετονομάστηκε."
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "Η μετονομασία απέτυχε: {error}"
@@ -2133,13 +2112,6 @@ msgstr "Η πρόσβαση στην οθόνη του/της {name} τερμα�
 
 msgid "Give back control"
 msgstr "Επιστροφή ελέγχου"
-
-msgid "Connected · 1 peer"
-msgstr "Συνδεδεμένο · 1 peer"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "Συνδεδεμένο · {n} peers"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2596,9 +2568,6 @@ msgstr ""
 "η οθόνη εκεί είναι κλειδωμένη και το GNOME δεν επιτρέπει απομακρυσμένη "
 "πρόσβαση σε κλειδωμένη οθόνη — ζητήστε από το άτομο να την ξεκλειδώσει"
 
-msgid "access to the camera was refused"
-msgstr "η πρόσβαση στην κάμερα απορρίφθηκε"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Σίγαση ή άρση σίγασης του μικροφώνου σε δωμάτιο του BigLace"
 
@@ -2624,11 +2593,490 @@ msgstr ""
 msgid "the screen capture ended"
 msgstr "η καταγραφή της οθόνης τερματίστηκε"
 
+msgid "Username"
+msgstr "Όνομα χρήστη"
+
+msgid "Change the group's photo"
+msgstr "Αλλαγή φωτογραφίας ομάδας"
+
+msgid "Remove the group's photo"
+msgstr "Αφαίρεση φωτογραφίας ομάδας"
+
+msgid "Choose the group's photo"
+msgstr "Επιλέξτε φωτογραφία ομάδας"
+
+msgid "Group photo removed."
+msgstr "Η φωτογραφία της ομάδας αφαιρέθηκε."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "Η φωτογραφία της ομάδας ενημερώθηκε. Θα τη βλέπουν όλοι στην ομάδα."
+
+msgid "battery {level}%"
+msgstr "μπαταρία {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "μπαταρία {level}%, φορτίζει"
+
+msgid "{device} is connected to your account."
+msgstr "Η συσκευή {device} συνδέθηκε στον λογαριασμό σας."
+
+msgid "{free} free of {total}"
+msgstr "{free} ελεύθερα από {total}"
+
+msgid "Opened a link from {device}"
+msgstr "Άνοιξε σύνδεσμος από {device}"
+
+msgid "Reply to {who}"
+msgstr "Απάντηση σε {who}"
+
+msgid "Send"
+msgstr "Αποστολή"
+
+msgid "{text} (on {device})"
+msgstr "{text} (στη συσκευή {device})"
+
+msgid "Sign in with my phone"
+msgstr "Σύνδεση με το τηλέφωνό μου"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr ""
+"Το τηλέφωνό σας είναι ήδη στο δίκτυο με το BigLace: σαρώστε έναν κωδικό με "
+"αυτό."
+
+msgid "Rename group"
+msgstr "Μετονομασία ομάδας"
+
+msgid "Rename {group}"
+msgstr "Μετονομασία της {group}"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr ""
+"Τα μέλη, η συζήτηση, το δωμάτιο και η φωτογραφία συνεχίζουν με το νέο όνομα."
+
+msgid "Rename"
+msgstr "Μετονομασία"
+
+msgid "The group is called {group} now."
+msgstr "Η ομάδα λέγεται τώρα {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"Το τηλέφωνό σας πρέπει να είναι ήδη στο δίκτυο, με το BigLace. Αυτός ο "
+"υπολογιστής μπαίνει στον ίδιο λογαριασμό."
+
+msgid "Network address"
+msgstr "Διεύθυνση δικτύου"
+
+msgid "Show the code"
+msgstr "Εμφάνιση του κωδικού"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"Στο τηλέφωνο ανοίξτε το BigLace, πατήστε «Σάρωση κωδικού QR» και στοχεύστε "
+"αυτόν τον κωδικό. Μετά επιβεβαιώστε στο τηλέφωνο."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Πληκτρολογήστε τη διεύθυνση του δικτύου, π.χ. vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Αναμονή για το τηλέφωνο · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "Αυτός ο υπολογιστής μπήκε στον λογαριασμό {user}."
+
+msgid "Answer"
+msgstr "Απάντηση"
+
+msgid "busy"
+msgstr "κατειλημμένο"
+
+msgid "Call"
+msgstr "Κλήση"
+
+msgid "Calling…"
+msgstr "Κλήση σε εξέλιξη…"
+
+msgid "Call {user}"
+msgstr "Κλήση στον χρήστη {user}"
+
+msgid "Call with {user}"
+msgstr "Κλήση με {user}"
+
+msgid "declined"
+msgstr "απορρίφθηκε"
+
+msgid "Declined video call"
+msgstr "Απορριφθείσα βιντεοκλήση"
+
+msgid "Declined voice call"
+msgstr "Απορριφθείσα φωνητική κλήση"
+
+msgid "Hang up"
+msgstr "Τερματισμός"
+
+msgid "In a call · {time}"
+msgstr "Σε κλήση · {time}"
+
+msgid "Incoming video call"
+msgstr "Εισερχόμενη βιντεοκλήση"
+
+msgid "Incoming voice call"
+msgstr "Εισερχόμενη φωνητική κλήση"
+
+msgid "Leave the room you're in first."
+msgstr "Βγείτε πρώτα από το δωμάτιο όπου βρίσκεστε."
+
+msgid "Missed video call"
+msgstr "Αναπάντητη βιντεοκλήση"
+
+msgid "Missed voice call"
+msgstr "Αναπάντητη φωνητική κλήση"
+
+msgid "no answer"
+msgstr "καμία απάντηση"
+
+msgid "Outgoing video call"
+msgstr "Εξερχόμενη βιντεοκλήση"
+
+msgid "Outgoing voice call"
+msgstr "Εξερχόμενη φωνητική κλήση"
+
+msgid "The call has ended."
+msgstr "Η κλήση τερματίστηκε."
+
+msgid "{user} can't take calls right now."
+msgstr "Ο χρήστης {user} δεν μπορεί να δεχτεί κλήσεις τώρα."
+
+msgid "{user} is calling you"
+msgstr "Ο χρήστης {user} σας καλεί"
+
+msgid "{user} is video calling you"
+msgstr "Ο χρήστης {user} σας κάνει βιντεοκλήση"
+
+msgid "Video call"
+msgstr "Βιντεοκλήση"
+
+msgid "Video calling…"
+msgstr "Βιντεοκλήση σε εξέλιξη…"
+
+msgid "Voice call"
+msgstr "Φωνητική κλήση"
+
+msgid "You're already in a call."
+msgstr "Βρίσκεστε ήδη σε κλήση."
+
+msgid "Preparing the files for {name}…"
+msgstr "Προετοιμασία των αρχείων για {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "Αναμονή να αποδεχτεί ο/η {name}…"
+
+msgid "{user} wants to send you a file"
+msgstr "Ο/Η {user} θέλει να σας στείλει ένα αρχείο"
+
+msgid "{user} wants to send you {count} files"
+msgstr "Ο/Η {user} θέλει να σας στείλει {count} αρχεία"
+
+msgid "Save to…"
+msgstr "Αποθήκευση σε…"
+
+msgid "Receiving files from {user}"
+msgstr "Λήψη αρχείων από {user}"
+
+msgid "File received from {user}"
+msgstr "Ελήφθη αρχείο από {user}"
+
+msgid "{count} files received from {user}"
+msgstr "Ελήφθησαν {count} αρχεία από {user}"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "Δεν ήταν δυνατή η λήψη των αρχείων από {user}"
+
+msgid "{user} accepted: sending…"
+msgstr "Ο/Η {user} αποδέχτηκε: αποστολή…"
+
+msgid "{user} declined the files"
+msgstr "Ο/Η {user} απέρριψε τα αρχεία"
+
+msgid "{user} received the file"
+msgstr "Ο/Η {user} έλαβε το αρχείο"
+
+msgid "{user} received the {count} files"
+msgstr "Ο/Η {user} έλαβε τα {count} αρχεία"
+
+msgid "{user} couldn't receive the files"
+msgstr "Ο/Η {user} δεν μπόρεσε να λάβει τα αρχεία"
+
+msgid "Pick between 1 and {count} files."
+msgstr "Επιλέξτε από 1 έως {count} αρχεία."
+
+msgid "{name} isn't a file."
+msgstr "Το {name} δεν είναι αρχείο."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "Το {name} είναι πολύ μεγάλο (έως 4 GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "Το {name} έχει όνομα που δεν μπορεί να σταλεί."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr ""
+"Το {name} έφτασε διαφορετικό από το πρωτότυπο (χαλασμένο στη διαδρομή)."
+
+msgid "Send files to {name}"
+msgstr "Αποστολή αρχείων σε {name}"
+
+msgid "Save the files in"
+msgstr "Αποθήκευση των αρχείων σε"
+
+msgid "Open folder"
+msgstr "Άνοιγμα φακέλου"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Κοινή χρήση προχείρου με το κινητό μου"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Αντιγράψτε στο ένα, επικολλήστε στο άλλο: κείμενα και εικόνες"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Ενεργοποίηση ή απενεργοποίηση κοινού προχείρου"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "Επέκταση BigLace για το GNOME"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"Απαιτείται για να λαμβάνει το κινητό ό,τι αντιγράφετε ενώ το BigLace τρέχει "
+"στο παρασκήνιο"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Ενεργοποίηση"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Τοπικό δίκτυο χωρίς διακομιστή"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "Συζεύξτε συσκευές σε αυτό το δίκτυο και μιλήστε απευθείας μαζί τους"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Εναλλαγή τοπικού δικτύου"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Συσκευές κοντά"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "Έγινε σύζευξη με {name}"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "Δεν έγινε σύζευξη με {name}"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "Δεν ήταν δυνατή η ενεργοποίηση του τοπικού δικτύου: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Κανένα BigLace κοντά. Η άλλη συσκευή χρειάζεται ενεργό τοπικό δίκτυο, στο "
+"ίδιο δίκτυο. Τα Wi-Fi επισκεπτών και ορισμένοι δρομολογητές κρατούν τις "
+"συσκευές χωριστά: χρησιμοποιήστε το κύριο δίκτυο."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Σύζευξη"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Αναμονή…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "Σύζευξη με {name};"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "Ελέγξτε ότι το {name} δείχνει τον ίδιο κωδικό:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Εσείς"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "Σε αυτό το τοπικό δίκτυο"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Λήθη"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Σε σύζευξη, όχι κοντά"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "το τοπικό δίκτυο είναι απενεργοποιημένο"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+"δεν είναι δυνατή η σύνδεση με {name} στο τοπικό δίκτυο — δοκιμάστε ξανά όταν "
+"είναι κοντά"
+
+msgid "End remote access"
+msgstr "Τερματισμός απομακρυσμένης πρόσβασης"
+
+msgid "How everyone sees you in conversations."
+msgstr "Πώς σας βλέπουν όλοι στις συνομιλίες."
+
+msgid "How this computer appears in the device list."
+msgstr "Πώς εμφανίζεται αυτός ο υπολογιστής στη λίστα συσκευών."
+
+msgid "Your names"
+msgstr "Τα ονόματά σας"
+
+msgid "Checking…"
+msgstr "Έλεγχος…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "Το {name} είναι διαθέσιμο."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "Το {name} χρησιμοποιείται ήδη. Επιλέξτε άλλο όνομα."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr ""
+"Δεν ήταν δυνατός ο έλεγχος του ονόματος με τον πίνακα. Δοκιμάστε ξανά σε "
+"λίγο."
+
+msgid "Names saved."
+msgstr "Τα ονόματα αποθηκεύτηκαν."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Κάποιος μόλις πήρε αυτό το όνομα. Επιλέξτε άλλο όνομα."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr ""
+"Αλλάξατε το όνομά σας πριν από λίγο. Περιμένετε ένα λεπτό και δοκιμάστε ξανά."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Η αλλαγή ονομάτων απαιτεί νεότερο διακομιστή BigScale. Ζητήστε από τον "
+"διαχειριστή σας να τον ενημερώσει."
+
+msgid "Opened a terminal"
+msgstr "Άνοιξε τερματικό"
+
+msgid "Browsed the files"
+msgstr "Περιηγήθηκε στα αρχεία"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "Ο/Η {user} άνοιξε τερματικό σε αυτόν τον υπολογιστή"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "Ο/Η {user} περιηγείται στα αρχεία αυτού του υπολογιστή"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "Συνεχίζεται μέχρι να το κλείσει ή μέχρι να το τερματίσετε εσείς."
+
+msgid "Couldn't end the access"
+msgstr "Δεν ήταν δυνατός ο τερματισμός της πρόσβασης"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · τερματικό"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · αρχεία"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "Δεν ήταν δυνατή η επανασύνδεση στο δίκτυο. Δοκιμάστε ξανά σε λίγο."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Τοπικό δίκτυο"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Οι συσκευές μου"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "Στις άλλες συσκευές σας"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Σύζευξη τηλεφώνου"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr ""
+#~ "Ή σαρώστε αυτόν τον κωδικό με το BigLace στο τηλέφωνο (Ρυθμίσεις, Τοπικό "
+#~ "δίκτυο)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Σύζευξη συσκευής σε αυτό το δίκτυο"
+
+#~ msgid "Rename this device"
+#~ msgstr "Μετονομασία αυτής της συσκευής"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "Το όνομα με το οποίο εμφανίζεται αυτή η συσκευή στα άλλα μέλη του VPN. "
+#~ "Πεζά γράμματα, ψηφία και παύλες. Παράδειγμα: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Αποθήκευση & εφαρμογή"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr ""
+#~ "Αποθηκεύτηκε. Το νέο όνομα θα τεθεί σε ισχύ την επόμενη φορά που θα "
+#~ "συνδεθείτε."
+
+#~ msgid "Device renamed."
+#~ msgstr "Η συσκευή μετονομάστηκε."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "η πρόσβαση στην κάμερα απορρίφθηκε"
+
 #~ msgid "Panel credentials"
 #~ msgstr "Διαπιστευτήρια πίνακα ελέγχου"
-
-#~ msgid "Username"
-#~ msgstr "Όνομα χρήστη"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "Συνδεθείτε για σύνδεση"
@@ -2745,3 +3193,617 @@ msgstr "η καταγραφή της οθόνης τερματίστηκε"
 
 #~ msgid "No other devices found."
 #~ msgstr "Δεν βρέθηκαν άλλες συσκευές."
+
+#~ msgid "Paired"
+#~ msgstr "Σε σύζευξη"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "Ο/Η {user} έκλεισε το τερματικό σε αυτόν τον υπολογιστή"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "Ο/Η {user} σταμάτησε την περιήγηση στα αρχεία αυτού του υπολογιστή"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · οθόνη"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Η απομακρυσμένη πρόσβαση τερματίστηκε"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "Ο/Η {user} ({device}) δεν βλέπει πλέον αυτή την οθόνη."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "Τα δωμάτια είναι για ομάδες του BigScale. Στο τοπικό δίκτυο, καλέστε μια συζευγμένη συσκευή από τη συνομιλία της."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Το τηλέφωνό μου"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Κοινή χρήση ειδοποιήσεων, μπαταρίας και προχείρου με αυτό το τηλέφωνο"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Μόνο εγώ έχω πρόσβαση, για βοήθεια"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "Αυτός ο υπολογιστής έχει πρόσβαση στις συσκευές του ατόμου για λίγο. Το άτομο δεν βλέπει ούτε έχει πρόσβαση στις δικές σας και μπορεί να την τερματίσει οποιαδήποτε στιγμή"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "Για πόσο"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 ώρα"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 ημέρα"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 εβδομάδα"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Πρόσβαση υποστήριξης"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device}: πρόσβαση στις συσκευές του ατόμου έως {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Τερματισμός"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Τερματισμός αυτής της πρόσβασης τώρα"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "για βοήθεια, για 1 ώρα"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "για βοήθεια, για 1 ημέρα"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "για βοήθεια, για 1 εβδομάδα"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Τερματισμός τώρα"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "Η πρόσβαση τερματίστηκε."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user}: πρόσβαση στις συσκευές σας έως {time}, για να σας βοηθήσει"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "Να σας βοηθήσει ο/η {user};"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Για 1 ώρα, ο/η {user} θα έχει πρόσβαση στις συσκευές σας. Εσείς δεν θα βλέπετε τις συσκευές του/της ούτε θα έχετε πρόσβαση σε αυτές, και μπορείτε να την τερματίσετε οποιαδήποτε στιγμή."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Για 1 ημέρα, ο/η {user} θα έχει πρόσβαση στις συσκευές σας. Εσείς δεν θα βλέπετε τις συσκευές του/της ούτε θα έχετε πρόσβαση σε αυτές, και μπορείτε να την τερματίσετε οποιαδήποτε στιγμή."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Για 1 εβδομάδα, ο/η {user} θα έχει πρόσβαση στις συσκευές σας. Εσείς δεν θα βλέπετε τις συσκευές του/της ούτε θα έχετε πρόσβαση σε αυτές, και μπορείτε να την τερματίσετε οποιαδήποτε στιγμή."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Έγινε. Η ειδοποίηση στο επάνω μέρος δείχνει την πρόσβαση και σας επιτρέπει να την τερματίσετε."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Αφαίρεση συνομιλίας"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "Αφαίρεση της συνομιλίας με {name};"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Τα μηνύματά της διαγράφονται από αυτή τη συσκευή. Αν φτάσει νέο μήνυμα, η συνομιλία επιστρέφει."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "Το τηλέφωνο δεν είναι προσβάσιμο στο τοπικό δίκτυο."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (κάμερα)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (μικρόφωνο)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Χρήση ως κάμερα web"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "Χρήση του {name} ως κάμερας web;"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Επιλέξτε τι μπορεί να χρησιμοποιεί αυτός ο υπολογιστής. Το τηλέφωνο ρωτά πριν ξεκινήσει, και οποιαδήποτε πλευρά μπορεί να το σταματήσει."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Κάμερα"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Μικρόφωνο"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Έναρξη"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Επιβεβαιώστε στο τηλέφωνο για να ξεκινήσει."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Η κάμερα web δεν ξεκίνησε: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Η κάμερα web συνδέθηκε. Επιλέξτε τη στην εφαρμογή που χρησιμοποιεί την κάμερα ή το μικρόφωνο."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Η κάμερα web τερματίστηκε: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Η κάμερα web τερματίστηκε."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "Το τηλέφωνο δεν μπόρεσε να επιβεβαιώσει αυτόν τον υπολογιστή. Βεβαιωθείτε ότι και οι δύο εκτελούν ενημερωμένο BigLace."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Μπροστινή κάμερα"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Πίσω κάμερα"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Διακοπή της κάμερας web"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Αλλαγή κάμερας"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Η κάμερα δεν άλλαξε: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "Το {name} δεν την ξεκίνησε."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "Μέσω διαδικτύου"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Οι συσκευές σας οπουδήποτε, μέσω του διακομιστή του δικτύου σας"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Μόνο συσκευές στο ίδιο δίκτυο, χωρίς διακομιστή"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "Συνδεδεμένο μέσω διαδικτύου"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Αλλαγή σε τοπικό δίκτυο;"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Όσο είστε στο τοπικό δίκτυο, η σύνδεση μέσω διαδικτύου παραμένει απενεργοποιημένη. Επανέρχεται όταν αλλάξετε σε «Μέσω διαδικτύου»."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Αλλαγή"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "Μέσω διαδικτύου · 1 peer"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "Μέσω διαδικτύου · {n} peers"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "Στο τηλέφωνο, επιλέξτε «Τοπικό δίκτυο» και, στη συνέχεια, πατήστε «Σάρωση κωδικού υπολογιστή»."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Σύνδεση με τον διακομιστή"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Προετοιμασία του συστήματος"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Εγκατάσταση του Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Άνοιγμα των θυρών"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Έλεγχος των θυρών από το διαδίκτυο"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Εκκίνηση του BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Λήψη του πιστοποιητικού HTTPS"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Ρύθμιση ενημερώσεων και αντιγράφων ασφαλείας"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Σύνδεση αυτού του υπολογιστή στο δίκτυο"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"Το «{address}» δεν είναι δημόσια διεύθυνση IPv4. Χρησιμοποιήστε την IP που "
+"εμφανίζει ο πάροχός σας για τον διακομιστή."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Πληκτρολογήστε τον χρήστη με τον οποίο συνδέεστε στον διακομιστή, π.χ. root "
+"ή ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr ""
+"Το OpenSSH (η εντολή ssh) δεν είναι εγκατεστημένο σε αυτόν τον υπολογιστή."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Ο διακομιστής απέρριψε τη σύνδεση. Ελέγξτε τον χρήστη και τον κωδικό "
+"πρόσβασης ή αφήστε τον κωδικό κενό για να χρησιμοποιηθεί το κλειδί SSH αυτού"
+" του υπολογιστή."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή μέσω SSH (θύρα 22). Ελέγξτε "
+"τη διεύθυνση και ότι ο διακομιστής λειτουργεί."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Η ταυτότητα αυτού του διακομιστή άλλαξε από την τελευταία σύνδεση. Αν τον "
+"επανεγκαταστήσατε, αφαιρέστε τη γραμμή του από το αρχείο known_hosts του "
+"BigLace και δοκιμάστε ξανά."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Αυτός ο χρήστης χρειάζεται κωδικό πρόσβασης για να ενεργεί ως διαχειριστής. "
+"Συνδεθείτε ως root ή με χρήστη που έχει sudo χωρίς κωδικό."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"Το BigScale χρειάζεται Ubuntu 22.04 ή νεότερο, ή Debian 12 ή νεότερο. Ο "
+"διακομιστής απάντησε: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Η αυτόματη διεύθυνση του διακομιστή δεν επιλύεται ακόμη. Περιμένετε ένα "
+"λεπτό και δοκιμάστε ξανά."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Αυτός ο υπολογιστής δεν φτάνει στον διακομιστή μέσω TCP {ports}. Ανοίξτε τις"
+" TCP 80 και 443 και UDP 3478 στο τείχος προστασίας του παρόχου σας, για "
+"κίνηση από οπουδήποτε (στο Oracle Cloud: η Security List του υποδικτύου, "
+"εισερχόμενη από 0.0.0.0/0), και δοκιμάστε ξανά."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"Το BigScale λειτουργεί, αλλά δεν είναι προσβάσιμο από το διαδίκτυο. Ανοίξτε "
+"τις TCP 80 και 443 και UDP 3478 στο τείχος προστασίας του παρόχου σας (στο "
+"Oracle Cloud: η Security List του υποδικτύου) και δοκιμάστε ξανά: η "
+"εγκατάσταση συνεχίζει από εκεί που σταμάτησε."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Αυτός ο διακομιστής έχει ήδη δίκτυο BigScale. Χρησιμοποιήστε το «Είμαι ο "
+"διαχειριστής» με τον κωδικό πρόσβασης του πίνακά του."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Το δίκτυο λειτουργεί, αλλά αυτός ο υπολογιστής δεν μπόρεσε να συνδεθεί σε "
+"αυτό: {detail}. Δοκιμάστε το «Είμαι ο διαχειριστής» στην αρχική οθόνη. Ο "
+"κωδικός πρόσβασης του πίνακα βρίσκεται στην αποθήκη κλειδιών σας."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Η εγκατάσταση σταμάτησε: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Το δικό σας δίκτυο BigScale"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"Το BigLace εγκαθιστά τα πάντα στον διακομιστή σας και συνδέει αυτόν τον "
+"υπολογιστή στο νέο δίκτυο ως διαχειριστή του. Έπειτα προσκαλέστε όποιον "
+"θέλετε."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Τι χρειάζεστε"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Έναν διακομιστή (VPS) με δημόσια IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 ή νεότερο, ή Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Πρόσβαση διαχειριστή μέσω SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Τον χρήστη root ή έναν χρήστη με sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Ανοιχτές θύρες στον πίνακα του παρόχου"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 και 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Δεν έχετε ακόμη διακομιστή; Πώς να αποκτήσετε έναν δωρεάν"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Πρόσβαση στον διακομιστή"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Δημόσια διεύθυνση IP"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Χρήστης"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Κωδικός πρόσβασης (κενό: χρήση του κλειδιού SSH σας)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Όνομα αυτού του υπολογιστή στο δίκτυο"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Διεύθυνση του δικτύου σας"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Πληκτρολογήστε παραπάνω την IP του διακομιστή"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Προκύπτει από την IP, με αυτόματο HTTPS. Περιλαμβάνεται στις προσκλήσεις. "
+"Κανείς δεν χρειάζεται να την πληκτρολογήσει."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Ο κωδικός πρόσβασης χρησιμοποιείται μόνο για τη σύνδεση στον διακομιστή "
+"τώρα. Δεν αποθηκεύεται."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Δημιουργία του δικτύου σας"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Διαρκεί λίγα λεπτά. Κρατήστε αυτό το παράθυρο ανοιχτό."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Το δίκτυό σας λειτουργεί!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Αυτός ο υπολογιστής συνδέθηκε σε αυτό ως διαχειριστής."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Το τείχος προστασίας του διακομιστή είναι ενεργό: επιτρέπει μόνο το SSH και "
+"τις θύρες του BigScale."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Διεύθυνση του δικτύου και του πίνακα"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Άνοιγμα του πίνακα στο πρόγραμμα περιήγησης"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Δημιουργία του δικτύου μου"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Πίσω"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Συνέχεια"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Δημιουργία δικτύου"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Βήμα {n} από 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Η διεύθυνση αντιγράφηκε"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+"Εγκαταστήστε το BigScale στον δικό σας διακομιστή και γίνετε ο διαχειριστής "
+"του."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Δημιουργία του δικτύου μου…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Η εγκατάσταση ακυρώθηκε. Αν την ξεκινήσετε ξανά, συνεχίζει από εκεί που "
+"σταμάτησε."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Το κλειδί SSH του διακομιστή. Πρέπει να ταιριάζει με αυτό που δείχνει η κονσόλα του παρόχου σας."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Χρήση του δικτύου αυτού του υπολογιστή"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Το Tailscale είναι ήδη συνδεδεμένο σε λογαριασμό σε αυτόν τον υπολογιστή. Το BigLace χρησιμοποιεί αυτό το δίκτυο ως έχει."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Το Tailscale δεν είναι πλέον συνδεδεμένο σε λογαριασμό σε αυτόν τον υπολογιστή."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Διακοπή χρήσης αυτού του δικτύου;"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "Το BigLace ξεχνά αυτό το δίκτυο. Το Tailscale παραμένει συνδεδεμένο σε αυτόν τον υπολογιστή, με ενεργό λογαριασμό: για να αποσυνδεθείτε από αυτό, χρησιμοποιήστε το ίδιο το Tailscale."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Διακοπή χρήσης"

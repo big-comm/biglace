@@ -105,6 +105,14 @@ const CSS: &str = r#"
 }
 .chat-list row { border-radius: 12px; margin: 2px 4px; }
 .room-chat { background-color: @window_bg_color; }
+/* New message in the room's conversation while it is closed. */
+.room-chat-badge { margin: -6px -10px 0 0; font-size: 0.7em; min-width: 16px; padding: 0 5px; }
+button.room-chat-news { animation: room-chat-news 0.7s ease-in-out 3; }
+@keyframes room-chat-news {
+    0%   { background-color: transparent; }
+    50%  { background-color: alpha(@accent_bg_color, 0.45); }
+    100% { background-color: transparent; }
+}
 window.media-viewer, window.media-viewer > * { background-color: black; }
 .media-viewer-bar {
     padding: 10px 14px;
@@ -119,6 +127,14 @@ window.media-viewer, window.media-viewer > * { background-color: black; }
 }
 .chat-list-section { font-weight: 700; font-size: 0.85em; opacity: 0.6; margin: 12px 10px 2px 10px; }
 .chat-header { padding: 8px 14px; }
+/* A call ringing or running, over every page. */
+.call-bar {
+    padding: 8px 14px;
+    background-color: alpha(@accent_bg_color, 0.12);
+    border-bottom: 1px solid alpha(@borders, 0.6);
+}
+button.call-answer { background-color: #2ec27e; color: white; }
+button.call-answer:hover { background-color: #33d17a; }
 .chat-backdrop {
     background-image: linear-gradient(180deg,
         alpha(@accent_bg_color, 0.06),
@@ -208,9 +224,11 @@ window.media-viewer, window.media-viewer > * { background-color: black; }
 }
 .reaction-chip.mine { background-color: alpha(@accent_bg_color, 0.85); color: @accent_fg_color; }
 .bubble.mine .reaction-chip.mine { background-color: alpha(@accent_fg_color, 0.9); color: @accent_bg_color; }
-popover.msg-actions > contents { padding: 6px; border-radius: 14px; min-width: 230px; }
-.react-row { padding: 2px 2px 6px 2px; }
-.react-pick { font-size: 20px; padding: 2px 5px; min-width: 0; min-height: 0; border-radius: 999px; background: none; box-shadow: none; }
+popover.msg-actions > contents { padding: 12px; background: none; box-shadow: none; border: none; }
+.react-capsule, .msg-menu-card { background-color: @popover_bg_color; color: @popover_fg_color; box-shadow: 0 2px 10px alpha(black, 0.25), 0 0 0 1px alpha(black, 0.06); }
+.react-capsule { padding: 4px 6px; border-radius: 999px; }
+.msg-menu-card { padding: 6px; border-radius: 14px; min-width: 220px; }
+.react-pick { font-size: 22px; padding: 4px; min-width: 0; min-height: 0; border-radius: 999px; background: none; box-shadow: none; }
 .react-pick:hover { background-color: alpha(currentColor, 0.10); }
 .react-more { min-width: 30px; min-height: 30px; border-radius: 999px; background: none; box-shadow: none; }
 .msg-action { padding: 6px 10px; border-radius: 8px; }
@@ -272,6 +290,8 @@ textview.chat-input, textview.chat-input > text { background: transparent; font-
 .bubble.media > label { margin: 4px 8px 0 8px; }
 .bubble-media { border-radius: 14px; }
 .bubble-media.no-preview { background-color: alpha(black, 0.35); }
+.media-veiled { filter: blur(12px); }
+.media-veil { background-color: alpha(black, 0.25); }
 .media-round {
     min-width: 50px;
     min-height: 50px;

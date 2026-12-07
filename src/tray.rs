@@ -45,6 +45,8 @@ pub enum Command {
     ToggleMute,
     /// Leave the voice room.
     LeaveRoom,
+    /// End everyone's access to this computer (terminal, files, screen).
+    EndVisits,
 }
 
 /// Cross-platform handle that lets the GTK main loop push status updates
@@ -57,13 +59,24 @@ impl Handle {
     /// Reflect the current connection state on the tray icon. Cheap and
     /// idempotent — call from `refresh_state` regardless of whether
     /// anything actually changed.
-    pub fn update(&self, connected: bool, peer_count: usize) {
-        self.inner.update(connected, peer_count);
+    pub fn update(&self, connected: bool, peer_count: usize, local: bool) {
+        self.inner.update(connected, peer_count, local);
     }
 
     /// In a voice room (its group, muted), or not.
     pub fn update_room(&self, room: Option<(String, bool)>) {
         self.inner.update_room(room);
+    }
+
+    /// People in this computer (terminal, files, screen): a line each, with its icon.
+    pub fn update_visits(&self, visits: Vec<(String, &'static str)>) {
+        self.inner.update_visits(visits);
+    }
+
+    /// The unread messages: their count over the icon, and a short animation
+    /// when it grows.
+    pub fn update_unread(&self, count: u32) {
+        self.inner.update_unread(count);
     }
 }
 

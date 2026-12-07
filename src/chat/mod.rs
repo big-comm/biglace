@@ -13,6 +13,7 @@
 //! - History lives on each computer (one JSON file per conversation, 0600).
 
 pub mod files;
+mod history;
 pub mod markdown;
 pub mod voice;
 
@@ -22,6 +23,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufReader, Write};
 use std::net::{IpAddr, TcpStream};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -34,8 +36,6 @@ use crate::tailscale::{self, Identity};
 pub const PATH: &str = "/v1/chat";
 /// Longest message accepted (bytes of text).
 pub const MAX_TEXT: usize = 16 * 1024;
-/// Messages kept per conversation (the oldest go first).
-const KEEP: usize = 5000;
 /// Incoming messages accepted per sender and minute.
 const RATE_PER_MINUTE: usize = 120;
 /// How often the outbox is retried (sooner when kicked).
@@ -58,12 +58,25 @@ impl ConvId {
     pub fn is_group(&self) -> bool {
         self.kind == "group"
     }
+    /// With a device paired on the local network, named by its device key (see `crate::lan`).
+    pub fn lan(key: &str) -> Self {
+        Self { kind: "lan".into(), name: key.into() }
+    }
+    pub fn is_lan(&self) -> bool {
+        self.kind == "lan"
+    }
     /// File-safe key (`dm-bruna`, `group-familia`).
     pub fn key(&self) -> String {
         format!("{}-{}", self.kind, self.name)
     }
+    /// [`ConvId::key`] read back; `None` for anything else.
+    pub fn from_key(key: &str) -> Option<Self> {
+        let (kind, name) = key.split_once('-')?;
+        let conv = Self { kind: kind.into(), name: name.into() };
+        conv.valid().then_some(conv)
+    }
     fn valid(&self) -> bool {
-        (self.kind == "dm" || self.kind == "group") && name_ok(&self.name)
+        matches!(self.kind.as_str(), "dm" | "group" | "lan") && name_ok(&self.name)
     }
 }
 
@@ -107,6 +120,33 @@ pub struct Message {
     /// Deleted by its author: only "deleted" remains.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub deleted: bool,
+    /// A call with the person (kept on this device only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub call: Option<CallRecord>,
+}
+
+/// How a call went, as the history shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CallRecord {
+    pub video: bool,
+    pub outcome: CallOutcome,
+    /// Talking time, for an answered call.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub seconds: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CallOutcome {
+    Answered,
+    /// Rang here and nobody answered.
+    Missed,
+    Declined,
+    Busy,
+    /// Called and hung up (or gave up) before an answer.
+    Cancelled,
+    #[serde(other)]
+    Unknown,
 }
 
 fn is_zero(n: &u64) -> bool {
@@ -142,22 +182,28 @@ pub enum Op {
     Pin { target: Option<String> },
     /// Typing right now (not kept).
     Typing,
+    /// A step of a call (not kept): see `crate::call`.
+    Call {
+        call: String,
+        action: crate::call::Action,
+        #[serde(default)]
+        video: bool,
+    },
+    /// A step of sending files to a device (not kept): see `crate::transfer`.
+    Send {
+        send: String,
+        action: crate::transfer::Action,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        items: Vec<crate::transfer::Item>,
+    },
+    /// Read on another of our own devices, up to the message written at
+    /// `at` (milliseconds); only between our devices, not kept.
+    Read { at: u64 },
 }
 
 /// One emoji (or a short sequence of them) as a reaction.
 fn emoji_ok(e: &str) -> bool {
     !e.is_empty() && e.len() <= 32 && !e.chars().any(|c| c.is_whitespace() || c.is_control() || c.is_ascii_alphanumeric())
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-struct Conversation {
-    messages: Vec<Message>,
-    /// Messages received and not seen yet.
-    #[serde(default)]
-    unread: u32,
-    /// The pinned message.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pinned: Option<String>,
 }
 
 /// What travels between devices.
@@ -179,6 +225,16 @@ struct Wire {
     /// versions show instead ("reacted with ❤️"…).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     op: Option<Op>,
+    /// Passed on by one of the recipient's own devices: who wrote it, from
+    /// which device. Taken only from a device of our own account.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    relayed: Option<Relayed>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct Relayed {
+    from: String,
+    device: String,
 }
 
 /// A message waiting to reach one device.
@@ -187,7 +243,8 @@ struct Pending {
     wire: Wire,
     /// Account behind the device (ours for the copies to our devices).
     to_user: String,
-    /// The device: tailnet node id (stable even if its address changes).
+    /// The device: tailnet node id (stable even if its address changes). Empty while
+    /// none of `to_user`'s devices is known yet: delivery places it once one shows up.
     node: String,
 }
 
@@ -212,44 +269,105 @@ pub enum ChatEvent {
     TransferFailed { conv: ConvId, id: String, reason: String },
     /// Someone is typing in this conversation.
     Typing { conv: ConvId, user: String },
+    /// Read on another of our devices: its notification goes.
+    ReadElsewhere(ConvId),
+    /// The local network went on or off, or we moved to another BigScale
+    /// network: other conversations show (see [`shown`]).
+    ShownChanged,
+    /// Removed from our list (see [`remove_conversation`]).
+    Removed(ConvId),
 }
 
 /// The history and the outbox, on disk under `dir`.
 struct Store {
     dir: PathBuf,
-    convs: HashMap<ConvId, Conversation>,
+    history: history::History,
     outbox: Vec<Pending>,
 }
 
 impl Store {
     fn open(dir: &Path) -> Self {
-        let mut convs = HashMap::new();
-        if let Ok(entries) = std::fs::read_dir(dir) {
-            for e in entries.flatten() {
-                let name = e.file_name().to_string_lossy().to_string();
-                let Some(stem) = name.strip_suffix(".json") else { continue };
-                let Some((kind, conv_name)) = stem.split_once('-') else { continue };
-                let id = ConvId { kind: kind.into(), name: conv_name.into() };
-                if !id.valid() {
-                    continue;
-                }
-                if let Ok(Ok(c)) = std::fs::read(e.path()).map(|b| serde_json::from_slice::<Conversation>(&b)) {
-                    convs.insert(id, c);
-                }
-            }
-        }
+        let history = history::History::open(dir).unwrap_or_else(|e| {
+            // allow-noisy-log: without its history file the chat still works this session, and says why.
+            eprintln!("[biglace] chat history: can't open {}: {e}; this session's messages aren't kept", dir.display());
+            history::History::in_memory()
+        });
         let outbox = std::fs::read(dir.join("outbox"))
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
-        Self { dir: dir.to_path_buf(), convs, outbox }
+        Self { dir: dir.to_path_buf(), history, outbox }
     }
 
-    fn save(&self, id: &ConvId) {
-        let Some(c) = self.convs.get(id) else { return };
-        if let Ok(json) = serde_json::to_vec(c) {
-            write_private(&self.dir.join(format!("{}.json", id.key())), &json);
+    /// Messages that wait for a person none of whose devices was known go to each device of theirs in `peers`.
+    fn place_unplaced(&mut self, peers: &[tailscale::Peer]) {
+        let mut placed = Vec::new();
+        self.outbox.retain(|p| {
+            if !p.node.is_empty() {
+                return true;
+            }
+            let theirs: Vec<_> = peers.iter().filter(|d| d.user == p.to_user && !d.id.is_empty()).collect();
+            placed.extend(theirs.iter().map(|d| Pending { node: d.id.clone(), ..p.clone() }));
+            theirs.is_empty()
+        });
+        if !placed.is_empty() {
+            self.outbox.extend(placed);
+            self.save_outbox();
         }
+    }
+
+    /// `items` were for a device missing from `peers`: the ones for a person with no other device
+    /// in sight wait for them again, the rest are dropped (their other devices have their own).
+    fn unplace(&mut self, items: &[Pending], peers: &[tailscale::Peer]) {
+        for p in items {
+            self.outbox.retain(|x| !(x.node == p.node && x.wire.id == p.wire.id));
+            let waiting = self.outbox.iter().any(|x| x.node.is_empty() && x.wire.id == p.wire.id && x.to_user == p.to_user);
+            if !waiting && !peers.iter().any(|d| d.user == p.to_user) {
+                self.outbox.push(Pending { node: String::new(), ..p.clone() });
+            }
+        }
+        self.save_outbox();
+    }
+
+    /// Conversation `old` is called `new` now: its history merges into any
+    /// `new` already holds, its outbox follows. False when there was no `old`.
+    fn rename_conv(&mut self, old: &ConvId, new: &ConvId) -> bool {
+        if !self.history.rename(old, new) {
+            return false;
+        }
+        let mut outbox_changed = false;
+        for p in self.outbox.iter_mut().filter(|p| p.wire.conv == *old) {
+            p.wire.conv = new.clone();
+            outbox_changed = true;
+        }
+        if outbox_changed {
+            self.save_outbox();
+        }
+        true
+    }
+
+    /// Park what waits to go on BigScale network `old`, with its
+    /// conversations, and take up what `new` had; the local network's stays.
+    fn switch_network(&mut self, old: &str, new: &str) {
+        self.history.switch_network(old, new);
+        let read = |path: &Path| -> Vec<Pending> { std::fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default() };
+        let live = self.dir.join("outbox");
+        let (lan, mut leaving): (Vec<Pending>, Vec<Pending>) = std::mem::take(&mut self.outbox).into_iter().partition(|p| p.wire.conv.is_lan());
+        let parked_old = crate::network::parked(&live, old);
+        if !leaving.is_empty() {
+            leaving.extend(read(&parked_old));
+            if let Some(dir) = parked_old.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            if let Ok(json) = serde_json::to_vec(&leaving) {
+                write_private(&parked_old, &json);
+            }
+        }
+        let parked_new = crate::network::parked(&live, new);
+        self.outbox = lan;
+        self.outbox.extend(read(&parked_new));
+        self.save_outbox();
+        let _ = std::fs::remove_file(parked_new);
     }
 
     fn save_outbox(&self) {
@@ -260,114 +378,109 @@ impl Store {
 
     /// Add `m` to `id` unless it's already there. True if added.
     fn add(&mut self, id: &ConvId, m: Message, count_unread: bool) -> bool {
-        let c = self.convs.entry(id.clone()).or_default();
-        if c.messages.iter().any(|x| x.id == m.id) {
-            return false;
-        }
-        // Keep the order by time (a late copy may arrive after newer ones).
-        let pos = c.messages.iter().rposition(|x| x.at <= m.at).map_or(0, |p| p + 1);
-        c.messages.insert(pos, m);
-        if c.messages.len() > KEEP {
-            let extra = c.messages.len() - KEEP;
-            c.messages.drain(..extra);
-        }
-        if count_unread {
-            c.unread += 1;
-        }
-        self.save(id);
-        true
+        self.history.add(id, &m, count_unread)
     }
 
     fn summaries(&self) -> Vec<Summary> {
         let mut out: Vec<Summary> = self
-            .convs
-            .iter()
-            .map(|(id, c)| Summary { id: id.clone(), last: c.messages.last().cloned(), unread: c.unread })
+            .history
+            .conversations()
+            .into_iter()
+            .map(|(id, unread)| Summary { last: self.history.last(&id), id, unread })
             .collect();
         out.sort_by(|a, b| b.last.as_ref().map(|m| m.at).cmp(&a.last.as_ref().map(|m| m.at)).then(a.id.cmp(&b.id)));
         out
     }
 
+    /// Read up to `at` on another of our devices: what came later stays
+    /// unread. True when that changed the count.
+    fn read_until(&mut self, conv: &ConvId, at: u64) -> bool {
+        let before = self.history.unread(conv);
+        let unread = self.history.received_after(conv, at).min(before);
+        if unread == before {
+            return false;
+        }
+        self.history.set_unread(conv, unread);
+        true
+    }
+
     /// `sender` did `op` in `conv`. True when something changed.
     fn apply_op(&mut self, conv: &ConvId, sender: &str, op: &Op) -> bool {
-        let Some(c) = self.convs.get_mut(conv) else { return false };
-        let find = |c: &mut Conversation, id: &str| c.messages.iter().position(|m| m.id == id);
-        let changed = match op {
+        match op {
             Op::React { target, emoji, on } => {
                 if !emoji_ok(emoji) {
                     return false;
                 }
-                let Some(i) = find(c, target) else { return false };
-                let m = &mut c.messages[i];
-                if m.deleted {
-                    return false;
-                }
-                let who = m.reactions.entry(emoji.clone()).or_default();
-                let had = who.iter().any(|u| u == sender);
-                if *on && !had {
-                    who.push(sender.to_string());
-                } else if !*on && had {
-                    who.retain(|u| u != sender);
-                }
-                m.reactions.retain(|_, users| !users.is_empty());
-                *on != had
+                self.update_message(conv, target, |m| {
+                    if m.deleted {
+                        return false;
+                    }
+                    let who = m.reactions.entry(emoji.clone()).or_default();
+                    let had = who.iter().any(|u| u == sender);
+                    if *on && !had {
+                        who.push(sender.to_string());
+                    } else if !*on && had {
+                        who.retain(|u| u != sender);
+                    }
+                    m.reactions.retain(|_, users| !users.is_empty());
+                    *on != had
+                })
             }
-            Op::Edit { target, text } => {
-                let Some(i) = find(c, target) else { return false };
-                let m = &mut c.messages[i];
+            Op::Edit { target, text } => self.update_message(conv, target, |m| {
                 if m.from != sender || m.deleted || text.trim().is_empty() || text.len() > MAX_TEXT || m.text == *text {
                     return false;
                 }
                 m.text = text.clone();
                 m.edited_at = now_ms();
                 true
-            }
+            }),
             Op::Delete { target } => {
-                let Some(i) = find(c, target) else { return false };
-                let m = &mut c.messages[i];
-                if m.from != sender || m.deleted {
-                    return false;
+                let deleted = self.update_message(conv, target, |m| {
+                    if m.from != sender || m.deleted {
+                        return false;
+                    }
+                    m.deleted = true;
+                    m.text.clear();
+                    m.file = None;
+                    m.reply_to = None;
+                    m.reactions.clear();
+                    true
+                });
+                if deleted && self.history.pinned(conv).as_deref() == Some(target.as_str()) {
+                    self.history.set_pinned(conv, None);
                 }
-                m.deleted = true;
-                m.text.clear();
-                m.file = None;
-                m.reply_to = None;
-                m.reactions.clear();
-                if c.pinned.as_deref() == Some(target.as_str()) {
-                    c.pinned = None;
-                }
-                true
+                deleted
             }
             Op::Pin { target } => {
-                if target.as_ref().is_some_and(|t| find(c, t).is_none()) || c.pinned == *target {
+                if target.as_ref().is_some_and(|t| self.history.message(conv, t).is_none()) || self.history.pinned(conv) == *target {
                     return false;
                 }
-                c.pinned = target.clone();
+                self.history.set_pinned(conv, target.as_deref());
                 true
             }
-            Op::Typing => false,
-        };
-        if changed {
-            self.save(conv);
+            Op::Typing | Op::Call { .. } | Op::Send { .. } | Op::Read { .. } => false,
         }
-        changed
     }
 
-    /// The message `id` of `conv`, to change it (saved by the caller).
-    fn message_mut(&mut self, conv: &ConvId, id: &str) -> Option<&mut Message> {
-        self.convs.get_mut(conv)?.messages.iter_mut().find(|m| m.id == id)
+    /// Change message `id` of `conv` with `change`, which says whether it did; kept when it did.
+    fn update_message(&mut self, conv: &ConvId, id: &str, change: impl FnOnce(&mut Message) -> bool) -> bool {
+        let Some(mut m) = self.history.message(conv, id) else { return false };
+        if !change(&mut m) {
+            return false;
+        }
+        self.history.put(conv, &m);
+        true
     }
 
     /// `user`'s device stored message `id` of `conv` (key of the sender's view).
     fn delivered(&mut self, conv: &ConvId, id: &str, user: &str) -> bool {
-        let Some(c) = self.convs.get_mut(conv) else { return false };
-        let Some(m) = c.messages.iter_mut().find(|m| m.id == id) else { return false };
-        if m.delivered.iter().any(|u| u == user) {
-            return false;
-        }
-        m.delivered.push(user.to_string());
-        self.save(conv);
-        true
+        self.update_message(conv, id, |m| {
+            if m.delivered.iter().any(|u| u == user) {
+                return false;
+            }
+            m.delivered.push(user.to_string());
+            true
+        })
     }
 }
 
@@ -396,6 +509,8 @@ struct Me {
     user: String,
     /// Group → its members.
     groups: HashMap<String, Vec<String>>,
+    /// Group → who created it (BigLace groups only).
+    owners: HashMap<String, String>,
     fetched: Option<Instant>,
 }
 
@@ -413,9 +528,18 @@ fn me(max_age: Duration) -> Option<Me> {
     }
     match crate::invite::my_groups() {
         Ok(mine) => {
+            follow_renames(&mine.groups);
+            follow_people(&mine.renamed);
+            let owners = mine
+                .groups
+                .iter()
+                .filter(|g| g.is_member_group())
+                .filter_map(|g| g.owner.clone().map(|o| (g.name.clone(), o)))
+                .collect();
             let fresh = Me {
                 user: mine.user,
                 groups: mine.groups.into_iter().map(|g| (g.name, g.members)).collect(),
+                owners,
                 fetched: Some(Instant::now()),
             };
             if let Ok(mut slot) = me_slot().lock() {
@@ -427,15 +551,57 @@ fn me(max_age: Duration) -> Option<Me> {
     }
 }
 
+/// Groups renamed by their owner: their conversation and photo follow the new name.
+fn follow_renames(groups: &[crate::invite::GroupInfo]) {
+    for g in groups {
+        for old in &g.former {
+            group_renamed(old, &g.name);
+        }
+    }
+}
+
+/// Group `from` is called `to` now: its conversation and photo move over.
+pub fn group_renamed(from: &str, to: &str) {
+    let (old, new) = (ConvId::group(from), ConvId::group(to));
+    let moved = store().lock().is_ok_and(|mut s| s.rename_conv(&old, &new));
+    crate::avatars::group_renamed(from, to);
+    if moved {
+        emit(ChatEvent::Changed(new));
+    }
+}
+
+/// People who took another account name: their conversation, photo and
+/// access rule follow.
+fn follow_people(renamed: &[crate::invite::Renamed]) {
+    for (from, to) in crate::invite::current_names(renamed) {
+        let (old, new) = (ConvId::direct(&from), ConvId::direct(&to));
+        if store().lock().is_ok_and(|mut s| s.rename_conv(&old, &new)) {
+            emit(ChatEvent::Changed(new));
+        }
+        crate::access::person_renamed(&from, &to);
+    }
+}
+
 /// Ask the panel again (if our groups are older than 30 s). Blocking.
 /// Returns our account name.
 pub fn my_groups_refresh() -> Option<String> {
     me(Duration::from_secs(30)).map(|m| m.user)
 }
 
+/// Ask the panel for our account and groups now (after we renamed
+/// ourselves). Blocking.
+pub fn my_groups_reload() -> Option<String> {
+    me(Duration::ZERO).map(|m| m.user)
+}
+
 /// Our account name, if known.
 pub fn my_user() -> Option<String> {
     me_slot().lock().ok().map(|m| m.user.clone()).filter(|u| !u.is_empty())
+}
+
+/// Who created group `name` (as last learned): only they set its photo.
+pub fn group_owner(name: &str) -> Option<String> {
+    me_slot().lock().ok().and_then(|m| m.owners.get(name).cloned())
 }
 
 /// The members of group `name` (as last learned), if we're in it.
@@ -493,6 +659,7 @@ pub fn seed_preview() -> Option<ConvId> {
         reactions: BTreeMap::new(),
         edited_at: 0,
         deleted: false,
+        call: None,
     };
     let dm = ConvId::direct("bruna");
     let grp = ConvId::group("familia");
@@ -599,9 +766,7 @@ pub fn seed_preview() -> Option<ConvId> {
         for msg in [reply, edited, gone, fwd] {
             s.add(&dm, msg, false);
         }
-        if let Some(c) = s.convs.get_mut(&dm) {
-            c.pinned = Some("x2".into());
-        }
+        s.history.set_pinned(&dm, Some("x2"));
     }
     for msg in [
         m("g1", "bruno", false, "Bom dia, família! ☀️", now - 7_200_000, &[]),
@@ -628,64 +793,218 @@ fn store() -> &'static Mutex<Store> {
 }
 
 /// Everyone listening (each chat view: the Chat page, a room's chat).
-fn listeners() -> &'static Mutex<Vec<async_channel::Sender<ChatEvent>>> {
-    static L: OnceLock<Mutex<Vec<async_channel::Sender<ChatEvent>>>> = OnceLock::new();
-    L.get_or_init(Default::default)
-}
+static LISTENERS: crate::listeners::Listeners<ChatEvent> = crate::listeners::Listeners::new();
 
 /// A stream of what happens, of its own: every listener gets every event.
 pub fn events() -> async_channel::Receiver<ChatEvent> {
-    let (tx, rx) = async_channel::unbounded();
-    if let Ok(mut l) = listeners().lock() {
-        l.push(tx);
-    }
-    rx
+    LISTENERS.subscribe()
 }
 
 fn emit(e: ChatEvent) {
-    if let Ok(mut l) = listeners().lock() {
-        l.retain(|tx| tx.try_send(e.clone()).is_ok() || !tx.is_closed());
-    }
+    LISTENERS.send(e);
 }
 
 pub fn conversations() -> Vec<Summary> {
-    store().lock().map(|s| s.summaries()).unwrap_or_default()
+    let mut all = store().lock().map(|s| s.summaries()).unwrap_or_default();
+    all.retain(|c| shown(&c.id));
+    all
 }
 
-pub fn messages(id: &ConvId) -> Vec<Message> {
-    store().lock().ok().and_then(|s| s.convs.get(id).map(|c| c.messages.clone())).unwrap_or_default()
-}
-
-/// The conversation is on screen: nothing unread in it anymore.
-pub fn mark_read(id: &ConvId) {
+/// We moved to BigScale network `new` from `old`: its conversations and
+/// what waits to go show instead of `old`'s (kept for when we're back).
+pub fn switch_network(old: &str, new: &str) {
     if let Ok(mut s) = store().lock() {
-        if let Some(c) = s.convs.get_mut(id) {
-            if c.unread > 0 {
-                c.unread = 0;
-                s.save(id);
+        s.switch_network(old, new);
+    }
+    if let Ok(mut me) = me_slot().lock() {
+        *me = Me::default();
+    }
+    emit(ChatEvent::ShownChanged);
+}
+
+/// Only the local network is on (BigScale left for it).
+static LOCAL_ONLY: AtomicBool = AtomicBool::new(false);
+
+/// Show the local network's conversations, and only them, while it is on.
+pub fn set_local_only(on: bool) {
+    if LOCAL_ONLY.swap(on, Ordering::Relaxed) != on {
+        emit(ChatEvent::ShownChanged);
+    }
+}
+
+/// Only the local network's conversations show.
+pub fn local_only() -> bool {
+    LOCAL_ONLY.load(Ordering::Relaxed)
+}
+
+/// Whether `conv` shows: one network at a time, as the devices page.
+pub fn shown(conv: &ConvId) -> bool {
+    conv.is_lan() == local_only()
+}
+
+/// The newest `n` messages of `id`, oldest first.
+pub fn recent(id: &ConvId, n: usize) -> Vec<Message> {
+    store().lock().map(|s| s.history.recent(id, n)).unwrap_or_default()
+}
+
+/// The `n` messages of `id` just before message `anchor`, oldest first.
+pub fn before(id: &ConvId, anchor: &str, n: usize) -> Vec<Message> {
+    store().lock().map(|s| s.history.before(id, anchor, n)).unwrap_or_default()
+}
+
+/// Message `anchor` of `id` and every one after it, oldest first (none when
+/// `anchor` isn't there).
+pub fn since(id: &ConvId, anchor: &str) -> Vec<Message> {
+    store().lock().map(|s| s.history.since(id, anchor)).unwrap_or_default()
+}
+
+/// Message `msg` of `id`.
+pub fn message(id: &ConvId, msg: &str) -> Option<Message> {
+    store().lock().ok()?.history.message(id, msg)
+}
+
+/// The ids of `id`'s messages that `keep` takes, oldest first.
+pub fn find(id: &ConvId, mut keep: impl FnMut(&Message) -> bool) -> Vec<String> {
+    let mut found = Vec::new();
+    if let Ok(s) = store().lock() {
+        s.history.each(id, |m| {
+            if keep(m) {
+                found.push(m.id.clone());
             }
+        });
+    }
+    found
+}
+
+/// `ids` of `id`'s messages in the conversation's order.
+pub fn in_order(id: &ConvId, ids: &[String]) -> Vec<String> {
+    store().lock().map(|s| s.history.in_order(id, ids)).unwrap_or_default()
+}
+
+/// The conversation is on screen: nothing unread in it anymore, here and
+/// (once they hear it) on our other devices.
+/// `id` is read: its unread count goes, and our other devices hear it.
+/// True when something was unread.
+pub fn mark_read(id: &ConvId) -> bool {
+    let mut read_up_to = None;
+    let mut was_unread = false;
+    if let Ok(s) = store().lock() {
+        if s.history.unread(id) > 0 {
+            was_unread = true;
+            s.history.set_unread(id, 0);
+            read_up_to = s.history.last_received_at(id);
         }
+    }
+    if let Some(at) = read_up_to.filter(|_| !id.is_lan()) {
+        // Off the caller's thread: finding who we are may ask tailscale.
+        let id = id.clone();
+        let _ = std::thread::Builder::new().name("biglace-read".into()).spawn(move || post_own(&id, Op::Read { at }));
+    }
+    was_unread
+}
+
+/// Queue `op` in `conv` for our own other devices alone.
+fn post_own(conv: &ConvId, op: Op) {
+    let Some(me) = me(Duration::from_secs(300)) else { return };
+    let wire = Wire {
+        id: new_id(),
+        conv: conv.clone(),
+        text: String::new(),
+        at: now_ms(),
+        file: None,
+        reply_to: None,
+        forwarded_from: None,
+        op: Some(op),
+        relayed: None,
+    };
+    queue(&wire, &[], &me.user, true);
+}
+
+/// Who `conv` goes to besides us; `None` for a group we're not in.
+fn recipients(conv: &ConvId, me: &Me) -> Option<Vec<String>> {
+    if conv.is_group() {
+        Some(me.groups.get(&conv.name)?.iter().filter(|u| **u != me.user).cloned().collect())
+    } else {
+        Some(vec![conv.name.clone()])
+    }
+}
+
+/// `wire` for every device of `users`, and for our own other devices when `ours`.
+/// A person with no device in sight yet gets one unplaced entry, so the message waits for them.
+fn pending_for(wire: &Wire, users: &[String], me: &str, ours: bool) -> Vec<Pending> {
+    let peers = tailscale::get_peers();
+    let mut pending: Vec<Pending> = peers
+        .iter()
+        .filter(|p| !p.user.is_empty() && !p.id.is_empty() && (users.contains(&p.user) || (ours && p.user == me)))
+        .map(|p| Pending { wire: wire.clone(), to_user: p.user.clone(), node: p.id.clone() })
+        .collect();
+    for user in users.iter().filter(|u| u.as_str() != me && !peers.iter().any(|p| &p.user == *u)) {
+        pending.push(Pending { wire: wire.clone(), to_user: user.clone(), node: String::new() });
+    }
+    pending
+}
+
+/// Put `wire` in the outbox for `users` (and our own devices when `ours`).
+fn queue(wire: &Wire, users: &[String], me: &str, ours: bool) {
+    let pending = pending_for(wire, users, me, ours);
+    if pending.is_empty() {
+        return;
+    }
+    if let Ok(mut s) = store().lock() {
+        s.outbox.extend(pending);
+        s.save_outbox();
+    }
+    kick();
+}
+
+/// Pass on what reached us, in case its writer's device has gone quiet: our
+/// own words to the conversation's people, someone else's to our devices.
+fn pass_on(wire: &Wire, conv: &ConvId, author: &str, device: &str, me: &Me) {
+    if wire.relayed.is_some() || matches!(wire.op, Some(Op::Typing | Op::Call { .. } | Op::Send { .. } | Op::Read { .. })) {
+        return;
+    }
+    if author == me.user {
+        // Our own conversation went from its writer to each of our devices already.
+        if conv.name == me.user && !conv.is_group() {
+            return;
+        }
+        if let Some(users) = recipients(conv, me) {
+            queue(wire, &users, &me.user, false);
+        }
+    } else {
+        let mut on = wire.clone();
+        on.relayed = Some(Relayed { from: author.to_string(), device: device.to_string() });
+        queue(&on, &[], &me.user, true);
+    }
+}
+
+/// Who wrote `wire`: the caller, or, when one of our own devices passes on
+/// someone else's message, the author it names.
+fn author_of(wire: &Wire, caller: &str, caller_device: &str, me: &str) -> (String, String) {
+    match &wire.relayed {
+        Some(r) if caller == me && r.from != me && name_ok(&r.from) && r.device.len() <= 64 => (r.from.clone(), r.device.clone()),
+        _ => (caller.to_string(), caller_device.to_string()),
     }
 }
 
 pub fn unread_total() -> u32 {
-    store().lock().map(|s| s.convs.values().map(|c| c.unread).sum()).unwrap_or(0)
+    store().lock().map(|s| s.history.conversations().into_iter().filter(|(id, _)| shown(id)).map(|(_, unread)| unread).sum()).unwrap_or(0)
 }
 
 /// Make sure a conversation exists (an empty one shows in the list).
 pub fn open(id: &ConvId) {
-    if let Ok(mut s) = store().lock() {
-        s.convs.entry(id.clone()).or_default();
+    if let Ok(s) = store().lock() {
+        s.history.ensure(id);
     }
 }
 
-fn new_id() -> String {
+pub(crate) fn new_id() -> String {
     let mut b = [0u8; 12];
     let _ = getrandom::getrandom(&mut b);
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
-fn now_ms() -> u64 {
+pub(crate) fn now_ms() -> u64 {
     crate::remote::now_us() / 1000
 }
 
@@ -702,12 +1021,16 @@ pub fn send_reply(conv: &ConvId, text: &str, reply_to: Option<&str>) -> Result<(
 
 /// What a reply to message `id` of `conv` shows.
 fn reply_ref(conv: &ConvId, id: &str) -> Option<ReplyRef> {
-    let m = messages(conv).into_iter().find(|m| m.id == id && !m.deleted)?;
+    let m = message(conv, id).filter(|m| !m.deleted)?;
     Some(ReplyRef { id: m.id.clone(), from: m.from.clone(), preview: preview_line(&m) })
 }
 
-/// One line about a message (plain): its text, or what its file is.
+/// One line about a message (plain): its text, what its file is, or how
+/// its call went.
 pub fn preview_line(m: &Message) -> String {
+    if let Some(c) = &m.call {
+        return call_line(c, m.mine);
+    }
     let text = markdown::plain_text(&m.text);
     let line: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let line = if line.is_empty() {
@@ -719,6 +1042,112 @@ pub fn preview_line(m: &Message) -> String {
         format!("{}…", line.chars().take(120).collect::<String>())
     } else {
         line
+    }
+}
+
+/// "Outgoing video call · 3:12", "Missed voice call"…
+pub fn call_line(c: &CallRecord, outgoing: bool) -> String {
+    use crate::tr;
+    let kind = match (c.outcome, c.video, outgoing) {
+        (CallOutcome::Missed, false, _) => tr!("Missed voice call"),
+        (CallOutcome::Missed, true, _) => tr!("Missed video call"),
+        (CallOutcome::Declined, false, false) => tr!("Declined voice call"),
+        (CallOutcome::Declined, true, false) => tr!("Declined video call"),
+        (_, false, true) => tr!("Outgoing voice call"),
+        (_, true, true) => tr!("Outgoing video call"),
+        (_, false, false) => tr!("Incoming voice call"),
+        (_, true, false) => tr!("Incoming video call"),
+    };
+    let detail = match c.outcome {
+        CallOutcome::Answered => format!("{}:{:02}", c.seconds / 60, c.seconds % 60),
+        CallOutcome::Declined if outgoing => tr!("declined"),
+        CallOutcome::Busy => tr!("busy"),
+        CallOutcome::Cancelled => tr!("no answer"),
+        _ => return kind,
+    };
+    format!("{kind} · {detail}")
+}
+
+/// Keep how a call with `user` (an account, or a paired device's
+/// [`lan_address`]) went in its conversation (this device only). A missed
+/// one counts as unread and is announced like a message.
+pub fn record_call(user: &str, outgoing: bool, record: CallRecord) {
+    let conv = conversation_with(user);
+    let me = if conv.is_lan() { crate::device_key::public_key() } else { my_user() };
+    let Some(me) = me else { return };
+    let user = conv.name.as_str();
+    let missed = record.outcome == CallOutcome::Missed;
+    let message = Message {
+        id: new_id(),
+        from: if outgoing { me } else { user.to_string() },
+        device: String::new(),
+        text: String::new(),
+        at: now_ms(),
+        mine: outgoing,
+        delivered: vec![],
+        file: None,
+        reply_to: None,
+        forwarded_from: None,
+        reactions: BTreeMap::new(),
+        edited_at: 0,
+        deleted: false,
+        call: Some(record),
+    };
+    let added = store().lock().map(|mut s| s.add(&conv, message.clone(), missed)).unwrap_or(false);
+    if added {
+        emit(ChatEvent::Changed(conv.clone()));
+        if missed {
+            emit(ChatEvent::Incoming { conv, message: Box::new(message) });
+        }
+    }
+}
+
+/// Send `op` to `user`'s device at `ip` now (not queued, not kept): a call
+/// or transfer step. Ok once it took it.
+pub(crate) fn send_op_now(ip: &str, user: &str, op: Op) -> Result<(), String> {
+    let wire = Wire {
+        id: new_id(),
+        conv: ConvId::direct(user),
+        text: String::new(),
+        at: now_ms(),
+        file: None,
+        reply_to: None,
+        forwarded_from: None,
+        op: Some(op),
+        relayed: None,
+    };
+    let id = wire.id.clone();
+    let acked = deliver_to(ip, &[Pending { wire, to_user: user.to_string(), node: String::new() }])?;
+    if acked.contains(&id) {
+        Ok(())
+    } else {
+        Err("not acknowledged".into())
+    }
+}
+
+/// [`send_op_now`] to the device `key` paired on the local network.
+#[cfg(target_os = "linux")]
+pub(crate) fn send_op_lan(key: &str, op: Op) -> Result<(), String> {
+    let wire = Wire {
+        id: new_id(),
+        conv: ConvId::lan(key),
+        text: String::new(),
+        at: now_ms(),
+        file: None,
+        reply_to: None,
+        forwarded_from: None,
+        op: Some(op),
+        relayed: None,
+    };
+    let payload = serde_json::to_vec(&wire).map_err(|e| e.to_string())?;
+    let acked = crate::lan::pairing::deliver(key, &[payload]).map_err(|_| crate::trf!(
+        "{name} can't be reached on the local network — try again when it's nearby",
+        "name" => label(key)
+    ))?;
+    if acked.contains(&wire.id) {
+        Ok(())
+    } else {
+        Err("not acknowledged".into())
     }
 }
 
@@ -743,18 +1172,11 @@ fn post_with(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: E
     if text.len() > MAX_TEXT {
         return Err(crate::tr!("message too long"));
     }
+    if conv.is_lan() {
+        return post_lan(conv, text, file, extra);
+    }
     let me = me(Duration::from_secs(300)).ok_or_else(|| crate::tr!("not signed in to a BigScale network"))?;
-    let recipients: Vec<String> = if conv.is_group() {
-        me.groups
-            .get(&conv.name)
-            .ok_or_else(|| crate::tr!("you are not in that group"))?
-            .iter()
-            .filter(|u| **u != me.user)
-            .cloned()
-            .collect()
-    } else {
-        vec![conv.name.clone()]
-    };
+    let recipients = recipients(conv, &me).ok_or_else(|| crate::tr!("you are not in that group"))?;
     let wire = Wire {
         id: new_id(),
         conv: conv.clone(),
@@ -764,6 +1186,7 @@ fn post_with(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: E
         reply_to: extra.reply_to.clone(),
         forwarded_from: extra.forwarded_from.clone(),
         op: extra.op.clone(),
+        relayed: None,
     };
     let device = tailscale::get_status().hostname.unwrap_or_default();
     let message = Message {
@@ -784,22 +1207,14 @@ fn post_with(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: E
         reactions: BTreeMap::new(),
         edited_at: 0,
         deleted: false,
+        call: None,
     };
     if let Some((o, path)) = &file {
         // Served to the recipient (and our own devices) when they ask.
         files::share(&wire.id, path, o.size, &recipients);
     }
     // Every device of every recipient, and our own other devices.
-    let peers = tailscale::get_peers();
-    let mut pending = Vec::new();
-    for p in &peers {
-        if p.user.is_empty() || p.id.is_empty() {
-            continue;
-        }
-        if recipients.contains(&p.user) || p.user == me.user {
-            pending.push(Pending { wire: wire.clone(), to_user: p.user.clone(), node: p.id.clone() });
-        }
-    }
+    let pending = pending_for(&wire, &recipients, &me.user, true);
     if let Ok(mut s) = store().lock() {
         // An op changes what's here; a message is added.
         match &extra.op {
@@ -818,6 +1233,230 @@ fn post_with(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: E
     Ok(wire.id)
 }
 
+/// How a device paired on the local network is addressed where a tailnet
+/// address or node goes (outbox, calls, rooms): this, then its key.
+const LAN_ADDRESS: &str = "lan:";
+
+/// The address of the device `key` paired on the local network.
+pub fn lan_address(key: &str) -> String {
+    format!("{LAN_ADDRESS}{key}")
+}
+
+/// The device key in a paired device's [`lan_address`].
+pub fn lan_key(address: &str) -> Option<&str> {
+    address.strip_prefix(LAN_ADDRESS)
+}
+
+/// The conversation with `user` of a call: a paired device's (its
+/// [`lan_address`]) on the local network, or the account's.
+pub fn conversation_with(user: &str) -> ConvId {
+    match lan_key(user) {
+        Some(key) => ConvId::lan(key),
+        None => ConvId::direct(user),
+    }
+}
+
+/// [`post_with`] to a device paired on the local network: no account, no
+/// tailnet; we are our device key.
+fn post_lan(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: Extra) -> Result<String, String> {
+    #[cfg(target_os = "linux")]
+    if !crate::lan::peers::is_paired(&conv.name) {
+        return Err(crate::trf!("Not paired with {name}", "name" => label(&conv.name)));
+    }
+    let me = crate::device_key::public_key().ok_or("no device key")?;
+    let wire = Wire {
+        id: new_id(),
+        conv: conv.clone(),
+        text: text.to_string(),
+        at: now_ms(),
+        file: file.as_ref().map(|(o, _)| o.clone()),
+        reply_to: extra.reply_to.clone(),
+        forwarded_from: extra.forwarded_from.clone(),
+        op: extra.op.clone(),
+        relayed: None,
+    };
+    let message = own_lan_message(&wire, &me, file.as_ref());
+    let id = wire.id.clone();
+    if let Some((o, path)) = &file {
+        // Served to the paired device when it asks (see lan::pairing::fetch_file).
+        files::share(&id, path, o.size, std::slice::from_ref(&conv.name));
+        if o.sha256.is_none() {
+            // Ready by the time the paired device asks for the file.
+            let id = id.clone();
+            let _ = std::thread::Builder::new().name("biglace-hash".into()).spawn(move || files::share_sha256(&id));
+        }
+    }
+    if let Ok(mut s) = store().lock() {
+        match &wire.op {
+            Some(op) => {
+                s.apply_op(conv, &me, op);
+            }
+            None => {
+                s.add(conv, message, false);
+            }
+        }
+        s.outbox.push(Pending { node: lan_address(&conv.name), to_user: conv.name.clone(), wire });
+        s.save_outbox();
+    }
+    emit(ChatEvent::Changed(conv.clone()));
+    kick();
+    Ok(id)
+}
+
+/// What we wrote in `wire`, as our history keeps it.
+fn own_lan_message(wire: &Wire, me: &str, file: Option<&(Offer, PathBuf)>) -> Message {
+    Message {
+        id: wire.id.clone(),
+        from: me.to_string(),
+        device: String::new(),
+        text: wire.text.clone(),
+        at: wire.at,
+        mine: true,
+        delivered: vec![],
+        file: file.map(|(o, path)| Attachment { offer: o.clone(), path: Some(path.to_string_lossy().into_owned()), state: FileState::Done }),
+        reply_to: wire.reply_to.clone(),
+        forwarded_from: wire.forwarded_from.clone(),
+        reactions: BTreeMap::new(),
+        edited_at: 0,
+        deleted: false,
+        call: None,
+    }
+}
+
+/// A message (or a step) from `sender`, a device paired on the local
+/// network; the id to acknowledge, `None` to have it sent again later.
+#[cfg(target_os = "linux")]
+pub(crate) fn accept_lan(sender: &str, payload: &[u8]) -> Option<String> {
+    let wire: Wire = serde_json::from_slice(payload).ok()?;
+    let own = crate::device_key::public_key()?;
+    if !lan_wire_ok(&wire, &own) {
+        // Never good: acknowledged so it isn't sent again.
+        return Some(wire.id);
+    }
+    if !rate_ok(sender) {
+        return None;
+    }
+    let conv = ConvId::lan(sender);
+    match &wire.op {
+        Some(Op::Typing) => emit(ChatEvent::Typing { conv, user: sender.to_string() }),
+        Some(op @ (Op::React { .. } | Op::Edit { .. } | Op::Delete { .. } | Op::Pin { .. })) => {
+            if store().lock().map(|mut s| s.apply_op(&conv, sender, op)).unwrap_or(false) {
+                emit(ChatEvent::Changed(conv));
+            }
+        }
+        Some(Op::Send { send, action, items }) => crate::transfer::received_lan(sender, send, *action, items),
+        Some(Op::Call { call, action, video }) => {
+            let address = lan_address(sender);
+            crate::call::received(&address, "", &address, call, *action, *video);
+        }
+        Some(_) => {}
+        None => {
+            let message = Message {
+                id: wire.id.clone(),
+                from: sender.to_string(),
+                device: String::new(),
+                text: wire.text.clone(),
+                at: wire.at,
+                mine: false,
+                delivered: vec![],
+                file: wire.file.clone().map(|offer| Attachment { offer, path: None, state: FileState::Offered }),
+                reply_to: wire.reply_to.clone(),
+                forwarded_from: wire.forwarded_from.clone(),
+                reactions: BTreeMap::new(),
+                edited_at: 0,
+                deleted: false,
+                call: None,
+            };
+            if store().lock().map(|mut s| s.add(&conv, message.clone(), true)).unwrap_or(false) {
+                emit(ChatEvent::Changed(conv.clone()));
+                // Pictures and voice messages come down by themselves, as on the tailnet.
+                if message.file.as_ref().is_some_and(|f| f.offer.fetch_by_itself()) {
+                    files::download(&conv, &message.id);
+                }
+                emit(ChatEvent::Incoming { conv, message: Box::new(message) });
+            }
+        }
+    }
+    Some(wire.id)
+}
+
+/// What a paired device may send us: written to us, nothing passed on, and
+/// the same limits as the tailnet's.
+fn lan_wire_ok(wire: &Wire, own: &str) -> bool {
+    wire.conv.is_lan()
+        && wire.conv.name == own
+        && wire.file.as_ref().is_none_or(Offer::valid)
+        && wire.relayed.is_none()
+        && wire.text.len() <= MAX_TEXT
+        && !wire.id.is_empty()
+        && wire.id.len() <= 64
+        && wire.id.bytes().all(|c| c.is_ascii_alphanumeric())
+        && wire.reply_to.as_ref().is_none_or(ReplyRef::valid)
+        && wire.forwarded_from.as_deref().is_none_or(name_ok)
+}
+
+/// Hand what waits for a device paired on the local network to it, if it's nearby.
+fn deliver_lan(key: &str, items: &[Pending]) {
+    #[cfg(target_os = "linux")]
+    {
+        let payloads: Vec<Vec<u8>> = items.iter().filter_map(|p| serde_json::to_vec(&p.wire).ok()).collect();
+        let Ok(acked) = crate::lan::pairing::deliver(key, &payloads) else { return };
+        let mut changed = HashSet::new();
+        if let Ok(mut s) = store().lock() {
+            for p in items.iter().filter(|p| acked.contains(&p.wire.id)) {
+                s.outbox.retain(|x| !(x.node == p.node && x.wire.id == p.wire.id));
+                if p.wire.op.is_none() && s.delivered(&p.wire.conv, &p.wire.id, key) {
+                    changed.insert(p.wire.conv.clone());
+                }
+            }
+            s.save_outbox();
+        }
+        for conv in changed {
+            emit(ChatEvent::Changed(conv));
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = (key, items);
+}
+
+/// A device paired on the local network was forgotten: what waited for it never goes.
+pub fn forget_lan(key: &str) {
+    let node = lan_address(key);
+    if let Ok(mut s) = store().lock() {
+        s.outbox.retain(|p| p.node != node);
+        s.save_outbox();
+    }
+}
+
+/// How a name shows: a device paired on the local network (its key, or its
+/// [`lan_address`]) by the name it gave, us as "You", everyone else as is.
+pub fn label(name: &str) -> String {
+    #[cfg(target_os = "linux")]
+    {
+        let name = lan_key(name).unwrap_or(name);
+        if crate::device_key::public_key().is_some_and(|own| own == name) {
+            return crate::tr!("You");
+        }
+        if let Some(paired) = crate::lan::peers::list().into_iter().find(|p| p.key == name) {
+            return paired.name;
+        }
+    }
+    name.to_string()
+}
+
+/// Our own conversation: what we write there reaches our other devices.
+pub fn is_own(conv: &ConvId) -> bool {
+    !conv.is_group() && !conv.is_lan() && my_user().is_some_and(|me| me == conv.name)
+}
+
+/// How a conversation shows: ours as "My devices", the rest by [`label`].
+pub fn title(conv: &ConvId) -> String {
+    if is_own(conv) {
+        return crate::tr!("My devices");
+    }
+    label(&conv.name)
+}
+
 /// Do `op` in `conv`, for everyone there; `fallback` is what older
 /// versions show instead.
 fn send_op(conv: &ConvId, op: Op, fallback: String) -> Result<(), String> {
@@ -831,7 +1470,7 @@ pub fn react(conv: &ConvId, target: &str, emoji: &str) -> Result<(), String> {
         return Err("not an emoji".into());
     }
     let me = my_user().unwrap_or_default();
-    let m = messages(conv).into_iter().find(|m| m.id == target).ok_or("message not found")?;
+    let m = message(conv, target).ok_or("message not found")?;
     let on = !m.reactions.get(emoji).is_some_and(|who| who.contains(&me));
     let fallback = crate::trf!("{emoji} (reaction to: {text})", "emoji" => emoji, "text" => preview_line(&m));
     send_op(conv, Op::React { target: target.into(), emoji: emoji.into(), on }, fallback)
@@ -857,21 +1496,24 @@ pub fn delete_for_all(conv: &ConvId, targets: &[String]) -> Result<(), String> {
 
 /// Remove messages from this computer only.
 pub fn delete_for_me(conv: &ConvId, targets: &[String]) {
-    if let Ok(mut s) = store().lock() {
-        if let Some(c) = s.convs.get_mut(conv) {
-            c.messages.retain(|m| !targets.contains(&m.id));
-            if c.pinned.as_ref().is_some_and(|p| targets.contains(p)) {
-                c.pinned = None;
-            }
-        }
-        s.save(conv);
+    if let Ok(s) = store().lock() {
+        s.history.remove(conv, targets);
     }
     emit(ChatEvent::Changed(conv.clone()));
 }
 
+/// Take `conv` out of our list, with its history on this device; a new
+/// message brings it back. Others keep theirs.
+pub fn remove_conversation(conv: &ConvId) {
+    if let Ok(mut s) = store().lock() {
+        s.history.drop_conversation(conv);
+    }
+    emit(ChatEvent::Removed(conv.clone()));
+}
+
 /// Pin message `target` to the top of `conv` (None: unpin).
 pub fn pin(conv: &ConvId, target: Option<&str>) -> Result<(), String> {
-    let fallback = match target.and_then(|t| messages(conv).into_iter().find(|m| m.id == t)) {
+    let fallback = match target.and_then(|t| message(conv, t)) {
         Some(m) => crate::trf!("📌 (pinned: {text})", "text" => preview_line(&m)),
         None => crate::tr!("📌 (unpinned the message)"),
     };
@@ -881,23 +1523,24 @@ pub fn pin(conv: &ConvId, target: Option<&str>) -> Result<(), String> {
 /// The pinned message of `conv`.
 pub fn pinned(conv: &ConvId) -> Option<Message> {
     let s = store().lock().ok()?;
-    let c = s.convs.get(conv)?;
-    let id = c.pinned.as_ref()?;
-    c.messages.iter().find(|m| &m.id == id).cloned()
+    let id = s.history.pinned(conv)?;
+    s.history.message(conv, &id)
 }
 
 /// Send messages `ids` of `from` to the conversation `to`.
 pub fn forward(to: &ConvId, from: &ConvId, ids: &[String]) -> Result<(), String> {
-    let all = messages(from);
     for id in ids {
-        let Some(m) = all.iter().find(|m| &m.id == id && !m.deleted) else { continue };
-        let author = m.forwarded_from.clone().unwrap_or_else(|| m.from.clone());
-        if let Some(path) = m.file.as_ref().and_then(Attachment::local) {
-            files::send_file(to, &path)?;
-        }
-        if !m.text.trim().is_empty() {
-            post_with(to, &m.text, None, Extra { forwarded_from: Some(author), ..Extra::default() })?;
-        }
+        let Some(m) = message(from, id).filter(|m| !m.deleted) else { continue };
+        let extra = Extra { forwarded_from: Some(m.forwarded_from.clone().unwrap_or_else(|| m.from.clone())), ..Extra::default() };
+        let Some(file) = &m.file else {
+            if !m.text.trim().is_empty() {
+                post_with(to, &m.text, None, extra)?;
+            }
+            continue;
+        };
+        // A file that hasn't come down yet is fetched first: it goes on from here.
+        let path = files::fetch(from, id)?;
+        post_with(to, &m.text, Some((file.offer.clone(), path)), extra)?;
     }
     Ok(())
 }
@@ -913,24 +1556,29 @@ pub fn typing(conv: &ConvId) {
         }
         last.insert(conv.clone(), Instant::now());
     }
+    let wire = Wire {
+        id: new_id(),
+        conv: conv.clone(),
+        text: String::new(),
+        at: now_ms(),
+        file: None,
+        reply_to: None,
+        forwarded_from: None,
+        op: Some(Op::Typing),
+        relayed: None,
+    };
     let conv = conv.clone();
     let _ = std::thread::Builder::new().name("biglace-typing".into()).spawn(move || {
+        if conv.is_lan() {
+            // Straight to the paired device, if it's within reach: typing isn't queued.
+            #[cfg(target_os = "linux")]
+            if let Ok(payload) = serde_json::to_vec(&wire) {
+                let _ = crate::lan::pairing::deliver(&conv.name, &[payload]);
+            }
+            return;
+        }
         let Some(me) = me(Duration::from_secs(300)) else { return };
-        let recipients: Vec<String> = if conv.is_group() {
-            me.groups.get(&conv.name).cloned().unwrap_or_default().into_iter().filter(|u| *u != me.user).collect()
-        } else {
-            vec![conv.name.clone()]
-        };
-        let wire = Wire {
-            id: new_id(),
-            conv: conv.clone(),
-            text: String::new(),
-            at: now_ms(),
-            file: None,
-            reply_to: None,
-            forwarded_from: None,
-            op: Some(Op::Typing),
-        };
+        let recipients = recipients(&conv, &me).unwrap_or_default();
         for p in tailscale::get_peers() {
             if !p.online || p.ipv4.is_empty() || !recipients.contains(&p.user) || !understands_ops(&p.ipv4) {
                 continue;
@@ -943,28 +1591,13 @@ pub fn typing(conv: &ConvId) {
 
 /// Announced by versions that understand ops (reactions, edits…).
 pub const OPS_CAPABILITY: &str = "chat2";
+/// Announced by versions that take [`Op::Read`] from our other devices.
+pub const READ_CAPABILITY: &str = "read-sync";
+/// Announced by versions that take messages our other devices pass on (see `pass_on`).
+pub const RELAY_CAPABILITY: &str = "relay";
 
-/// The BigLace at `ip` understands ops. A "no" from the shared cache (up
-/// to minutes old: the peer may have just upgraded) is checked again, and
-/// fresh "no"s are kept for a minute so older peers aren't asked each time.
 fn understands_ops(ip: &str) -> bool {
-    if crate::agent::client::cached(ip).is_some_and(|h| h.supports(OPS_CAPABILITY)) {
-        return true;
-    }
-    static NO: OnceLock<Mutex<HashMap<String, Instant>>> = OnceLock::new();
-    let no = NO.get_or_init(Default::default);
-    if no.lock().is_ok_and(|n| n.get(ip).is_some_and(|t| t.elapsed() < Duration::from_secs(60))) {
-        return false;
-    }
-    let yes = crate::agent::client::probe(ip).is_some_and(|h| h.supports(OPS_CAPABILITY));
-    if let Ok(mut n) = no.lock() {
-        if yes {
-            n.remove(ip);
-        } else {
-            n.insert(ip.to_string(), Instant::now());
-        }
-    }
-    yes
+    crate::agent::client::supports(ip, OPS_CAPABILITY)
 }
 
 // ─── Delivery ───────────────────────────────────────────────────────────────
@@ -995,64 +1628,95 @@ pub fn start() {
 }
 
 fn deliver_pending() {
-    let outbox = store().lock().map(|s| s.outbox.clone()).unwrap_or_default();
-    if outbox.is_empty() {
-        return;
-    }
     let peers = tailscale::get_peers();
+    let outbox = store()
+        .lock()
+        .map(|mut s| {
+            s.place_unplaced(&peers);
+            s.outbox.clone()
+        })
+        .unwrap_or_default();
     let mut by_node: HashMap<String, Vec<Pending>> = HashMap::new();
-    for p in outbox {
+    for p in outbox.into_iter().filter(|p| !p.node.is_empty()) {
         by_node.entry(p.node.clone()).or_default().push(p);
     }
-    for (node, items) in by_node {
-        let Some(peer) = peers.iter().find(|p| p.id == node) else {
-            // That device left the network: nothing will ever reach it.
-            if !peers.is_empty() {
-                drop_pending(&items);
+    // Each device on its own thread: one out of reach doesn't hold up the others.
+    std::thread::scope(|scope| {
+        for (node, items) in by_node {
+            let peers = &peers;
+            scope.spawn(move || deliver_node(&node, items, peers));
+        }
+    });
+}
+
+/// Send what waits for the device `node` to it, if it's reachable.
+fn deliver_node(node: &str, items: Vec<Pending>, peers: &[tailscale::Peer]) {
+    if let Some(key) = lan_key(node) {
+        deliver_lan(key, &items);
+        return;
+    }
+    let Some(peer) = peers.iter().find(|p| p.id == node) else {
+        // That device is out of sight: gone for good, or its access was taken away for now.
+        if !peers.is_empty() {
+            if let Ok(mut s) = store().lock() {
+                s.unplace(&items, peers);
             }
-            continue;
-        };
-        if !peer.online || peer.ipv4.is_empty() {
-            continue;
         }
-        // Older versions: ops become their plain-text stand-in; those with
-        // nothing to say (a reaction taken back, typing) are skipped.
-        let items: Vec<Pending> = if items.iter().any(|p| p.wire.op.is_some()) && !understands_ops(&peer.ipv4) {
-            let (silent, rest): (Vec<Pending>, Vec<Pending>) = items.into_iter().partition(|p| {
-                matches!(p.wire.op, Some(Op::React { on: false, .. }) | Some(Op::Typing))
-            });
-            drop_pending(&silent);
-            rest.into_iter()
-                .map(|mut p| {
-                    p.wire.op = None;
-                    p
-                })
-                .collect()
-        } else {
-            items
-        };
-        if items.is_empty() {
-            continue;
-        }
-        match deliver_to(&peer.ipv4, &items) {
-            Ok(acked) => {
-                let mut changed = HashSet::new();
-                if let Ok(mut s) = store().lock() {
-                    for p in items.iter().filter(|p| acked.contains(&p.wire.id)) {
-                        s.outbox.retain(|x| !(x.node == p.node && x.wire.id == p.wire.id));
-                        let me = my_user().unwrap_or_default();
-                        if p.to_user != me && s.delivered(&p.wire.conv, &p.wire.id, &p.to_user) {
-                            changed.insert(p.wire.conv.clone());
-                        }
+        return;
+    };
+    if !peer.online || peer.ipv4.is_empty() {
+        return;
+    }
+    let items = heard_by(&peer.ipv4, items);
+    if items.is_empty() {
+        return;
+    }
+    match deliver_to(&peer.ipv4, &items) {
+        Ok(acked) => {
+            let mut changed = HashSet::new();
+            if let Ok(mut s) = store().lock() {
+                for p in items.iter().filter(|p| acked.contains(&p.wire.id)) {
+                    s.outbox.retain(|x| !(x.node == p.node && x.wire.id == p.wire.id));
+                    let me = my_user().unwrap_or_default();
+                    if p.to_user != me && s.delivered(&p.wire.conv, &p.wire.id, &p.to_user) {
+                        changed.insert(p.wire.conv.clone());
                     }
-                    s.save_outbox();
                 }
-                for c in changed {
-                    emit(ChatEvent::Changed(c));
-                }
+                s.save_outbox();
             }
-            Err(e) => tailscale::dbg(&format!("chat: {} unreachable: {e}", peer.hostname)),
+            for c in changed {
+                emit(ChatEvent::Changed(c));
+            }
         }
+        Err(e) => tailscale::dbg(&format!("chat: {} unreachable: {e}", peer.hostname)),
+    }
+}
+
+/// What of `items` the device at `ip` hears; the rest leaves the outbox.
+fn heard_by(ip: &str, items: Vec<Pending>) -> Vec<Pending> {
+    // A device that doesn't take reads would refuse them for ever: it
+    // doesn't hear them.
+    // Nor what was passed on, which it would show as ours.
+    let (unheard, items): (Vec<Pending>, Vec<Pending>) = items.into_iter().partition(|p| {
+        (matches!(p.wire.op, Some(Op::Read { .. })) && !crate::agent::client::supports(ip, READ_CAPABILITY))
+            || (p.wire.relayed.is_some() && !crate::agent::client::supports(ip, RELAY_CAPABILITY))
+    });
+    drop_pending(&unheard);
+    // Older versions: ops become their plain-text stand-in; those with
+    // nothing to say (a reaction taken back, typing) are skipped.
+    if items.iter().any(|p| p.wire.op.is_some()) && !understands_ops(ip) {
+        let (silent, rest): (Vec<Pending>, Vec<Pending>) = items.into_iter().partition(|p| {
+            matches!(p.wire.op, Some(Op::React { on: false, .. } | Op::Typing | Op::Call { .. } | Op::Send { .. }))
+        });
+        drop_pending(&silent);
+        rest.into_iter()
+            .map(|mut p| {
+                p.wire.op = None;
+                p
+            })
+            .collect()
+    } else {
+        items
     }
 }
 
@@ -1131,6 +1795,9 @@ fn place(wire: &Wire, sender: &str, me: &Me) -> Option<(ConvId, bool)> {
             return None;
         }
         Some((wire.conv.clone(), mine))
+    } else if mine && wire.conv.name == me.user {
+        // Written to our own devices from another of them: news here.
+        Some((wire.conv.clone(), false))
     } else if mine {
         // A copy of what we wrote to someone, from another of our devices.
         Some((wire.conv.clone(), true))
@@ -1160,13 +1827,14 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
     let Ok(read_half) = stream.try_clone() else { return };
     let mut reader = BufReader::new(read_half);
     let mut writer = stream;
-    let sender = identity.login.clone();
+    let caller = identity.login.clone();
     let mut refreshed = false;
     while let Ok((Kind::Chat, payload)) = read_frame(&mut reader) {
         let Ok(wire) = serde_json::from_slice::<Wire>(&payload) else { continue };
-        if !rate_ok(&sender) {
+        if !rate_ok(&caller) {
             break;
         }
+        let (sender, device) = author_of(&wire, &caller, &identity.device, &me.user);
         let mut placed = place(&wire, &sender, &me);
         // A group we don't know of yet (just created, or just joined)?
         if placed.is_none() && wire.conv.is_group() && !refreshed {
@@ -1179,8 +1847,21 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
         if let (Some((conv, _)), Some(op)) = (&placed, &wire.op) {
             if *op == Op::Typing {
                 emit(ChatEvent::Typing { conv: conv.clone(), user: sender.clone() });
+            } else if let Op::Call { call, action, video } = op {
+                if !conv.is_group() && conv.name == sender {
+                    crate::call::received(&sender, &identity.device, &peer.to_string(), call, *action, *video);
+                }
+            } else if let Op::Send { send, action, items } = op {
+                if !conv.is_group() && conv.name == sender {
+                    crate::transfer::received(&sender, &identity.device, &peer.to_string(), send, *action, items);
+                }
+            } else if let Op::Read { at } = op {
+                if sender == me.user && store().lock().map(|mut s| s.read_until(conv, *at)).unwrap_or(false) {
+                    emit(ChatEvent::ReadElsewhere(conv.clone()));
+                }
             } else if store().lock().map(|mut s| s.apply_op(conv, &sender, op)).unwrap_or(false) {
                 emit(ChatEvent::Changed(conv.clone()));
+                pass_on(&wire, conv, &sender, &device, &me);
             }
             placed = None;
         }
@@ -1188,7 +1869,7 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
             let message = Message {
                 id: wire.id.clone(),
                 from: sender.clone(),
-                device: identity.device.clone(),
+                device: device.clone(),
                 text: wire.text.clone(),
                 at: wire.at,
                 mine,
@@ -1199,10 +1880,12 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
                 reactions: BTreeMap::new(),
                 edited_at: 0,
                 deleted: false,
+                call: None,
             };
             let added = store().lock().map(|mut s| s.add(&conv, message.clone(), !mine)).unwrap_or(false);
             if added {
                 emit(ChatEvent::Changed(conv.clone()));
+                pass_on(&wire, &conv, &sender, &device, &me);
                 // Pictures and voice messages come down by themselves.
                 if message.file.as_ref().is_some_and(|f| f.offer.fetch_by_itself()) {
                     files::download(&conv, &message.id);
@@ -1225,16 +1908,25 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
 mod tests {
     use super::*;
 
+    #[test]
+    fn chat_keys_read_back() {
+        assert_eq!(ConvId::from_key("dm-bruna"), Some(ConvId::direct("bruna")));
+        assert_eq!(ConvId::from_key("group-big-linux"), Some(ConvId::group("big-linux")));
+        assert_eq!(ConvId::from_key("x-bruna"), None);
+        assert_eq!(ConvId::from_key("dm-../x"), None);
+    }
+
     fn me() -> Me {
         Me {
             user: "tales".into(),
             groups: HashMap::from([("familia".into(), vec!["tales".into(), "bruna".into()])]),
+            owners: HashMap::new(),
             fetched: None,
         }
     }
 
     fn wire(conv: ConvId) -> Wire {
-        Wire { id: "a1".into(), conv, text: "oi".into(), at: 1, file: None, reply_to: None, forwarded_from: None, op: None }
+        Wire { id: "a1".into(), conv, text: "oi".into(), at: 1, file: None, reply_to: None, forwarded_from: None, op: None, relayed: None }
     }
 
     #[test]
@@ -1246,6 +1938,8 @@ mod tests {
         assert_eq!(place(&wire(ConvId::direct("bruno")), "bruna", &me), None);
         // My other device copies what I wrote to Bruno.
         assert_eq!(place(&wire(ConvId::direct("bruno")), "tales", &me), Some((ConvId::direct("bruno"), true)));
+        // My other device writes to my devices: news here, not a copy of mine.
+        assert_eq!(place(&wire(ConvId::direct("tales")), "tales", &me), Some((ConvId::direct("tales"), false)));
         // Group: only from its members, only for groups I'm in.
         assert_eq!(place(&wire(ConvId::group("familia")), "bruna", &me), Some((ConvId::group("familia"), false)));
         assert_eq!(place(&wire(ConvId::group("familia")), "bruno", &me), None);
@@ -1256,6 +1950,196 @@ mod tests {
         let mut big = wire(ConvId::direct("tales"));
         big.text = "a".repeat(MAX_TEXT + 1);
         assert_eq!(place(&big, "bruna", &me), None);
+    }
+
+    /// Every message of `conv`, by id, in order.
+    fn ids_of(s: &Store, conv: &ConvId) -> Vec<String> {
+        s.history.recent(conv, usize::MAX).into_iter().map(|m| m.id).collect()
+    }
+
+    fn plain(id: &str, at: u64) -> Message {
+        Message {
+            id: id.into(),
+            from: "bruna".into(),
+            device: String::new(),
+            text: id.into(),
+            at,
+            mine: false,
+            delivered: vec![],
+            file: None,
+            reply_to: None,
+            forwarded_from: None,
+            reactions: BTreeMap::new(),
+            edited_at: 0,
+            deleted: false,
+            call: None,
+        }
+    }
+
+    /// A conversation of the JSON files the history was kept in comes over whole,
+    /// once: the file goes aside (kept), and opening again adds nothing.
+    #[test]
+    fn json_history_moves_into_the_database() {
+        let dir = std::env::temp_dir().join(format!("biglace-chat-migrate-{}", new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let conv = ConvId::direct("bruna");
+        let old = serde_json::json!({
+            "messages": [plain("a", 10), plain("b", 10), plain("c", 5)],
+            "unread": 2,
+            "pinned": "b",
+        });
+        std::fs::write(dir.join("dm-bruna.json"), old.to_string()).unwrap();
+        std::fs::write(dir.join("group-bad name.json"), "{}").unwrap();
+        std::fs::write(dir.join("dm-maria.json"), "{ not json").unwrap();
+        let s = Store::open(&dir);
+        // The file's order stays for equal times; a later time sorts by itself.
+        assert_eq!(ids_of(&s, &conv), ["c", "a", "b"]);
+        assert_eq!(s.history.unread(&conv), 2);
+        assert_eq!(s.history.pinned(&conv).as_deref(), Some("b"));
+        assert!(!dir.join("dm-bruna.json").exists());
+        assert!(dir.join("json-before-history/dm-bruna.json").exists());
+        assert!(dir.join("group-bad name.json").exists(), "not a conversation: left alone");
+        assert!(dir.join("dm-maria.json").exists(), "unreadable: left where it is");
+        drop(s);
+        std::fs::copy(dir.join("json-before-history/dm-bruna.json"), dir.join("dm-bruna.json")).unwrap();
+        let again = Store::open(&dir);
+        assert_eq!(ids_of(&again, &conv).len(), 3, "copied again: nothing doubles");
+        assert_eq!(again.history.unread(&conv), 2);
+        assert!(dir.join("json-before-history/dm-bruna.json").exists(), "the first copy kept");
+        assert!(dir.join("json-before-history/dm-bruna.json.1").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Pages follow the conversation's order, across messages written at the same time.
+    #[test]
+    fn history_reads_in_pages() {
+        let dir = std::env::temp_dir().join(format!("biglace-chat-pages-{}", new_id()));
+        let conv = ConvId::direct("bruna");
+        let mut s = Store::open(&dir);
+        for (i, at) in [1, 2, 2, 2, 3, 4].into_iter().enumerate() {
+            assert!(s.add(&conv, plain(&format!("m{i}"), at), false));
+        }
+        let ids = |page: Vec<Message>| page.into_iter().map(|m| m.id).collect::<Vec<_>>();
+        assert_eq!(ids(s.history.recent(&conv, 2)), ["m4", "m5"]);
+        assert_eq!(ids(s.history.before(&conv, "m4", 2)), ["m2", "m3"]);
+        assert_eq!(ids(s.history.before(&conv, "m2", 5)), ["m0", "m1"]);
+        assert!(s.history.before(&conv, "m0", 5).is_empty());
+        assert_eq!(ids(s.history.since(&conv, "m3")), ["m3", "m4", "m5"]);
+        assert!(s.history.since(&conv, "gone").is_empty());
+        assert_eq!(s.history.in_order(&conv, &["m5".into(), "x".into(), "m1".into()]), ["m1", "m5"]);
+        s.history.remove(&conv, &["m4".into()]);
+        assert_eq!(ids(s.history.recent(&conv, 2)), ["m3", "m5"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A removed conversation leaves the list with its messages; a new one starts it again.
+    #[test]
+    fn removed_conversation_comes_back_empty() {
+        let dir = std::env::temp_dir().join(format!("biglace-chat-remove-{}", new_id()));
+        let (gone, kept) = (ConvId::direct("thiago"), ConvId::direct("bruna"));
+        let mut s = Store::open(&dir);
+        assert!(s.add(&gone, plain("old", 1), true));
+        assert!(s.add(&kept, plain("stays", 1), false));
+        s.history.drop_conversation(&gone);
+        let listed = |s: &Store| s.history.conversations().into_iter().map(|(c, _)| c).collect::<Vec<_>>();
+        assert_eq!(listed(&s), std::slice::from_ref(&kept));
+        assert!(s.add(&gone, plain("new", 2), true));
+        assert_eq!(s.history.recent(&gone, 5).into_iter().map(|m| m.id).collect::<Vec<_>>(), ["new"]);
+        assert_eq!(s.history.unread(&gone), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A message to someone with no device in sight waits, then goes to each of theirs once they show up.
+    #[test]
+    fn unplaced_message_waits_for_devices() {
+        let dir = std::env::temp_dir().join(format!("biglace-chat-unplaced-{}", new_id()));
+        let mut s = Store::open(&dir);
+        let wire = Wire { id: "w".into(), conv: ConvId::direct("tales"), text: "x".into(), at: 1, file: None, reply_to: None, forwarded_from: None, op: None, relayed: None };
+        s.outbox.push(Pending { wire, to_user: "tales".into(), node: String::new() });
+        let device = |id: &str, user: &str| tailscale::Peer { id: id.into(), user: user.into(), ..Default::default() };
+        s.place_unplaced(&[device("other", "bruna")]);
+        assert_eq!(s.outbox.iter().map(|p| p.node.as_str()).collect::<Vec<_>>(), [""]);
+        s.place_unplaced(&[device("pc", "tales"), device("phone", "tales"), device("other", "bruna")]);
+        assert_eq!(s.outbox.iter().map(|p| p.node.as_str()).collect::<Vec<_>>(), ["pc", "phone"]);
+        assert_eq!(Store::open(&dir).outbox.len(), 2);
+        // Both devices drop out of sight while another person's stays: it waits for them again, once.
+        let items = s.outbox.clone();
+        s.unplace(&items, &[device("other", "bruna")]);
+        assert_eq!(s.outbox.iter().map(|p| p.node.as_str()).collect::<Vec<_>>(), [""]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Another network's conversations and outbox go away and come back as they were; the local network's stay.
+    #[test]
+    fn networks_keep_their_own_chats() {
+        let dir = std::env::temp_dir().join(format!("biglace-chat-networks-{}", new_id()));
+        let (dm, lan) = (ConvId::direct("tales"), ConvId::lan("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
+        let mut s = Store::open(&dir);
+        s.add(&dm, plain("from-a", 1), true);
+        s.add(&lan, plain("near", 2), false);
+        let wire = |id: &str, conv: &ConvId| Wire { id: id.into(), conv: conv.clone(), text: "x".into(), at: 3, file: None, reply_to: None, forwarded_from: None, op: None, relayed: None };
+        s.outbox.push(Pending { wire: wire("wa", &dm), to_user: "tales".into(), node: "n".into() });
+        s.outbox.push(Pending { wire: wire("wl", &lan), to_user: "k".into(), node: "lan:k".into() });
+
+        s.switch_network("aaaa", "bbbb");
+        let listed = |s: &Store| s.history.conversations().into_iter().map(|(c, _)| c).collect::<Vec<_>>();
+        assert_eq!(listed(&s), std::slice::from_ref(&lan));
+        assert!(s.history.recent(&dm, 5).is_empty(), "another tales, another conversation");
+        assert_eq!(s.outbox.iter().map(|p| p.wire.id.as_str()).collect::<Vec<_>>(), ["wl"]);
+        s.add(&dm, plain("from-b", 4), false);
+
+        let mut s = Store::open(&dir);
+        s.switch_network("bbbb", "aaaa");
+        assert_eq!(ids_of(&s, &dm), ["from-a"]);
+        assert_eq!(s.history.unread(&dm), 1);
+        assert_eq!(ids_of(&s, &lan), ["near"]);
+        let mut waiting: Vec<_> = s.outbox.iter().map(|p| p.wire.id.as_str()).collect();
+        waiting.sort_unstable();
+        assert_eq!(waiting, ["wa", "wl"]);
+        s.switch_network("aaaa", "bbbb");
+        assert_eq!(ids_of(&s, &dm), ["from-b"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A renamed group keeps its history, merged without repeats, and its outbox.
+    #[test]
+    fn renamed_group_keeps_history() {
+        let dir = std::env::temp_dir().join(format!("biglace-chat-rename-{}", new_id()));
+        let (old, new) = (ConvId::group("familia"), ConvId::group("familia-silva"));
+        let mut s = Store::open(&dir);
+        let msg = |id: &str, at: u64| Message {
+            id: id.into(),
+            from: "bruna".into(),
+            device: String::new(),
+            text: "oi".into(),
+            at,
+            mine: false,
+            delivered: vec![],
+            file: None,
+            reply_to: None,
+            forwarded_from: None,
+            reactions: BTreeMap::new(),
+            edited_at: 0,
+            deleted: false,
+            call: None,
+        };
+        s.add(&old, msg("m1", 1), true);
+        s.add(&old, msg("m3", 3), true);
+        s.add(&new, msg("m2", 2), false);
+        s.add(&new, msg("m3", 3), false);
+        let wire = Wire { id: "w".into(), conv: old.clone(), text: "x".into(), at: 4, file: None, reply_to: None, forwarded_from: None, op: None, relayed: None };
+        s.outbox.push(Pending { wire, to_user: "bruna".into(), node: "n".into() });
+
+        assert!(s.rename_conv(&old, &new));
+        assert!(!s.history.conversations().iter().any(|(id, _)| *id == old));
+        assert!(s.history.recent(&old, 10).is_empty());
+        assert_eq!(ids_of(&s, &new), ["m1", "m2", "m3"]);
+        assert_eq!(s.history.unread(&new), 2);
+        assert_eq!(s.outbox[0].wire.conv, new);
+        let again = Store::open(&dir);
+        assert_eq!(ids_of(&again, &new).len(), 3);
+        assert!(!s.rename_conv(&old, &new), "nothing left to move");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// Reactions toggle per person; only the author edits or deletes;
@@ -1279,33 +2163,35 @@ mod tests {
             reactions: BTreeMap::new(),
             edited_at: 0,
             deleted: false,
+            call: None,
         };
         s.add(&conv, msg("m1", "bruna"), false);
         let react = |emoji: &str, on: bool| Op::React { target: "m1".into(), emoji: emoji.into(), on };
         assert!(s.apply_op(&conv, "tales", &react("❤️", true)));
         assert!(!s.apply_op(&conv, "tales", &react("❤️", true)), "already there");
         assert!(s.apply_op(&conv, "bruna", &react("❤️", true)));
-        assert_eq!(s.convs[&conv].messages[0].reactions["❤️"], ["tales", "bruna"]);
+        let m1 = |s: &Store| s.history.message(&conv, "m1").unwrap();
+        assert_eq!(m1(&s).reactions["❤️"], ["tales", "bruna"]);
         assert!(s.apply_op(&conv, "tales", &react("❤️", false)));
-        assert_eq!(s.convs[&conv].messages[0].reactions["❤️"], ["bruna"]);
+        assert_eq!(m1(&s).reactions["❤️"], ["bruna"]);
         assert!(!s.apply_op(&conv, "tales", &react("abc", true)), "not an emoji");
         // Only Bruna edits or deletes her message.
         let edit = Op::Edit { target: "m1".into(), text: "olá".into() };
         assert!(!s.apply_op(&conv, "tales", &edit));
         assert!(s.apply_op(&conv, "bruna", &edit));
-        assert_eq!(s.convs[&conv].messages[0].text, "olá");
-        assert!(s.convs[&conv].messages[0].edited_at > 0);
+        assert_eq!(m1(&s).text, "olá");
+        assert!(m1(&s).edited_at > 0);
         assert!(s.apply_op(&conv, "tales", &Op::Pin { target: Some("m1".into()) }));
         assert!(!s.apply_op(&conv, "tales", &Op::Pin { target: Some("nope".into()) }), "unknown message");
         let del = Op::Delete { target: "m1".into() };
         assert!(!s.apply_op(&conv, "tales", &del));
         assert!(s.apply_op(&conv, "bruna", &del));
-        let m = &s.convs[&conv].messages[0];
+        let m = m1(&s);
         assert!(m.deleted && m.text.is_empty() && m.reactions.is_empty());
-        assert_eq!(s.convs[&conv].pinned, None, "a deleted message isn't pinned");
+        assert_eq!(s.history.pinned(&conv), None, "a deleted message isn't pinned");
         // Saved: reopened, the same.
         let again = Store::open(&dir);
-        assert!(again.convs[&conv].messages[0].deleted);
+        assert!(m1(&again).deleted);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1320,6 +2206,16 @@ mod tests {
         assert_eq!(json["op"]["type"], "react");
         let back: Wire = serde_json::from_value(json).unwrap();
         assert_eq!(back.op, w.op);
+    }
+
+    /// The call step as the phone app reads and writes it.
+    #[test]
+    fn call_step_matches_phone_wire() {
+        let op = Op::Call { call: "ab12".into(), action: crate::call::Action::Ring, video: true };
+        let json = serde_json::to_value(&op).unwrap();
+        assert_eq!(json, serde_json::json!({"type": "call", "call": "ab12", "action": "ring", "video": true}));
+        let back: Op = serde_json::from_str(r#"{"type":"call","call":"ab12","action":"end"}"#).unwrap();
+        assert_eq!(back, Op::Call { call: "ab12".into(), action: crate::call::Action::End, video: false });
     }
 
     #[test]
@@ -1340,6 +2236,7 @@ mod tests {
             reactions: BTreeMap::new(),
             edited_at: 0,
             deleted: false,
+            call: None,
         };
         {
             let mut s = Store::open(&dir);
@@ -1354,16 +2251,121 @@ mod tests {
         }
         // Reopened from disk: same history, same outbox, files private.
         let s = Store::open(&dir);
-        let ids: Vec<&str> = s.convs[&conv].messages.iter().map(|m| m.id.as_str()).collect();
-        assert_eq!(ids, ["a", "b", "c"]);
-        assert_eq!(s.convs[&conv].unread, 3);
-        assert_eq!(s.convs[&conv].messages[2].delivered, ["bruna"]);
+        assert_eq!(ids_of(&s, &conv), ["a", "b", "c"]);
+        assert_eq!(s.history.unread(&conv), 3);
+        assert_eq!(s.history.message(&conv, "c").unwrap().delivered, ["bruna"]);
         assert_eq!(s.outbox.len(), 1);
         let summaries = s.summaries();
         assert_eq!(summaries[0].last.as_ref().map(|m| m.id.as_str()), Some("c"));
         use std::os::unix::fs::PermissionsExt;
-        let mode = std::fs::metadata(dir.join("dm-bruna.json")).unwrap().permissions().mode();
-        assert_eq!(mode & 0o777, 0o600);
+        for file in ["history.db", "outbox"] {
+            let mode = std::fs::metadata(dir.join(file)).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o600, "{file}");
+        }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn read_elsewhere_keeps_later_unread() {
+        let dir = std::env::temp_dir().join(format!("biglace-chat-test-{}", new_id()));
+        let conv = ConvId::direct("bruna");
+        let mut s = Store::open(&dir);
+        for (id, at) in [("a", 10), ("b", 20), ("c", 30)] {
+            let mut w = wire(conv.clone());
+            w.id = id.into();
+            let m = Message {
+                id: id.into(),
+                from: "bruna".into(),
+                device: "nb".into(),
+                text: w.text,
+                at,
+                mine: false,
+                delivered: vec![],
+                file: None,
+                reply_to: None,
+                forwarded_from: None,
+                reactions: BTreeMap::new(),
+                edited_at: 0,
+                deleted: false,
+                call: None,
+            };
+            assert!(s.add(&conv, m, true));
+        }
+        assert!(s.read_until(&conv, 20), "read up to b on the phone: c, later, stays unread");
+        assert_eq!(s.history.unread(&conv), 1);
+        assert!(!s.read_until(&conv, 20), "nothing new");
+        assert!(!s.read_until(&conv, 5), "an older read never adds unread messages back");
+        assert!(!s.read_until(&ConvId::direct("nobody"), 30));
+        assert_eq!(Store::open(&dir).history.unread(&conv), 1, "saved");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Only our own devices may say someone else wrote what they pass on.
+    #[test]
+    fn relayed_author_only_from_our_devices() {
+        let relayed = |from: &str| {
+            let mut w = wire(ConvId::direct("tales"));
+            w.relayed = Some(Relayed { from: from.into(), device: "phone".into() });
+            w
+        };
+        let plain = wire(ConvId::direct("tales"));
+        for (w, caller, expected) in [
+            (relayed("bruna"), "tales", ("bruna", "phone")),
+            (relayed("bruna"), "mallory", ("mallory", "nb")),
+            (relayed("tales"), "tales", ("tales", "nb")),
+            (relayed("../x"), "tales", ("tales", "nb")),
+            (plain.clone(), "tales", ("tales", "nb")),
+            (plain, "bruna", ("bruna", "nb")),
+        ] {
+            assert_eq!(author_of(&w, caller, "nb", "tales"), (expected.0.to_string(), expected.1.to_string()), "caller {caller}");
+        }
+    }
+
+    /// A passed-on message as the phone app reads and writes it.
+    #[test]
+    fn relayed_matches_phone_wire() {
+        let mut w = wire(ConvId::direct("tales"));
+        w.relayed = Some(Relayed { from: "bruna".into(), device: "phone".into() });
+        let json = serde_json::to_value(&w).unwrap();
+        assert_eq!(json["relayed"], serde_json::json!({"from": "bruna", "device": "phone"}));
+        assert!(serde_json::to_value(wire(ConvId::direct("tales"))).unwrap().get("relayed").is_none(), "absent when not passed on");
+    }
+
+    #[test]
+    fn call_conversation_follows_network() {
+        assert_eq!(conversation_with(&lan_address("abc")), ConvId::lan("abc"));
+        assert_eq!(conversation_with("bruna"), ConvId::direct("bruna"));
+    }
+
+    #[test]
+    fn lan_accepts_only_our_messages() {
+        let own = "K".repeat(43);
+        let base = || Wire { conv: ConvId::lan(&own), ..wire(ConvId::lan(&own)) };
+        let with = |f: &dyn Fn(&mut Wire)| {
+            let mut w = base();
+            f(&mut w);
+            w
+        };
+        let offer = Offer { name: "a.txt".into(), size: 1, kind: FileKind::File, thumb: None, width: 0, height: 0, duration_ms: 0, wave: vec![], sha256: None };
+        for (w, ok, case) in [
+            (base(), true, "a message to us"),
+            (with(&|w| w.conv = ConvId::lan(&"X".repeat(43))), false, "written to another device"),
+            (with(&|w| w.conv = ConvId::direct(&own)), false, "not a local network conversation"),
+            (with(&|w| w.file = Some(offer.clone())), true, "a file offered"),
+            (with(&|w| w.file = Some(Offer { name: "../x".into(), ..offer.clone() })), false, "a file with a bad name"),
+            (with(&|w| w.relayed = Some(Relayed { from: "bruna".into(), device: "nb".into() })), false, "passed on"),
+            (with(&|w| w.id = "../x".into()), false, "a bad id"),
+            (with(&|w| w.text = "x".repeat(MAX_TEXT + 1)), false, "too long"),
+            (with(&|w| w.forwarded_from = Some("a b".into())), false, "a bad forwarded name"),
+        ] {
+            assert_eq!(lan_wire_ok(&w, &own), ok, "{case}");
+        }
+    }
+
+    /// The read step as the phone app reads and writes it.
+    #[test]
+    fn read_step_matches_phone_wire() {
+        let json = serde_json::to_value(Op::Read { at: 1_700_000_000_123 }).unwrap();
+        assert_eq!(json, serde_json::json!({"type": "read", "at": 1_700_000_000_123_u64}));
     }
 }

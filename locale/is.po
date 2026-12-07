@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:36\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Icelandic <is@li.org>\n"
@@ -466,8 +466,8 @@ msgstr "hópur {group}"
 msgid "Cancel this invite: the link stops working"
 msgstr "Afturkalla þetta boð: tengillinn hættir að virka"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr "Sá sem þú býður nær í tækin þín og þú í hans."
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "Sá sem þú býður nær í tækin þín og þú í hans."
 
 msgid "Who is it for? (optional)"
 msgstr "Fyrir hvern er það? (valfrjálst)"
@@ -1673,25 +1673,6 @@ msgstr "Fylltu út slóð, notandanafn og lykilorð."
 msgid "Signed in. Press Connect to join the network."
 msgstr "Innskráð/ur. Ýttu á Tengja til að tengjast netinu."
 
-msgid "Rename this device"
-msgstr "Endurnefna þetta tæki"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"Nafnið sem þetta tæki sýnir öðrum jafningjum á VPN-inu. Lágstafir, "
-"tölustafir og bandstrik. Dæmi: tales-laptop."
-
-msgid "Save & apply"
-msgstr "Vista & beita"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "Vistað. Nýja nafnið tekur gildi næst þegar þú tengist."
-
-msgid "Device renamed."
-msgstr "Tæki endurnefnt."
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "Endurnefning mistókst: {error}"
@@ -2071,13 +2052,6 @@ msgstr "Aðgangi að skjá {name} lauk: {error}"
 
 msgid "Give back control"
 msgstr "Skila stjórn"
-
-msgid "Connected · 1 peer"
-msgstr "Tengt · 1 jafningi"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "Tengt · {n} jafningar"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2525,9 +2499,6 @@ msgstr ""
 "skjárinn þar er læstur og GNOME leyfir ekki fjaraðgang að læstum skjá — "
 "biddu viðkomandi að aflæsa honum"
 
-msgid "access to the camera was refused"
-msgstr "aðgangi að myndavélinni var hafnað"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Þagga eða kveikja á hljóðnemanum í BigLace-herbergi"
 
@@ -2550,11 +2521,479 @@ msgstr "Ekki tókst að lesa vistaða forvottaða lykilinn: {error}"
 msgid "the screen capture ended"
 msgstr "skjáupptakan endaði"
 
+msgid "Username"
+msgstr "Notandanafn"
+
+msgid "Change the group's photo"
+msgstr "Breyta mynd hópsins"
+
+msgid "Remove the group's photo"
+msgstr "Fjarlægja mynd hópsins"
+
+msgid "Choose the group's photo"
+msgstr "Veldu mynd hópsins"
+
+msgid "Group photo removed."
+msgstr "Mynd hópsins fjarlægð."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "Mynd hópsins uppfærð. Allir í hópnum sjá hana."
+
+msgid "battery {level}%"
+msgstr "rafhlaða {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "rafhlaða {level}%, í hleðslu"
+
+msgid "{device} is connected to your account."
+msgstr "{device} er tengt við aðganginn þinn."
+
+msgid "{free} free of {total}"
+msgstr "{free} laus af {total}"
+
+msgid "Opened a link from {device}"
+msgstr "Opnaði tengil frá {device}"
+
+msgid "Reply to {who}"
+msgstr "Svara {who}"
+
+msgid "Send"
+msgstr "Senda"
+
+msgid "{text} (on {device})"
+msgstr "{text} (á {device})"
+
+msgid "Sign in with my phone"
+msgstr "Skrá inn með símanum mínum"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr "Síminn þinn er nú þegar á netinu með BigLace: skannaðu kóða með honum."
+
+msgid "Rename group"
+msgstr "Endurnefna hóp"
+
+msgid "Rename {group}"
+msgstr "Endurnefna {group}"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "Meðlimir, samtal, herbergi og mynd halda áfram undir nýja nafninu."
+
+msgid "Rename"
+msgstr "Endurnefna"
+
+msgid "The group is called {group} now."
+msgstr "Hópurinn heitir nú {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"Síminn þinn þarf að vera kominn á netið með BigLace. Þessi tölva bætist við "
+"sama aðgang."
+
+msgid "Network address"
+msgstr "Netfang netsins"
+
+msgid "Show the code"
+msgstr "Sýna kóðann"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"Opnaðu BigLace í símanum, ýttu á „Skanna QR-kóða“ og beindu að þessum kóða. "
+"Staðfestu svo í símanum."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Sláðu inn netfang netsins, t.d. vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Bíður eftir símanum · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "Þessi tölva bættist við aðganginn {user}."
+
+msgid "Answer"
+msgstr "Svara"
+
+msgid "busy"
+msgstr "á tali"
+
+msgid "Call"
+msgstr "Hringja"
+
+msgid "Calling…"
+msgstr "Hringir…"
+
+msgid "Call {user}"
+msgstr "Hringja í {user}"
+
+msgid "Call with {user}"
+msgstr "Símtal við {user}"
+
+msgid "declined"
+msgstr "hafnað"
+
+msgid "Declined video call"
+msgstr "Hafnað myndsímtal"
+
+msgid "Declined voice call"
+msgstr "Hafnað raddsímtal"
+
+msgid "Hang up"
+msgstr "Leggja á"
+
+msgid "In a call · {time}"
+msgstr "Í símtali · {time}"
+
+msgid "Incoming video call"
+msgstr "Innhringt myndsímtal"
+
+msgid "Incoming voice call"
+msgstr "Innhringt raddsímtal"
+
+msgid "Leave the room you're in first."
+msgstr "Farðu fyrst úr herberginu sem þú ert í."
+
+msgid "Missed video call"
+msgstr "Ósvarað myndsímtal"
+
+msgid "Missed voice call"
+msgstr "Ósvarað raddsímtal"
+
+msgid "no answer"
+msgstr "ekkert svar"
+
+msgid "Outgoing video call"
+msgstr "Úthringt myndsímtal"
+
+msgid "Outgoing voice call"
+msgstr "Úthringt raddsímtal"
+
+msgid "The call has ended."
+msgstr "Símtalinu er lokið."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} getur ekki tekið við símtölum núna."
+
+msgid "{user} is calling you"
+msgstr "{user} er að hringja í þig"
+
+msgid "{user} is video calling you"
+msgstr "{user} er að hringja myndsímtal í þig"
+
+msgid "Video call"
+msgstr "Myndsímtal"
+
+msgid "Video calling…"
+msgstr "Hringir myndsímtal…"
+
+msgid "Voice call"
+msgstr "Raddsímtal"
+
+msgid "You're already in a call."
+msgstr "Þú ert nú þegar í símtali."
+
+msgid "Preparing the files for {name}…"
+msgstr "Undirbý skrár fyrir {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "Bíð eftir að {name} samþykki…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} vill senda þér skrá"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} vill senda þér skrár ({count})"
+
+msgid "Save to…"
+msgstr "Vista í…"
+
+msgid "Receiving files from {user}"
+msgstr "Tek við skrám frá {user}"
+
+msgid "File received from {user}"
+msgstr "Skrá móttekin frá {user}"
+
+msgid "{count} files received from {user}"
+msgstr "Skrár mótteknar frá {user} ({count})"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "Ekki tókst að taka við skránum frá {user}"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} samþykkti: sendi…"
+
+msgid "{user} declined the files"
+msgstr "{user} hafnaði skránum"
+
+msgid "{user} received the file"
+msgstr "{user} tók við skránni"
+
+msgid "{user} received the {count} files"
+msgstr "{user} tók við skránum ({count})"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} gat ekki tekið við skránum"
+
+msgid "Pick between 1 and {count} files."
+msgstr "Veldu 1 til {count} skrár."
+
+msgid "{name} isn't a file."
+msgstr "{name} er ekki skrá."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} er of stór (í mesta lagi 4 GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name} er með nafn sem ekki er hægt að senda."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} barst öðruvísi en upprunalega (skemmdist á leiðinni)."
+
+msgid "Send files to {name}"
+msgstr "Senda skrár til {name}"
+
+msgid "Save the files in"
+msgstr "Vista skrárnar í"
+
+msgid "Open folder"
+msgstr "Opna möppu"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Deila klippiborðinu með símanum mínum"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Afritaðu á öðru, límdu á hinu: texti og myndir"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Kveikja eða slökkva á sameiginlegu klippiborði"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "BigLace-viðbót fyrir GNOME"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"Þarf til að síminn fái það sem þú afritar á meðan BigLace keyrir í bakgrunni"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Kveikja"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Staðarnet án netþjóns"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "Paraðu tæki á þessu neti og talaðu beint við þau"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Kveikja eða slökkva á staðarneti"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Tæki í nágrenninu"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "Parað við {name}"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "Ekki parað við {name}"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "Ekki tókst að kveikja á staðarneti: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Ekkert BigLace í nágrenninu. Hitt tækið þarf að hafa kveikt á staðarneti, á "
+"sama neti. Gesta-Wi-Fi og sumir beinar halda tækjum aðskildum: notaðu "
+"aðalnetið."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Para"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Bíð…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "Para við {name}?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "Gakktu úr skugga um að {name} sýni sama kóða:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Þú"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "Á þessu staðarneti"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Gleyma"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Parað, ekki í nágrenninu"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "staðarnetið er óvirkt"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr "ekki næst í {name} á staðarnetinu — reyndu aftur þegar tækið er nálægt"
+
+msgid "End remote access"
+msgstr "Ljúka fjaraðgangi"
+
+msgid "How everyone sees you in conversations."
+msgstr "Hvernig allir sjá þig í samtölum."
+
+msgid "How this computer appears in the device list."
+msgstr "Hvernig þessi tölva birtist á tækjalistanum."
+
+msgid "Your names"
+msgstr "Nöfnin þín"
+
+msgid "Checking…"
+msgstr "Athuga…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} er laust."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} er þegar í notkun. Veldu annað nafn."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr ""
+"Ekki tókst að athuga nafnið hjá stjórnborðinu. Reyndu aftur eftir smástund."
+
+msgid "Names saved."
+msgstr "Nöfn vistuð."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Einhver var rétt í þessu að taka þetta nafn. Veldu annað nafn."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr "Þú breyttir nafninu þínu rétt áðan. Bíddu í mínútu og reyndu aftur."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Til að breyta nöfnum þarf nýrri BigScale-þjón. Biddu kerfisstjórann þinn um "
+"að uppfæra hann."
+
+msgid "Opened a terminal"
+msgstr "Opnaði skipanalínu"
+
+msgid "Browsed the files"
+msgstr "Skoðaði skrárnar"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} opnaði skipanalínu á þessari tölvu"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} er að skoða skrárnar á þessari tölvu"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr ""
+"Þetta heldur áfram þar til viðkomandi lokar því, eða þar til þú lýkur því."
+
+msgid "Couldn't end the access"
+msgstr "Ekki tókst að ljúka aðganginum"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · skipanalína"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · skrár"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "Ekki tókst að endurtengjast netinu. Reyndu aftur eftir smástund."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Staðarnet"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Tækin mín"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "Til hinna tækjanna þinna"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Para síma"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr ""
+#~ "Eða skannaðu þennan kóða með BigLace í símanum (Stillingar, Staðarnet)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Para tæki á þessu neti"
+
+#~ msgid "Rename this device"
+#~ msgstr "Endurnefna þetta tæki"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "Nafnið sem þetta tæki sýnir öðrum jafningjum á VPN-inu. Lágstafir, "
+#~ "tölustafir og bandstrik. Dæmi: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Vista & beita"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr "Vistað. Nýja nafnið tekur gildi næst þegar þú tengist."
+
+#~ msgid "Device renamed."
+#~ msgstr "Tæki endurnefnt."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "aðgangi að myndavélinni var hafnað"
+
 #~ msgid "Panel credentials"
 #~ msgstr "Innskráningarupplýsingar spjalds"
-
-#~ msgid "Username"
-#~ msgstr "Notandanafn"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "Skráðu þig inn til að tengjast"
@@ -2671,3 +3110,610 @@ msgstr "skjáupptakan endaði"
 
 #~ msgid "No other devices found."
 #~ msgstr "Engin önnur tæki fundust."
+
+#~ msgid "Paired"
+#~ msgstr "Parað"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} lokaði skipanalínunni á þessari tölvu"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} hætti að skoða skrárnar á þessari tölvu"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · skjár"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Fjaraðgangi lokið"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) sér ekki lengur þennan skjá."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "Herbergi eru fyrir BigScale-hópa. Á staðarnetinu hringirðu í parað tæki úr samtalinu við það."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Síminn minn"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Deila tilkynningum, rafhlöðu og klippiborði með þessum síma"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Aðeins ég næ í tæki viðkomandi, til að hjálpa"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "Þessi tölva nær í tæki viðkomandi um tíma. Viðkomandi hvorki sér né nær í þín og getur lokið því hvenær sem er"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "Hversu lengi"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 klukkustund"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 dagur"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 vika"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Hjálparaðgangur"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} nær í tæki viðkomandi til {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Ljúka"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Ljúka þessum aðgangi núna"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "til að hjálpa, í 1 klukkustund"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "til að hjálpa, í einn dag"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "til að hjálpa, í 1 viku"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Ljúka núna"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "Aðgangi lokið."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} getur náð í tækin þín til {time} til að hjálpa þér"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "Leyfa {user} að hjálpa þér?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Í 1 klukkustund nær {user} í tækin þín. Þú hvorki sérð né nærð í tæki viðkomandi og getur lokið því hvenær sem er."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Í einn dag nær {user} í tækin þín. Þú hvorki sérð né nærð í tæki viðkomandi og getur lokið því hvenær sem er."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Í 1 viku nær {user} í tækin þín. Þú hvorki sérð né nærð í tæki viðkomandi og getur lokið því hvenær sem er."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Lokið. Borðinn efst sýnir aðganginn og þar geturðu lokið honum."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Fjarlægja samtal"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "Fjarlægja samtalið við {name}?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Skilaboðunum í því er eytt úr þessu tæki. Ef ný skilaboð berast kemur samtalið aftur."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "Ekki næst í símann á staðarnetinu."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (myndavél)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (hljóðnemi)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Nota sem vefmyndavél"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "Nota {name} sem vefmyndavél?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Veldu hvað þessi tölva má nota. Síminn spyr áður en þetta hefst og hvor aðili sem er getur stöðvað það."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Myndavél"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Hljóðnemi"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Hefja"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Staðfestu í símanum til að hefja."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Vefmyndavélin ræstist ekki: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Vefmyndavél tengd. Veldu hana í forritinu sem notar myndavélina eða hljóðnemann."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Vefmyndavélin hætti: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Vefmyndavélin hætti."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "Síminn gat ekki staðfest þessa tölvu. Gakktu úr skugga um að bæði tækin keyri uppfært BigLace."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Frammyndavél"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Bakmyndavél"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Stöðva vefmyndavélina"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Skipta um myndavél"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Ekki tókst að skipta um myndavél: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "{name} ræsti hana ekki."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "Í gegnum netið"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Tækin þín hvar sem er, í gegnum þjón netsins þíns"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Aðeins tæki á sama neti, enginn þjónn"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "Tengt í gegnum netið"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Skipta yfir á staðarnetið?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Á meðan þú ert á staðarnetinu er tengingin í gegnum netið óvirk. Hún kemur aftur þegar þú skiptir yfir á „Í gegnum netið“."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Skipta"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "Í gegnum netið · 1 jafningi"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "Í gegnum netið · {n} jafningar"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "Í símanum skaltu velja „Staðarnet“ og ýta svo á „Skanna kóða tölvu“."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Tengist þjóninum"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Undirbý kerfið"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Set upp Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Opna gáttirnar"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Athuga gáttirnar frá netinu"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Ræsi BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Sæki HTTPS-skilríki"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Set upp uppfærslur og afritun"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Tengi þessa tölvu við netið"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}“ er ekki opinbert IPv4-vistfang. Notaðu IP-töluna sem "
+"þjónustuaðilinn sýnir fyrir þjóninn."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Sláðu inn notandann sem þú skráir þig inn á þjóninn með, t.d. root eða "
+"ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (ssh-skipunin) er ekki uppsett á þessari tölvu."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Þjónninn hafnaði innskráningunni. Athugaðu notandann og lykilorðið, eða "
+"skildu lykilorðið eftir autt til að nota SSH-lykil þessarar tölvu."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Ekki náðist í þjóninn um SSH (gátt 22). Athugaðu vistfangið og hvort "
+"þjónninn sé í gangi."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Auðkenni þessa þjóns hefur breyst frá síðustu tengingu. Ef þú settir hann "
+"upp aftur skaltu fjarlægja línu hans úr known_hosts-skrá BigLace og reyna "
+"aftur."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Þessi notandi þarf lykilorð til að starfa sem kerfisstjóri. Skráðu þig inn "
+"sem root eða með notanda sem hefur sudo án lykilorðs."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale þarf Ubuntu 22.04 eða nýrra, eða Debian 12 eða nýrra. Þjónninn "
+"svaraði: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Sjálfvirkt vistfang þjónsins leysist ekki upp enn. Bíddu í mínútu og reyndu "
+"aftur."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Þessi tölva nær ekki í þjóninn á TCP {ports}. Opnaðu TCP 80 og 443 og UDP "
+"3478 í eldvegg þjónustuaðilans fyrir umferð hvaðan sem er (á Oracle Cloud: "
+"Security List undirnetsins, innleið frá 0.0.0.0/0) og reyndu svo aftur."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale er í gangi en netið nær ekki í það. Opnaðu TCP 80 og 443 og UDP "
+"3478 í eldvegg þjónustuaðilans (á Oracle Cloud: Security List undirnetsins) "
+"og reyndu svo aftur: uppsetningin heldur áfram þar sem hún stöðvaðist."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Þessi þjónn er þegar með BigScale-net. Notaðu „Ég er kerfisstjórinn“ með "
+"lykilorði stjórnborðsins."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Netið er komið upp en þessi tölva gat ekki tengst því: {detail}. Prófaðu „Ég"
+" er kerfisstjórinn“ á upphafsskjánum; lykilorð stjórnborðsins er í "
+"lyklageymslunni þinni."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Uppsetningin stöðvaðist: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Þitt eigið BigScale-net"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace setur allt upp á þjóninum þínum og tengir þessa tölvu við nýja netið"
+" sem kerfisstjóra þess. Svo geturðu boðið hverjum sem þú vilt."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Það sem þú þarft"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Þjónn (VPS) með opinbera IP-tölu"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 eða nýrra, eða Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Kerfisstjóraaðgangur um SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Notandinn root, eða notandi með sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Opnar gáttir í stjórnborði þjónustuaðilans"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 og 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Enginn þjónn enn? Svona færðu ókeypis"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Aðgangur að þjóni"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Opinbert IP-vistfang"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Notandi"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Lykilorð (autt: nota SSH-lykilinn þinn)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Heiti þessarar tölvu á netinu"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Vistfang netsins þíns"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Sláðu inn IP-tölu þjónsins hér að ofan"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Búið til úr IP-tölunni, með sjálfvirku HTTPS. Það fer í boðin; enginn þarf "
+"að slá það inn."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Lykilorðið er aðeins notað til að skrá inn á þjóninn núna; það er ekki "
+"geymt."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Bý til netið þitt"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Þetta tekur nokkrar mínútur. Hafðu þennan glugga opinn."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Netið þitt er komið upp!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Þessi tölva tengdist því sem kerfisstjóri."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Eldveggur þjónsins er virkur: hann hleypir aðeins SSH og gáttum BigScale "
+"inn."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Vistfang netsins og stjórnborðsins"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Opna stjórnborðið í vafranum"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Búa til netið mitt"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Til baka"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Halda áfram"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Búa til net"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Skref {n} af 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Vistfang afritað"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Settu BigScale upp á eigin þjóni og vertu kerfisstjóri hans."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Búa til netið mitt…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Uppsetningu var hætt. Ef þú keyrir hana aftur heldur hún áfram þar sem frá "
+"var horfið."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "SSH-lykill þjónsins. Hann ætti að passa við þann sem stjórnborð þjónustuaðilans sýnir."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Nota net þessarar tölvu"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Tailscale er þegar innskráð á þessari tölvu. BigLace notar það net óbreytt."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Tailscale er ekki lengur innskráð á þessari tölvu."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Hætta að nota þetta net?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace gleymir þessu neti. Tailscale verður áfram innskráð og tengt á þessari tölvu: til að skrá þig út úr því skaltu nota Tailscale sjálft."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Hætta að nota"

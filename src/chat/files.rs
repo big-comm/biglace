@@ -34,6 +34,9 @@ const AUTO_IMAGE_MAX: u64 = 20 << 20;
 const THUMB_SIDE: i32 = 320;
 /// Shared files are served this long after being sent.
 const SHARE_DAYS: u64 = 90;
+/// How long a local network download keeps trying while nothing arrives.
+#[cfg(target_os = "linux")]
+const LAN_PATIENCE: Duration = Duration::from_secs(45);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -140,7 +143,7 @@ impl Attachment {
 }
 
 /// A name that's safe to show and to save under.
-fn safe_name(name: &str) -> bool {
+pub(crate) fn safe_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 255
         && name != "."
@@ -190,11 +193,17 @@ pub fn send_file(conv: &ConvId, path: &Path) -> Result<(), String> {
         wave: vec![],
         sha256: None,
     };
-    // What arrives is checked against this (a damaged copy is refused).
-    offer.sha256 = Some(sha256_of(path)?);
+    // What arrives is checked against the hash (a damaged copy is refused). On the
+    // local network it comes with the transfer, so a large file shows up at once.
+    if !conv.is_lan() {
+        offer.sha256 = Some(sha256_of(path)?);
+    }
     let preview = match offer.kind {
         FileKind::Image => image_thumb(path),
-        FileKind::Video => video_thumb(path),
+        FileKind::Video => video_thumb(path).map(|(jpeg, w, h, duration_ms)| {
+            offer.duration_ms = duration_ms;
+            (jpeg, w, h)
+        }),
         _ => None,
     };
     match preview {
@@ -272,8 +281,9 @@ fn small_jpeg(
     None
 }
 
-/// A frame from about a second into a video → (JPEG preview, width, height).
-fn video_thumb(path: &Path) -> Option<(Vec<u8>, u32, u32)> {
+/// A frame from about a second into a video → (JPEG preview, width, height,
+/// length in milliseconds or 0 when unknown).
+fn video_thumb(path: &Path) -> Option<(Vec<u8>, u32, u32, u64)> {
     use gstreamer as gst;
     use gstreamer::prelude::*;
     gst::init().ok()?;
@@ -296,6 +306,7 @@ fn video_thumb(path: &Path) -> Option<(Vec<u8>, u32, u32)> {
         if !wait(&bus) {
             return None;
         }
+        let duration_ms = playbin.query_duration::<gst::ClockTime>().map_or(0, gst::ClockTime::mseconds);
         if playbin
             .seek_simple(gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT, gst::ClockTime::from_seconds(1))
             .is_ok()
@@ -314,7 +325,7 @@ fn video_thumb(path: &Path) -> Option<(Vec<u8>, u32, u32)> {
         let bytes = gtk4::glib::Bytes::from(buffer.as_slice());
         let frame = gtk4::gdk_pixbuf::Pixbuf::from_bytes(&bytes, gtk4::gdk_pixbuf::Colorspace::Rgb, false, 8, w, h, stride);
         let jpeg = small_jpeg(&frame, w, h, gtk4::gdk_pixbuf::InterpType::Bilinear)?;
-        Some((jpeg, w as u32, h as u32))
+        Some((jpeg, w as u32, h as u32, duration_ms))
     })();
     let _ = playbin.set_state(gst::State::Null);
     result
@@ -330,6 +341,9 @@ struct Share {
     size: u64,
     to: Vec<String>,
     at: u64,
+    /// SHA-256 (hex) of a file offered without one, once worked out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    sha256: Option<String>,
 }
 
 fn shares() -> &'static Mutex<Vec<Share>> {
@@ -343,14 +357,35 @@ fn shares() -> &'static Mutex<Vec<Share>> {
     })
 }
 
-pub(super) fn share(id: &str, path: &Path, size: u64, to: &[String]) {
+pub(crate) fn share(id: &str, path: &Path, size: u64, to: &[String]) {
     let Ok(mut list) = shares().lock() else { return };
     let now = now_ms();
     list.retain(|s| now.saturating_sub(s.at) < SHARE_DAYS * 24 * 3600 * 1000);
-    list.push(Share { id: id.into(), path: path.to_path_buf(), size, to: to.to_vec(), at: now });
-    if let Ok(json) = serde_json::to_vec(&*list) {
+    list.push(Share { id: id.into(), path: path.to_path_buf(), size, to: to.to_vec(), at: now, sha256: None });
+    save_shares(&list);
+}
+
+fn save_shares(list: &[Share]) {
+    if let Ok(json) = serde_json::to_vec(list) {
         write_private(&chat_dir().join("shares"), &json);
     }
+}
+
+/// SHA-256 (hex) of shared file `id`, worked out the first time and kept.
+/// Blocking: reads the whole file.
+pub(crate) fn share_sha256(id: &str) -> Option<String> {
+    let share = shares().lock().ok()?.iter().find(|s| s.id == id).cloned()?;
+    if share.sha256.is_some() {
+        return share.sha256;
+    }
+    let hash = sha256_of(&share.path).ok()?;
+    if let Ok(mut list) = shares().lock() {
+        if let Some(s) = list.iter_mut().find(|s| s.id == id) {
+            s.sha256 = Some(hash.clone());
+            save_shares(&list);
+        }
+    }
+    Some(hash)
 }
 
 fn respond(mut stream: &TcpStream, status: u16, reason: &str) {
@@ -376,21 +411,13 @@ pub fn serve(stream: TcpStream, peer: IpAddr, headers: &std::collections::HashMa
     }
     let Some((id, offset)) = parse_path(path) else { return respond(&stream, 400, "Bad Request") };
     let me = super::my_user();
-    let found = shares().lock().ok().and_then(|l| l.iter().find(|s| s.id == id).cloned());
-    let Some(share) = found.filter(|s| s.to.contains(&identity.login) || me.as_deref() == Some(identity.login.as_str()))
-    else {
-        // Unknown and not-for-you look the same.
-        return respond(&stream, 404, "Not Found");
+    let mine = me.as_deref() == Some(identity.login.as_str());
+    let (file, left) = match open_share(id, &identity.login, mine, offset) {
+        Ok(found) => found,
+        Err(ShareError::Missing) => return respond(&stream, 404, "Not Found"),
+        Err(ShareError::Gone) => return respond(&stream, 410, "Gone"),
+        Err(ShareError::Range) => return respond(&stream, 416, "Range Not Satisfiable"),
     };
-    let Ok(mut file) = std::fs::File::open(&share.path) else { return respond(&stream, 410, "Gone") };
-    if file.metadata().map(|m| m.len()).ok() != Some(share.size) {
-        // Changed or replaced since it was sent.
-        return respond(&stream, 410, "Gone");
-    }
-    if offset > share.size || file.seek(SeekFrom::Start(offset)).is_err() {
-        return respond(&stream, 416, "Range Not Satisfiable");
-    }
-    let left = share.size - offset;
     let mut out = &stream;
     let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
     if write!(out, "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {left}\r\n\r\n").is_err() {
@@ -398,6 +425,40 @@ pub fn serve(stream: TcpStream, peer: IpAddr, headers: &std::collections::HashMa
     }
     let sent = std::io::copy(&mut file.take(left), &mut out);
     tailscale::dbg(&format!("file: {id} to {}@{}: {sent:?}", identity.login, identity.device));
+}
+
+/// Why a shared file can't be read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ShareError {
+    /// Unknown, or not for whoever asks: the two look the same.
+    Missing,
+    /// Moved, changed or replaced since it was sent.
+    Gone,
+    /// An offset past its end.
+    Range,
+}
+
+/// Shared file `id` opened at `offset` for `who` (or for us, `mine`): the
+/// file and how many bytes are left.
+pub(crate) fn open_share(id: &str, who: &str, mine: bool, offset: u64) -> Result<(std::fs::File, u64), ShareError> {
+    let found = shares().lock().ok().and_then(|l| l.iter().find(|s| s.id == id).cloned());
+    let share = found.filter(|s| mine || s.to.iter().any(|t| t == who)).ok_or(ShareError::Missing)?;
+    let mut file = std::fs::File::open(&share.path).map_err(|_| ShareError::Gone)?;
+    if file.metadata().map(|m| m.len()).ok() != Some(share.size) {
+        return Err(ShareError::Gone);
+    }
+    if offset > share.size || file.seek(SeekFrom::Start(offset)).is_err() {
+        return Err(ShareError::Range);
+    }
+    Ok((file, share.size - offset))
+}
+
+/// What a person reads when `e` stops a download.
+pub(crate) fn share_error_text(e: ShareError) -> String {
+    match e {
+        ShareError::Gone => crate::tr!("the file is no longer on their computer (moved or changed)"),
+        ShareError::Missing | ShareError::Range => crate::tr!("the file isn't available"),
+    }
 }
 
 // ─── Fetching ───────────────────────────────────────────────────────────────
@@ -426,7 +487,7 @@ pub fn download(conv: &ConvId, id: &str) {
             t.remove(&id);
         }
         match result {
-            Ok(()) => emit(ChatEvent::Changed(conv)),
+            Ok(_) => emit(ChatEvent::Changed(conv)),
             Err(reason) => {
                 tailscale::dbg(&format!("file: {id}: {reason}"));
                 emit(ChatEvent::TransferFailed { conv, id, reason });
@@ -440,13 +501,18 @@ fn target_dir(kind: FileKind) -> PathBuf {
     if kind == FileKind::Voice {
         return chat_dir().join("media");
     }
+    downloads_dir()
+}
+
+/// `~/Downloads/BigLace`: where received files go unless the person picks a folder.
+pub(crate) fn downloads_dir() -> PathBuf {
     gtk4::glib::user_special_dir(gtk4::glib::UserDirectory::Downloads)
         .unwrap_or_else(|| gtk4::glib::home_dir().join("Downloads"))
         .join("BigLace")
 }
 
 /// `name` in `dir`, numbered if taken: `foto.jpg`, `foto (1).jpg`…
-fn unique_path(dir: &Path, name: &str) -> PathBuf {
+pub(crate) fn unique_path(dir: &Path, name: &str) -> PathBuf {
     let name = name.trim_start_matches('.');
     let name = if name.is_empty() { "file" } else { name };
     let first = dir.join(name);
@@ -463,18 +529,46 @@ fn unique_path(dir: &Path, name: &str) -> PathBuf {
         .unwrap_or(first)
 }
 
-fn fetch(conv: &ConvId, id: &str) -> Result<(), String> {
-    let message = super::messages(conv).into_iter().find(|m| m.id == id).ok_or("message not found")?;
+/// Where the file of message `id` is on disk, fetched first when it isn't there.
+pub(super) fn fetch(conv: &ConvId, id: &str) -> Result<PathBuf, String> {
+    let message = super::message(conv, id).ok_or("message not found")?;
     let file = message.file.clone().ok_or("no file in that message")?;
-    if file.local().is_some() {
-        return Ok(());
+    if let Some(path) = file.local() {
+        return Ok(path);
     }
     let size = file.offer.size;
     let dir = target_dir(file.offer.kind);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let part = dir.join(format!(".biglace-{id}.part"));
 
-    // The sender's devices that are on; the one it was sent from first.
+    let answered = if conv.is_lan() {
+        lan_fetch(conv, id, &part, size)?
+    } else {
+        fetch_over_tailnet(conv, id, &message, &part, size)?;
+        None
+    };
+    if let Some(expected) = file.offer.sha256.as_ref().or(answered.as_ref()) {
+        if !sha256_of(&part)?.eq_ignore_ascii_case(expected) {
+            let _ = std::fs::remove_file(&part);
+            return Err(crate::tr!("the file arrived different from the original (damaged on the way) — download it again"));
+        }
+    }
+    let fin = unique_path(&dir, &file.offer.name);
+    std::fs::rename(&part, &fin).map_err(|e| e.to_string())?;
+    if let Ok(mut s) = store().lock() {
+        s.update_message(conv, id, |m| {
+            let Some(f) = m.file.as_mut() else { return false };
+            f.path = Some(fin.to_string_lossy().into_owned());
+            f.state = FileState::Done;
+            true
+        });
+    }
+    Ok(fin)
+}
+
+/// Download `part` of message `id` from the sender's devices that are on,
+/// the one it was sent from first.
+fn fetch_over_tailnet(conv: &ConvId, id: &str, message: &super::Message, part: &Path, size: u64) -> Result<(), String> {
     let mut peers: Vec<_> = tailscale::get_peers()
         .into_iter()
         .filter(|p| p.user == message.from && p.online && !p.ipv4.is_empty())
@@ -488,7 +582,7 @@ fn fetch(conv: &ConvId, id: &str) -> Result<(), String> {
     }
     let mut last_error = String::new();
     for peer in &peers {
-        match fetch_from(&peer.ipv4, conv, id, &part, size) {
+        match fetch_from(&peer.ipv4, conv, id, part, size) {
             Ok(()) => {
                 last_error.clear();
                 break;
@@ -499,28 +593,63 @@ fn fetch(conv: &ConvId, id: &str) -> Result<(), String> {
     if !last_error.is_empty() {
         return Err(last_error);
     }
-    if let Some(expected) = &file.offer.sha256 {
-        if !sha256_of(&part)?.eq_ignore_ascii_case(expected) {
-            let _ = std::fs::remove_file(&part);
-            return Err(crate::tr!("the file arrived different from the original (damaged on the way) — download it again"));
-        }
-    }
-    let fin = unique_path(&dir, &file.offer.name);
-    std::fs::rename(&part, &fin).map_err(|e| e.to_string())?;
-    if let Ok(mut s) = store().lock() {
-        if let Some(m) = s.message_mut(conv, id) {
-            if let Some(f) = m.file.as_mut() {
-                f.path = Some(fin.to_string_lossy().into_owned());
-                f.state = FileState::Done;
-            }
-        }
-        s.save(conv);
-    }
     Ok(())
 }
 
-/// Fetch (the rest of) the file into `part` from the device at `ip`.
+/// Download `part` of message `id` from the device paired on the local network
+/// that sent it (see [`lan_fetch_part`]). The SHA-256 the sender gave, if any.
+fn lan_fetch(conv: &ConvId, id: &str, part: &Path, size: u64) -> Result<Option<String>, String> {
+    lan_fetch_part(&conv.name, id, part, size, &mut |done| {
+        emit(ChatEvent::Progress { conv: conv.clone(), id: id.to_string(), done, total: size });
+    })
+}
+
+/// Fetch shared file `id` into `part` from the device `key` paired on the local
+/// network, resuming by itself after a stall or a dropped connection; it gives
+/// up once nothing arrived for [`LAN_PATIENCE`]. The SHA-256 the sender gave, if any.
+pub(crate) fn lan_fetch_part(key: &str, id: &str, part: &Path, size: u64, progress: &mut dyn FnMut(u64)) -> Result<Option<String>, String> {
+    #[cfg(target_os = "linux")]
+    {
+        use crate::lan::pairing::{fetch_file, LanError};
+        let mut moved = Instant::now();
+        loop {
+            let before = std::fs::metadata(part).map_or(0, |m| m.len());
+            let reason = match fetch_file(key, id, part, size, progress) {
+                Ok((have, sha256)) if have == size => return Ok(sha256),
+                Ok((have, _)) if have > before => {
+                    moved = Instant::now();
+                    continue;
+                }
+                Ok(_) => crate::tr!("the transfer was interrupted — try again to resume it"),
+                Err(LanError::Refused(e)) => return Err(share_error_text(e)),
+                Err(LanError::Off) => return Err(crate::tr!("the local network is off")),
+                Err(LanError::Unreachable) => crate::trf!(
+                    "{name} can't be reached on the local network — try again when it's nearby",
+                    "name" => super::label(key)
+                ),
+            };
+            if moved.elapsed() >= LAN_PATIENCE {
+                return Err(reason);
+            }
+            std::thread::sleep(Duration::from_secs(1));
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (key, id, part, size, progress);
+        Err("no local network here".into())
+    }
+}
+
 fn fetch_from(ip: &str, conv: &ConvId, id: &str, part: &Path, size: u64) -> Result<(), String> {
+    fetch_part(ip, id, part, size, &mut |done| {
+        emit(ChatEvent::Progress { conv: conv.clone(), id: id.to_string(), done, total: size });
+    })
+}
+
+/// Fetch (the rest of) shared file `id` into `part` from the device at
+/// `ip`, telling `progress` the bytes there so far.
+pub(crate) fn fetch_part(ip: &str, id: &str, part: &Path, size: u64, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
     let mut have = std::fs::metadata(part).map(|m| m.len()).unwrap_or(0);
     if have > size {
         let _ = std::fs::remove_file(part);
@@ -529,37 +658,42 @@ fn fetch_from(ip: &str, conv: &ConvId, id: &str, part: &Path, size: u64) -> Resu
     if have < size {
         let path = format!("{PATH_PREFIX}{id}/{have}");
         let (stream, mut reader) = crate::remote::client::dial(ip, &path, &[], Duration::from_secs(15)).map_err(|e| match e {
-            crate::remote::client::OpenError::Other(s) if s == "HTTP 410" => {
-                crate::tr!("the file is no longer on their computer (moved or changed)")
-            }
-            crate::remote::client::OpenError::Other(s) if s == "HTTP 404" => crate::tr!("the file isn't available"),
+            crate::remote::client::OpenError::Other(s) if s == "HTTP 410" => share_error_text(ShareError::Gone),
+            crate::remote::client::OpenError::Other(s) if s == "HTTP 404" => share_error_text(ShareError::Missing),
             other => format!("{other:?}"),
         })?;
         let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
-        let mut out = std::fs::OpenOptions::new().create(true).append(true).open(part).map_err(|e| e.to_string())?;
-        let mut buf = vec![0u8; 256 * 1024];
-        let mut last = Instant::now();
-        while have < size {
-            let want = buf.len().min((size - have) as usize);
-            let n = reader.read(&mut buf[..want]).map_err(|e| e.to_string())?;
-            if n == 0 {
-                break;
-            }
-            out.write_all(&buf[..n]).map_err(|e| e.to_string())?;
-            have += n as u64;
-            if last.elapsed() >= Duration::from_millis(150) {
-                last = Instant::now();
-                emit(ChatEvent::Progress { conv: conv.clone(), id: id.to_string(), done: have, total: size });
-            }
-        }
+        have = append_part(&mut reader, part, have, size, progress)?;
         let _ = stream.shutdown(std::net::Shutdown::Both);
-        out.flush().map_err(|e| e.to_string())?;
     }
     if have != size {
         return Err(crate::tr!("the transfer was interrupted — try again to resume it"));
     }
-    emit(ChatEvent::Progress { conv: conv.clone(), id: id.to_string(), done: size, total: size });
+    progress(size);
     Ok(())
+}
+
+/// The bytes `reader` gives, appended to `part` (which holds `have` of
+/// `size`) until `size` or the end: how many `part` holds then.
+pub(crate) fn append_part(reader: &mut impl Read, part: &Path, mut have: u64, size: u64, progress: &mut dyn FnMut(u64)) -> Result<u64, String> {
+    let mut out = std::fs::OpenOptions::new().create(true).append(true).open(part).map_err(|e| e.to_string())?;
+    let mut buf = vec![0u8; 256 * 1024];
+    let mut last = Instant::now();
+    while have < size {
+        let want = buf.len().min(usize::try_from(size - have).unwrap_or(usize::MAX));
+        let n = reader.read(&mut buf[..want]).map_err(|e| e.to_string())?;
+        if n == 0 {
+            break;
+        }
+        out.write_all(&buf[..n]).map_err(|e| e.to_string())?;
+        have += n as u64;
+        if last.elapsed() >= Duration::from_millis(150) {
+            last = Instant::now();
+            progress(have);
+        }
+    }
+    out.flush().map_err(|e| e.to_string())?;
+    Ok(have)
 }
 
 #[cfg(test)]

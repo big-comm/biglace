@@ -29,6 +29,10 @@ pub struct Sidebar {
     pub switch_start_at_login: gtk4::Switch,
     pub switch_auto_reconnect: gtk4::Switch,
     pub switch_notify: gtk4::Switch,
+    pub switch_clipboard: gtk4::Switch,
+    pub gnome_clipboard_row: libadwaita::ActionRow,
+    pub btn_gnome_extension: gtk4::Button,
+    pub switch_lan: gtk4::Switch,
     pub btn_connect: gtk4::Button,
     /// Unread messages, on the Chat row (hidden at zero).
     pub chat_badge: gtk4::Label,
@@ -403,6 +407,47 @@ pub fn build() -> Sidebar {
     notify_row.set_activatable_widget(Some(&switch_notify));
     grp_prefs.add(&notify_row);
 
+    let clipboard_row = libadwaita::ActionRow::builder()
+        .title(tr!("Share the clipboard with my phone"))
+        .subtitle(tr!("Copy on one, paste on the other: text and pictures"))
+        .build();
+    let clipboard_icon = gtk4::Image::from_icon_name("edit-paste-symbolic");
+    clipboard_icon.set_pixel_size(20);
+    clipboard_row.add_prefix(&clipboard_icon);
+    let switch_clipboard = gtk4::Switch::builder()
+        .valign(gtk4::Align::Center)
+        .tooltip_text(tr!("Toggle clipboard sharing"))
+        .build();
+    clipboard_row.add_suffix(&switch_clipboard);
+    clipboard_row.set_activatable_widget(Some(&switch_clipboard));
+    grp_prefs.add(&clipboard_row);
+
+    // GNOME lets only its shell see the clipboard in the background: offered when the extension is off.
+    let gnome_clipboard_row = libadwaita::ActionRow::builder()
+        .title(tr!("BigLace extension for GNOME"))
+        .subtitle(tr!("Needed for the phone to get what you copy while BigLace is in the background"))
+        .visible(false)
+        .build();
+    let btn_gnome_extension = gtk4::Button::builder()
+        .label(tr!("Turn on"))
+        .valign(gtk4::Align::Center)
+        .css_classes(["suggested-action"])
+        .build();
+    gnome_clipboard_row.add_suffix(&btn_gnome_extension);
+    grp_prefs.add(&gnome_clipboard_row);
+
+    let lan_row = libadwaita::ActionRow::builder()
+        .title(tr!("Local network without a server"))
+        .subtitle(tr!("Pair with devices on this network and talk to them directly"))
+        .build();
+    let lan_icon = gtk4::Image::from_icon_name("network-wired-symbolic");
+    lan_icon.set_pixel_size(20);
+    lan_row.add_prefix(&lan_icon);
+    let switch_lan = gtk4::Switch::builder().valign(gtk4::Align::Center).tooltip_text(tr!("Toggle the local network")).build();
+    lan_row.add_suffix(&switch_lan);
+    lan_row.set_activatable_widget(Some(&switch_lan));
+    grp_prefs.add(&lan_row);
+
     // ── Connect / Disconnect button ──
     let btn_connect = gtk4::Button::builder()
         .label(tr!("Connect"))
@@ -415,6 +460,24 @@ pub fn build() -> Sidebar {
              becomes reachable by the other peers in your account."
         ))
         .build();
+    // How this device connects, a click away above Connect: the two never run
+    // together. Both buttons mirror the switch in Preferences, confirmation included.
+    let mode = gtk4::Box::builder().css_classes(["linked"]).homogeneous(true).margin_start(6).margin_end(6).build();
+    let mode_button = |label: &str, hint: &str| {
+        // Wraps rather than cut: the sidebar is narrow and some languages are long.
+        let text = gtk4::Label::builder().label(label).wrap(true).justify(gtk4::Justification::Center).build();
+        let button = gtk4::ToggleButton::builder().child(&text).tooltip_text(hint).build();
+        button.update_property(&[gtk4::accessible::Property::Label(label), gtk4::accessible::Property::Description(hint)]);
+        mode.append(&button);
+        button
+    };
+    let over_internet = mode_button(&tr!("Over the internet"), &tr!("Your devices anywhere, through your network's server"));
+    let on_lan = mode_button(&tr!("Local network"), &tr!("Only devices on this same network, no server"));
+    // Grouped, a click on the chosen one does nothing; the bindings keep exactly one chosen.
+    on_lan.set_group(Some(&over_internet));
+    switch_lan.bind_property("active", &on_lan, "active").bidirectional().sync_create().build();
+    switch_lan.bind_property("active", &over_internet, "active").bidirectional().invert_boolean().sync_create().build();
+    bottom_full.append(&mode);
     bottom_full.append(&btn_connect);
 
     // The rail keeps only our photo (same menu).
@@ -460,6 +523,10 @@ pub fn build() -> Sidebar {
         switch_start_at_login,
         switch_auto_reconnect,
         switch_notify,
+        switch_clipboard,
+        gnome_clipboard_row,
+        btn_gnome_extension,
+        switch_lan,
         btn_connect,
         chat_badge,
         avatar,

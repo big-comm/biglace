@@ -94,6 +94,12 @@ pub enum Kind {
     /// Voice room, both ways: one camera picture — capture time (µs, u64
     /// BE) and an H.264 access unit.
     CamVideo = 17,
+    /// Phone ↔ its owner's computers (JSON): battery, calls, links,
+    /// notifications and replies (see `crate::link`).
+    Link = 18,
+    /// Local network, no server (JSON): proving device keys and pairing
+    /// (see `crate::lan`).
+    Lan = 19,
 }
 
 /// Announced by hosts that can fit their resolution to the viewer's window.
@@ -130,6 +136,8 @@ impl Kind {
             15 => Some(Self::Cursor),
             16 => Some(Self::Resize),
             17 => Some(Self::CamVideo),
+            18 => Some(Self::Link),
+            19 => Some(Self::Lan),
             _ => None,
         }
     }
@@ -208,6 +216,27 @@ pub enum Input {
     Key { keysym: u32, pressed: bool },
 }
 
+/// An accented letter as the dead accent and bare letter keysyms that type it
+/// on a layout with no key for the letter itself ("á" is "´" then "a" on ABNT2).
+#[cfg(target_os = "linux")]
+fn dead_key_parts(keysym: u32) -> Option<(u32, u32)> {
+    use unicode_normalization::UnicodeNormalization;
+    use xkbcommon::xkb;
+    let ch = char::from_u32(xkb::keysym_to_utf32(xkb::Keysym::new(keysym)))?;
+    let mut parts = ch.nfd();
+    let (Some(base), Some(mark), None) = (parts.next(), parts.next(), parts.next()) else { return None };
+    let dead = match mark {
+        '\u{300}' => 0xfe50, // dead_grave
+        '\u{301}' => 0xfe51, // dead_acute
+        '\u{302}' => 0xfe52, // dead_circumflex
+        '\u{303}' => 0xfe53, // dead_tilde
+        '\u{308}' => 0xfe57, // dead_diaeresis
+        '\u{327}' => 0xfe5b, // dead_cedilla
+        _ => return None,
+    };
+    Some((dead, xkb::utf32_to_keysym(u32::from(base)).raw()))
+}
+
 /// Drop pointer moves that a later move in the same batch supersedes, keeping
 /// every other event (clicks, keys, scroll) in order. A host that replays
 /// input slower than it arrives (each portal call is a D-Bus round trip)
@@ -229,6 +258,8 @@ pub struct ConsentRequest {
     pub who: String,
     /// Their device (e.g. `tales-notebook`).
     pub device: String,
+    /// "Always allow" can be offered: the person is a BigScale account.
+    pub rememberable: bool,
     /// (allowed, remember: always allow this person).
     pub reply: std::sync::mpsc::Sender<(bool, bool)>,
 }
@@ -277,21 +308,40 @@ pub fn wayland_session() -> bool {
 pub fn can_host() -> bool {
     #[cfg(target_os = "linux")]
     {
-        static OK: OnceLock<bool> = OnceLock::new();
-        *OK.get_or_init(|| {
+        use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+        /// The portal answers only once the session started it; asked again this often until it does.
+        const PORTAL_RETRY_S: u64 = 60;
+        static PIECES: OnceLock<bool> = OnceLock::new();
+        static PORTAL_OK: AtomicBool = AtomicBool::new(false);
+        static PORTAL_ASKED_AT: AtomicU64 = AtomicU64::new(0);
+        let pieces = *PIECES.get_or_init(|| {
             // Presence only: test-encoding loads hardware drivers (CUDA for
             // NVENC), which waits for the first share.
             if gstreamer::init().is_err() || !host::Encoder::ALL.iter().any(|e| gstreamer::ElementFactory::find(e.element()).is_some()) {
                 return false;
             }
             if wayland_session() {
-                // The portal must really work here (some setups point it at
-                // another desktop's backends, which offer nothing).
-                gstreamer::ElementFactory::find("pipewiresrc").is_some() && portal::available()
+                gstreamer::ElementFactory::find("pipewiresrc").is_some()
             } else {
                 std::env::var_os("DISPLAY").is_some() && gstreamer::ElementFactory::find("ximagesrc").is_some()
             }
-        })
+        });
+        if !pieces || !wayland_session() || PORTAL_OK.load(Ordering::Acquire) {
+            return pieces;
+        }
+        // The portal must really work here (some setups point it at another
+        // desktop's backends, which offer nothing). Started with the session,
+        // BigLace may ask before it's up: a no is asked again later, by one caller.
+        let now = now_us() / 1_000_000;
+        let asked = PORTAL_ASKED_AT.load(Ordering::Acquire);
+        if (asked != 0 && now.saturating_sub(asked) < PORTAL_RETRY_S)
+            || PORTAL_ASKED_AT.compare_exchange(asked, now, Ordering::AcqRel, Ordering::Acquire).is_err()
+        {
+            return false;
+        }
+        let ok = portal::available();
+        PORTAL_OK.store(ok, Ordering::Release);
+        ok
     }
     #[cfg(not(target_os = "linux"))]
     {

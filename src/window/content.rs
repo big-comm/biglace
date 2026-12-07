@@ -22,6 +22,9 @@ pub struct Content {
     /// "Sign in again as …": shown when this installation keeps the secret
     /// of an account an invite created (see `invite::rejoin`).
     pub btn_rejoin: libadwaita::ActionRow,
+    /// "Use this computer's network": shown when tailscaled is signed in
+    /// without BigLace (see `tailscale::existing_login`).
+    pub btn_use_existing: libadwaita::ActionRow,
     pub stack: gtk4::Stack,
     pub btn_start_service: gtk4::Button,
     pub self_row: libadwaita::ActionRow,
@@ -29,6 +32,10 @@ pub struct Content {
     pub peers_list: gtk4::ListBox,
     pub search: gtk4::SearchEntry,
     pub bottom_label: gtk4::Label,
+    /// The devices nearby, while only the local network is on (see `super::lan_ui`).
+    pub lan_list: gtk4::ListBox,
+    /// The code a phone scans to pair, under `lan_list`.
+    pub lan_qr: gtk4::Box,
 }
 
 pub fn build() -> Content {
@@ -134,7 +141,7 @@ pub fn build() -> Content {
     let (page_service, btn_start_service) = build_service_page();
     stack.add_named(&page_service, Some("service"));
 
-    let (signin_page, signin_extra, btn_rejoin) = build_not_signed_in_page();
+    let (signin_page, signin_extra, btn_rejoin, btn_use_existing) = build_not_signed_in_page();
     stack.add_named(&signin_page, Some("not-signed-in"));
 
     stack.add_named(
@@ -171,6 +178,9 @@ pub fn build() -> Content {
     }
     stack.add_named(&page_connected, Some("connected"));
 
+    let (page_lan, lan_list, lan_qr) = build_lan_page();
+    stack.add_named(&page_lan, Some("lan"));
+
     toolbar.set_content(Some(&stack));
 
     // ─── Bottom info bar ──────────────────────────────────────────────────
@@ -200,6 +210,7 @@ pub fn build() -> Content {
         btn_invite,
         signin_extra,
         btn_rejoin,
+        btn_use_existing,
         stack,
         btn_start_service,
         self_row,
@@ -207,6 +218,8 @@ pub fn build() -> Content {
         peers_list: peers_list.clone(),
         search: search.clone(),
         bottom_label,
+        lan_list,
+        lan_qr,
     }
 }
 
@@ -237,7 +250,7 @@ fn build_status_page(icon: &str, title: &str, desc: &str) -> libadwaita::StatusP
 
 /// First-run page: the invite is the main way in; the panel account and the
 /// manual key (left sidebar) stay available for admins.
-fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita::ActionRow) {
+fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita::ActionRow, libadwaita::ActionRow) {
     let page = build_status_page(
         "dialog-password-symbolic",
         &tr!("Join the network"),
@@ -268,6 +281,19 @@ fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita:
         "win.rejoin",
     );
     row_rejoin.set_visible(false);
+    let row_existing = choice(
+        "network-vpn-symbolic",
+        &tr!("Use this computer's network"),
+        &tr!("Tailscale is already signed in on this computer. BigLace uses that network as it is."),
+        "win.use-existing-network",
+    );
+    row_existing.set_visible(false);
+    let row_phone = choice(
+        "phone-symbolic",
+        &tr!("Sign in with my phone"),
+        &tr!("Your phone is already on the network with BigLace: scan a code with it."),
+        "win.phone-sign-in",
+    );
     let row_invite = choice(
         "mail-send-symbolic",
         &tr!("I have an invite"),
@@ -287,10 +313,22 @@ fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita:
         &tr!("Sign in with the BigScale panel's admin username and password."),
         "win.panel-login",
     );
+    let row_create = choice(
+        "network-server-symbolic",
+        &tr!("Create my network"),
+        &tr!("Install BigScale on your own server and be its administrator."),
+        "win.create-network",
+    );
+    // Logging in to the server with a password relies on OpenSSH's askpass,
+    // which only Linux builds have been checked with.
+    row_create.set_visible(cfg!(target_os = "linux"));
     choices.append(&row_rejoin);
+    choices.append(&row_existing);
+    choices.append(&row_phone);
     choices.append(&row_invite);
     choices.append(&row_key);
     choices.append(&row_admin);
+    choices.append(&row_create);
 
     let body = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     body.append(&choices);
@@ -298,7 +336,7 @@ fn build_not_signed_in_page() -> (libadwaita::StatusPage, gtk4::Box, libadwaita:
     let extra = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     let clamp = libadwaita::Clamp::builder().maximum_size(480).child(&body).build();
     page.set_child(Some(&clamp));
-    (page, extra, row_rejoin)
+    (page, extra, row_rejoin, row_existing)
 }
 
 fn build_connecting_page() -> gtk4::Box {
@@ -376,4 +414,26 @@ fn build_connected_page() -> (
     let clamp = libadwaita::Clamp::builder().maximum_size(960).tightening_threshold(720).child(&outer).build();
     scroll.set_child(Some(&clamp));
     (scroll, self_row, btn_copy_self_ip, peers_list)
+}
+
+/// Only the local network: who is nearby, to pair with or already paired.
+fn build_lan_page() -> (gtk4::ScrolledWindow, gtk4::ListBox, gtk4::Box) {
+    let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+    outer.set_margin_start(18);
+    outer.set_margin_end(18);
+    outer.set_margin_top(18);
+    outer.set_margin_bottom(18);
+    let header = gtk4::Label::new(Some(&tr!("Devices nearby")));
+    header.set_xalign(0.0);
+    header.add_css_class("heading");
+    outer.append(&header);
+    let lan_list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+    lan_list.update_property(&[gtk4::accessible::Property::Label(&tr!("Devices nearby"))]);
+    outer.append(&lan_list);
+    let lan_qr = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
+    lan_qr.set_margin_top(12);
+    outer.append(&lan_qr);
+    let clamp = libadwaita::Clamp::builder().maximum_size(960).tightening_threshold(720).child(&outer).build();
+    let scroll = gtk4::ScrolledWindow::builder().hscrollbar_policy(gtk4::PolicyType::Never).vexpand(true).child(&clamp).build();
+    (scroll, lan_list, lan_qr)
 }

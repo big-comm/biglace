@@ -1,20 +1,34 @@
 mod access_page;
+mod animated_emoji;
+mod call_ui;
 mod chat;
 mod chat_media;
 mod media_viewer;
 mod chat_theme;
 mod composer;
 mod content;
+mod create_network;
 mod emoji_picker;
 mod dialogs;
 mod groups;
 mod invites;
 mod join_dialog;
+mod launcher_badge;
 mod peer_row;
+mod phone_link;
+mod phone_signin;
 mod remote_ui;
 mod room_stage;
 mod rooms;
 mod sidebar;
+mod support_ui;
+mod transfer_ui;
+mod clipboard_ui;
+#[cfg(target_os = "linux")]
+mod lan_ui;
+#[cfg(target_os = "linux")]
+mod visits_ui;
+mod webcam_ui;
 mod style;
 
 use gtk4::{glib, prelude::*};
@@ -58,7 +72,8 @@ enum AppState {
 /// subprocess.
 enum RefreshData {
     ServiceStopped,
-    Live { status: Status, peers: Vec<Peer> },
+    /// `network`: the BigScale network we're connected to, once its server said (see crate::network).
+    Live { status: Status, peers: Vec<Peer>, network: Option<String> },
 }
 
 #[derive(Clone)]
@@ -75,6 +90,7 @@ struct Ui {
     admin_menu: gtk4::gio::Menu,
     /// "Someone is controlling this screen — End access".
     remote_banner: libadwaita::Banner,
+    support_banner: support_ui::SupportBanner,
 }
 
 /// Cross-thread handle to the tray indicator. Wrapped in `Rc<RefCell<Option<…>>>`
@@ -173,7 +189,7 @@ struct Ctx {
     /// `Handle::update` calls — each one blocks the GTK loop on a D-Bus
     /// round-trip with the ksni service loop, so we only pay it on a real
     /// change. Main-thread only.
-    tray_state: Rc<RefCell<Option<(bool, usize)>>>,
+    tray_state: Rc<RefCell<Option<(bool, usize, bool)>>>,
     /// Whether the last applied state was Connected. Written by `apply_state`
     /// (which runs on the main thread after a background gather). The reconnect
     /// worker reads this instead of shelling out to `tailscale status` on the
@@ -255,9 +271,17 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
         .title("BigLace")
         .child(&sidebar_widgets.toolbar)
         .build();
+    let call_bar = {
+        let nav = sidebar_widgets.nav.clone();
+        call_ui::wire(&win, &toast, move || show_section(&nav, "rooms"))
+    };
+    let content_box = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+    content_box.append(&call_bar);
+    content_box.append(&sections);
+    sections.set_vexpand(true);
     let content_page = libadwaita::NavigationPage::builder()
         .title(tr!("Devices"))
-        .child(&sections)
+        .child(&content_box)
         .build();
     split.set_sidebar(Some(&side_page));
     split.set_content(Some(&content_page));
@@ -371,31 +395,15 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     if let Some(conv) = crate::chat::seed_preview() {
         let (nav, chat_page) = (sidebar_widgets.nav.clone(), chat_page.clone());
         glib::timeout_add_seconds_local_once(2, move || {
-            let mut child = nav.first_child();
-            while let Some(w) = child {
-                if w.widget_name() == "chat" {
-                    if let Some(row) = w.downcast_ref::<gtk4::ListBoxRow>() {
-                        nav.emit_by_name::<()>("row-activated", &[row]);
-                    }
-                }
-                child = w.next_sibling();
-            }
-            glib::timeout_add_seconds_local_once(2, move || chat_page.preview_open(&conv));
+            show_section(&nav, "chat");
+            glib::timeout_add_seconds_local_once(2, move || chat_page.open(&conv));
         });
     }
     #[cfg(debug_assertions)]
     if crate::room::preview() {
         let (nav, rooms_page) = (sidebar_widgets.nav.clone(), rooms_page.clone());
         glib::timeout_add_seconds_local_once(2, move || {
-            let mut child = nav.first_child();
-            while let Some(w) = child {
-                if w.widget_name() == "rooms" {
-                    if let Some(row) = w.downcast_ref::<gtk4::ListBoxRow>() {
-                        nav.emit_by_name::<()>("row-activated", &[row]);
-                    }
-                }
-                child = w.next_sibling();
-            }
+            show_section(&nav, "rooms");
             glib::timeout_add_seconds_local_once(2, move || rooms_page.show_preview());
         });
     }
@@ -415,8 +423,11 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     // While someone sees and controls this screen: a banner across the top
     // of the window, with "End access" (see remote_ui).
     let remote_banner = libadwaita::Banner::builder().revealed(false).build();
+    // Someone reaches our devices to help us: who, until when, "End now".
+    let support_banner = support_ui::SupportBanner::build(&toast);
     let shell = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     shell.append(&remote_banner);
+    shell.append(&support_banner.banner);
     split.set_vexpand(true);
     shell.append(&split);
     toast.set_child(Some(&shell));
@@ -435,6 +446,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
         chat: chat_page,
         admin_menu,
         remote_banner,
+        support_banner,
     };
 
     let (refresh_tx, refresh_rx) = async_channel::unbounded::<()>();
@@ -489,6 +501,31 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
             }
         });
     }
+    // The unread count on the tray icon and on our launcher in the dock.
+    {
+        let (tray, app) = (ctx.tray.clone(), ctx.ui.win.application());
+        let shown: Rc<Cell<Option<u32>>> = Rc::default();
+        ctx.ui.chat.on_unread_change(move |count| {
+            if shown.replace(Some(count)) == Some(count) {
+                return;
+            }
+            if let Some(h) = tray.borrow().as_ref() {
+                h.update_unread(count);
+            }
+            if let Some(app) = &app {
+                launcher_badge::show_launcher_badge(app, count);
+            }
+        });
+    }
+    wire_notification_clicks(&ctx.ui);
+    phone_link::wire(&ctx.ui.win, &ctx.ui.toast, ctx.refresh_tx.clone());
+    transfer_ui::wire(&ctx.ui.win);
+    webcam_ui::wire(&ctx.ui.toast);
+    clipboard_ui::wire(&ctx.ui.win, &ctx.ui.toast, &ctx.ui.sidebar, &ctx.cfg);
+    #[cfg(target_os = "linux")]
+    lan_ui::wire(&ctx.ui.win, &ctx.ui.toast, &ctx.ui.sidebar, &ctx.ui.content, &ctx.cfg, ctx.refresh_tx.clone());
+    #[cfg(target_os = "linux")]
+    visits_ui::wire(&ctx.ui.win, ctx.tray.clone());
     setup_close_to_tray(&ctx, tray_active);
 
     // Two main-loop tasks drive the refresh cycle:
@@ -557,6 +594,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     spawn_latency_worker(&ctx);
     // Answer other BigLace peers on this device's tailnet address.
     agent::server::start();
+    tailscale::watch_server_session();
     // Remote desktop: answer access requests and show "End access".
     remote_ui::start_host_listener(&ctx.ui.win, &ctx.ui.remote_banner);
     spawn_health_worker(&ctx);
@@ -566,7 +604,8 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
 
     {
         let c = cfg.borrow().clone();
-        if c.auto_connect && has_connect_config(&c) {
+        // Left for the local network: BigScale waits until it is turned off.
+        if c.auto_connect && has_connect_config(&c) && !(c.lan_enabled && c.left_for_lan) {
             // Probe off-thread so a hung tailscaled at login can't freeze the
             // just-shown window; fire do_connect from the main loop once the
             // probe reports the daemon is up but not yet connected.
@@ -715,7 +754,13 @@ fn setup_tray(ctx: &Ctx) -> bool {
                 }
                 tray::Command::LeaveRoom => {
                     let rooms = ctx2.ui.rooms.clone();
-                    run_in_background(crate::room::leave, move |()| rooms.refresh());
+                    run_in_background(crate::call::leave_room, move |()| rooms.refresh());
+                }
+                tray::Command::EndVisits => {
+                    #[cfg(target_os = "linux")]
+                    if let Some(app) = ctx2.ui.win.application() {
+                        visits_ui::end_all(&app);
+                    }
                 }
                 tray::Command::Quit => {
                     if let Some(app) = ctx2.ui.win.application() {
@@ -731,18 +776,18 @@ fn setup_tray(ctx: &Ctx) -> bool {
 
 /// Push the current connection state into the tray indicator (tooltip + the
 /// connect/disconnect menu label flip). No-op when the tray failed to spawn.
-fn update_tray(ctx: &Ctx, connected: bool, peer_count: usize) {
+fn update_tray(ctx: &Ctx, connected: bool, peer_count: usize, local: bool) {
     // Skip when nothing changed. `Handle::update` blocks the GTK loop on a
     // D-Bus round-trip with the ksni service loop; apply_state calls this on
     // every refresh, so gating on a real change keeps a congested session bus
     // (e.g. plasmashell restarting) from stalling the UI on no-op updates.
-    if *ctx.tray_state.borrow() == Some((connected, peer_count)) {
+    if *ctx.tray_state.borrow() == Some((connected, peer_count, local)) {
         return;
     }
     if let Some(h) = ctx.tray.borrow().as_ref() {
-        h.update(connected, peer_count);
+        h.update(connected, peer_count, local);
     }
-    *ctx.tray_state.borrow_mut() = Some((connected, peer_count));
+    *ctx.tray_state.borrow_mut() = Some((connected, peer_count, local));
 }
 
 /// Hijack the window's close button so it hides the window instead of
@@ -1116,14 +1161,37 @@ fn apply_config_to_widgets(ui: &Ui, c: &config::Config) {
 }
 
 /// Host part of a URL ("https://vpn.example.org:443/x" → "vpn.example.org:443").
+/// An invite link opened while signed in: on this network it adds us to its
+/// group; another network's needs signing out first.
+fn open_invite_on_network(ctx: &Ctx, inv: crate::invite::Invite, same_network: bool) {
+    if !same_network {
+        show_toast(
+            &ctx.ui.toast,
+            &trf!(
+                "This invite is for another network ({host}). Sign out first to join it.",
+                "host" => inv.host()
+            ),
+            8,
+        );
+    } else if ctx.current_online.get() {
+        ctx.ui.groups.open_link(inv);
+    } else {
+        show_toast(
+            &ctx.ui.toast,
+            &tr!("Connect to the network first, then open the invite link again."),
+            6,
+        );
+    }
+}
+
 fn url_host(url: &str) -> Option<&str> {
     let rest = url.trim().split_once("://")?.1;
     let host = rest.split('/').next()?;
     (!host.is_empty()).then_some(host)
 }
 
-/// "Change photo…": pick a picture, square it, send it to the panel.
-fn change_photo(ui: &Ui) {
+/// Ask for a picture file (JPEG, PNG or WebP); `then` gets its path.
+pub(crate) fn pick_picture(win: &libadwaita::ApplicationWindow, title: &str, then: impl Fn(std::path::PathBuf) + 'static) {
     let filter = gtk4::FileFilter::new();
     filter.set_name(Some(&tr!("Pictures")));
     filter.add_mime_type("image/jpeg");
@@ -1131,17 +1199,19 @@ fn change_photo(ui: &Ui) {
     filter.add_mime_type("image/webp");
     let filters = gtk4::gio::ListStore::new::<gtk4::FileFilter>();
     filters.append(&filter);
-    let dialog = gtk4::FileDialog::builder()
-        .title(tr!("Choose your photo"))
-        .modal(true)
-        .filters(&filters)
-        .default_filter(&filter)
-        .build();
-    let ui = ui.clone();
-    dialog.open(Some(&ui.win.clone()), gtk4::gio::Cancellable::NONE, move |res| {
-        let Ok(file) = res else { return };
-        let Some(path) = file.path() else { return };
-        let ui2 = ui.clone();
+    let dialog = gtk4::FileDialog::builder().title(title).modal(true).filters(&filters).default_filter(&filter).build();
+    dialog.open(Some(win), gtk4::gio::Cancellable::NONE, move |res| {
+        if let Some(path) = res.ok().and_then(|f| f.path()) {
+            then(path);
+        }
+    });
+}
+
+/// "Change photo…": pick a picture, square it, keep it as ours.
+fn change_photo(ui: &Ui) {
+    let ui2 = ui.clone();
+    pick_picture(&ui.win, &tr!("Choose your photo"), move |path| {
+        let ui3 = ui2.clone();
         run_in_background(
             move || -> Result<(String, Vec<u8>), String> {
                 let jpeg = crate::avatars::prepare(&path)?;
@@ -1152,9 +1222,9 @@ fn change_photo(ui: &Ui) {
             move |r| match r {
                 Ok((me, _)) => {
                     crate::avatars::refresh_mine(&me);
-                    show_toast(&ui2.toast, &tr!("Photo updated. Everyone you're connected to will see it."), 4);
+                    show_toast(&ui3.toast, &tr!("Photo updated. Everyone you're connected to will see it."), 4);
                 }
-                Err(e) => show_toast(&ui2.toast, &trf!("Could not change the photo: {error}", "error" => e), 8),
+                Err(e) => show_toast(&ui3.toast, &trf!("Could not change the photo: {error}", "error" => e), 8),
             },
         );
     });
@@ -1181,6 +1251,7 @@ fn show_key_dialog(ctx: &Ctx) {
         .title(tr!("Sign in with an access key"))
         .default_width(460)
         .build();
+    dialogs::close_on_escape(&dlg);
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     outer.append(&libadwaita::HeaderBar::new());
     let page = libadwaita::PreferencesPage::new();
@@ -1327,6 +1398,37 @@ fn forget_account(ctx: &Ctx, panel: &str, user: &str) {
     gtk4::prelude::WidgetExt::activate_action(&ctx.ui.win, "win.refresh", None).ok();
 }
 
+/// Join the network tailscaled is already signed in to, keeping its login and
+/// settings as they are.
+fn use_existing_network(ctx: &Ctx) {
+    let btn = ctx.ui.content.btn_use_existing.clone();
+    btn.set_sensitive(false);
+    let ctx2 = ctx.clone();
+    run_in_background(tailscale::existing_login, move |login| {
+        btn.set_sensitive(true);
+        let Some(login) = login else {
+            show_toast(&ctx2.ui.toast, &tr!("Tailscale isn't signed in on this computer anymore."), 6);
+            refresh_state(&ctx2);
+            return;
+        };
+        let mut updated = ctx2.cfg.borrow().clone();
+        updated.server_url = login.server_url;
+        updated.hostname = login.hostname;
+        updated.authkey.clear();
+        updated.enrolled = true;
+        updated.pending_key = false;
+        updated.external_login = true;
+        if let Err(e) = config::save(&updated) {
+            show_toast(&ctx2.ui.toast, &trf!("Error: {error}", "error" => e), 6);
+            return;
+        }
+        ctx2.ui.sidebar.entry_server.set_text(&updated.server_url);
+        ctx2.ui.sidebar.entry_host.set_text(&updated.hostname);
+        *ctx2.cfg.borrow_mut() = updated.clone();
+        do_connect(&ctx2, updated.server_url, String::new(), updated.hostname);
+    });
+}
+
 /// The invite-made account this signed-out installation can come back as.
 fn rejoin_account(c: &config::Config) -> Option<String> {
     (!has_connect_config(c) && !c.account_user.is_empty() && !c.panel_url.is_empty())
@@ -1334,6 +1436,10 @@ fn rejoin_account(c: &config::Config) -> Option<String> {
 }
 
 fn mark_enrolled(mut c: config::Config) -> config::Config {
+    // A key just registered this device: the registration is BigLace's now.
+    if c.pending_key {
+        c.external_login = false;
+    }
     c.enrolled = true;
     c.pending_key = false;
     c
@@ -1417,10 +1523,14 @@ fn setup_menu(ctx: &Ctx) {
     let account = gtk4::gio::Menu::new();
     account.append(Some(&tr!("Change profile photo…")), Some("win.avatar-change"));
     account.append(Some(&tr!("Join with an invite")), Some("win.join-invite::"));
+    account.append(Some(&tr!("Sign in with my phone")), Some("win.phone-sign-in"));
     account.append(
         Some(&tr!("Sign in with panel account")),
         Some("win.panel-login"),
     );
+    if cfg!(target_os = "linux") {
+        account.append(Some(&tr!("Create my network…")), Some("win.create-network"));
+    }
     account.append(Some(&tr!("Leave the network…")), Some("win.sign-out"));
     menu.append_section(None, &account);
     menu.append_section(None, &ctx.ui.admin_menu);
@@ -1474,6 +1584,24 @@ fn setup_menu(ctx: &Ctx) {
         ctx.ui.win.add_action(&action);
     }
 
+    {
+        let action = gtk4::gio::SimpleAction::new("create-network", None);
+        let ctx2 = ctx.clone();
+        action.connect_activate(move |_, _| {
+            create_network::show(&ctx2.ui.win, &ctx2.cfg, &ctx2.ui.sidebar);
+        });
+        ctx.ui.win.add_action(&action);
+    }
+
+    {
+        let action = gtk4::gio::SimpleAction::new("phone-sign-in", None);
+        let ctx2 = ctx.clone();
+        action.connect_activate(move |_, _| {
+            phone_signin::sign_in_with_phone(&ctx2.ui.win, &ctx2.ui.toast, &ctx2.cfg, &ctx2.ui.sidebar);
+        });
+        ctx.ui.win.add_action(&action);
+    }
+
     // Two entry points to the same dialog. Parameter: the invite link to
     // prefill ("" when opened from the menu).
     // - `join-invite`: menu and first-run button; disabled while signed in
@@ -1489,34 +1617,32 @@ fn setup_menu(ctx: &Ctx) {
             if has_connect_config(&ctx2.cfg.borrow()) {
                 // Already on a network: a link to that same network brings
                 // us into its group instead of creating another account.
-                let inv = link.as_deref().and_then(|l| crate::invite::parse(l).ok());
-                // BigScale serves panel and coordinator from the same host;
-                // devices signed in with a plain key have no panel URL saved.
-                let same_network = inv.as_ref().is_some_and(|i| {
-                    let c = ctx2.cfg.borrow();
-                    [&c.panel_url, &c.server_url].iter().any(|u| url_host(u) == Some(i.host()))
-                });
-                match inv {
-                    Some(inv) if same_network && ctx2.current_online.get() => ctx2.ui.groups.open_link(inv),
-                    Some(_) if same_network => show_toast(
-                        &ctx2.ui.toast,
-                        &tr!("Connect to the network first, then open the invite link again."),
-                        6,
-                    ),
-                    Some(inv) => show_toast(
-                        &ctx2.ui.toast,
-                        &trf!(
-                            "This invite is for another network ({host}). Sign out first to join it.",
-                            "host" => inv.host()
-                        ),
-                        8,
-                    ),
-                    None => show_toast(
+                let Some(inv) = link.as_deref().and_then(|l| crate::invite::parse(l).ok()) else {
+                    show_toast(
                         &ctx2.ui.toast,
                         &tr!("This device is already signed in. Sign out first to join with an invite."),
                         6,
-                    ),
+                    );
+                    return;
+                };
+                // BigScale serves panel and coordinator from the same host;
+                // devices signed in with a plain key have no panel URL saved.
+                let (same_host, network) = {
+                    let c = ctx2.cfg.borrow();
+                    let same_host = [&c.panel_url, &c.server_url].iter().any(|u| url_host(u) == Some(inv.host()));
+                    (same_host, c.network.clone())
+                };
+                if same_host || network.is_empty() {
+                    open_invite_on_network(&ctx2, inv, same_host);
+                    return;
                 }
+                // The server answers on several names; under each it has the same key.
+                let ctx3 = ctx2.clone();
+                let panel = inv.panel.clone();
+                run_in_background(
+                    move || crate::network::resolve(&panel).is_ok_and(|id| id == network),
+                    move |same| open_invite_on_network(&ctx3, inv, same),
+                );
                 return;
             }
             join_dialog::show(&ctx2.ui.win, &ctx2.ui.toast, &ctx2.cfg, &ctx2.ui.sidebar, link);
@@ -1603,9 +1729,16 @@ fn setup_menu(ctx: &Ctx) {
     }
 
     {
+        let action = gtk4::gio::SimpleAction::new("use-existing-network", None);
+        let ctx2 = ctx.clone();
+        action.connect_activate(move |_, _| use_existing_network(&ctx2));
+        ctx.ui.win.add_action(&action);
+    }
+
+    {
         let action = gtk4::gio::SimpleAction::new("pair-phone", None);
-        let win = ctx.ui.win.clone();
-        action.connect_activate(move |_, _| invites::pair_phone(&win));
+        let (win, toast) = (ctx.ui.win.clone(), ctx.ui.toast.clone());
+        action.connect_activate(move |_, _| invites::pair_phone(&win, &toast));
         ctx.ui.win.add_action(&action);
     }
 
@@ -1670,13 +1803,13 @@ fn wire_signals(ctx: &Ctx) {
         });
     }
 
-    // ── Identity row pencil → rename-device dialog ──
+    // The identity row's pencil changes our names.
     {
         let win_w = ctx.ui.win.clone();
         let toast_w = ctx.ui.toast.clone();
         let cfg2 = ctx.cfg.clone();
         ctx.ui.sidebar.btn_edit_host.connect_clicked(move |_| {
-            dialogs::show_rename_device(&win_w, &toast_w, &cfg2);
+            dialogs::show_names(&win_w, &toast_w, &cfg2);
         });
     }
 
@@ -1862,6 +1995,11 @@ fn wire_signals(ctx: &Ctx) {
                     },
                 );
             } else {
+                // BigScale and the local network never run together.
+                if ctx2.ui.sidebar.switch_lan.is_active() {
+                    ctx2.cfg.borrow_mut().left_for_lan = false;
+                    ctx2.ui.sidebar.switch_lan.set_active(false);
+                }
                 let c = ctx2.cfg.borrow().clone();
                 if c.authkey.trim().is_empty() && !c.enrolled {
                     ctx2.ui.toast.add_toast(
@@ -1973,6 +2111,49 @@ fn sc_start_succeeded(code: Option<i32>) -> bool {
     matches!(code, Some(0) | Some(1056))
 }
 
+/// App action a notification click runs: the window, at this conversation (its [`crate::chat::ConvId::key`]).
+pub(super) const CHAT_OPEN: &str = "chat-open";
+/// App action a notification click runs: the window, at this sidebar section.
+pub(super) const SHOW_SECTION: &str = "show-section";
+
+fn wire_notification_clicks(ui: &Ui) {
+    let Some(app) = ui.win.application() else { return };
+    let chat_open = gtk4::gio::SimpleAction::new(CHAT_OPEN, Some(glib::VariantTy::STRING));
+    let (win, nav, chat) = (ui.win.downgrade(), ui.sidebar.nav.clone(), ui.chat.clone());
+    chat_open.connect_activate(move |_, param| {
+        let Some(win) = win.upgrade() else { return };
+        win.present();
+        let Some(conv) = param.and_then(|p| p.get::<String>()).and_then(|k| crate::chat::ConvId::from_key(&k)) else { return };
+        show_section(&nav, "chat");
+        chat.open(&conv);
+    });
+    app.add_action(&chat_open);
+    let show = gtk4::gio::SimpleAction::new(SHOW_SECTION, Some(glib::VariantTy::STRING));
+    let (win, nav) = (ui.win.downgrade(), ui.sidebar.nav.clone());
+    show.connect_activate(move |_, param| {
+        let Some(win) = win.upgrade() else { return };
+        win.present();
+        if let Some(name) = param.and_then(|p| p.str()) {
+            show_section(&nav, name);
+        }
+    });
+    app.add_action(&show);
+}
+
+/// Switch to the sidebar's section `name` ("chat", "rooms"…), as a click would.
+fn show_section(nav: &gtk4::ListBox, name: &str) {
+    let mut child = nav.first_child();
+    while let Some(w) = child {
+        if w.widget_name() == name {
+            if let Some(row) = w.downcast_ref::<gtk4::ListBoxRow>() {
+                nav.select_row(Some(row));
+                nav.emit_by_name::<()>("row-activated", &[row]);
+            }
+        }
+        child = w.next_sibling();
+    }
+}
+
 /// Spin `spinner` only while it is on screen: a spinning one on a hidden page
 /// keeps GTK redrawing the whole window at 60 Hz.
 fn spin_while_mapped(spinner: &gtk4::Spinner) {
@@ -2028,12 +2209,19 @@ fn do_connect(ctx: &Ctx, server: String, authkey: String, hostname: String) {
     // this attempt resolves (see apply_refresh).
     *ctx.connect_in_flight.borrow_mut() = true;
 
-    let pending_key = ctx.cfg.borrow().pending_key;
+    let (pending_key, external_login) = {
+        let c = ctx.cfg.borrow();
+        (c.pending_key, c.external_login && !c.pending_key)
+    };
     let ctx2 = ctx.clone();
     run_in_background(
         move || {
-            let r = tailscale::connect(&server, &authkey, pending_key, &hostname)
-                .map_err(|e| e.to_string());
+            let r = if external_login {
+                tailscale::resume()
+            } else {
+                tailscale::connect(&server, &authkey, pending_key, &hostname)
+            }
+            .map_err(|e| e.to_string());
             match &r {
                 Ok(()) => eprintln!("[biglace] connect: ok"),
                 Err(e) => eprintln!("[biglace] connect: failed: {e}"),
@@ -2094,7 +2282,7 @@ fn do_connect(ctx: &Ctx, server: String, authkey: String, hostname: String) {
                     }
                     ctx2.ui.toast.add_toast(
                         libadwaita::Toast::builder()
-                            .title(tr!("Connected"))
+                            .title(tr!("Connected over the internet"))
                             .timeout(2)
                             .build(),
                     );
@@ -2135,6 +2323,7 @@ fn refresh_state(ctx: &Ctx) {
     let device_meta = ctx.device_meta.clone();
     let in_flight = ctx.refresh_in_flight.clone();
     let pending = ctx.refresh_pending.clone();
+    let server_url = ctx.cfg.borrow().server_url.clone();
     std::thread::spawn(move || {
         loop {
             let data = if !tailscale::is_service_active() {
@@ -2145,6 +2334,11 @@ fn refresh_state(ctx: &Ctx) {
                 if !status.online {
                     peers.clear();
                 }
+                // A helper's device showing up: learn it, then leave it out of the list.
+                let ips: Vec<&str> = peers.iter().map(|p| p.ip.as_str()).collect();
+                crate::support::refresh(&ips);
+                // A node the network lists without an address is one it is dropping: nothing to act on.
+                peers.retain(|p| !p.ip.is_empty() && !crate::support::hides(&p.ip, p.online));
                 if let Ok(meta) = device_meta.lock() {
                     for p in peers.iter_mut() {
                         if let Some(u) = meta.get(&p.hostname) {
@@ -2158,11 +2352,18 @@ fn refresh_state(ctx: &Ctx) {
                 for p in peers.iter_mut().filter(|p| p.online) {
                     p.agent = agent::client::cached(&p.ipv4);
                 }
+                // A phone offers itself as a webcam only to its own account: learn ours before the rows are built.
+                if crate::chat::my_user().is_none()
+                    && peers.iter().any(|p| p.agent.as_ref().is_some_and(|a| a.supports(crate::webcam::CAPABILITY)))
+                {
+                    crate::chat::my_groups_refresh();
+                }
                 let tx = refresh_tx.clone();
                 agent::client::refresh(&peers, move || {
                     let _ = tx.try_send(());
                 });
-                RefreshData::Live { status, peers }
+                let network = (status.online && !server_url.is_empty()).then(|| crate::network::network_of(&server_url)).flatten();
+                RefreshData::Live { status, peers, network }
             };
             let _ = done.try_send(data);
 
@@ -2195,9 +2396,17 @@ fn apply_refresh(ctx: &Ctx, data: RefreshData) {
             }
             apply_state(ctx, AppState::ServiceStopped, &Status::default(), &[]);
         }
-        RefreshData::Live { status, peers } => {
+        RefreshData::Live { status, peers, network } => {
             if busy && !status.online {
                 return;
+            }
+            if let Some(network) = network.filter(|n| *n != ctx.cfg.borrow().network) {
+                let mut cfg = ctx.cfg.borrow().clone();
+                match crate::network::enter(&mut cfg, &network) {
+                    Ok(()) => *ctx.cfg.borrow_mut() = cfg,
+                    // allow-noisy-log: the config could not be saved; the next refresh tries again.
+                    Err(e) => eprintln!("[biglace] network: could not keep {network}'s data apart: {e:#}"),
+                }
             }
             let state = if status.online {
                 AppState::Connected
@@ -2206,6 +2415,7 @@ fn apply_refresh(ctx: &Ctx, data: RefreshData) {
             } else {
                 AppState::Disconnected
             };
+            ctx.ui.support_banner.update();
             apply_state(ctx, state, &status, &peers);
         }
     }
@@ -2240,7 +2450,7 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
             ui.groups.clear();
             // Off the network: out of any voice room too.
             if crate::room::active_group().is_some() {
-                std::thread::spawn(crate::room::leave);
+                std::thread::spawn(crate::call::leave_room);
             }
         }
         _ => {}
@@ -2250,12 +2460,15 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     for c in ["idle", "connected", "connecting", "error"] {
         ui.content.status_dot.remove_css_class(c);
     }
+    // Only the local network: BigScale is off on purpose, and the page lists who is nearby.
+    let lan_only = cfg_snap.lan_enabled && matches!(state, AppState::NotSignedIn | AppState::Disconnected);
     let (dot_class, status_text) = match state {
+        _ if lan_only => ("connected", tr!("Local network")),
         AppState::ServiceStopped => ("error", tr!("Service stopped")),
         AppState::NotSignedIn => ("idle", tr!("Not signed in")),
         AppState::Disconnected => ("idle", tr!("Disconnected")),
         AppState::Connecting => ("connecting", tr!("Connecting…")),
-        AppState::Connected => ("connected", tr!("Connected")),
+        AppState::Connected => ("connected", tr!("Connected over the internet")),
     };
     ui.content.status_dot.add_css_class(dot_class);
     ui.content.status_label.set_text(&status_text);
@@ -2287,7 +2500,7 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     // before the failure, so a badge claiming DNS is down contradicts what the
     // user can plainly see and reads as a false alarm. What's actually broken
     // is tailscaled's ability to *manage* it.
-    ui.content.dns_badge.set_visible(status.dns_broken);
+    ui.content.dns_badge.set_visible(status.dns_broken && !lan_only);
     if status.dns_broken {
         ui.content
             .dns_badge
@@ -2308,6 +2521,7 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
 
     // ── Stack page ──
     let page = match state {
+        _ if lan_only => "lan",
         AppState::ServiceStopped => "service",
         AppState::NotSignedIn => "not-signed-in",
         AppState::Disconnected => "disconnected",
@@ -2316,7 +2530,7 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     };
     ui.content.stack.set_visible_child_name(page);
     // Inviting needs the panel, reached over the tunnel.
-    ui.content.btn_invite.set_visible(state == AppState::Connected);
+    ui.content.btn_invite.set_visible(state == AppState::Connected && !cfg_snap.external_login);
     ui.content.search.set_visible(state == AppState::Connected);
 
     // ── Identity card ──
@@ -2324,6 +2538,9 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     // Signed out but still holding an invite-made account: offer it first.
     let rejoin_as = rejoin_account(&cfg_snap);
     ui.content.btn_rejoin.set_visible(rejoin_as.is_some());
+    ui.content
+        .btn_use_existing
+        .set_visible(state == AppState::NotSignedIn && status.registered);
     if let Some(user) = &rejoin_as {
         ui.content
             .btn_rejoin
@@ -2384,12 +2601,10 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     {
         act.set_enabled(!configured);
     }
-    if let Some(act) = ui
-        .win
-        .lookup_action("join-invite")
-        .and_downcast::<gtk4::gio::SimpleAction>()
-    {
-        act.set_enabled(!configured);
+    for name in ["join-invite", "phone-sign-in"] {
+        if let Some(act) = ui.win.lookup_action(name).and_downcast::<gtk4::gio::SimpleAction>() {
+            act.set_enabled(!configured);
+        }
     }
     if let Some(act) = ui
         .win
@@ -2398,18 +2613,21 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     {
         act.set_enabled(configured);
     }
-    // Inviting talks to the panel over the tunnel: only while connected.
+    // Inviting talks to the panel over the tunnel: only while connected, and
+    // a network signed in outside BigLace has no BigScale panel.
     for name in ["invite-person", "show-invites", "pair-phone"] {
         if let Some(act) = ui
             .win
             .lookup_action(name)
             .and_downcast::<gtk4::gio::SimpleAction>()
         {
-            act.set_enabled(state == AppState::Connected);
+            act.set_enabled(state == AppState::Connected && !cfg_snap.external_login);
         }
     }
 
     // ── Connect / Disconnect button ──
+    // On the local network its switch is the way back to BigScale.
+    ui.sidebar.btn_connect.set_visible(!lan_only);
     ui.sidebar.btn_connect.remove_css_class("suggested-action");
     ui.sidebar
         .btn_connect
@@ -2569,7 +2787,7 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     // ── Tray indicator ──
     let connected = state == AppState::Connected;
     let online_peers = peers.iter().filter(|p| p.online).count();
-    update_tray(ctx, connected, online_peers);
+    update_tray(ctx, connected, online_peers, lan_only);
 }
 
 /// Hash the structural fields of the rendered peer list, in render order.
@@ -2580,6 +2798,8 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
 fn compute_peer_signature(sorted: &[&Peer], cfg: &config::Config) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     sorted.len().hash(&mut h);
+    // Our account decides which rows offer our own phones' webcam, and is learned after the first rows.
+    crate::chat::my_user().hash(&mut h);
     for p in sorted {
         p.id.hash(&mut h);
         p.hostname.hash(&mut h);
@@ -2964,5 +3184,17 @@ mod tests {
         assert_eq!(enrolled.server_url, "https://vpn.example.org");
         assert_eq!(enrolled.authkey, "hskey-auth-secret");
         assert_eq!(enrolled.hostname, "workstation");
+    }
+
+    #[test]
+    fn key_takes_over_external_login() {
+        let external = config::Config {
+            server_url: "https://controlplane.tailscale.com".into(),
+            external_login: true,
+            ..config::Config::default()
+        };
+        assert!(mark_enrolled(external.clone()).external_login, "a resume keeps Tailscale's login");
+        let keyed = config::Config { pending_key: true, ..external };
+        assert!(!mark_enrolled(keyed).external_login, "a key registered the device");
     }
 }

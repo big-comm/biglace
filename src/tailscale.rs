@@ -315,7 +315,12 @@ fn dbg_output(label: &str, args: &[&str], status: i32, stdout: &str, stderr: &st
 
 #[derive(Debug, Clone, Default)]
 pub struct Status {
+    /// The tunnel is up: tailscaled runs with an address on the network. Its
+    /// own `Online` only says the server answers, and a lost server must not
+    /// cut what peers that already know each other do directly.
     pub online: bool,
+    /// tailscaled's session with the server delivers updates (its own `Online`).
+    pub server_in_sync: bool,
     pub ip: Option<String>,
     pub hostname: Option<String>,
     pub dns_name: Option<String>,
@@ -328,7 +333,7 @@ pub struct Status {
     pub dns_broken: bool,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Peer {
     /// Stable node identity (the node's public key). Use this — not
     /// `hostname` — to tell peers apart: hostnames aren't unique on a tailnet
@@ -825,9 +830,11 @@ pub fn get_status_and_peers() -> (Status, Vec<Peer>) {
 
 fn build_status(ts: &TsStatus) -> Status {
     let node = ts.self_node.as_ref();
+    let ip = node.and_then(|n| n.ips.as_ref()?.first().cloned());
     Status {
-        online: node.and_then(|n| n.online).unwrap_or(false),
-        ip: node.and_then(|n| n.ips.as_ref()?.first().cloned()),
+        online: ts.backend_state.as_deref() == Some("Running") && ip.is_some(),
+        server_in_sync: node.and_then(|n| n.online).unwrap_or(false),
+        ip,
         hostname: node.and_then(|n| n.hostname.clone()),
         dns_name: node
             .and_then(|n| n.dns_name.clone())
@@ -1094,6 +1101,51 @@ fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
     }
 }
 
+/// The key to register with: the caller's, else the one stored at
+/// enrollment. That one is read only here, on the connect worker thread:
+/// read with the config, a locked keyring would prompt at every start, even
+/// when a keyless reconnect needs no key.
+fn registration_key(server: &str, authkey: &str, registered: bool) -> Result<String> {
+    let key = if authkey.is_empty() {
+        match crate::secrets::load_authkey(server) {
+            Ok(key) => key.unwrap_or_default(),
+            Err(error) => bail!(trf!(
+                "Couldn't read the saved pre-auth key: {error}",
+                "error" => error
+            )),
+        }
+    } else {
+        authkey.to_owned()
+    };
+    let key = key.trim().to_owned();
+    if key.is_empty() {
+        if registered {
+            bail!(tr!("The pre-auth key was rejected by the server. Generate a new key in the BigScale panel and try again."));
+        }
+        bail!(tr!("Sign in or paste a pre-auth key first."));
+    }
+    Ok(key)
+}
+
+/// `tailscale up` with the key; a key the server refused says so plainly.
+fn register_with_key(server: &str, authkey: &str, hostname: &str) -> Result<()> {
+    let Err(e) = try_connect_with_key(server, authkey, hostname) else {
+        return Ok(());
+    };
+    dbg(&format!("connect: key attempt failed: {e}"));
+    let msg = e.to_string().to_lowercase();
+    let auth_failed = msg.contains("auth-key")
+        || msg.contains("authkey")
+        || msg.contains("not found")
+        || msg.contains("expired")
+        || msg.contains("already used")
+        || msg.contains("invalid key");
+    if auth_failed {
+        bail!(tr!("The pre-auth key was rejected by the server. Generate a new key in the BigScale panel and try again."));
+    }
+    Err(e)
+}
+
 pub fn connect(server: &str, authkey: &str, pending_key: bool, hostname: &str) -> Result<()> {
     // Trim once up front so a pasted key/URL with a trailing space or newline
     // (the usual copy-paste artifact) doesn't reach `tailscale up` verbatim and
@@ -1131,57 +1183,42 @@ pub fn connect(server: &str, authkey: &str, pending_key: bool, hostname: &str) -
     // (--force-reauth) can only fail and log the device out. Only a
     // different server, a dead registration, or a key the person has just
     // entered (`pending_key`) needs the key.
-    let same_server = current_control_url().is_some_and(|c| same_url(&c, server));
-    if pre_status.registered && !pending_key && (authkey.is_empty() || same_server) {
+    let prefs = daemon_prefs();
+    let same_server = prefs.control_url.as_deref().is_some_and(|c| same_url(c, server));
+    let registered = pre_status.registered || prefs.holds_node;
+    if registered && !pending_key && (authkey.is_empty() || same_server) {
+        if !pre_status.registered {
+            // The node is on disk but the daemon hasn't reached the server yet
+            // (just booted, network still coming up): `tailscale up` would start
+            // an interactive login that replaces the node key. The daemon logs
+            // back in by itself once the server answers.
+            dbg("connect: registration on disk, server not reached yet — waiting for the daemon");
+            if wait_for_daemon_login() {
+                apply_saved_hostname(hostname);
+                return Ok(());
+            }
+            bail!(tr!("Couldn't reconnect to the network. Try again in a moment."));
+        }
         dbg("connect: cached registration present — trying keyless reconnect");
-        if try_reconnect().is_ok() && wait_until_online() {
+        if try_reconnect(server, hostname).is_ok() && wait_until_online() {
             dbg("connect: reconnected via cached registration (no key needed)");
             apply_saved_hostname(hostname);
             return Ok(());
         }
-        dbg("connect: keyless reconnect didn't take — (re)authenticating with the key");
+        // Registered here with only the saved one-time key: re-authenticating
+        // with it can only fail and log the device out. Keep the registration.
+        dbg("connect: keyless reconnect didn't take — keeping the registration");
+        bail!(tr!("Couldn't reconnect to the network. Try again in a moment."));
     }
 
-    // Registering needs the key. Without one from the caller, the key stored
-    // at enrollment is read only here, on the worker thread: read with the
-    // config, a locked keyring would prompt at every start, even when the
-    // keyless reconnect above needs no key.
-    let stored = if authkey.is_empty() {
-        match crate::secrets::load_authkey(server) {
-            Ok(key) => key.unwrap_or_default(),
-            Err(error) => bail!(trf!(
-                "Couldn't read the saved pre-auth key: {error}",
-                "error" => error
-            )),
-        }
-    } else {
-        authkey.to_owned()
-    };
-    let authkey = stored.trim();
-    if authkey.is_empty() {
-        if pre_status.registered {
-            bail!(tr!("The pre-auth key was rejected by the server. Generate a new key in the BigScale panel and try again."));
-        }
-        bail!(tr!("Sign in or paste a pre-auth key first."));
-    }
+    let key = registration_key(server, authkey, registered)?;
+    register_with_key(server, &key, hostname)?;
+    confirm_online()
+}
 
-    if let Err(e) = try_connect_with_key(server, authkey, hostname) {
-        dbg(&format!("connect: key attempt failed: {e}"));
-        let msg = e.to_string().to_lowercase();
-        let auth_failed = msg.contains("auth-key")
-            || msg.contains("authkey")
-            || msg.contains("not found")
-            || msg.contains("expired")
-            || msg.contains("already used")
-            || msg.contains("invalid key");
-        if auth_failed {
-            bail!(tr!("The pre-auth key was rejected by the server. Generate a new key in the BigScale panel and try again."));
-        }
-        return Err(e);
-    }
-
-    // `tailscale up` exits 0 even when the coordinator rejects the key. The real
-    // failure only shows up in Self.Online and the Health array — verify.
+/// `tailscale up` exits 0 even when the coordinator rejects the key. The real
+/// failure only shows up in the server's answer and the Health array: verify.
+fn confirm_online() -> Result<()> {
     if wait_until_online() {
         let post = get_status();
         dbg(&format!(
@@ -1190,7 +1227,6 @@ pub fn connect(server: &str, authkey: &str, pending_key: bool, hostname: &str) -
         ));
         return Ok(());
     }
-
     let post = get_status();
     dbg(&format!(
         "connect: post-status online={} hostname={:?} ip={:?}",
@@ -1210,16 +1246,58 @@ pub fn connect(server: &str, authkey: &str, pending_key: bool, hostname: &str) -
     bail!(tr!("Failed to connect — check the server URL and key."))
 }
 
-/// Control server the daemon is configured for (`tailscale debug prefs`).
-fn current_control_url() -> Option<String> {
+/// What the daemon keeps on disk (`tailscale debug prefs`).
+#[derive(Default)]
+struct DaemonPrefs {
+    control_url: Option<String>,
+    /// A node registration survives in the daemon's state, whatever
+    /// `BackendState` says while the server is out of reach.
+    holds_node: bool,
+}
+
+/// An unreadable answer counts as nothing on disk: the key path then decides,
+/// as before the daemon's state was read.
+fn daemon_prefs() -> DaemonPrefs {
     let mut command = Command::new(tailscale_cmd());
     command.args(["debug", "prefs"]);
-    let out = command_output_timeout(&mut command, Duration::from_secs(5)).ok()?;
-    if !out.status.success() {
-        return None;
+    match command_output_timeout(&mut command, Duration::from_secs(5)) {
+        Ok(out) if out.status.success() => parse_daemon_prefs(&out.stdout),
+        _ => DaemonPrefs::default(),
     }
-    let v: serde_json::Value = serde_json::from_slice(&out.stdout).ok()?;
-    v.get("ControlURL")?.as_str().map(str::to_string)
+}
+
+fn parse_daemon_prefs(json: &[u8]) -> DaemonPrefs {
+    let Ok(v) = serde_json::from_slice::<serde_json::Value>(json) else {
+        return DaemonPrefs::default();
+    };
+    let logged_out = v
+        .get("LoggedOut")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(true);
+    let node_id = v
+        .pointer("/Config/NodeID")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    DaemonPrefs {
+        control_url: v
+            .get("ControlURL")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_string),
+        holds_node: !logged_out && !node_id.is_empty(),
+    }
+}
+
+/// The daemon reaching its server with the node it holds: up to 30 s, about
+/// what a network coming up at boot takes.
+fn wait_for_daemon_login() -> bool {
+    for _ in 0..100 {
+        invalidate_status_cache();
+        if get_status().server_in_sync {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(300));
+    }
+    false
 }
 
 fn same_url(a: &str, b: &str) -> bool {
@@ -1249,13 +1327,12 @@ fn hostname_needs_update(current: Option<&str>, wanted: &str) -> bool {
     !wanted.is_empty() && current.map(str::trim) != Some(wanted)
 }
 
-/// Poll for tailscaled to flip Online after an `up`, bypassing the status cache
-/// each tick so we don't spin at cache-TTL granularity. True once online, false
-/// after ~3s.
+/// Poll for the server to answer the node after an `up`, bypassing the status
+/// cache each tick so we don't spin at cache-TTL granularity. False after ~3s.
 fn wait_until_online() -> bool {
     for _ in 0..10 {
         invalidate_status_cache();
-        if get_status().online {
+        if get_status().server_in_sync {
             return true;
         }
         std::thread::sleep(std::time::Duration::from_millis(300));
@@ -1266,8 +1343,18 @@ fn wait_until_online() -> bool {
 /// Resume an existing registration without changing any stored preferences.
 /// A bare `tailscale up` preserves exit-node, DNS, SSH, shields-up, and route
 /// settings configured by BigLace or another Tailscale client.
-fn try_reconnect() -> Result<()> {
-    run_tailscale_with_fallback(&["up", "--timeout=10s"])
+fn try_reconnect(server: &str, hostname: &str) -> Result<()> {
+    // `tailscale up` refuses unless every setting that differs from the
+    // default is named again: the ones enrollment set, without the key.
+    let (s_arg, h_arg) = (format!("--login-server={server}"), format!("--hostname={hostname}"));
+    let mut args = vec!["up", "--accept-routes", "--timeout=10s"];
+    if !server.is_empty() {
+        args.push(&s_arg);
+    }
+    if !hostname.is_empty() {
+        args.push(&h_arg);
+    }
+    run_tailscale_with_fallback(&args)
 }
 
 /// Enroll or deliberately re-authenticate against a control server. Reset is
@@ -1276,7 +1363,7 @@ fn try_reconnect() -> Result<()> {
 fn try_connect_with_key(server: &str, authkey: &str, hostname: &str) -> Result<()> {
     let user = std::env::var("USER").unwrap_or_default();
     // Enrollment intentionally starts from a complete preference set. Normal
-    // reconnects use the bare `tailscale up` path above and preserve prefs.
+    // reconnects go through `try_reconnect`, which keeps the registration.
     // --timeout bounds how long `tailscale up` waits to reach Running. Without
     // it, a rejected/expired key sends the daemon into a NeedsLogin state where
     // `up` blocks forever waiting for an interactive browser login — which BigLace
@@ -1321,6 +1408,108 @@ pub fn disconnect() -> Result<()> {
     r
 }
 
+/// Longer than tailscaled's own 2-minute wait for the server: a session silent
+/// this long has a dead connection, not a slow server.
+const STALE_SESSION: Duration = Duration::from_secs(180);
+/// A reopen that did not bring the session back doubles the wait, up to this.
+const STALE_SESSION_MAX: Duration = Duration::from_secs(3600);
+
+/// Reopen tailscaled's session with the server when the tunnel runs but the
+/// session went silent. A connection that died without a reset (the router
+/// changed its address) is only given up by TCP after about 15 minutes, and
+/// meanwhile no peer change reaches this device. Runs for the process's life.
+pub fn watch_server_session() {
+    static STARTED: OnceLock<()> = OnceLock::new();
+    if STARTED.set(()).is_err() {
+        return;
+    }
+    let _ = std::thread::Builder::new()
+        .name("biglace-session-watch".into())
+        .spawn(|| {
+            let mut watch = SessionWatch::default();
+            loop {
+                std::thread::sleep(Duration::from_secs(30));
+                if !watch.due(&get_status(), Instant::now()) {
+                    continue;
+                }
+                // A server that is really down is waited for: the tunnel keeps
+                // working, and a new session could not open either.
+                let Some(url) = daemon_prefs().control_url else { continue };
+                if !headscale_healthy(&url) {
+                    continue;
+                }
+                // Read again just before acting: the person may have disconnected.
+                invalidate_status_cache();
+                let now = get_status();
+                if !now.online || now.server_in_sync {
+                    continue;
+                }
+                dbg("session-watch: the server answers but the session is silent, reopening it");
+                watch.reopened();
+                if let Err(e) = reopen_server_session() {
+                    // allow-noisy-log: at most once per wait, which doubles while it fails.
+                    eprintln!("[biglace] session-watch: could not reopen the session: {e:#}");
+                }
+            }
+        });
+}
+
+/// When a silent session is due for a reopen.
+struct SessionWatch {
+    silent_since: Option<Instant>,
+    wait: Duration,
+}
+
+impl Default for SessionWatch {
+    fn default() -> Self {
+        Self { silent_since: None, wait: STALE_SESSION }
+    }
+}
+
+impl SessionWatch {
+    /// True once the tunnel ran `wait` without the server's updates; the count
+    /// then starts over. An update brings the first wait back.
+    fn due(&mut self, status: &Status, now: Instant) -> bool {
+        if !status.online || status.server_in_sync {
+            self.silent_since = None;
+            if status.server_in_sync {
+                self.wait = STALE_SESSION;
+            }
+            return false;
+        }
+        let since = *self.silent_since.get_or_insert(now);
+        if now.duration_since(since) < self.wait {
+            return false;
+        }
+        self.silent_since = None;
+        true
+    }
+
+    /// A reopen that does not bring the session back doubles the wait.
+    fn reopened(&mut self) {
+        self.wait = (self.wait * 2).min(STALE_SESSION_MAX);
+    }
+}
+
+/// `down` and `up` keep the dead connection. A LocalAPI start with no options
+/// changes no setting and builds a new server client, so a new connection.
+fn reopen_server_session() -> Result<()> {
+    let r = run_unattended(&["debug", "localapi", "POST", "start", "{}"]);
+    invalidate_status_cache();
+    r
+}
+
+/// A tailscale command from a background thread: never asks for a password.
+fn run_unattended(args: &[&str]) -> Result<()> {
+    let mut command = Command::new(tailscale_cmd());
+    command.args(args);
+    let out = command_output_timeout(&mut command, Duration::from_secs(30))?;
+    if !out.status.success() {
+        bail!("tailscale {}: {}", args.join(" "), String::from_utf8_lossy(&out.stderr).trim());
+    }
+    Ok(())
+}
+
 /// Sign the device out of its current control server. Use when the user wants
 /// to switch accounts — `down` only stops the tunnel but keeps the node
 /// registered, so the next `up` would silently rejoin the same account.
@@ -1328,6 +1517,35 @@ pub fn logout() -> Result<()> {
     let r = run_tailscale_with_fallback(&["logout"]);
     invalidate_status_cache();
     r
+}
+
+/// The network tailscaled is signed in to without BigLace.
+pub struct ExistingLogin {
+    pub server_url: String,
+    pub hostname: String,
+}
+
+/// The registration tailscaled holds, whoever made it; None when it holds none.
+pub fn existing_login() -> Option<ExistingLogin> {
+    let prefs = daemon_prefs();
+    if !prefs.holds_node {
+        return None;
+    }
+    Some(ExistingLogin {
+        server_url: prefs.control_url?,
+        hostname: get_status().hostname.unwrap_or_default(),
+    })
+}
+
+/// Bring up the registration tailscaled already holds. Only a bare
+/// `tailscale up` changes no setting: given any flag, it refuses unless
+/// every setting that differs from the default is named again.
+pub fn resume() -> Result<()> {
+    run_tailscale_with_fallback(&["up"])?;
+    if wait_until_online() {
+        return Ok(());
+    }
+    bail!(tr!("Couldn't reconnect to the network. Try again in a moment."));
 }
 
 /// One-time setup: make `$USER` the tailscale operator so subsequent
@@ -1588,9 +1806,8 @@ pub fn ping_ms(target: &str) -> Option<f64> {
 /// versions and reverse proxies vary on the exact code (200 vs 204), so we
 /// accept the whole 2xx range. Empty URL → false (we never reached out).
 ///
-/// The badge that consumes this is only shown while *disconnected*, so a
-/// false negative here can't surprise an already-connected user — see
-/// `apply_state` in `window/mod.rs`.
+/// The header badge shows it only while disconnected; the session watch asks
+/// it before reopening a silent session.
 pub fn headscale_healthy(server_url: &str) -> bool {
     let url = server_url.trim_end_matches('/');
     if url.is_empty() {
@@ -1616,6 +1833,29 @@ pub fn headscale_healthy(server_url: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Shaped as `tailscale debug prefs` prints them (1.104): a node that
+    /// hasn't reached its server at boot still has its `NodeID`.
+    #[test]
+    fn node_on_disk_counts_as_registered() {
+        let prefs = |logged_out: &str, node: &str| {
+            format!(r#"{{"ControlURL":"https://vpn.example.org","LoggedOut":{logged_out},"Config":{{"PrivateNodeKey":"privkey:0000","NodeID":"{node}"}}}}"#)
+        };
+        let cases = [
+            (prefs("false", "87"), true),
+            (prefs("true", "87"), false),
+            (prefs("false", ""), false),
+            (r#"{"ControlURL":"https://vpn.example.org","LoggedOut":false}"#.to_string(), false),
+            ("not json".to_string(), false),
+        ];
+        for (json, held) in &cases {
+            assert_eq!(parse_daemon_prefs(json.as_bytes()).holds_node, *held, "{json}");
+        }
+        assert_eq!(
+            parse_daemon_prefs(prefs("false", "87").as_bytes()).control_url.as_deref(),
+            Some("https://vpn.example.org")
+        );
+    }
 
     #[cfg(all(unix, not(target_os = "macos")))]
     #[test]
@@ -1645,6 +1885,41 @@ mod tests {
             "a wedged daemon must not look connected"
         );
         assert!(usable_stale(None).is_none());
+    }
+
+    #[test]
+    fn online_means_running_with_address() {
+        let online = |json: &str| build_status(&serde_json::from_str::<TsStatus>(json).unwrap()).online;
+        assert!(online(r#"{"BackendState": "Running", "Self": {"Online": false, "TailscaleIPs": ["100.64.0.38"]}}"#));
+        assert!(!online(r#"{"BackendState": "Running", "Self": {"Online": true}}"#));
+        assert!(!online(r#"{"BackendState": "Stopped", "Self": {"Online": false, "TailscaleIPs": ["100.64.0.38"]}}"#));
+        assert!(!online(r#"{"BackendState": "NeedsLogin", "Self": {"TailscaleIPs": ["100.64.0.38"]}}"#));
+    }
+
+    #[test]
+    fn silent_session_wait_doubles() {
+        let silent = Status { online: true, ..Status::default() };
+        let start = Instant::now();
+        let mut watch = SessionWatch::default();
+        assert!(!watch.due(&silent, start));
+        assert!(!watch.due(&silent, start + STALE_SESSION - Duration::from_secs(1)));
+        assert!(watch.due(&silent, start + STALE_SESSION));
+        // Not reopened (the server did not answer): the same wait again.
+        let again = start + STALE_SESSION;
+        assert!(!watch.due(&silent, again));
+        assert!(watch.due(&silent, again + STALE_SESSION));
+        // Still silent after a reopen: twice the wait before the next one.
+        watch.reopened();
+        let again = again + STALE_SESSION;
+        assert!(!watch.due(&silent, again));
+        assert!(!watch.due(&silent, again + STALE_SESSION));
+        assert!(watch.due(&silent, again + STALE_SESSION * 2));
+        // An update from the server brings the first wait back.
+        let in_sync = Status { online: true, server_in_sync: true, ..Status::default() };
+        assert!(!watch.due(&in_sync, again));
+        assert_eq!(watch.wait, STALE_SESSION);
+        // A stopped tunnel is not a silent session.
+        assert!(!watch.due(&Status::default(), again + STALE_SESSION_MAX));
     }
 
     #[test]

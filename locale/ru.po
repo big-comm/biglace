@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:43\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Russian <ru@li.org>\n"
@@ -469,8 +469,8 @@ msgstr "группа {group}"
 msgid "Cancel this invite: the link stops working"
 msgstr "Отменить это приглашение: ссылка перестанет работать"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr "Приглашённый получит доступ к вашим устройствам, а вы — к его."
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "Приглашённый получит доступ к вашим устройствам, а вы — к его."
 
 msgid "Who is it for? (optional)"
 msgstr "Для кого это? (необязательно)"
@@ -1690,25 +1690,6 @@ msgstr "Заполните URL, имя пользователя и пароль.
 msgid "Signed in. Press Connect to join the network."
 msgstr "Выполнен вход. Нажмите «Подключиться», чтобы присоединиться к сети."
 
-msgid "Rename this device"
-msgstr "Переименовать это устройство"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"Имя, под которым это устройство отображается для других участников VPN. "
-"Строчные буквы, цифры и дефисы. Пример: tales-laptop."
-
-msgid "Save & apply"
-msgstr "Сохранить и применить"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "Сохранено. Новое имя вступит в силу при следующем подключении."
-
-msgid "Device renamed."
-msgstr "Устройство переименовано."
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "Ошибка переименования: {error}"
@@ -2089,13 +2070,6 @@ msgstr "Доступ к экрану {name} завершён: {error}"
 
 msgid "Give back control"
 msgstr "Вернуть управление"
-
-msgid "Connected · 1 peer"
-msgstr "Подключено · 1 пир"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "Подключено · {n} пиров"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2541,9 +2515,6 @@ msgstr ""
 "экран там заблокирован, а GNOME не разрешает удалённый доступ к "
 "заблокированному экрану — попросите человека разблокировать его"
 
-msgid "access to the camera was refused"
-msgstr "доступ к камере запрещён"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Включить или выключить микрофон в комнате BigLace"
 
@@ -2567,11 +2538,482 @@ msgstr ""
 msgid "the screen capture ended"
 msgstr "захват экрана завершён"
 
+msgid "Username"
+msgstr "Имя пользователя"
+
+msgid "Change the group's photo"
+msgstr "Изменить фото группы"
+
+msgid "Remove the group's photo"
+msgstr "Удалить фото группы"
+
+msgid "Choose the group's photo"
+msgstr "Выберите фото группы"
+
+msgid "Group photo removed."
+msgstr "Фото группы удалено."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "Фото группы обновлено. Его увидят все в группе."
+
+msgid "battery {level}%"
+msgstr "батарея {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "батарея {level}%, заряжается"
+
+msgid "{device} is connected to your account."
+msgstr "{device} подключено к вашей учётной записи."
+
+msgid "{free} free of {total}"
+msgstr "свободно {free} из {total}"
+
+msgid "Opened a link from {device}"
+msgstr "Открыта ссылка с {device}"
+
+msgid "Reply to {who}"
+msgstr "Ответ для {who}"
+
+msgid "Send"
+msgstr "Отправить"
+
+msgid "{text} (on {device})"
+msgstr "{text} (на {device})"
+
+msgid "Sign in with my phone"
+msgstr "Войти с телефона"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr "Ваш телефон уже в сети с BigLace: отсканируйте им код."
+
+msgid "Rename group"
+msgstr "Переименовать группу"
+
+msgid "Rename {group}"
+msgstr "Переименовать {group}"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "Участники, переписка, комната и фото сохранятся под новым именем."
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "The group is called {group} now."
+msgstr "Группа теперь называется {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"Ваш телефон уже должен быть в сети с BigLace. Этот компьютер войдёт в ту же "
+"учётную запись."
+
+msgid "Network address"
+msgstr "Адрес сети"
+
+msgid "Show the code"
+msgstr "Показать код"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"На телефоне откройте BigLace, нажмите «Сканировать QR-код» и наведите на "
+"этот код. Затем подтвердите на телефоне."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Введите адрес сети, например vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Ждём телефон · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "Этот компьютер вошёл в учётную запись {user}."
+
+msgid "Answer"
+msgstr "Ответить"
+
+msgid "busy"
+msgstr "занято"
+
+msgid "Call"
+msgstr "Позвонить"
+
+msgid "Calling…"
+msgstr "Вызов…"
+
+msgid "Call {user}"
+msgstr "Позвонить {user}"
+
+msgid "Call with {user}"
+msgstr "Звонок с {user}"
+
+msgid "declined"
+msgstr "отклонён"
+
+msgid "Declined video call"
+msgstr "Отклонённый видеозвонок"
+
+msgid "Declined voice call"
+msgstr "Отклонённый голосовой звонок"
+
+msgid "Hang up"
+msgstr "Завершить"
+
+msgid "In a call · {time}"
+msgstr "В звонке · {time}"
+
+msgid "Incoming video call"
+msgstr "Входящий видеозвонок"
+
+msgid "Incoming voice call"
+msgstr "Входящий голосовой звонок"
+
+msgid "Leave the room you're in first."
+msgstr "Сначала выйдите из комнаты, в которой находитесь."
+
+msgid "Missed video call"
+msgstr "Пропущенный видеозвонок"
+
+msgid "Missed voice call"
+msgstr "Пропущенный голосовой звонок"
+
+msgid "no answer"
+msgstr "нет ответа"
+
+msgid "Outgoing video call"
+msgstr "Исходящий видеозвонок"
+
+msgid "Outgoing voice call"
+msgstr "Исходящий голосовой звонок"
+
+msgid "The call has ended."
+msgstr "Звонок завершён."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} сейчас не может принимать звонки."
+
+msgid "{user} is calling you"
+msgstr "{user} звонит вам"
+
+msgid "{user} is video calling you"
+msgstr "{user} звонит вам по видео"
+
+msgid "Video call"
+msgstr "Видеозвонок"
+
+msgid "Video calling…"
+msgstr "Видеовызов…"
+
+msgid "Voice call"
+msgstr "Голосовой звонок"
+
+msgid "You're already in a call."
+msgstr "Вы уже в звонке."
+
+msgid "Preparing the files for {name}…"
+msgstr "Подготовка файлов для {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "Ожидание, пока {name} примет…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} хочет отправить вам файл"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} хочет отправить вам файлы ({count})"
+
+msgid "Save to…"
+msgstr "Сохранить в…"
+
+msgid "Receiving files from {user}"
+msgstr "Получение файлов от {user}"
+
+msgid "File received from {user}"
+msgstr "Получен файл от {user}"
+
+msgid "{count} files received from {user}"
+msgstr "Получены файлы от {user} ({count})"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "Не удалось получить файлы от {user}"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} принял: отправка…"
+
+msgid "{user} declined the files"
+msgstr "{user} отклонил файлы"
+
+msgid "{user} received the file"
+msgstr "{user} получил файл"
+
+msgid "{user} received the {count} files"
+msgstr "{user} получил файлы ({count})"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} не смог получить файлы"
+
+msgid "Pick between 1 and {count} files."
+msgstr "Выберите от 1 до {count} файлов."
+
+msgid "{name} isn't a file."
+msgstr "{name} — не файл."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} слишком большой (не более 4 ГБ)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "У {name} имя, которое нельзя отправить."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} пришёл не таким, как оригинал (повреждён в пути)."
+
+msgid "Send files to {name}"
+msgstr "Отправить файлы на {name}"
+
+msgid "Save the files in"
+msgstr "Сохранить файлы в"
+
+msgid "Open folder"
+msgstr "Открыть папку"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Общий буфер обмена с моим телефоном"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Копируйте на одном, вставляйте на другом: текст и изображения"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Включить или выключить общий буфер обмена"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "Расширение BigLace для GNOME"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"Нужно, чтобы телефон получал скопированное, пока BigLace работает в фоне"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Включить"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Локальная сеть без сервера"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "Создавайте пары с устройствами в этой сети и общайтесь с ними напрямую"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Включить или выключить локальную сеть"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Устройства рядом"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "Пара с {name} создана"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "Пара с {name} не создана"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "Не удалось включить локальную сеть: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Рядом нет BigLace. На другом устройстве должна быть включена локальная сеть, "
+"в этой же сети. Гостевые сети Wi-Fi и некоторые роутеры изолируют устройства "
+"друг от друга: используйте основную сеть."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Создать пару"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Ожидание…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "Создать пару с {name}?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "Убедитесь, что {name} показывает тот же код:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Вы"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "В этой локальной сети"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Забыть"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Пара создана, не рядом"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "локальная сеть выключена"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+"{name} недоступно в локальной сети — попробуйте снова, когда устройство "
+"будет рядом"
+
+msgid "End remote access"
+msgstr "Завершить удалённый доступ"
+
+msgid "How everyone sees you in conversations."
+msgstr "Как вас видят все в разговорах."
+
+msgid "How this computer appears in the device list."
+msgstr "Как этот компьютер отображается в списке устройств."
+
+msgid "Your names"
+msgstr "Ваши имена"
+
+msgid "Checking…"
+msgstr "Проверка…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} свободно."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} уже занято. Выберите другое имя."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr "Не удалось проверить имя на панели. Попробуйте снова через минуту."
+
+msgid "Names saved."
+msgstr "Имена сохранены."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Кто-то только что занял это имя. Выберите другое имя."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr "Вы только что сменили имя. Подождите минуту и попробуйте снова."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Для смены имён нужен более новый сервер BigScale. Попросите администратора "
+"обновить его."
+
+msgid "Opened a terminal"
+msgstr "Открыл(а) терминал"
+
+msgid "Browsed the files"
+msgstr "Просматривал(а) файлы"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} открыл(а) терминал на этом компьютере"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} просматривает файлы на этом компьютере"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr ""
+"Это продолжается, пока собеседник не закроет сеанс или пока вы его не "
+"завершите."
+
+msgid "Couldn't end the access"
+msgstr "Не удалось завершить доступ"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · терминал"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · файлы"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "Не удалось переподключиться к сети. Попробуйте снова через минуту."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Локальная сеть"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Мои устройства"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "На другие ваши устройства"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Создать пару с телефоном"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr ""
+#~ "Или отсканируйте этот код в BigLace на телефоне (Настройки, Локальная "
+#~ "сеть)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Создать пару с устройством в этой сети"
+
+#~ msgid "Rename this device"
+#~ msgstr "Переименовать это устройство"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "Имя, под которым это устройство отображается для других участников VPN. "
+#~ "Строчные буквы, цифры и дефисы. Пример: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Сохранить и применить"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr "Сохранено. Новое имя вступит в силу при следующем подключении."
+
+#~ msgid "Device renamed."
+#~ msgstr "Устройство переименовано."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "доступ к камере запрещён"
+
 #~ msgid "Panel credentials"
 #~ msgstr "Учетные данные панели"
-
-#~ msgid "Username"
-#~ msgstr "Имя пользователя"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "Войдите, чтобы подключиться"
@@ -2687,3 +3129,610 @@ msgstr "захват экрана завершён"
 
 #~ msgid "No other devices found."
 #~ msgstr "Других устройств не найдено."
+
+#~ msgid "Paired"
+#~ msgstr "Пара создана"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} закрыл(а) терминал на этом компьютере"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} больше не просматривает файлы на этом компьютере"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · экран"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Удалённый доступ завершён"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) больше не видит этот экран."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "Комнаты — для групп BigScale. В локальной сети звоните сопряжённому устройству из разговора с ним."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Мой телефон"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Делиться уведомлениями, зарядом батареи и буфером обмена с этим телефоном"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Доступ только у меня, чтобы помочь"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "Этот компьютер на время получает доступ к устройствам человека. Человек не видит ваши устройства, не получает к ним доступа и может завершить его в любой момент"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "На какой срок"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 час"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 день"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 неделя"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Доступ для помощи"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} имеет доступ к устройствам человека до {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Завершить"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Завершить этот доступ сейчас"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "для помощи, на 1 час"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "для помощи, на 1 день"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "для помощи, на 1 неделю"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Завершить сейчас"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "Доступ завершён."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} может получать доступ к вашим устройствам до {time}, чтобы помочь вам"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "Разрешить {user} помочь вам?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "В течение 1 часа {user} будет иметь доступ к вашим устройствам. Вы не будете видеть устройства этого человека и не получите к ним доступ, а завершить это можно в любой момент."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "В течение 1 дня {user} будет иметь доступ к вашим устройствам. Вы не будете видеть устройства этого человека и не получите к ним доступ, а завершить это можно в любой момент."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "В течение 1 недели {user} будет иметь доступ к вашим устройствам. Вы не будете видеть устройства этого человека и не получите к ним доступ, а завершить это можно в любой момент."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Готово. Баннер вверху показывает доступ и позволяет его завершить."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Удалить разговор"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "Удалить разговор с {name}?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Его сообщения удаляются с этого устройства. Если придёт новое сообщение, разговор вернётся."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "Телефон недоступен в локальной сети."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (камера)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (микрофон)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Использовать как веб-камеру"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "Использовать {name} как веб-камеру?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Выберите, что может использовать этот компьютер. Телефон спросит перед запуском, и любая из сторон может это остановить."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Камера"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Микрофон"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Запустить"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Подтвердите на телефоне, чтобы начать."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Веб-камера не запустилась: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Веб-камера подключена. Выберите её в приложении, которое использует камеру или микрофон."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Веб-камера отключилась: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Веб-камера отключилась."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "Телефон не смог подтвердить этот компьютер. Убедитесь, что на обоих установлена актуальная версия BigLace."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Фронтальная камера"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Основная камера"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Остановить веб-камеру"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Сменить камеру"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Не удалось сменить камеру: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "Устройство {name} её не запустило."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "Через интернет"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Ваши устройства где угодно, через сервер вашей сети"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Только устройства в этой же сети, без сервера"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "Подключено через интернет"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Переключиться на локальную сеть?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Пока вы в локальной сети, подключение через интернет остаётся выключенным. Оно вернётся, когда вы переключитесь на «Через интернет»."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Переключить"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "Через интернет · 1 пир"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "Через интернет · {n} пиров"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "На телефоне выберите «Локальная сеть», затем нажмите «Сканировать код компьютера»."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Подключение к серверу"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Подготовка системы"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Установка Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Открытие портов"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Проверка портов из интернета"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Запуск BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Получение сертификата HTTPS"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Настройка обновлений и резервного копирования"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Подключение этого компьютера к сети"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"«{address}» — не публичный IPv4-адрес. Укажите IP, который ваш провайдер "
+"показывает для сервера."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Введите пользователя, под которым вы входите на сервер, например root или "
+"ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (команда ssh) не установлен на этом компьютере."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Сервер отклонил вход. Проверьте пользователя и пароль или оставьте пароль "
+"пустым, чтобы использовать SSH-ключ этого компьютера."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Не удалось связаться с сервером по SSH (порт 22). Проверьте адрес и что "
+"сервер включён."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Идентификатор этого сервера изменился с последнего подключения. Если вы его "
+"переустановили, удалите его строку из файла known_hosts BigLace и повторите "
+"попытку."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Этому пользователю нужен пароль для действий от имени администратора. "
+"Войдите как root или под пользователем с sudo без пароля."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale требует Ubuntu 22.04 или новее либо Debian 12 или новее. Ответ "
+"сервера: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Автоматический адрес сервера пока не разрешается. Подождите минуту и "
+"повторите попытку."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Этот компьютер не может связаться с сервером по TCP {ports}. Откройте TCP 80"
+" и 443 и UDP 3478 в брандмауэре провайдера для трафика из любого источника "
+"(в Oracle Cloud: Security List подсети, входящий трафик с 0.0.0.0/0), затем "
+"повторите попытку."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale работает, но из интернета он недоступен. Откройте TCP 80 и 443 и "
+"UDP 3478 в брандмауэре провайдера (в Oracle Cloud: Security List подсети), "
+"затем повторите попытку: установка продолжится с того места, где "
+"остановилась."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"На этом сервере уже есть сеть BigScale. Используйте «Я администратор» с "
+"паролем её панели."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Сеть работает, но этому компьютеру не удалось к ней подключиться: {detail}. "
+"Попробуйте «Я администратор» на начальном экране; пароль панели хранится в "
+"вашей связке ключей."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Установка остановилась: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Ваша собственная сеть BigScale"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace установит всё на ваш сервер и подключит этот компьютер к новой сети "
+"как администратора. Затем приглашайте кого захотите."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Что понадобится"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Сервер (VPS) с публичным IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 или новее либо Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Доступ администратора по SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Пользователь root или пользователь с sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Порты, открытые в панели провайдера"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 и 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Ещё нет сервера? Как получить бесплатный"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Доступ к серверу"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Публичный IP-адрес"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Пользователь"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Пароль (пусто: использовать ваш SSH-ключ)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Имя этого компьютера в сети"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Адрес вашей сети"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Введите IP сервера выше"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Создаётся из IP, с автоматическим HTTPS. Он указывается в приглашениях, "
+"вводить его никому не нужно."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Пароль используется только сейчас для входа на сервер и не сохраняется."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Создание вашей сети"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Это займёт несколько минут. Не закрывайте это окно."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Ваша сеть работает!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Этот компьютер подключился к ней как администратор."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Брандмауэр сервера включён: он пропускает только SSH и порты BigScale."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Адрес сети и панели"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Открыть панель в браузере"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Создать мою сеть"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Назад"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Продолжить"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Создать сеть"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Шаг {n} из 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Адрес скопирован"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Установите BigScale на свой сервер и станьте его администратором."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Создать мою сеть…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Установка отменена. При повторном запуске она продолжится с того места, где "
+"остановилась."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "SSH-ключ сервера. Он должен совпадать с тем, который показывает консоль вашего провайдера."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Использовать сеть этого компьютера"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "В Tailscale на этом компьютере уже выполнен вход. BigLace использует эту сеть как есть."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "На этом компьютере в Tailscale больше нет активного входа."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Прекратить использовать эту сеть?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace забудет эту сеть. На этом компьютере Tailscale останется подключенным, вход в нем сохранится: чтобы выйти, используйте сам Tailscale."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Прекратить"

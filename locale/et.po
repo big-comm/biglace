@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:35\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Estonian <et@li.org>\n"
@@ -460,8 +460,8 @@ msgstr "grupp {group}"
 msgid "Cancel this invite: the link stops working"
 msgstr "Tühista see kutse: link lakkab töötamast"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr "Sinu kutsutu jõuab sinu seadmeteni ja sina tema omadeni."
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "Sinu kutsutu jõuab sinu seadmeteni ja sina tema omadeni."
 
 msgid "Who is it for? (optional)"
 msgstr "Kellele see on? (valikuline)"
@@ -1665,25 +1665,6 @@ msgstr "Sisestage URL, kasutajanimi ja parool."
 msgid "Signed in. Press Connect to join the network."
 msgstr "Sisse logitud. Võrguga liitumiseks vajutage nuppu Ühenda."
 
-msgid "Rename this device"
-msgstr "Nimeta see seade ümber"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"Nimi, mida see seade teistele VPN-i osalejatele näitab. Väiketähed, numbrid "
-"ja sidekriipsud. Näide: tales-laptop."
-
-msgid "Save & apply"
-msgstr "Salvesta ja rakenda"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "Salvestatud. Uus nimi hakkab kehtima järgmisel ühenduse loomisel."
-
-msgid "Device renamed."
-msgstr "Seade ümber nimetatud."
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "Ümbernimetamine ebaõnnestus: {error}"
@@ -2059,13 +2040,6 @@ msgstr "Juurdepääs kasutaja {name} ekraanile lõppes: {error}"
 
 msgid "Give back control"
 msgstr "Anna juhtimine tagasi"
-
-msgid "Connected · 1 peer"
-msgstr "Ühendatud · 1 peer"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "Ühendatud · {n} peeri"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2512,9 +2486,6 @@ msgstr ""
 "seal on ekraan lukus ja GNOME ei luba lukus ekraanile kaugjuurdepääsu — palu "
 "inimesel see avada"
 
-msgid "access to the camera was refused"
-msgstr "juurdepääs kaamerale keelati"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Vaigista või luba mikrofon BigLace'i ruumis"
 
@@ -2537,11 +2508,476 @@ msgstr "Salvestatud eelautentimise võtit ei õnnestunud lugeda: {error}"
 msgid "the screen capture ended"
 msgstr "ekraani jäädvustamine lõppes"
 
+msgid "Username"
+msgstr "Kasutajanimi"
+
+msgid "Change the group's photo"
+msgstr "Muuda grupi pilti"
+
+msgid "Remove the group's photo"
+msgstr "Eemalda grupi pilt"
+
+msgid "Choose the group's photo"
+msgstr "Vali grupi pilt"
+
+msgid "Group photo removed."
+msgstr "Grupi pilt eemaldatud."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "Grupi pilt uuendatud. Kõik grupis näevad seda."
+
+msgid "battery {level}%"
+msgstr "aku {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "aku {level}%, laeb"
+
+msgid "{device} is connected to your account."
+msgstr "{device} on sinu kontoga ühendatud."
+
+msgid "{free} free of {total}"
+msgstr "{total}-st vaba {free}"
+
+msgid "Opened a link from {device}"
+msgstr "Avati link seadmest {device}"
+
+msgid "Reply to {who}"
+msgstr "Vasta: {who}"
+
+msgid "Send"
+msgstr "Saada"
+
+msgid "{text} (on {device})"
+msgstr "{text} (seadmes {device})"
+
+msgid "Sign in with my phone"
+msgstr "Logi sisse telefoniga"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr "Sinu telefon on juba BigLace’iga võrgus: loe sellega kood."
+
+msgid "Rename group"
+msgstr "Nimeta rühm ümber"
+
+msgid "Rename {group}"
+msgstr "Nimeta {group} ümber"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "Liikmed, vestlus, ruum ja foto jätkavad uue nime all."
+
+msgid "Rename"
+msgstr "Nimeta ümber"
+
+msgid "The group is called {group} now."
+msgstr "Rühma nimi on nüüd {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"Sinu telefon peab juba BigLace’iga võrgus olema. See arvuti liitub sama "
+"kontoga."
+
+msgid "Network address"
+msgstr "Võrgu aadress"
+
+msgid "Show the code"
+msgstr "Näita koodi"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"Ava telefonis BigLace, puuduta „Skanni QR-kood“ ja suuna see sellele "
+"koodile. Seejärel kinnita telefonis."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Sisesta võrgu aadress, nt vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Ootan telefoni · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "See arvuti liitus kontoga {user}."
+
+msgid "Answer"
+msgstr "Vasta"
+
+msgid "busy"
+msgstr "hõivatud"
+
+msgid "Call"
+msgstr "Helista"
+
+msgid "Calling…"
+msgstr "Helistan…"
+
+msgid "Call {user}"
+msgstr "Helista kasutajale {user}"
+
+msgid "Call with {user}"
+msgstr "Kõne: {user}"
+
+msgid "declined"
+msgstr "keeldutud"
+
+msgid "Declined video call"
+msgstr "Keeldutud videokõne"
+
+msgid "Declined voice call"
+msgstr "Keeldutud häälkõne"
+
+msgid "Hang up"
+msgstr "Lõpeta kõne"
+
+msgid "In a call · {time}"
+msgstr "Kõnes · {time}"
+
+msgid "Incoming video call"
+msgstr "Sissetulev videokõne"
+
+msgid "Incoming voice call"
+msgstr "Sissetulev häälkõne"
+
+msgid "Leave the room you're in first."
+msgstr "Lahku kõigepealt ruumist, kus sa oled."
+
+msgid "Missed video call"
+msgstr "Vastamata videokõne"
+
+msgid "Missed voice call"
+msgstr "Vastamata häälkõne"
+
+msgid "no answer"
+msgstr "vastust pole"
+
+msgid "Outgoing video call"
+msgstr "Väljuv videokõne"
+
+msgid "Outgoing voice call"
+msgstr "Väljuv häälkõne"
+
+msgid "The call has ended."
+msgstr "Kõne lõppes."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} ei saa praegu kõnesid vastu võtta."
+
+msgid "{user} is calling you"
+msgstr "{user} helistab sulle"
+
+msgid "{user} is video calling you"
+msgstr "{user} teeb sulle videokõne"
+
+msgid "Video call"
+msgstr "Videokõne"
+
+msgid "Video calling…"
+msgstr "Videokõne käib…"
+
+msgid "Voice call"
+msgstr "Häälkõne"
+
+msgid "You're already in a call."
+msgstr "Sa oled juba kõnes."
+
+msgid "Preparing the files for {name}…"
+msgstr "Valmistan faile kasutajale {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "Ootan, et {name} nõustuks…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} soovib sulle faili saata"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} soovib sulle faile saata ({count})"
+
+msgid "Save to…"
+msgstr "Salvesta kausta…"
+
+msgid "Receiving files from {user}"
+msgstr "Võtan vastu faile kasutajalt {user}"
+
+msgid "File received from {user}"
+msgstr "Fail saadud kasutajalt {user}"
+
+msgid "{count} files received from {user}"
+msgstr "Failid saadud kasutajalt {user} ({count})"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "Faile kasutajalt {user} ei õnnestunud vastu võtta"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} nõustus: saadan…"
+
+msgid "{user} declined the files"
+msgstr "{user} keeldus failidest"
+
+msgid "{user} received the file"
+msgstr "{user} sai faili kätte"
+
+msgid "{user} received the {count} files"
+msgstr "{user} sai failid kätte ({count})"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} ei saanud faile vastu võtta"
+
+msgid "Pick between 1 and {count} files."
+msgstr "Vali 1 kuni {count} faili."
+
+msgid "{name} isn't a file."
+msgstr "{name} ei ole fail."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} on liiga suur (kuni 4 GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name} nime ei saa saata."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} saabus originaalist erinevana (teel kahjustatud)."
+
+msgid "Send files to {name}"
+msgstr "Saada faile kasutajale {name}"
+
+msgid "Save the files in"
+msgstr "Salvesta failid kausta"
+
+msgid "Open folder"
+msgstr "Ava kaust"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Jaga lõikelauda minu telefoniga"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Kopeeri ühes, kleebi teises: tekstid ja pildid"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Lülita jagatud lõikelaud sisse või välja"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "BigLace'i laiendus GNOME'ile"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"Vajalik, et telefon saaks kätte, mida kopeerid, kui BigLace töötab taustal"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Lülita sisse"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Kohtvõrk ilma serverita"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "Siduge selle võrgu seadmeid ja rääkige nendega otse"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Lülita kohtvõrk sisse või välja"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Läheduses olevad seadmed"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "Seotud: {name}"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "Ei ole seotud: {name}"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "Kohtvõrku ei saanud sisse lülitada: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Läheduses pole ühtegi BigLace'i. Teises seadmes peab kohtvõrk olema sisse "
+"lülitatud, samas võrgus. Külaliste WiFi ja mõned ruuterid hoiavad seadmeid "
+"teineteisest lahus: kasuta põhivõrku."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Seo"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Ootan…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "Kas siduda {name}?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "Kontrollige, et {name} näitab sama koodi:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Sina"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "Selles kohtvõrgus"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Unusta"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Seotud, pole läheduses"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "kohtvõrk on välja lülitatud"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr "{name} pole kohtvõrgus kättesaadav — proovi uuesti, kui see on lähedal"
+
+msgid "End remote access"
+msgstr "Lõpeta kaugjuurdepääs"
+
+msgid "How everyone sees you in conversations."
+msgstr "Kuidas kõik sind vestlustes näevad."
+
+msgid "How this computer appears in the device list."
+msgstr "Kuidas see arvuti seadmete loendis kuvatakse."
+
+msgid "Your names"
+msgstr "Sinu nimed"
+
+msgid "Checking…"
+msgstr "Kontrollimine…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} on vaba."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} on juba võetud. Vali teine nimi."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr "Nime ei saanud paneelis kontrollida. Proovi hetke pärast uuesti."
+
+msgid "Names saved."
+msgstr "Nimed salvestatud."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Keegi võttis selle nime just ära. Vali teine nimi."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr "Muutsid oma nime just hetk tagasi. Oota minut ja proovi uuesti."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Nimede muutmiseks on vaja uuemat BigScale'i serverit. Palu administraatoril "
+"seda uuendada."
+
+msgid "Opened a terminal"
+msgstr "Avas terminali"
+
+msgid "Browsed the files"
+msgstr "Sirvis faile"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} avas selles arvutis terminali"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} sirvib selle arvuti faile"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "See kestab, kuni nad selle sulgevad või kuni sina selle lõpetad."
+
+msgid "Couldn't end the access"
+msgstr "Juurdepääsu ei saanud lõpetada"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · terminal"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · failid"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "Võrguga ei saanud uuesti ühendust. Proovi hetke pärast uuesti."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Kohtvõrk"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Minu seadmed"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "Sinu teistesse seadmetesse"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Seo telefon"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr "Või skannige see kood telefonis BigLace'iga (Seaded, Kohtvõrk)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Seo selle võrgu seade"
+
+#~ msgid "Rename this device"
+#~ msgstr "Nimeta see seade ümber"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "Nimi, mida see seade teistele VPN-i osalejatele näitab. Väiketähed, "
+#~ "numbrid ja sidekriipsud. Näide: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Salvesta ja rakenda"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr "Salvestatud. Uus nimi hakkab kehtima järgmisel ühenduse loomisel."
+
+#~ msgid "Device renamed."
+#~ msgstr "Seade ümber nimetatud."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "juurdepääs kaamerale keelati"
+
 #~ msgid "Panel credentials"
 #~ msgstr "Paneeli sisselogimisandmed"
-
-#~ msgid "Username"
-#~ msgstr "Kasutajanimi"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "Ühendumiseks logi sisse"
@@ -2657,3 +3093,607 @@ msgstr "ekraani jäädvustamine lõppes"
 
 #~ msgid "No other devices found."
 #~ msgstr "Muid seadmeid ei leitud."
+
+#~ msgid "Paired"
+#~ msgstr "Seotud"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} sulges selle arvuti terminali"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} lõpetas selle arvuti failide sirvimise"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · ekraan"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Kaugjuurdepääs lõppes"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) ei näe enam seda ekraani."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "Ruumid on BigScale'i rühmade jaoks. Kohtvõrgus helista seotud seadmele selle vestlusest."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Minu telefon"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Jaga selle telefoniga teavitusi, akut ja lõikelauda"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Ainult mina jõuan tema seadmeteni, et aidata"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "See arvuti jõuab mõneks ajaks tema seadmeteni. Tema ei näe sinu seadmeid ega jõua nendeni ja saab selle igal ajal lõpetada"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "Kui kauaks"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 tund"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 päev"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 nädal"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Tugijuurdepääs"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} jõuab tema seadmeteni kuni {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Lõpeta"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Lõpeta see juurdepääs kohe"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "aitamiseks, 1 tunniks"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "aitamiseks, 1 päevaks"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "aitamiseks, 1 nädalaks"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Lõpeta kohe"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "Juurdepääs lõppes."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} jõuab sinu seadmeteni kuni {time}, et sind aidata"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "Kas lubad kasutajal {user} sind aidata?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 tunni jooksul jõuab kasutaja {user} sinu seadmeteni. Sina ei näe tema seadmeid ega jõua nendeni ja saad selle igal ajal lõpetada."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 päeva jooksul jõuab kasutaja {user} sinu seadmeteni. Sina ei näe tema seadmeid ega jõua nendeni ja saad selle igal ajal lõpetada."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 nädala jooksul jõuab kasutaja {user} sinu seadmeteni. Sina ei näe tema seadmeid ega jõua nendeni ja saad selle igal ajal lõpetada."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Valmis. Ülal olev riba näitab juurdepääsu ja sealt saad selle lõpetada."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Eemalda vestlus"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "Kas eemaldada vestlus: {name}?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Selle sõnumid kustutatakse sellest seadmest. Kui saabub uus sõnum, tuleb vestlus tagasi."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "Telefon pole kohalikus võrgus kättesaadav."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (kaamera)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (mikrofon)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Kasuta veebikaamerana"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "Kas kasutada seadet {name} veebikaamerana?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Vali, mida see arvuti kasutada saab. Telefon küsib enne alustamist ja kumbki pool saab selle peatada."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Kaamera"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Mikrofon"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Alusta"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Alustamiseks kinnita telefonis."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Veebikaamera ei käivitunud: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Veebikaamera on ühendatud. Vali see rakenduses, mis kasutab kaamerat või mikrofoni."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Veebikaamera peatus: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Veebikaamera peatus."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "Telefon ei suutnud seda arvutit kinnitada. Veendu, et mõlemas töötab ajakohane BigLace."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Esikaamera"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Tagakaamera"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Peata veebikaamera"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Vaheta kaamerat"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Kaamerat ei vahetatud: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "{name} ei käivitanud seda."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "Interneti kaudu"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Sinu seadmed kõikjal, sinu võrgu serveri kaudu"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Ainult samas võrgus olevad seadmed, ilma serverita"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "Ühendatud interneti kaudu"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Kas lülituda kohtvõrgule?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Kuni oled kohtvõrgus, on ühendus interneti kaudu välja lülitatud. See taastub, kui lülitud tagasi valikule „Interneti kaudu“."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Lülitu"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "Interneti kaudu · 1 peer"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "Interneti kaudu · {n} peeri"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "Vali telefonis „Kohtvõrk“ ja seejärel puuduta „Skanni arvuti kood“."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Ühendumine serveriga"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Süsteemi ettevalmistamine"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Dockeri paigaldamine"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Portide avamine"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Portide kontrollimine internetist"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "BigScale'i käivitamine"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "HTTPS-sertifikaadi hankimine"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Uuenduste ja varunduste seadistamine"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Selle arvuti liitmine võrguga"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}“ ei ole avalik IPv4-aadress. Kasuta IP-d, mida sinu "
+"teenusepakkuja serveri jaoks näitab."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Sisesta kasutaja, kellena serverisse sisse logid, näiteks root või ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (käsk ssh) pole selles arvutis paigaldatud."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Server keeldus sisselogimisest. Kontrolli kasutajat ja parooli või jäta "
+"parool tühjaks, et kasutada selle arvuti SSH-võtit."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Serverini ei jõutud SSH kaudu (port 22). Kontrolli aadressi ja seda, et "
+"server töötab."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Selle serveri identiteet on pärast viimast ühendust muutunud. Kui "
+"paigaldasid selle uuesti, eemalda selle rida BigLace'i known_hosts-failist "
+"ja proovi uuesti."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"See kasutaja vajab administraatorina tegutsemiseks parooli. Logi sisse root-"
+"kasutajana või kasutajana, kellel on sudo ilma paroolita."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale vajab Ubuntu 22.04 või uuemat või Debian 12 või uuemat. Server "
+"vastas: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Serveri automaatset aadressi ei saa veel lahendada. Oota minut ja proovi "
+"uuesti."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"See arvuti ei jõua serverini TCP {ports} kaudu. Ava oma teenusepakkuja "
+"tulemüüris TCP 80 ja 443 ning UDP 3478 liiklusele kõikjalt (Oracle Cloudis: "
+"alamvõrgu Security List, sissetulev 0.0.0.0/0-st) ja proovi siis uuesti."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale töötab, aga internetist ei jõuta selleni. Ava oma teenusepakkuja "
+"tulemüüris TCP 80 ja 443 ning UDP 3478 (Oracle Cloudis: alamvõrgu Security "
+"List) ja proovi siis uuesti: paigaldus jätkab sealt, kus see pooleli jäi."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Selles serveris on juba BigScale'i võrk. Kasuta valikut „Mina olen "
+"administraator“ selle paneeli parooliga."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Võrk töötab, kuid see arvuti ei saanud sellega liituda: {detail}. Proovi "
+"avakuval valikut „Mina olen administraator“; paneeli parool on sinu "
+"võtmehoidlas."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Paigaldus peatus: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Sinu oma BigScale'i võrk"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace paigaldab kõik sinu serverisse ja liidab selle arvuti uue võrguga "
+"selle administraatorina. Seejärel kutsu, keda soovid."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Mida on vaja"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Server (VPS) avaliku IP-ga"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 või uuem või Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Administraatori ligipääs SSH kaudu"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Kasutaja root või sudo-õigustega kasutaja"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Avatud pordid teenusepakkuja paneelis"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 ja 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Serverit veel pole? Kuidas saada tasuta server"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Ligipääs serverile"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Avalik IP-aadress"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Kasutaja"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Parool (tühi: kasuta oma SSH-võtit)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Selle arvuti nimi võrgus"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Sinu võrgu aadress"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Sisesta ülal serveri IP"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Moodustatakse IP-st, automaatse HTTPS-iga. See on kutsetes kirjas; keegi ei "
+"pea seda sisestama."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Parooli kasutatakse ainult praegu serverisse sisselogimiseks; seda ei "
+"salvestata."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Sinu võrgu loomine"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "See võtab mõne minuti. Hoia see aken lahti."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Sinu võrk töötab!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "See arvuti liitus sellega administraatorina."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Serveri tulemüür on sees: see laseb läbi ainult SSH ja BigScale'i pordid."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Võrgu ja paneeli aadress"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Ava paneel brauseris"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Loo minu võrk"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Tagasi"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Jätka"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Loo võrk"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Samm {n} 4-st"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Aadress kopeeritud"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Paigalda BigScale oma serverisse ja ole selle administraator."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Loo minu võrk…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Paigaldus katkestati. Uuesti käivitades jätkab see sealt, kus pooleli jäi."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Serveri SSH-võti. See peaks ühtima sellega, mida näitab sinu teenusepakkuja konsool."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Kasuta selle arvuti võrku"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Tailscale on selles arvutis juba sisse logitud. BigLace kasutab seda võrku muutmata kujul."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Tailscale ei ole selles arvutis enam sisse logitud."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Kas lõpetada selle võrgu kasutamine?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace unustab selle võrgu. Tailscale jääb selles arvutis sisselogituks ja ühendatuks: sellest väljalogimiseks kasuta Tailscale'i ennast."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Lõpeta kasutamine"

@@ -30,7 +30,8 @@ pub struct Entry {
     pub who: String,
     #[serde(default)]
     pub device: String,
-    /// `screen`, `restart`, `relogin`, `shutdown`, `watch`, `control`.
+    /// `screen`, `restart`, `relogin`, `shutdown`, `watch`, `control`,
+    /// `terminal`, `files`.
     pub what: String,
     /// `allowed`, `remembered`, `denied`, `blocked`, `returning`, `ended`.
     pub outcome: String,
@@ -52,10 +53,19 @@ fn log_path() -> PathBuf {
 
 fn rules_cache() -> &'static Mutex<BTreeMap<String, Rule>> {
     static R: OnceLock<Mutex<BTreeMap<String, Rule>>> = OnceLock::new();
-    R.get_or_init(|| {
-        let map = std::fs::read(rules_path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        Mutex::new(map)
-    })
+    R.get_or_init(|| Mutex::new(read_rules()))
+}
+
+fn read_rules() -> BTreeMap<String, Rule> {
+    std::fs::read(rules_path()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+/// We moved to BigScale network `new` from `old`: account names mean other
+/// people there, so `old`'s rules wait for our return and `new`'s apply.
+pub fn switch_network(old: &str, new: &str) {
+    let Ok(mut r) = rules_cache().lock() else { return };
+    crate::network::swap(&rules_path(), old, new);
+    *r = read_rules();
 }
 
 /// The rule for `who` (ask, when none was set).
@@ -75,7 +85,20 @@ pub fn set_rule(who: &str, rule: Rule) {
     } else {
         r.insert(who.to_string(), rule);
     }
-    if let Ok(json) = serde_json::to_vec_pretty(&*r) {
+    save_rules(&r);
+}
+
+/// The account `from` is called `to` now (the panel keeps the old name for it
+/// alone): its rule goes along.
+pub fn person_renamed(from: &str, to: &str) {
+    let Ok(mut r) = rules_cache().lock() else { return };
+    let Some(rule) = r.remove(from) else { return };
+    r.entry(to.to_string()).or_insert(rule);
+    save_rules(&r);
+}
+
+fn save_rules(r: &BTreeMap<String, Rule>) {
+    if let Ok(json) = serde_json::to_vec_pretty(r) {
         let _ = std::fs::create_dir_all(dir());
         write_private(&rules_path(), &json);
     }

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:36\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Hungarian <hu@li.org>\n"
@@ -467,8 +467,8 @@ msgstr "{group} csoport"
 msgid "Cancel this invite: the link stops working"
 msgstr "Meghívó visszavonása: a hivatkozás nem fog működni"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr "Akit meghívsz, eléri az eszközeidet, te pedig az övéit."
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "Akit meghívsz, eléri az eszközeidet, te pedig az övéit."
 
 msgid "Who is it for? (optional)"
 msgstr "Kinek szól? (nem kötelező)"
@@ -1685,25 +1685,6 @@ msgstr ""
 "Bejelentkezve. Nyomja meg a Csatlakozás gombot a hálózathoz való "
 "csatlakozáshoz."
 
-msgid "Rename this device"
-msgstr "Eszköz átnevezése"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"A név, amely alatt ez az eszköz megjelenik a VPN többi partnere számára. "
-"Kisbetűk, számjegyek és kötőjelek. Példa: tales-laptop."
-
-msgid "Save & apply"
-msgstr "Mentés és alkalmazás"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "Mentve. Az új név a következő csatlakozáskor lép életbe."
-
-msgid "Device renamed."
-msgstr "Eszköz átnevezve."
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "Az átnevezés sikertelen: {error}"
@@ -2087,13 +2068,6 @@ msgstr "A hozzáférés {name} képernyőjéhez befejeződött: {error}"
 
 msgid "Give back control"
 msgstr "Vezérlés visszaadása"
-
-msgid "Connected · 1 peer"
-msgstr "Csatlakozva · 1 társ"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "Csatlakozva · {n} társ"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2547,9 +2521,6 @@ msgstr ""
 "ott a képernyő zárolva van, és a GNOME nem engedélyezi a távoli hozzáférést "
 "zárolt képernyőhöz — kérje meg a személyt, hogy oldja fel"
 
-msgid "access to the camera was refused"
-msgstr "a kamerához való hozzáférés megtagadva"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Mikrofon némítása vagy visszakapcsolása egy BigLace-szobában"
 
@@ -2572,11 +2543,486 @@ msgstr "Nem sikerült beolvasni a mentett előhitelesítési kulcsot: {error}"
 msgid "the screen capture ended"
 msgstr "a képernyő rögzítése véget ért"
 
+msgid "Username"
+msgstr "Felhasználónév"
+
+msgid "Change the group's photo"
+msgstr "A csoport képének módosítása"
+
+msgid "Remove the group's photo"
+msgstr "A csoport képének eltávolítása"
+
+msgid "Choose the group's photo"
+msgstr "Válassza ki a csoport képét"
+
+msgid "Group photo removed."
+msgstr "A csoport képe eltávolítva."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "A csoport képe frissítve. A csoport minden tagja látni fogja."
+
+msgid "battery {level}%"
+msgstr "akkumulátor: {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "akkumulátor: {level}%, töltődik"
+
+msgid "{device} is connected to your account."
+msgstr "A(z) {device} csatlakozott a fiókjához."
+
+msgid "{free} free of {total}"
+msgstr "{total}-ból {free} szabad"
+
+msgid "Opened a link from {device}"
+msgstr "Hivatkozás megnyitva innen: {device}"
+
+msgid "Reply to {who}"
+msgstr "Válasz neki: {who}"
+
+msgid "Send"
+msgstr "Küldés"
+
+msgid "{text} (on {device})"
+msgstr "{text} (ezen: {device})"
+
+msgid "Sign in with my phone"
+msgstr "Belépés a telefonommal"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr ""
+"A telefonja már a hálózaton van BigLace-szel: olvasson be vele egy kódot."
+
+msgid "Rename group"
+msgstr "Csoport átnevezése"
+
+msgid "Rename {group}"
+msgstr "{group} átnevezése"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "A tagok, a beszélgetés, a szoba és a fénykép az új néven folytatódik."
+
+msgid "Rename"
+msgstr "Átnevezés"
+
+msgid "The group is called {group} now."
+msgstr "A csoport neve mostantól {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"A telefonjának már a hálózaton kell lennie BigLace-szel. Ez a számítógép "
+"ugyanahhoz a fiókhoz csatlakozik."
+
+msgid "Network address"
+msgstr "Hálózat címe"
+
+msgid "Show the code"
+msgstr "Kód megjelenítése"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"A telefonon nyissa meg a BigLace-t, koppintson a „QR-kód beolvasása” gombra, "
+"és irányítsa erre a kódra. Utána erősítse meg a telefonon."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Írja be a hálózat címét, pl. vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Várakozás a telefonra · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "Ez a számítógép csatlakozott a(z) {user} fiókhoz."
+
+msgid "Answer"
+msgstr "Fogadás"
+
+msgid "busy"
+msgstr "foglalt"
+
+msgid "Call"
+msgstr "Hívás"
+
+msgid "Calling…"
+msgstr "Hívás folyamatban…"
+
+msgid "Call {user}"
+msgstr "{user} hívása"
+
+msgid "Call with {user}"
+msgstr "Hívás vele: {user}"
+
+msgid "declined"
+msgstr "elutasítva"
+
+msgid "Declined video call"
+msgstr "Elutasított videohívás"
+
+msgid "Declined voice call"
+msgstr "Elutasított hanghívás"
+
+msgid "Hang up"
+msgstr "Bontás"
+
+msgid "In a call · {time}"
+msgstr "Hívásban · {time}"
+
+msgid "Incoming video call"
+msgstr "Bejövő videohívás"
+
+msgid "Incoming voice call"
+msgstr "Bejövő hanghívás"
+
+msgid "Leave the room you're in first."
+msgstr "Előbb lépj ki abból a szobából, amelyben vagy."
+
+msgid "Missed video call"
+msgstr "Nem fogadott videohívás"
+
+msgid "Missed voice call"
+msgstr "Nem fogadott hanghívás"
+
+msgid "no answer"
+msgstr "nincs válasz"
+
+msgid "Outgoing video call"
+msgstr "Kimenő videohívás"
+
+msgid "Outgoing voice call"
+msgstr "Kimenő hanghívás"
+
+msgid "The call has ended."
+msgstr "A hívás véget ért."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} most nem tud hívást fogadni."
+
+msgid "{user} is calling you"
+msgstr "{user} hív téged"
+
+msgid "{user} is video calling you"
+msgstr "{user} videohívást indított feléd"
+
+msgid "Video call"
+msgstr "Videohívás"
+
+msgid "Video calling…"
+msgstr "Videohívás folyamatban…"
+
+msgid "Voice call"
+msgstr "Hanghívás"
+
+msgid "You're already in a call."
+msgstr "Már hívásban vagy."
+
+msgid "Preparing the files for {name}…"
+msgstr "Fájlok előkészítése neki: {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "Várakozás, hogy {name} elfogadja…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} fájlt szeretne küldeni neked"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} {count} fájlt szeretne küldeni neked"
+
+msgid "Save to…"
+msgstr "Mentés ide…"
+
+msgid "Receiving files from {user}"
+msgstr "Fájlok fogadása tőle: {user}"
+
+msgid "File received from {user}"
+msgstr "Fájl érkezett tőle: {user}"
+
+msgid "{count} files received from {user}"
+msgstr "{count} fájl érkezett tőle: {user}"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "Nem sikerült fogadni a fájlokat tőle: {user}"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} elfogadta: küldés…"
+
+msgid "{user} declined the files"
+msgstr "{user} elutasította a fájlokat"
+
+msgid "{user} received the file"
+msgstr "{user} megkapta a fájlt"
+
+msgid "{user} received the {count} files"
+msgstr "{user} megkapta a(z) {count} fájlt"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} nem tudta fogadni a fájlokat"
+
+msgid "Pick between 1 and {count} files."
+msgstr "Válassz 1 és {count} közötti számú fájlt."
+
+msgid "{name} isn't a file."
+msgstr "{name} nem fájl."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} túl nagy (legfeljebb 4 GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name} neve nem küldhető el."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} az eredetitől eltérően érkezett meg (útközben megsérült)."
+
+msgid "Send files to {name}"
+msgstr "Fájlok küldése neki: {name}"
+
+msgid "Save the files in"
+msgstr "Fájlok mentése ide"
+
+msgid "Open folder"
+msgstr "Mappa megnyitása"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Vágólap megosztása a telefonommal"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Másold az egyiken, illeszd be a másikon: szövegek és képek"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Megosztott vágólap be- vagy kikapcsolása"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "BigLace-kiterjesztés GNOME-hoz"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"Szükséges ahhoz, hogy a telefon megkapja, amit másolsz, amíg a BigLace a "
+"háttérben fut"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Bekapcsolás"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Helyi hálózat kiszolgáló nélkül"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr ""
+"Párosítsa az eszközöket ezen a hálózaton, és beszéljen velük közvetlenül"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Helyi hálózat be- vagy kikapcsolása"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Közeli eszközök"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "Párosítva: {name}"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "Nincs párosítva: {name}"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "A helyi hálózatot nem sikerült bekapcsolni: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Nincs BigLace a közelben. A másik eszközön be kell kapcsolni a helyi "
+"hálózatot, ugyanezen a hálózaton. A vendég Wi-Fi és egyes routerek "
+"elkülönítik az eszközöket: használd a fő hálózatot."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Párosítás"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Várakozás…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "Párosítja ezzel: {name}?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "Ellenőrizze, hogy {name} ugyanazt a kódot mutatja:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Ön"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "Ezen a helyi hálózaton"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Elfelejtés"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Párosítva, nincs a közelben"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "a helyi hálózat ki van kapcsolva"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+"{name} nem érhető el a helyi hálózaton — próbáld újra, ha a közelben van"
+
+msgid "End remote access"
+msgstr "Távoli hozzáférés befejezése"
+
+msgid "How everyone sees you in conversations."
+msgstr "Így lát téged mindenki a beszélgetésekben."
+
+msgid "How this computer appears in the device list."
+msgstr "Így jelenik meg ez a számítógép az eszközlistában."
+
+msgid "Your names"
+msgstr "Neveid"
+
+msgid "Checking…"
+msgstr "Ellenőrzés…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} szabad."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} már foglalt. Válassz másik nevet."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr ""
+"Nem sikerült ellenőrizni a nevet a panelen. Próbáld újra egy pillanat múlva."
+
+msgid "Names saved."
+msgstr "Nevek mentve."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Valaki épp most foglalta le ezt a nevet. Válassz másik nevet."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr ""
+"Egy pillanattal ezelőtt módosítottad a neved. Várj egy percet, és próbáld "
+"újra."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"A nevek módosításához újabb BigScale-szerver szükséges. Kérd meg a "
+"rendszergazdát, hogy frissítse."
+
+msgid "Opened a terminal"
+msgstr "Terminált nyitott"
+
+msgid "Browsed the files"
+msgstr "Böngészte a fájlokat"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} terminált nyitott ezen a számítógépen"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} böngészi a fájlokat ezen a számítógépen"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "Addig tart, amíg ő be nem zárja, vagy amíg te be nem fejezed."
+
+msgid "Couldn't end the access"
+msgstr "Nem sikerült befejezni a hozzáférést"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · terminál"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · fájlok"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr ""
+"Nem sikerült újracsatlakozni a hálózathoz. Próbáld újra egy pillanat múlva."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Helyi hálózat"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Saját eszközök"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "A többi eszközödre"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Telefon párosítása"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr ""
+#~ "Vagy olvassa be ezt a kódot a telefonon a BigLace-szel (Beállítások, "
+#~ "Helyi hálózat)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Eszköz párosítása ezen a hálózaton"
+
+#~ msgid "Rename this device"
+#~ msgstr "Eszköz átnevezése"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "A név, amely alatt ez az eszköz megjelenik a VPN többi partnere számára. "
+#~ "Kisbetűk, számjegyek és kötőjelek. Példa: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Mentés és alkalmazás"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr "Mentve. Az új név a következő csatlakozáskor lép életbe."
+
+#~ msgid "Device renamed."
+#~ msgstr "Eszköz átnevezve."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "a kamerához való hozzáférés megtagadva"
+
 #~ msgid "Panel credentials"
 #~ msgstr "Panel hitelesítő adatok"
-
-#~ msgid "Username"
-#~ msgstr "Felhasználónév"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "Jelentkezzen be a csatlakozáshoz"
@@ -2693,3 +3139,615 @@ msgstr "a képernyő rögzítése véget ért"
 
 #~ msgid "No other devices found."
 #~ msgstr "Nem található más eszköz."
+
+#~ msgid "Paired"
+#~ msgstr "Párosítva"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} bezárta a terminált ezen a számítógépen"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} befejezte a fájlok böngészését ezen a számítógépen"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · képernyő"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Távoli hozzáférés véget ért"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) már nem látja ezt a képernyőt."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "A szobák a BigScale-csoportokhoz tartoznak. Helyi hálózaton a párosított eszközt a vele folytatott beszélgetésből hívhatod."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Saját telefon"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Értesítések, akkumulátor és vágólap megosztása ezzel a telefonnal"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Csak én érem el az eszközeit, hogy segítsek"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "Ez a számítógép egy ideig eléri az eszközeit. Ő nem látja és nem éri el a tieidet, és bármikor befejezheti"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "Mennyi időre"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 óra"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 nap"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 hét"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Támogatói hozzáférés"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} eléri az eszközeit (eddig: {time})"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Befejezés"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Hozzáférés befejezése most"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "segítségnyújtásra, 1 órára"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "segítségnyújtásra, 1 napra"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "segítségnyújtásra, 1 hétre"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Befejezés most"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "A hozzáférés véget ért."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} elérheti az eszközeidet, hogy segítsen (eddig: {time})"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "Engeded, hogy {user} segítsen?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 órán át {user} eléri az eszközeidet. Te nem látod és nem éred el az övéit, és bármikor befejezheted."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 napon át {user} eléri az eszközeidet. Te nem látod és nem éred el az övéit, és bármikor befejezheted."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 héten át {user} eléri az eszközeidet. Te nem látod és nem éred el az övéit, és bármikor befejezheted."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Kész. A felső sáv mutatja a hozzáférést, és ott be is fejezheted."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Beszélgetés eltávolítása"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "Eltávolítod a beszélgetést vele: {name}?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Az üzenetei törlődnek erről az eszközről. Ha új üzenet érkezik, a beszélgetés visszatér."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "A telefon nem érhető el a helyi hálózaton."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (kamera)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (mikrofon)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Használat webkameraként"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "Webkameraként használod ezt: {name}?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Válaszd ki, mit használhat ez a számítógép. A telefon az indítás előtt rákérdez, és bármelyik fél leállíthatja."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Mikrofon"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Indítás"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Az indításhoz erősítsd meg a telefonon."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "A webkamera nem indult el: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Webkamera csatlakoztatva. Válaszd ki abban az alkalmazásban, amely a kamerát vagy a mikrofont használja."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "A webkamera leállt: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "A webkamera leállt."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "A telefon nem tudta megerősíteni ezt a számítógépet. Győződj meg róla, hogy mindkettőn naprakész BigLace fut."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Előlapi kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Hátlapi kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Webkamera leállítása"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Kameraváltás"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Nem sikerült kamerát váltani: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "{name} nem indította el."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "Az interneten keresztül"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Eszközeid bárhol, a hálózatod szerverén keresztül"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Csak az ugyanezen a hálózaton lévő eszközök, szerver nélkül"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "Csatlakozva az interneten keresztül"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Átváltasz a helyi hálózatra?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Amíg a helyi hálózaton vagy, az interneten keresztüli kapcsolat kikapcsolva marad. Akkor tér vissza, amikor visszaváltasz „Az interneten keresztül” módra."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Átváltás"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "Az interneten keresztül · 1 társ"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "Az interneten keresztül · {n} társ"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "A telefonon válaszd a „Helyi hálózat” lehetőséget, majd koppints a „Számítógép kódjának beolvasása” gombra."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Kapcsolódás a szerverhez"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "A rendszer előkészítése"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "A Docker telepítése"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "A portok megnyitása"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "A portok ellenőrzése az internet felől"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "A BigScale indítása"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "A HTTPS-tanúsítvány beszerzése"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Frissítések és biztonsági mentések beállítása"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "A számítógép csatlakoztatása a hálózathoz"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}” nem nyilvános IPv4-cím. Azt az IP-t használd, amelyet a "
+"szolgáltatód a szerverhez mutat."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Írd be a felhasználót, amellyel a szerverre bejelentkezel, például root vagy"
+" ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "Az OpenSSH (az ssh parancs) nincs telepítve ezen a számítógépen."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"A szerver elutasította a bejelentkezést. Ellenőrizd a felhasználót és a "
+"jelszót, vagy hagyd üresen a jelszót, hogy ennek a számítógépnek az SSH-"
+"kulcsát használd."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Nem sikerült elérni a szervert SSH-n (22-es port). Ellenőrizd a címet, és "
+"hogy fut-e a szerver."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"A szerver azonosítója megváltozott a legutóbbi kapcsolat óta. Ha "
+"újratelepítetted, töröld a sorát a BigLace known_hosts fájljából, és próbáld"
+" újra."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Ennek a felhasználónak jelszó kell ahhoz, hogy rendszergazdaként működjön. "
+"Jelentkezz be root-ként, vagy olyan felhasználóval, amelynek jelszó nélküli "
+"sudo joga van."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"A BigScale-hez Ubuntu 22.04 vagy újabb, illetve Debian 12 vagy újabb kell. A"
+" szerver válasza: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"A szerver automatikus címe még nem oldható fel. Várj egy percet, és próbáld "
+"újra."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Ez a számítógép nem éri el a szervert a TCP {ports} porton. Nyisd meg a TCP "
+"80-as és 443-as, valamint az UDP 3478-as portot a szolgáltatód tűzfalában, "
+"bárhonnan érkező forgalom számára (Oracle Cloudon: az alhálózat Security "
+"Listje, bejövő forgalom innen: 0.0.0.0/0), majd próbáld újra."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"A BigScale fut, de az internetről nem érhető el. Nyisd meg a TCP 80-as és "
+"443-as, valamint az UDP 3478-as portot a szolgáltatód tűzfalában (Oracle "
+"Cloudon: az alhálózat Security Listje), majd próbáld újra: a telepítés ott "
+"folytatódik, ahol abbamaradt."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Ezen a szerveren már van BigScale hálózat. Használd az „Én vagyok a "
+"rendszergazda” lehetőséget a panel jelszavával."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"A hálózat működik, de ez a számítógép nem tudott csatlakozni hozzá: "
+"{detail}. Próbáld az „Én vagyok a rendszergazda” lehetőséget a "
+"kezdőképernyőn; a panel jelszava a kulcstartódban van."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "A telepítés leállt: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Saját BigScale hálózatod"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"A BigLace mindent telepít a szerveredre, és rendszergazdaként csatlakoztatja"
+" ezt a számítógépet az új hálózathoz. Utána meghívhatsz bárkit."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Amire szükséged van"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Szerver (VPS) nyilvános IP-címmel"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 vagy újabb, illetve Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Rendszergazdai hozzáférés SSH-n"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "A root felhasználó vagy egy sudo joggal rendelkező felhasználó"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Nyitott portok a szolgáltató paneljén"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 és 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Még nincs szervered? Így szerezhetsz ingyen egyet"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Hozzáférés a szerverhez"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Nyilvános IP-cím"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Felhasználó"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Jelszó (üresen: az SSH-kulcsod használata)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "A számítógép neve a hálózaton"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "A hálózatod címe"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Fent írd be a szerver IP-címét"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Az IP-ből készül, automatikus HTTPS-sel. A meghívókba kerül; senkinek sem "
+"kell begépelnie."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"A jelszót csak a mostani bejelentkezéshez használjuk a szerverre; nem "
+"tároljuk."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "A hálózat létrehozása"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Ez néhány percig tart. Hagyd nyitva ezt az ablakot."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "A hálózatod működik!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Ez a számítógép rendszergazdaként csatlakozott hozzá."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"A szerver tűzfala be van kapcsolva: csak az SSH-t és a BigScale portjait "
+"engedi be."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "A hálózat és a panel címe"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "A panel megnyitása a böngészőben"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Saját hálózat létrehozása"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Vissza"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Folytatás"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Hálózat létrehozása"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "{n}/4. lépés"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Cím másolva"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+"Telepítsd a BigScale-t a saját szerveredre, és légy a rendszergazdája."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Saját hálózat létrehozása…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"A telepítés megszakítva. Ha újra elindítod, onnan folytatja, ahol "
+"abbamaradt."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "A szerver SSH-kulcsa. Egyeznie kell azzal, amelyet a szolgáltatód konzolja mutat."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "E számítógép hálózatának használata"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "A Tailscale már be van jelentkezve ezen a számítógépen. A BigLace változtatás nélkül használja ezt a hálózatot."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "A Tailscale már nincs bejelentkezve ezen a számítógépen."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Nem használod tovább ezt a hálózatot?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "A BigLace elfelejti ezt a hálózatot. A Tailscale bejelentkezve és csatlakozva marad ezen a számítógépen: a kijelentkezéshez használd magát a Tailscale-t."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Használat befejezése"

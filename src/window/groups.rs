@@ -228,7 +228,7 @@ impl GroupsPage {
         };
         for b in [&btn_new, &btn_first] {
             let page = page.clone();
-            b.connect_clicked(move |_| page.show_create());
+            b.connect_clicked(move |_| page.show_name_dialog(None));
         }
         {
             let page = page.clone();
@@ -317,6 +317,7 @@ impl GroupsPage {
                         "user" => req.from,
                         "group" => req.group
                     )));
+                    n.set_default_action_and_target_value(&format!("app.{}", super::SHOW_SECTION), Some(&"groups".to_variant()));
                     app.send_notification(Some(&notification_id(&req.id)), &n);
                 }
             }
@@ -393,7 +394,10 @@ impl GroupsPage {
             .title(glib::markup_escape_text(&g.name).as_str())
             .subtitle(glib::markup_escape_text(&format!("{origin} · {people}")).as_str())
             .build();
-        row.add_prefix(&gtk4::Image::from_icon_name("system-users-symbolic"));
+        let photo = libadwaita::Avatar::new(36, Some(&g.name), false);
+        photo.set_icon_name(Some("system-users-symbolic"));
+        crate::avatars::bind_group(&photo, &g.name);
+        row.add_prefix(&photo);
 
         for m in &g.members {
             let mut tags = Vec::new();
@@ -445,6 +449,48 @@ impl GroupsPage {
         spacer.set_hexpand(true);
         actions.append(&spacer);
         if g.is_member_group() && owner_is_me {
+            // The group's photo: set here, seen by everyone in the group.
+            let photo_menu = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+            let change = gtk4::Button::builder().label(tr!("Change the group's photo")).css_classes(["flat"]).build();
+            let remove = gtk4::Button::builder().label(tr!("Remove the group's photo")).css_classes(["flat"]).build();
+            photo_menu.append(&change);
+            photo_menu.append(&remove);
+            let popover = gtk4::Popover::builder().child(&photo_menu).build();
+            let photo_btn = gtk4::MenuButton::builder()
+                .icon_name("camera-photo-symbolic")
+                .tooltip_text(tr!("Change the group's photo"))
+                .css_classes(["flat", "circular"])
+                .valign(gtk4::Align::Center)
+                .popover(&popover)
+                .build();
+            photo_btn.update_property(&[gtk4::accessible::Property::Label(&tr!("Change the group's photo"))]);
+            {
+                let (page, group, popover) = (self.clone(), g.name.clone(), popover.clone());
+                change.connect_clicked(move |_| {
+                    popover.popdown();
+                    page.change_group_photo(&group);
+                });
+            }
+            {
+                let (page, group, popover) = (self.clone(), g.name.clone(), popover.clone());
+                remove.connect_clicked(move |_| {
+                    popover.popdown();
+                    page.set_group_photo(&group, None);
+                });
+            }
+            actions.append(&photo_btn);
+            let rename = gtk4::Button::builder()
+                .icon_name("document-edit-symbolic")
+                .tooltip_text(tr!("Rename group"))
+                .css_classes(["flat", "circular"])
+                .valign(gtk4::Align::Center)
+                .build();
+            rename.update_property(&[gtk4::accessible::Property::Label(&tr!("Rename group"))]);
+            {
+                let (page, group) = (self.clone(), g.name.clone());
+                rename.connect_clicked(move |_| page.show_name_dialog(Some(group.clone())));
+            }
+            actions.append(&rename);
             let del = gtk4::Button::builder()
                 .label(tr!("Delete group"))
                 .css_classes(["destructive-action"])
@@ -483,6 +529,38 @@ impl GroupsPage {
     }
 
     /// Run a group call in the background, then refresh or explain.
+    fn change_group_photo(&self, group: &str) {
+        let (page, group) = (self.clone(), group.to_string());
+        super::pick_picture(&self.win, &tr!("Choose the group's photo"), move |path| page.set_group_photo(&group, Some(path)));
+    }
+
+    /// Set (a picture file) or remove the photo of a group we created.
+    fn set_group_photo(&self, group: &str, picture: Option<std::path::PathBuf>) {
+        let (page, g) = (self.clone(), group.to_string());
+        let removing = picture.is_none();
+        super::run_in_background(
+            move || -> Result<(), String> {
+                let jpeg = picture.as_deref().map(crate::avatars::prepare).transpose()?;
+                crate::avatars::set_group(&g, jpeg.as_deref())
+            },
+            {
+                let group = group.to_string();
+                move |r: Result<(), String>| match r {
+                    Ok(()) => {
+                        crate::avatars::refresh_group(&group);
+                        let done = if removing {
+                            tr!("Group photo removed.")
+                        } else {
+                            tr!("Group photo updated. Everyone in the group will see it.")
+                        };
+                        super::show_toast(&page.toast, &done, 4);
+                    }
+                    Err(e) => super::show_toast(&page.toast, &trf!("Could not change the photo: {error}", "error" => e), 8),
+                }
+            },
+        );
+    }
+
     fn run(&self, call: impl FnOnce() -> Result<(), MemberError> + Send + 'static, done: String) {
         let page = self.clone();
         super::run_in_background(call, move |r| {
@@ -554,6 +632,14 @@ impl GroupsPage {
                 Err(e) => return super::show_toast(&page.toast, &explain(&e), 8),
             };
             let (heading, body) = match (&link.group, &link.invited_by) {
+                (_, Some(u)) if link.support_hours.is_some() => (
+                    trf!("Let {user} help you?", "user" => u),
+                    match link.support_hours {
+                        Some(1) => trf!("For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time.", "user" => u),
+                        Some(168) => trf!("For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time.", "user" => u),
+                        _ => trf!("For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time.", "user" => u),
+                    },
+                ),
                 (Some(g), Some(u)) => (
                     trf!("Join {group}?", "group" => g),
                     trf!("{user} invited you. You and the group's members will reach each other's devices.", "user" => u),
@@ -581,11 +667,19 @@ impl GroupsPage {
                     return;
                 }
                 let inv = inv.clone();
-                let done = match &link.group {
-                    Some(g) => trf!("You joined {group}.", "group" => g),
-                    None => tr!("Done. You can now reach each other's devices."),
+                let done = match (&link.group, link.support_hours) {
+                    (_, Some(_)) => tr!("Done. The banner at the top shows the access and lets you end it."),
+                    (Some(g), None) => trf!("You joined {group}.", "group" => g),
+                    (None, None) => tr!("Done. You can now reach each other's devices."),
                 };
-                page2.run(move || invite::redeem_as_member(&inv, false).map(|_| ()), done);
+                page2.run(
+                    move || {
+                        invite::redeem_as_member(&inv, false)?;
+                        // A support access starts now: its banner shouldn't wait for a new peer.
+                        crate::support::fetch().map(|_| ())
+                    },
+                    done,
+                );
             });
             page.win.present();
             dlg.present();
@@ -602,6 +696,7 @@ impl GroupsPage {
             .default_width(460)
             .default_height(560)
             .build();
+        super::dialogs::close_on_escape(&dlg);
         let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
         outer.append(&libadwaita::HeaderBar::new());
 
@@ -771,31 +866,22 @@ impl GroupsPage {
         search.grab_focus();
     }
 
-    fn show_create(&self) {
+    /// A new group's name, or a new name for `renaming` (a group we own).
+    fn show_name_dialog(&self, renaming: Option<String>) {
+        let title = match &renaming {
+            Some(group) => trf!("Rename {group}", "group" => group.as_str()),
+            None => tr!("New group"),
+        };
         let dlg = libadwaita::Window::builder()
             .transient_for(&self.win)
             .modal(true)
-            .title(tr!("New group"))
+            .title(title)
             .default_width(440)
             .build();
+        super::dialogs::close_on_escape(&dlg);
         let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
         outer.append(&libadwaita::HeaderBar::new());
-        let pref = libadwaita::PreferencesPage::new();
-        let grp = libadwaita::PreferencesGroup::builder()
-            .description(tr!(
-                "You'll be the group's owner: you invite people into it and can remove them. Everyone in the group reaches each other's devices."
-            ))
-            .build();
-        let entry = libadwaita::EntryRow::builder().title(tr!("Group name")).build();
-        grp.add(&entry);
-        let hint = gtk4::Label::new(None);
-        hint.add_css_class("dim-label");
-        hint.add_css_class("caption");
-        hint.set_xalign(0.0);
-        hint.set_margin_top(6);
-        hint.set_wrap(true);
-        grp.add(&hint);
-        pref.add(&grp);
+        let (pref, entry, hint) = name_form(renaming.as_deref());
         outer.append(&pref);
 
         let err = gtk4::Label::new(None);
@@ -805,7 +891,7 @@ impl GroupsPage {
         err.set_margin_end(16);
         outer.append(&err);
         let btn = gtk4::Button::builder()
-            .label(tr!("Create group"))
+            .label(if renaming.is_some() { tr!("Rename") } else { tr!("Create group") })
             .css_classes(["suggested-action", "pill"])
             .halign(gtk4::Align::Center)
             .margin_top(6)
@@ -815,58 +901,101 @@ impl GroupsPage {
         outer.append(&btn);
         dlg.set_content(Some(&outer));
 
-        hint.set_text(&tr!("For example: family, work, friends."));
-        {
-            let (hint, btn) = (hint.clone(), btn.clone());
-            entry.connect_changed(move |e| {
-                let name = group_name_from(&e.text());
-                btn.set_sensitive(invite::group_name_ok(&name));
-                hint.set_text(&if name.is_empty() {
-                    tr!("For example: family, work, friends.")
-                } else {
-                    trf!("It will be called \"{name}\".", "name" => name)
-                });
-            });
-        }
-        {
-            let btn = btn.clone();
-            entry.connect_entry_activated(move |_| {
-                if btn.is_sensitive() {
-                    btn.emit_clicked();
-                }
-            });
-        }
+        wire_name_entry(&entry, &hint, &btn, renaming.clone());
         {
             let (page, dlg, entry, err) = (self.clone(), dlg.clone(), entry.clone(), err.clone());
             btn.connect_clicked(move |b| {
-                let name = group_name_from(&entry.text());
                 err.set_text("");
                 b.set_sensitive(false);
-                let (page, dlg, err, b) = (page.clone(), dlg.clone(), err.clone(), b.clone());
-                let n = name.clone();
-                super::run_in_background(
-                    move || invite::create_group(&n),
-                    move |r| match r {
-                        Ok(g) => {
-                            dlg.close();
-                            super::show_toast(
-                                &page.toast,
-                                &trf!("Group {group} created. Now invite people into it.", "group" => g.name),
-                                5,
-                            );
-                            page.refresh();
-                        }
-                        Err(e) => {
-                            b.set_sensitive(true);
-                            err.set_text(&explain(&e));
-                        }
-                    },
-                );
+                page.submit_name(renaming.clone(), group_name_from(&entry.text()), &dlg, &err, b);
             });
         }
         dlg.present();
         entry.grab_focus();
     }
+
+    /// Create the group `name`, or rename `renaming` to it; close `dlg` when done.
+    fn submit_name(&self, renaming: Option<String>, name: String, dlg: &libadwaita::Window, err: &gtk4::Label, btn: &gtk4::Button) {
+        let (page, dlg, err, btn) = (self.clone(), dlg.clone(), err.clone(), btn.clone());
+        super::run_in_background(
+            move || match &renaming {
+                Some(old) => {
+                    let g = invite::rename_group(old, &name)?;
+                    // Ours moves now; the others' when they next learn their groups.
+                    crate::chat::group_renamed(old, &g.name);
+                    Ok(g)
+                }
+                None => invite::create_group(&name),
+            },
+            move |r| match r {
+                Ok(g) => {
+                    dlg.close();
+                    let done = if g.former.is_empty() {
+                        trf!("Group {group} created. Now invite people into it.", "group" => g.name)
+                    } else {
+                        trf!("The group is called {group} now.", "group" => g.name)
+                    };
+                    super::show_toast(&page.toast, &done, 5);
+                    page.refresh();
+                }
+                Err(e) => {
+                    btn.set_sensitive(true);
+                    err.set_text(&explain(&e));
+                }
+            },
+        );
+    }
+}
+
+/// As the name is typed: what the group will be called, and the button only
+/// for a valid name that differs from `renaming`'s; Enter presses it.
+fn wire_name_entry(entry: &libadwaita::EntryRow, hint: &gtk4::Label, btn: &gtk4::Button, renaming: Option<String>) {
+    hint.set_text(&tr!("For example: family, work, friends."));
+    {
+        let (hint, btn) = (hint.clone(), btn.clone());
+        entry.connect_changed(move |e| {
+            let name = group_name_from(&e.text());
+            btn.set_sensitive(invite::group_name_ok(&name) && Some(&name) != renaming.as_ref());
+            hint.set_text(&if name.is_empty() {
+                tr!("For example: family, work, friends.")
+            } else {
+                trf!("It will be called \"{name}\".", "name" => name)
+            });
+        });
+    }
+    let btn = btn.clone();
+    entry.connect_entry_activated(move |_| {
+        if btn.is_sensitive() {
+            btn.emit_clicked();
+        }
+    });
+}
+
+/// The name field (filled with `renaming`, the group's current name, when
+/// renaming) and the hint under it.
+fn name_form(renaming: Option<&str>) -> (libadwaita::PreferencesPage, libadwaita::EntryRow, gtk4::Label) {
+    let pref = libadwaita::PreferencesPage::new();
+    let description = match renaming {
+        Some(_) => tr!("Its members, conversation, room and photo keep going under the new name."),
+        None => tr!(
+            "You'll be the group's owner: you invite people into it and can remove them. Everyone in the group reaches each other's devices."
+        ),
+    };
+    let grp = libadwaita::PreferencesGroup::builder().description(description).build();
+    let entry = libadwaita::EntryRow::builder().title(tr!("Group name")).build();
+    if let Some(group) = renaming {
+        entry.set_text(group);
+    }
+    grp.add(&entry);
+    let hint = gtk4::Label::new(None);
+    hint.add_css_class("dim-label");
+    hint.add_css_class("caption");
+    hint.set_xalign(0.0);
+    hint.set_margin_top(6);
+    hint.set_wrap(true);
+    grp.add(&hint);
+    pref.add(&grp);
+    (pref, entry, hint)
 }
 
 fn notification_id(request: &str) -> String {

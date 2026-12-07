@@ -1,6 +1,6 @@
 [package]
 name = "biglace"
-version = "1.53.2"
+version = "1.85.9"
 edition = "2021"
 authors = ["BigCommunity"]
 description = "Mesh VPN client with a graphical interface for Headscale/Tailscale"
@@ -40,6 +40,10 @@ getrandom = "0.2"
 # Socket options for the remote-desktop stream (send buffer size).
 socket2 = { version = "0.6", features = ["all"] }
 pulldown-cmark = { version = "0.13", default-features = false }
+# The clipboard on Wayland without a focused window (ext-data-control):
+# KWin and wlroots give it only to clients that speak the protocol.
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 
 # jemalloc: long-running desktop processes on glibc accumulate fragmentation
 # and glibc's malloc doesn't return free pages to the kernel. jemalloc has a
@@ -54,6 +58,9 @@ tikv-jemallocator = { version = "0.6", default-features = false, features = ["ba
 # Native OS credential storage. Per-target features avoid pulling in the
 # wrong backend on cross-compiles (e.g. don't drag D-Bus into a Windows build).
 [target.'cfg(target_os = "linux")'.dependencies]
+# Local network without a server (crate::lan): a certificate made at each
+# start for TLS. Already in the build through native-tls.
+openssl = "0.10"
 keyring = { version = "3", default-features = false, features = ["sync-secret-service", "crypto-rust"] }
 # StatusNotifierItem (KDE/freedesktop tray spec, also honored by GNOME via the
 # AppIndicator extension). `async-io` picks the lighter zbus backend; `blocking`
@@ -66,7 +73,7 @@ gstreamer-app = "0.25"
 gstreamer-video = "0.25"
 x11rb = { version = "0.14", features = ["xtest", "damage", "xfixes"] }
 # Wayland hosts: screen and input through the desktop's remote-desktop portal.
-ashpd = { version = "0.14", default-features = false, features = ["async-io", "remote_desktop", "screencast", "global_shortcuts", "camera"] }
+ashpd = { version = "0.14", default-features = false, features = ["async-io", "remote_desktop", "screencast", "global_shortcuts"] }
 zbus = { version = "5", default-features = false, features = ["async-io"] }
 # Portal input through libei (ConnectToEIS); the EIS server's keymap turns
 # the viewer's keysyms into the keycodes libei sends.
@@ -74,7 +81,9 @@ reis = { version = "0.7", features = ["async-io"] }
 xkbcommon = { version = "0.9", default-features = false }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 async-io = "2"
-rustix = { version = "1", default-features = false, features = ["time"] }
+rustix = { version = "1", default-features = false, features = ["time", "event"] }
+# Chat history: one row per message, read a page at a time (system libsqlite3).
+rusqlite = { version = "0.43", default-features = false, features = ["cache"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 keyring = { version = "3", default-features = false, features = ["windows-native"] }

@@ -261,9 +261,91 @@ pub fn rejoin(
     }
 }
 
+/// This computer asking to join the account of whoever approves it from a
+/// device already in (the phone scans the QR code): what to show, and the
+/// secret this computer asks with.
+#[derive(Debug, Clone, Deserialize)]
+pub struct LinkRequest {
+    /// `https://<panel>/link#<code>`: shown as a QR code.
+    pub link: String,
+    /// Kept here; the panel hands the key only to whoever holds it.
+    pub poll: String,
+    /// When it stops working (ms since the epoch).
+    pub expires: u64,
+}
+
+/// What the panel says about a [`LinkRequest`].
+#[derive(Debug)]
+pub enum LinkAnswer {
+    Pending,
+    Approved(Joined),
+}
+
+fn https_panel(panel_url: &str) -> std::result::Result<&str, JoinError> {
+    let panel_url = panel_url.trim_end_matches('/');
+    if panel_url.starts_with("https://") || panel::url_is_loopback(panel_url) {
+        Ok(panel_url)
+    } else {
+        Err(JoinError::Other("panel address without HTTPS".into()))
+    }
+}
+
+/// Ask the panel at `panel_url` for a code to show, as `hostname`. Blocking.
+pub fn start_link(panel_url: &str, hostname: &str) -> std::result::Result<LinkRequest, JoinError> {
+    let panel_url = https_panel(panel_url)?;
+    let agent = panel::shared_agent().map_err(|e| JoinError::Other(e.to_string()))?;
+    let body = serde_json::json!({ "hostname": hostname, "device_key": crate::device_key::public_key() });
+    match agent
+        .post(&format!("{panel_url}/api/link"))
+        .set("Content-Type", "application/json")
+        .set("Accept", "application/json")
+        .send_json(body)
+    {
+        Ok(resp) => panel::read_json_limited(resp).map_err(|e| JoinError::Other(e.to_string())),
+        Err(ureq::Error::Status(code, resp)) => Err(status_error(code, resp)),
+        Err(e) => Err(JoinError::Other(e.to_string())),
+    }
+}
+
+/// Whether the code was approved yet; the key comes once. Blocking.
+pub fn poll_link(panel_url: &str, poll: &str) -> std::result::Result<LinkAnswer, JoinError> {
+    let panel_url = https_panel(panel_url)?;
+    let agent = panel::shared_agent().map_err(|e| JoinError::Other(e.to_string()))?;
+    match agent
+        .post(&format!("{panel_url}/api/link/poll"))
+        .set("Content-Type", "application/json")
+        .set("Accept", "application/json")
+        .send_json(serde_json::json!({ "poll": poll }))
+    {
+        Ok(resp) if resp.status() == 202 => Ok(LinkAnswer::Pending),
+        Ok(resp) => {
+            let joined: Joined = panel::read_json_limited(resp).map_err(|e| JoinError::Other(e.to_string()))?;
+            check_joined(panel_url, &joined)?;
+            Ok(LinkAnswer::Approved(joined))
+        }
+        Err(ureq::Error::Status(code, resp)) => Err(status_error(code, resp)),
+        Err(e) => Err(JoinError::Other(e.to_string())),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn renames_lead_to_current_name() {
+        let r = |pairs: &[(&str, &str)]| -> Vec<Renamed> {
+            pairs.iter().map(|(from, to)| Renamed { from: (*from).into(), to: (*to).into() }).collect()
+        };
+        let own = |pairs: &[(&str, &str)]| -> Vec<(String, String)> {
+            pairs.iter().map(|(a, b)| ((*a).to_string(), (*b).to_string())).collect()
+        };
+        assert_eq!(current_names(&[]), own(&[]));
+        assert_eq!(current_names(&r(&[("a", "b")])), own(&[("a", "b")]));
+        assert_eq!(current_names(&r(&[("a", "b"), ("b", "c")])), own(&[("a", "c"), ("b", "c")]));
+        assert_eq!(current_names(&r(&[("a", "b"), ("b", "a")])), own(&[("b", "a")]), "back to the first name");
+        assert_eq!(current_names(&r(&[("a", "b"), ("x", "y")])), own(&[("a", "b"), ("x", "y")]));
+    }
 
     #[test]
     fn network_settings_reach_the_app() {
@@ -389,6 +471,27 @@ mod tests {
         .unwrap();
         assert_eq!(created.link, "https://vpn.example.org/join#x");
         assert!(cancel("../../admin").is_err(), "ids that could reshape the path are refused");
+    }
+
+    /// Shapes written by the panel's /api/me/support and support invites (src/routes/api/me/support).
+    #[test]
+    fn support_answers_parse() {
+        let state: SupportState = serde_json::from_str(
+            r#"{"helping":[],"helped_by":[{"id":"5e1a","helper":"tales","helper_device":"lord",
+            "helper_ips":["100.64.0.2","fd7a:115c:a1e0::2"],"guest":"bruna","created_at":"2026-11-25T10:00:00.000Z",
+            "ends_at":"2026-11-26T10:00:00.000Z","ended_at":null}]}"#,
+        )
+        .unwrap();
+        let g = &state.helped_by[0];
+        assert_eq!((g.helper.as_str(), g.helper_ips.len(), g.ended_at.as_deref()), ("tales", 2, None));
+        let sent: SentInvite = serde_json::from_str(
+            r#"{"id":"a1","group":null,"note":"","createdAt":"2026-11-25T10:00:00.000Z","status":"active",
+            "uses":[],"support":{"hours":24}}"#,
+        )
+        .unwrap();
+        assert_eq!(sent.support.map(|s| s.hours), Some(24));
+        let link: GroupLink = serde_json::from_str(r#"{"group":null,"invited_by":"tales","support_hours":1,"support_until":null}"#).unwrap();
+        assert_eq!(link.support_hours, Some(1));
     }
 
     #[test]
@@ -521,6 +624,48 @@ mod tests {
             Err(JoinError::Other(_))
         ));
     }
+
+    /// The panel's /api/link contract: the code to show, then 202 while
+    /// waiting, the key once approved, 410 once gone.
+    #[test]
+    fn link_waits_then_joins() {
+        use std::io::Write;
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = std::thread::spawn(move || {
+            let mut seen = Vec::new();
+            for (code, reason, body) in [
+                (200, "OK", r#"{"code":"c","poll":"secret","link":"https://vpn.example.org/link#c","expires":5}"#),
+                (202, "Accepted", r#"{"status":"pending"}"#),
+                (200, "OK", r#"{"authkey":"hskey-auth-z","server_url":"https://vpn.example.org","user":"dimas"}"#),
+                (410, "Gone", r#"{"error":"expired"}"#),
+            ] {
+                let (mut s, _) = listener.accept().unwrap();
+                seen.push(read_request(&mut s));
+                write!(
+                    s,
+                    "HTTP/1.1 {code} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                )
+                .unwrap();
+            }
+            seen
+        });
+
+        let panel = format!("http://{addr}");
+        let req = start_link(&panel, "dimas-pc").unwrap();
+        assert_eq!(req.poll, "secret");
+        assert!(matches!(poll_link(&panel, &req.poll).unwrap(), LinkAnswer::Pending));
+        match poll_link(&panel, &req.poll).unwrap() {
+            LinkAnswer::Approved(joined) => assert_eq!((joined.user.as_str(), joined.authkey.as_str()), ("dimas", "hskey-auth-z")),
+            LinkAnswer::Pending => panic!("approved, not pending"),
+        }
+        assert_eq!(poll_link(&panel, &req.poll).unwrap_err(), JoinError::InviteUnusable("expired".into()));
+        let seen = server.join().unwrap();
+        assert!(seen[0].starts_with("POST /api/link HTTP/1.1") && seen[0].contains("\"hostname\":\"dimas-pc\""));
+        assert!(seen[1].starts_with("POST /api/link/poll HTTP/1.1") && seen[1].contains("\"poll\":\"secret\""));
+        assert!(matches!(start_link("http://vpn.example.org", "h"), Err(JoinError::Other(_))), "no HTTPS");
+    }
 }
 
 // ─── Inviting (any member, over the tailnet) ─────────────────────────────────
@@ -543,6 +688,14 @@ pub struct SentInvite {
     pub status: String,
     #[serde(default)]
     pub uses: Vec<InviteUse>,
+    /// A support invite: our device reaches theirs for this long, not the other way.
+    #[serde(default)]
+    pub support: Option<SupportHours>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SupportHours {
+    pub hours: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -665,12 +818,59 @@ pub fn my_invites() -> std::result::Result<MyInvites, MemberError> {
     panel::read_json_limited(r).map_err(|e| MemberError::Other(e.to_string()))
 }
 
-/// Create an invite (optionally also into `group`; `isolated`: a network
-/// of their own, administrators only). Blocking.
-pub fn create(group: Option<&str>, note: &str, isolated: bool) -> std::result::Result<CreatedInvite, MemberError> {
-    let body = serde_json::json!({ "group": group, "note": note, "isolated": isolated });
+/// What an invite grants besides reaching each other.
+pub enum InviteKind<'a> {
+    /// Each other's devices, and also `group` when given.
+    Mutual(Option<&'a str>),
+    /// A network of their own (administrators only).
+    Isolated,
+    /// Support: this device reaches theirs for `hours` (1, 24 or 168), never the other way.
+    Support(u32),
+}
+
+/// Create an invite. Blocking.
+pub fn create(kind: InviteKind, note: &str) -> std::result::Result<CreatedInvite, MemberError> {
+    let body = match kind {
+        InviteKind::Mutual(group) => serde_json::json!({ "group": group, "note": note }),
+        InviteKind::Isolated => serde_json::json!({ "note": note, "isolated": true }),
+        InviteKind::Support(hours) => serde_json::json!({ "note": note, "support_hours": hours }),
+    };
     let r = member_call("POST", "/api/me/invites", Some(body))?;
     panel::read_json_limited(r).map_err(|e| MemberError::Other(e.to_string()))
+}
+
+/// One support access: `helper`'s device `helper_device` reaches every device of `guest` until `ends_at`.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+pub struct SupportGrant {
+    pub id: String,
+    pub helper: String,
+    pub helper_device: String,
+    pub helper_ips: Vec<String>,
+    pub guest: String,
+    /// RFC 3339.
+    pub ends_at: String,
+    /// Set once it's over (time up, or someone ended it).
+    #[serde(default)]
+    pub ended_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+pub struct SupportState {
+    /// We help: our device reaches theirs.
+    pub helping: Vec<SupportGrant>,
+    /// We're helped: their device reaches ours.
+    pub helped_by: Vec<SupportGrant>,
+}
+
+/// The support access we give and receive. Blocking.
+pub fn support() -> std::result::Result<SupportState, MemberError> {
+    let r = member_call("GET", "/api/me/support", None)?;
+    panel::read_json_limited(r).map_err(|e| MemberError::Other(e.to_string()))
+}
+
+/// End support access `id` now, as its helper or its guest. Blocking.
+pub fn end_support(id: &str) -> std::result::Result<(), MemberError> {
+    member_call("DELETE", &format!("/api/me/support/{}", segment(id)?), None).map(|_| ())
 }
 
 /// A code that adds one more device (a phone) to our own account.
@@ -709,6 +909,9 @@ pub struct GroupInfo {
     pub owner: Option<String>,
     #[serde(default)]
     pub members: Vec<String>,
+    /// Names it had before (renamed by its owner).
+    #[serde(default)]
+    pub former: Vec<String>,
 }
 
 impl GroupInfo {
@@ -724,6 +927,33 @@ pub struct MyGroups {
     #[serde(default)]
     pub is_admin: bool,
     pub groups: Vec<GroupInfo>,
+    /// Accounts that took another name, oldest first.
+    #[serde(default)]
+    pub renamed: Vec<Renamed>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Renamed {
+    pub from: String,
+    pub to: String,
+}
+
+/// Each old account name and the name it leads to now, following renames in
+/// order (`a`→`b` then `b`→`c` gives `a` and `b` → `c`); a name that came back
+/// to itself is left out.
+pub fn current_names(renamed: &[Renamed]) -> Vec<(String, String)> {
+    let mut now: Vec<(String, String)> = Vec::new();
+    for r in renamed {
+        for (_, to) in now.iter_mut().filter(|(_, to)| *to == r.from) {
+            to.clone_from(&r.to);
+        }
+        match now.iter_mut().find(|(from, _)| *from == r.from) {
+            Some((_, to)) => to.clone_from(&r.to),
+            None => now.push((r.from.clone(), r.to.clone())),
+        }
+    }
+    now.retain(|(from, to)| from != to);
+    now
 }
 
 /// Group names the panel accepts: lowercase letters, digits and hyphens.
@@ -745,6 +975,70 @@ fn segment(s: &str) -> std::result::Result<&str, MemberError> {
     }
 }
 
+// Our own names: any member changes them, over the tailnet.
+
+/// Which of our names: the account everyone sees, or this device's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NameKind {
+    Account,
+    Device,
+}
+
+impl NameKind {
+    fn field(self) -> &'static str {
+        match self {
+            NameKind::Account => "account",
+            NameKind::Device => "device",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum NameState {
+    Free,
+    Yours,
+    Taken,
+    Invalid,
+}
+
+/// What the panel says about a name someone is typing.
+#[derive(Debug, Clone, Deserialize)]
+pub struct NameCheck {
+    pub state: NameState,
+}
+
+/// Percent-encode everything but unreserved characters, for a query value.
+fn query_value(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') {
+            out.push(char::from(b));
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// Whether `raw` could be our account or device name. Blocking.
+pub fn check_name(kind: NameKind, raw: &str) -> std::result::Result<NameCheck, MemberError> {
+    let path = format!("/api/me/name?{}={}", kind.field(), query_value(raw));
+    let r = member_call("GET", &path, None)?;
+    panel::read_json_limited(r).map_err(|e| MemberError::Other(e.to_string()))
+}
+
+/// Take `raw` as our account or device name; the name it became. A taken
+/// name is refused (`name_taken`), never adjusted. Blocking.
+pub fn take_name(kind: NameKind, raw: &str) -> std::result::Result<String, MemberError> {
+    #[derive(Deserialize)]
+    struct Taken {
+        name: String,
+    }
+    let r = member_call("POST", "/api/me/name", Some(serde_json::json!({ kind.field(): raw })))?;
+    panel::read_json_limited::<Taken>(r).map(|t| t.name).map_err(|e| MemberError::Other(e.to_string()))
+}
+
 pub fn my_groups() -> std::result::Result<MyGroups, MemberError> {
     let r = member_call("GET", "/api/me/groups", None)?;
     panel::read_json_limited(r).map_err(|e| MemberError::Other(e.to_string()))
@@ -752,6 +1046,16 @@ pub fn my_groups() -> std::result::Result<MyGroups, MemberError> {
 
 pub fn create_group(name: &str) -> std::result::Result<GroupInfo, MemberError> {
     let r = member_call("POST", "/api/me/groups", Some(serde_json::json!({ "name": name })))?;
+    panel::read_json_limited(r).map_err(|e| MemberError::Other(e.to_string()))
+}
+
+/// Give a group we own a new name; the panel answers with the renamed group. Blocking.
+pub fn rename_group(name: &str, new_name: &str) -> std::result::Result<GroupInfo, MemberError> {
+    let r = member_call(
+        "PATCH",
+        &format!("/api/me/groups/{}", segment(name)?),
+        Some(serde_json::json!({ "name": new_name })),
+    )?;
     panel::read_json_limited(r).map_err(|e| MemberError::Other(e.to_string()))
 }
 
@@ -911,6 +1215,9 @@ pub fn answer_request(id: &str, accept: bool) -> std::result::Result<(), MemberE
 pub struct GroupLink {
     pub group: Option<String>,
     pub invited_by: Option<String>,
+    /// A support invite: the inviter's device reaches ours this many hours, not the other way.
+    #[serde(default)]
+    pub support_hours: Option<u32>,
 }
 
 /// An invite link opened while already signed in to its network: it brings

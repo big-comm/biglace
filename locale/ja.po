@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:37\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Japanese <ja@li.org>\n"
@@ -469,9 +469,9 @@ msgstr "グループ {group}"
 msgid "Cancel this invite: the link stops working"
 msgstr "この招待をキャンセル: リンクは使えなくなります"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr ""
-"招待した人はあなたのデバイスに、あなたはその人のデバイスに接続できます。"
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr ""
+#~ "招待した人はあなたのデバイスに、あなたはその人のデバイスに接続できます。"
 
 msgid "Who is it for? (optional)"
 msgstr "誰宛てですか？（任意）"
@@ -1682,25 +1682,6 @@ msgstr "URL、ユーザー名、パスワードを入力してください。"
 msgid "Signed in. Press Connect to join the network."
 msgstr "サインイン済み。「接続」を押してネットワークに参加してください。"
 
-msgid "Rename this device"
-msgstr "このデバイスの名前を変更"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"このデバイスがVPN上の他のピアに表示される名前。小文字、数字、ハイフンのみ使用"
-"可能。例：tales-laptop。"
-
-msgid "Save & apply"
-msgstr "保存して適用"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "保存しました。新しい名前は次回接続時に有効になります。"
-
-msgid "Device renamed."
-msgstr "デバイス名を変更しました。"
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "名前の変更に失敗しました：{error}"
@@ -2077,13 +2058,6 @@ msgstr "{name} の画面へのアクセスが終了しました: {error}"
 
 msgid "Give back control"
 msgstr "操作権を返す"
-
-msgid "Connected · 1 peer"
-msgstr "接続済み · 1ピア"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "接続済み · {n}ピア"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2533,9 +2507,6 @@ msgstr ""
 "相手の画面はロックされており、GNOME はロックされた画面へのリモートアクセスを"
 "許可しません — ロックを解除するよう依頼してください"
 
-msgid "access to the camera was refused"
-msgstr "カメラへのアクセスが拒否されました"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "BigLace ルームでマイクをミュートまたはミュート解除"
 
@@ -2558,11 +2529,487 @@ msgstr "保存された事前認証キーを読み取れませんでした: {err
 msgid "the screen capture ended"
 msgstr "画面のキャプチャが終了しました"
 
+msgid "Username"
+msgstr "ユーザー名"
+
+msgid "Change the group's photo"
+msgstr "グループの写真を変更"
+
+msgid "Remove the group's photo"
+msgstr "グループの写真を削除"
+
+msgid "Choose the group's photo"
+msgstr "グループの写真を選択"
+
+msgid "Group photo removed."
+msgstr "グループの写真を削除しました。"
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "グループの写真を更新しました。グループの全員に表示されます。"
+
+msgid "battery {level}%"
+msgstr "バッテリー {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "バッテリー {level}%、充電中"
+
+msgid "{device} is connected to your account."
+msgstr "{device} がアカウントに接続されました。"
+
+msgid "{free} free of {total}"
+msgstr "空き {free} / {total}"
+
+msgid "Opened a link from {device}"
+msgstr "{device} からのリンクを開きました"
+
+msgid "Reply to {who}"
+msgstr "{who} に返信"
+
+msgid "Send"
+msgstr "送信"
+
+msgid "{text} (on {device})"
+msgstr "{text}（{device}）"
+
+msgid "Sign in with my phone"
+msgstr "スマートフォンでサインイン"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr ""
+"スマートフォンはすでに BigLace でネットワークにつながっています。それでコード"
+"を読み取ってください。"
+
+msgid "Rename group"
+msgstr "グループ名を変更"
+
+msgid "Rename {group}"
+msgstr "{group} の名前を変更"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "メンバー、会話、ルーム、写真は新しい名前で続きます。"
+
+msgid "Rename"
+msgstr "名前を変更"
+
+msgid "The group is called {group} now."
+msgstr "グループの名前は {group} になりました。"
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"スマートフォンがすでに BigLace でネットワークにつながっている必要があります。"
+"このコンピューターは同じアカウントに参加します。"
+
+msgid "Network address"
+msgstr "ネットワークのアドレス"
+
+msgid "Show the code"
+msgstr "コードを表示"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"スマートフォンで BigLace を開き、「QR コードをスキャン」をタップしてこのコー"
+"ドに向けます。その後スマートフォンで確認してください。"
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "ネットワークのアドレスを入力してください（例: vpn.example.org）。"
+
+msgid "Waiting for the phone · {time}"
+msgstr "スマートフォンを待っています · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "このコンピューターはアカウント {user} に参加しました。"
+
+msgid "Answer"
+msgstr "応答"
+
+msgid "busy"
+msgstr "通話中"
+
+msgid "Call"
+msgstr "通話"
+
+msgid "Calling…"
+msgstr "発信中…"
+
+msgid "Call {user}"
+msgstr "{user} に発信"
+
+msgid "Call with {user}"
+msgstr "{user} との通話"
+
+msgid "declined"
+msgstr "拒否"
+
+msgid "Declined video call"
+msgstr "拒否したビデオ通話"
+
+msgid "Declined voice call"
+msgstr "拒否した音声通話"
+
+msgid "Hang up"
+msgstr "通話を終了"
+
+msgid "In a call · {time}"
+msgstr "通話中 · {time}"
+
+msgid "Incoming video call"
+msgstr "着信ビデオ通話"
+
+msgid "Incoming voice call"
+msgstr "着信音声通話"
+
+msgid "Leave the room you're in first."
+msgstr "先に参加中のルームから退出してください。"
+
+msgid "Missed video call"
+msgstr "不在着信（ビデオ通話）"
+
+msgid "Missed voice call"
+msgstr "不在着信（音声通話）"
+
+msgid "no answer"
+msgstr "応答なし"
+
+msgid "Outgoing video call"
+msgstr "発信ビデオ通話"
+
+msgid "Outgoing voice call"
+msgstr "発信音声通話"
+
+msgid "The call has ended."
+msgstr "通話が終了しました。"
+
+msgid "{user} can't take calls right now."
+msgstr "{user} は今は通話を受けられません。"
+
+msgid "{user} is calling you"
+msgstr "{user} から着信中"
+
+msgid "{user} is video calling you"
+msgstr "{user} からビデオ通話の着信中"
+
+msgid "Video call"
+msgstr "ビデオ通話"
+
+msgid "Video calling…"
+msgstr "ビデオ通話を発信中…"
+
+msgid "Voice call"
+msgstr "音声通話"
+
+msgid "You're already in a call."
+msgstr "すでに通話中です。"
+
+msgid "Preparing the files for {name}…"
+msgstr "{name} 宛てのファイルを準備中…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "{name} の承認を待っています…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} がファイルを送ろうとしています"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} が {count} 個のファイルを送ろうとしています"
+
+msgid "Save to…"
+msgstr "保存先を選ぶ…"
+
+msgid "Receiving files from {user}"
+msgstr "{user} からファイルを受信中"
+
+msgid "File received from {user}"
+msgstr "{user} からファイルを受信しました"
+
+msgid "{count} files received from {user}"
+msgstr "{user} から {count} 個のファイルを受信しました"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "{user} からのファイルを受信できませんでした"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} が承認しました: 送信中…"
+
+msgid "{user} declined the files"
+msgstr "{user} がファイルを断りました"
+
+msgid "{user} received the file"
+msgstr "{user} がファイルを受け取りました"
+
+msgid "{user} received the {count} files"
+msgstr "{user} が {count} 個のファイルを受け取りました"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} はファイルを受け取れませんでした"
+
+msgid "Pick between 1 and {count} files."
+msgstr "1 〜 {count} 個のファイルを選んでください。"
+
+msgid "{name} isn't a file."
+msgstr "{name} はファイルではありません。"
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} は大きすぎます (最大 4 GB)。"
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name} は送信できない名前です。"
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} は元のファイルと異なって届きました (途中で破損)。"
+
+msgid "Send files to {name}"
+msgstr "{name} にファイルを送信"
+
+msgid "Save the files in"
+msgstr "ファイルの保存先"
+
+msgid "Open folder"
+msgstr "フォルダーを開く"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "クリップボードをスマートフォンと共有"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "片方でコピーして、もう片方で貼り付け: テキストと画像"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "共有クリップボードのオン/オフ"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "GNOME 用 BigLace 拡張機能"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"BigLace がバックグラウンドのときにコピーしたものをスマートフォンに届けるため"
+"に必要です"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "オンにする"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "サーバーなしのローカルネットワーク"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "このネットワーク上のデバイスとペアリングして直接やり取りします"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "ローカルネットワークのオン・オフ"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "近くのデバイス"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "{name} とペアリングしました"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "{name} とペアリングできませんでした"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "ローカルネットワークをオンにできませんでした: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"近くに BigLace がありません。相手のデバイスでも、同じネットワークでローカル"
+"ネットワークをオンにする必要があります。ゲスト用 Wi-Fi や一部のルーターはデバ"
+"イス同士を隔離します: メインのネットワークを使ってください。"
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "ペアリング"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "待機中…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "{name} とペアリングしますか?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "{name} に同じコードが表示されていることを確認してください:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "あなた"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "このローカルネットワーク上"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "登録解除"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "ペアリング済み・近くにありません"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "ローカルネットワークはオフです"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+"ローカルネットワークで {name} に接続できません — 近くにあるときに再試行してく"
+"ださい"
+
+msgid "End remote access"
+msgstr "リモートアクセスを終了"
+
+msgid "How everyone sees you in conversations."
+msgstr "会話でみんなに表示される名前です。"
+
+msgid "How this computer appears in the device list."
+msgstr "デバイス一覧でのこのコンピューターの表示名です。"
+
+msgid "Your names"
+msgstr "あなたの名前"
+
+msgid "Checking…"
+msgstr "確認中…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} は使用できます。"
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} はすでに使われています。別の名前を選んでください。"
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr ""
+"パネルで名前を確認できませんでした。しばらくしてからもう一度お試しください。"
+
+msgid "Names saved."
+msgstr "名前を保存しました。"
+
+msgid "Someone just took that name. Choose another name."
+msgstr "その名前はたった今ほかの人に使われました。別の名前を選んでください。"
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr ""
+"少し前に名前を変更したばかりです。1 分待ってからもう一度お試しください。"
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"名前を変更するには新しい BigScale サーバーが必要です。管理者に更新を依頼して"
+"ください。"
+
+msgid "Opened a terminal"
+msgstr "ターミナルを開きました"
+
+msgid "Browsed the files"
+msgstr "ファイルを閲覧しました"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} がこのコンピューターでターミナルを開きました"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} がこのコンピューターのファイルを閲覧しています"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "相手が閉じるか、あなたが終了するまで続きます。"
+
+msgid "Couldn't end the access"
+msgstr "アクセスを終了できませんでした"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · ターミナル"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · ファイル"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr ""
+"ネットワークに再接続できませんでした。しばらくしてからもう一度お試しくださ"
+"い。"
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "ローカルネットワーク"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "自分のデバイス"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "ほかのデバイスへ"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "スマートフォンをペアリング"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr ""
+#~ "または、スマートフォンの BigLace でこのコードを読み取ります(設定、ローカル"
+#~ "ネットワーク)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "このネットワーク上のデバイスとペアリング"
+
+#~ msgid "Rename this device"
+#~ msgstr "このデバイスの名前を変更"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "このデバイスがVPN上の他のピアに表示される名前。小文字、数字、ハイフンのみ"
+#~ "使用可能。例：tales-laptop。"
+
+#~ msgid "Save & apply"
+#~ msgstr "保存して適用"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr "保存しました。新しい名前は次回接続時に有効になります。"
+
+#~ msgid "Device renamed."
+#~ msgstr "デバイス名を変更しました。"
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "カメラへのアクセスが拒否されました"
+
 #~ msgid "Panel credentials"
 #~ msgstr "パネル認証情報"
-
-#~ msgid "Username"
-#~ msgstr "ユーザー名"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "サインインして接続する"
@@ -2675,3 +3122,584 @@ msgstr "画面のキャプチャが終了しました"
 
 #~ msgid "No other devices found."
 #~ msgstr "他のデバイスは見つかりませんでした。"
+
+#~ msgid "Paired"
+#~ msgstr "ペアリング済み"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} がこのコンピューターのターミナルを閉じました"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} がこのコンピューターのファイルの閲覧を終えました"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · 画面"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "リモートアクセスが終了しました"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) はこの画面の閲覧を終了しました。"
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "ルームは BigScale のグループ用です。ローカルネットワークでは、ペアリング済みのデバイスにその会話から発信してください。"
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "自分のスマートフォン"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "このスマートフォンと通知、バッテリー、クリップボードを共有"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "サポートのため自分だけが接続"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "このコンピューターが一定時間、相手のデバイスに接続します。相手はあなたのデバイスを見ることも接続することもできず、いつでも終了できます"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "期間"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 時間"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 日"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 週間"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "サポート用アクセス"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} が {time} まで相手のデバイスに接続できます"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "終了"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "このアクセスを今すぐ終了"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "サポート用、1 時間"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "サポート用、1 日"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "サポート用、1 週間"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "今すぐ終了"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "アクセスを終了しました。"
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} があなたをサポートするため、{time} まであなたのデバイスに接続できます"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "{user} のサポートを受けますか？"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 時間、{user} はあなたのデバイスに接続できます。あなたは相手のデバイスを見ることも接続することもできません。いつでも終了できます。"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 日間、{user} はあなたのデバイスに接続できます。あなたは相手のデバイスを見ることも接続することもできません。いつでも終了できます。"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 週間、{user} はあなたのデバイスに接続できます。あなたは相手のデバイスを見ることも接続することもできません。いつでも終了できます。"
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "完了しました。上部のバナーにアクセスが表示され、そこから終了できます。"
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "会話を削除"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "{name} との会話を削除しますか？"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "メッセージはこのデバイスから削除されます。新しいメッセージが届くと、会話は再び表示されます。"
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "ローカルネットワークでスマートフォンに接続できません。"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (カメラ)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (マイク)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Webカメラとして使用"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "{name} をWebカメラとして使用しますか？"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "このコンピューターが受け取るものを選んでください。開始前にスマートフォンで確認され、どちらの側からでも停止できます。"
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "カメラ"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "マイク"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "開始"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "開始するにはスマートフォンで確認してください。"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Webカメラを開始できませんでした: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Webカメラが接続されました。カメラやマイクを使うアプリで選択してください。"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Webカメラが終了しました: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Webカメラが終了しました。"
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "スマートフォンはこのコンピューターを確認できませんでした。両方で最新の BigLace を実行していることを確認してください。"
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "前面カメラ"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "背面カメラ"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Webカメラを停止"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "カメラを切り替え"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "カメラを切り替えられませんでした: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "{name} で開始されませんでした。"
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "インターネット経由"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "ネットワークのサーバー経由で、どこからでも自分のデバイスに"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "同じネットワーク上のデバイスのみ、サーバーなし"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "インターネット経由で接続済み"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "ローカルネットワークに切り替えますか？"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "ローカルネットワークを使用している間、インターネット経由の接続はオフのままです。「インターネット経由」に切り替えると元に戻ります。"
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "切り替え"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "インターネット経由 · 1ピア"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "インターネット経由 · {n}ピア"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "スマートフォンで「ローカルネットワーク」を選び、「コンピューターのコードを読み取る」をタップします。"
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "サーバーに接続中"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "システムを準備中"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Dockerをインストール中"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "ポートを開放中"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "インターネットからポートを確認中"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "BigScaleを起動中"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "HTTPS証明書を取得中"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "アップデートとバックアップを設定中"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "このコンピューターをネットワークに追加中"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr "「{address}」はパブリックIPv4アドレスではありません。プロバイダーがサーバー用に表示しているIPを使用してください。"
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr "サーバーへのログインに使うユーザー（rootやubuntuなど）を入力してください。"
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "このコンピューターにOpenSSH（sshコマンド）がインストールされていません。"
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"サーバーがログインを拒否しました。ユーザーとパスワードを確認するか、パスワードを空欄にしてこのコンピューターのSSHキーを使用してください。"
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr "SSH（ポート22）でサーバーに到達できませんでした。アドレスと、サーバーが稼働していることを確認してください。"
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"前回の接続以降、このサーバーの識別情報が変わりました。再インストールした場合は、BigLaceのknown_hostsファイルから該当する行を削除して、もう一度お試しください。"
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"このユーザーが管理者として操作するにはパスワードが必要です。rootでログインするか、パスワードなしでsudoを使えるユーザーでログインしてください。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr "BigScaleにはUbuntu 22.04以降、またはDebian 12以降が必要です。サーバーの応答: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr "サーバーの自動アドレスはまだ名前解決できません。1分ほど待ってから、もう一度お試しください。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"このコンピューターからTCP {ports}でサーバーに到達できません。プロバイダーのファイアウォールで、すべての送信元からの通信に対してTCP "
+"80と443、UDP 3478を開放し（Oracle Cloudの場合: サブネットのSecurity "
+"Listで0.0.0.0/0からのイングレスを許可）、もう一度お試しください。"
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScaleは動作していますが、インターネットから到達できません。プロバイダーのファイアウォールでTCP 80と443、UDP "
+"3478を開放し（Oracle Cloudの場合: サブネットのSecurity "
+"List）、もう一度お試しください。インストールは中断したところから再開されます。"
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr "このサーバーにはすでにBigScaleネットワークがあります。そのパネルのパスワードで「管理者です」を使用してください。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"ネットワークは稼働していますが、このコンピューターは参加できませんでした: "
+"{detail}。開始画面で「管理者です」をお試しください。パネルのパスワードはキーリングに保存されています。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "インストールが中断しました: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "自分専用のBigScaleネットワーク"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLaceがサーバーにすべてをインストールし、このコンピューターを管理者として新しいネットワークに参加させます。あとは好きな人を招待できます。"
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "必要なもの"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "パブリックIPを持つサーバー（VPS）"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04以降、またはDebian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "SSHによる管理者アクセス"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "rootユーザー、またはsudoを使えるユーザー"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "プロバイダーのパネルで開放したポート"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80と443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "サーバーがまだない？無料で入手する方法"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "サーバーへのアクセス"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "パブリックIPアドレス"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "ユーザー"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "パスワード（空欄: SSHキーを使用）"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "ネットワーク上でのこのコンピューターの名前"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "ネットワークのアドレス"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "上にサーバーのIPを入力してください"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr "IPから自動生成され、HTTPSも自動で設定されます。招待に含まれるため、誰も入力する必要はありません。"
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "パスワードは今回サーバーにログインするためだけに使用され、保存されません。"
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "ネットワークを作成中"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "数分かかります。このウィンドウは開いたままにしてください。"
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "ネットワークの準備ができました！"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "このコンピューターは管理者として参加しました。"
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr "サーバーのファイアウォールは有効です。SSH と BigScale のポートだけを通します。"
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "ネットワークとパネルのアドレス"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "ブラウザーでパネルを開く"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "自分のネットワークを作成"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "戻る"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "続行"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "ネットワークを作成"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "ステップ {n}/4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "アドレスをコピーしました"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "自分のサーバーにBigScaleをインストールして、その管理者になります。"
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "自分のネットワークを作成…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr "インストールをキャンセルしました。もう一度実行すると、止まったところから再開します。"
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "サーバーのSSHキーです。プロバイダーのコンソールに表示されるものと一致するはずです。"
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "このコンピューターのネットワークを使用"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "このコンピューターの Tailscale はすでにサインインしています。BigLace はそのネットワークをそのまま使用します。"
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "このコンピューターの Tailscale はサインインしていない状態になっています。"
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "このネットワークの使用をやめますか？"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace はこのネットワークの情報を消去します。Tailscale はこのコンピューターでサインインしたまま接続を維持します。サインアウトするには、Tailscale 本体を使用してください。"
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "使用をやめる"

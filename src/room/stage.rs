@@ -74,6 +74,9 @@ pub(super) struct Stage {
     group: String,
     /// The presenter's pointer is in the frames (viewers hide their own).
     pointer_in_video: AtomicBool,
+    /// Capture again: control changed hands, and with it whether the
+    /// pointer belongs in the frames.
+    restart: AtomicBool,
 }
 
 fn slot() -> &'static Mutex<Option<Arc<Stage>>> {
@@ -123,70 +126,87 @@ pub fn start(with_sound: bool) -> Result<(), String> {
         sink: Mutex::new(None),
         group: current.group.clone(),
         pointer_in_video: AtomicBool::new(false),
+        restart: AtomicBool::new(false),
     });
     if let Ok(mut s) = slot().lock() {
         *s = Some(stage.clone());
     }
     let _ = std::thread::Builder::new().name("biglace-stage".into()).spawn(move || {
         host::only_420_here();
-        let source = match host::open_source(host::Pointer::Embedded, host::RateMode::ConstantQuality) {
-            Ok(s) => s,
-            Err(e) => {
-                tailscale::dbg(&format!("stage: no screen source: {e}"));
-                emit(RoomEvent::Problem(crate::trf!("Could not share the screen: {error}", "error" => e)));
-                finish(&stage);
-                return;
-            }
-        };
-        let host::Source { pipelines, dirty, sink, pointer, .. } = source;
-        stage.pointer_in_video.store(pointer == host::Pointer::Embedded, Ordering::Release);
-        #[cfg(target_os = "linux")]
-        let _keep_fd = source._fd;
-        if let Ok(mut s) = stage.sink.lock() {
-            *s = Some(sink);
-        }
-        // The computer's sound too (not the room's voices), if asked.
-        if with_sound {
-            match share_audio::start() {
-                Ok(source) => {
-                    let st = stage.clone();
-                    let _ = std::thread::Builder::new()
-                        .name("biglace-stage-sound".into())
-                        .spawn(move || st.stream_sound(&share_audio::capture_desc(&source)));
-                }
-                Err(e) => emit(RoomEvent::Problem(crate::trf!("The computer's sound can't be shared: {error}", "error" => e))),
-            }
-        }
-        // Tell the room once the screen is really being captured.
-        if let Some(r) = room() {
-            r.send_state();
-            emit(r.view());
-        }
-        let send = |kind: Kind, payload: &[u8]| -> anyhow::Result<()> {
-            stage.fanout(kind, payload);
-            Ok(())
-        };
-        #[cfg(target_os = "linux")]
-        drop(source._damage);
-        while stage.wait_for_viewers() {
-            // X11: the damage thread polls, so it runs only while capturing;
-            // without it every grab goes out.
-            #[cfg(target_os = "linux")]
-            let (dirty, _damage) = {
-                let damage = dirty.as_ref().and_then(|d| crate::remote::damage_x11::watch(d.clone(), pointer));
-                (dirty.clone().filter(|_| damage.is_some()), damage)
-            };
-            match host::stream_screen(&send, &pipelines, dirty.clone(), &stage.stop, true, &stage.want_key, &stage.no_viewers) {
-                Ok(true) => tailscale::dbg("stage: nobody watching, capture paused"),
-                Ok(false) => break,
+        // The people watching follow the presenter's pointer in the frames.
+        // Whoever holds control uses their own instead: one drawn in the
+        // video comes back late and shows as a second pointer. A change of
+        // hands opens the capture again with the pointer where it belongs.
+        let mut first = true;
+        'source: loop {
+            let want = if stage.controlled() { host::Pointer::Local } else { host::Pointer::Embedded };
+            let source = match host::open_source(want, host::RateMode::ConstantQuality) {
+                Ok(s) => s,
                 Err(e) => {
-                    tailscale::dbg(&format!("stage: capture ended: {e}"));
-                    if !stage.stop.stopped() {
-                        emit(RoomEvent::Problem(crate::trf!("The screen share stopped: {error}", "error" => e)));
-                    }
+                    tailscale::dbg(&format!("stage: no screen source: {e}"));
+                    emit(RoomEvent::Problem(crate::trf!("Could not share the screen: {error}", "error" => e)));
                     break;
                 }
+            };
+            let host::Source { pipelines, dirty, sink, pointer, .. } = source;
+            let embedded = pointer == host::Pointer::Embedded;
+            stage.pointer_in_video.store(embedded, Ordering::Release);
+            if embedded && !first {
+                stage.fanout(Kind::Cursor, &[]);
             }
+            #[cfg(target_os = "linux")]
+            let _keep_fd = source._fd;
+            if let Ok(mut s) = stage.sink.lock() {
+                *s = Some(sink);
+            }
+            if first {
+                first = false;
+                // The computer's sound too (not the room's voices), if asked.
+                if with_sound {
+                    match share_audio::start() {
+                        Ok(source) => {
+                            let st = stage.clone();
+                            let _ = std::thread::Builder::new()
+                                .name("biglace-stage-sound".into())
+                                .spawn(move || st.stream_sound(&share_audio::capture_desc(&source)));
+                        }
+                        Err(e) => emit(RoomEvent::Problem(crate::trf!("The computer's sound can't be shared: {error}", "error" => e))),
+                    }
+                }
+                // Tell the room once the screen is really being captured.
+                if let Some(r) = room() {
+                    r.send_state();
+                    emit(r.view());
+                }
+            }
+            let send = |kind: Kind, payload: &[u8]| -> anyhow::Result<()> {
+                stage.fanout(kind, payload);
+                Ok(())
+            };
+            #[cfg(target_os = "linux")]
+            drop(source._damage);
+            while stage.wait_for_viewers() {
+                // X11: the damage thread polls, so it runs only while capturing;
+                // without it every grab goes out.
+                #[cfg(target_os = "linux")]
+                let (dirty, _damage) = {
+                    let damage = dirty.as_ref().and_then(|d| crate::remote::damage_x11::watch(d.clone(), pointer));
+                    (dirty.clone().filter(|_| damage.is_some()), damage)
+                };
+                match host::stream_screen(&send, &pipelines, dirty.clone(), &stage.stop, true, &stage.want_key, &stage.no_viewers) {
+                    Ok(true) if stage.restart.swap(false, Ordering::AcqRel) => continue 'source,
+                    Ok(true) => tailscale::dbg("stage: nobody watching, capture paused"),
+                    Ok(false) => break,
+                    Err(e) => {
+                        tailscale::dbg(&format!("stage: capture ended: {e}"));
+                        if !stage.stop.stopped() {
+                            emit(RoomEvent::Problem(crate::trf!("The screen share stopped: {error}", "error" => e)));
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
         }
         finish(&stage);
     });
@@ -241,6 +261,7 @@ pub fn grant(id: u64) {
         s.tell(p, false);
     }
     s.tell(id, true);
+    s.pointer_follows_control();
     if let Some(r) = room() {
         emit(r.view());
     }
@@ -262,6 +283,7 @@ pub fn revoke() {
     if let Some(p) = s.controller.lock().ok().and_then(|mut c| c.take()) {
         s.tell(p, false);
     }
+    s.pointer_follows_control();
     if let Some(r) = room() {
         emit(r.view());
     }
@@ -394,6 +416,21 @@ impl Stage {
         self.want_key.store(true, Ordering::Release);
     }
 
+    fn controlled(&self) -> bool {
+        self.controller.lock().is_ok_and(|c| c.is_some())
+    }
+
+    /// The pointer belongs in the frames only while nobody holds control;
+    /// capture again when that disagrees with the current capture.
+    fn pointer_follows_control(&self) {
+        if self.pointer_in_video.load(Ordering::Acquire) == self.controlled() {
+            // Ends the running capture the way a pause does; `restart` says
+            // to open it again rather than wait for viewers.
+            self.restart.store(true, Ordering::Release);
+            self.no_viewers.store(true, Ordering::Release);
+        }
+    }
+
     /// Tell viewer `id` whether it controls the screen now.
     fn tell(&self, id: u64, granted: bool) {
         let msg = Arc::new(serde_json::json!({ "granted": granted }).to_string().into_bytes());
@@ -420,6 +457,7 @@ impl Stage {
         });
         if was_controller {
             self.release_keys();
+            self.pointer_follows_control();
         }
         if let Some(r) = room() {
             emit(r.view());
@@ -465,11 +503,35 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
     };
     // Only the people in this room may watch.
     let ip = peer.to_string();
-    let in_room = room().is_some_and(|r| r.roster.lock().map(|l| l.iter().any(|p| p.ip == ip)).unwrap_or(false));
-    if !in_room {
+    if !in_room(&ip) {
         return respond(&stream, 403, "Forbidden");
     }
     let _ = write!(&stream, "HTTP/1.1 200 OK\r\nContent-Type: application/x-biglace-screen\r\n\r\n");
+    watch(stream, &stage, ip, identity);
+}
+
+fn in_room(ip: &str) -> bool {
+    room().is_some_and(|r| r.roster.lock().map(|l| l.iter().any(|p| p.ip == ip)).unwrap_or(false))
+}
+
+/// A paired device on the local network in this call or room starts watching (see `crate::lan`).
+#[cfg(target_os = "linux")]
+pub fn accept_lan(tls: openssl::ssl::SslStream<TcpStream>, key: &str, name: &str, group: &str) {
+    use crate::lan::pairing::answer;
+    let ip = crate::chat::lan_address(key);
+    let Some(stage) = stage().filter(|s| s.group == group && in_room(&ip)) else {
+        answer(tls, Some("unavailable"));
+        return;
+    };
+    crate::remote::limit_send_queue(tls.get_ref());
+    if let Some(stream) = answer(tls, None) {
+        let identity = Identity { login: name.to_string(), display_name: name.to_string(), device: name.to_string() };
+        watch(stream, &stage, ip, &identity);
+    }
+}
+
+/// `identity`, at `ip`, watches `stage` over `stream` until either side stops.
+fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity) {
     crate::remote::limit_send_queue(&stream);
     let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
     let _ = stream.set_read_timeout(None);
@@ -521,9 +583,15 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
         let _ = writer.shutdown(std::net::Shutdown::Both);
     });
 
-    // Reader: pings, keyframe requests, control requests and (when given
-    // control) input.
-    let user = identity.login.clone();
+    read_viewer(stage, id, reader, &tx, &identity.login);
+    drop(tx);
+    stage.remove(id);
+    tailscale::dbg(&format!("stage: {} stopped watching", identity.login));
+}
+
+/// What viewer `id` (`user`) sends until it goes: pings, keyframe requests,
+/// control requests and (when given control) input.
+fn read_viewer(stage: &Stage, id: u64, reader: TcpStream, tx: &mpsc::SyncSender<Out>, user: &str) {
     let mut reader = BufReader::new(reader);
     while !stage.stop.stopped() {
         match read_frame(&mut reader) {
@@ -541,7 +609,7 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
             Ok((Kind::Control, payload)) => {
                 let v: serde_json::Value = serde_json::from_slice(&payload).unwrap_or_default();
                 if v.get("ask").and_then(serde_json::Value::as_bool) == Some(true) {
-                    emit(RoomEvent::ControlRequest { viewer: id, user: user.clone() });
+                    emit(RoomEvent::ControlRequest { viewer: id, user: user.to_string() });
                 } else if v.get("release").and_then(serde_json::Value::as_bool) == Some(true) {
                     let had = stage.controller.lock().ok().is_some_and(|c| *c == Some(id));
                     if had {
@@ -553,9 +621,6 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
             Err(_) => break,
         }
     }
-    drop(tx);
-    stage.remove(id);
-    tailscale::dbg(&format!("stage: {user} stopped watching"));
 }
 
 #[cfg(test)]
@@ -576,6 +641,7 @@ mod tests {
             sink: Mutex::new(None),
             group: "familia".into(),
             pointer_in_video: AtomicBool::new(false),
+            restart: AtomicBool::new(false),
         }
     }
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:36\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Croatian <hr@li.org>\n"
@@ -466,8 +466,8 @@ msgstr "grupa {group}"
 msgid "Cancel this invite: the link stops working"
 msgstr "Otkaži ovu pozivnicu: poveznica prestaje raditi"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr "Osoba koju pozovete dopirat će do vaših uređaja, a vi do njezinih."
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "Osoba koju pozovete dopirat će do vaših uređaja, a vi do njezinih."
 
 msgid "Who is it for? (optional)"
 msgstr "Za koga je? (neobavezno)"
@@ -1676,25 +1676,6 @@ msgstr "Ispunite URL, korisničko ime i lozinku."
 msgid "Signed in. Press Connect to join the network."
 msgstr "Prijavljeni ste. Pritisnite Poveži se za pridruživanje mreži."
 
-msgid "Rename this device"
-msgstr "Preimenuj ovaj uređaj"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"Naziv pod kojim se ovaj uređaj prikazuje ostalim peerovima na VPN-u. Mala "
-"slova, znamenke i crtice. Primjer: tales-laptop."
-
-msgid "Save & apply"
-msgstr "Spremi i primijeni"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "Spremljeno. Novi naziv stupa na snagu sljedeći put kada se povežete."
-
-msgid "Device renamed."
-msgstr "Uređaj preimenovan."
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "Preimenovanje nije uspjelo: {error}"
@@ -2075,13 +2056,6 @@ msgstr "Pristup zaslonu korisnika {name} je završen: {error}"
 
 msgid "Give back control"
 msgstr "Vrati upravljanje"
-
-msgid "Connected · 1 peer"
-msgstr "Povezano · 1 vršnjak"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "Povezano · {n} vršnjaka"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2529,9 +2503,6 @@ msgstr ""
 "zaslon je tamo zaključan, a GNOME ne dopušta udaljeni pristup zaključanom "
 "zaslonu — zamolite osobu da ga otključa"
 
-msgid "access to the camera was refused"
-msgstr "pristup kameri je odbijen"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Isključi ili uključi mikrofon u BigLace sobi"
 
@@ -2554,11 +2525,479 @@ msgstr "Spremljeni pre-auth ključ nije moguće pročitati: {error}"
 msgid "the screen capture ended"
 msgstr "snimanje zaslona je završilo"
 
+msgid "Username"
+msgstr "Korisničko ime"
+
+msgid "Change the group's photo"
+msgstr "Promijeni sliku grupe"
+
+msgid "Remove the group's photo"
+msgstr "Ukloni sliku grupe"
+
+msgid "Choose the group's photo"
+msgstr "Odaberite sliku grupe"
+
+msgid "Group photo removed."
+msgstr "Slika grupe uklonjena."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "Slika grupe ažurirana. Svi u grupi će je vidjeti."
+
+msgid "battery {level}%"
+msgstr "baterija {level} %"
+
+msgid "battery {level}%, charging"
+msgstr "baterija {level} %, puni se"
+
+msgid "{device} is connected to your account."
+msgstr "{device} je povezan s vašim računom."
+
+msgid "{free} free of {total}"
+msgstr "slobodno {free} od {total}"
+
+msgid "Opened a link from {device}"
+msgstr "Otvorena poveznica s uređaja {device}"
+
+msgid "Reply to {who}"
+msgstr "Odgovor za {who}"
+
+msgid "Send"
+msgstr "Pošalji"
+
+msgid "{text} (on {device})"
+msgstr "{text} (na {device})"
+
+msgid "Sign in with my phone"
+msgstr "Prijava mobitelom"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr "Vaš je mobitel već u mreži s BigLaceom: njime skenirajte kod."
+
+msgid "Rename group"
+msgstr "Preimenuj grupu"
+
+msgid "Rename {group}"
+msgstr "Preimenuj {group}"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "Članovi, razgovor, soba i fotografija nastavljaju pod novim imenom."
+
+msgid "Rename"
+msgstr "Preimenuj"
+
+msgid "The group is called {group} now."
+msgstr "Grupa se sada zove {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"Vaš mobitel već mora biti u mreži s BigLaceom. Ovo računalo pridružuje se "
+"istom računu."
+
+msgid "Network address"
+msgstr "Adresa mreže"
+
+msgid "Show the code"
+msgstr "Prikaži kod"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"Na mobitelu otvorite BigLace, dodirnite „Skeniraj QR kod” i usmjerite ga na "
+"ovaj kod. Zatim potvrdite na mobitelu."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Upišite adresu mreže, npr. vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Čeka se mobitel · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "Ovo se računalo pridružilo računu {user}."
+
+msgid "Answer"
+msgstr "Javi se"
+
+msgid "busy"
+msgstr "zauzeto"
+
+msgid "Call"
+msgstr "Nazovi"
+
+msgid "Calling…"
+msgstr "Pozivanje…"
+
+msgid "Call {user}"
+msgstr "Nazovi {user}"
+
+msgid "Call with {user}"
+msgstr "Poziv s {user}"
+
+msgid "declined"
+msgstr "odbijeno"
+
+msgid "Declined video call"
+msgstr "Odbijeni videopoziv"
+
+msgid "Declined voice call"
+msgstr "Odbijeni glasovni poziv"
+
+msgid "Hang up"
+msgstr "Prekini"
+
+msgid "In a call · {time}"
+msgstr "U pozivu · {time}"
+
+msgid "Incoming video call"
+msgstr "Dolazni videopoziv"
+
+msgid "Incoming voice call"
+msgstr "Dolazni glasovni poziv"
+
+msgid "Leave the room you're in first."
+msgstr "Najprije napusti sobu u kojoj si."
+
+msgid "Missed video call"
+msgstr "Propušteni videopoziv"
+
+msgid "Missed voice call"
+msgstr "Propušteni glasovni poziv"
+
+msgid "no answer"
+msgstr "nema odgovora"
+
+msgid "Outgoing video call"
+msgstr "Odlazni videopoziv"
+
+msgid "Outgoing voice call"
+msgstr "Odlazni glasovni poziv"
+
+msgid "The call has ended."
+msgstr "Poziv je završen."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} trenutno ne može primati pozive."
+
+msgid "{user} is calling you"
+msgstr "{user} te zove"
+
+msgid "{user} is video calling you"
+msgstr "{user} te zove videopozivom"
+
+msgid "Video call"
+msgstr "Videopoziv"
+
+msgid "Video calling…"
+msgstr "Videopozivanje…"
+
+msgid "Voice call"
+msgstr "Glasovni poziv"
+
+msgid "You're already in a call."
+msgstr "Već si u pozivu."
+
+msgid "Preparing the files for {name}…"
+msgstr "Pripremam datoteke za {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "Čekam da {name} prihvati…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} ti želi poslati datoteku"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} ti želi poslati datoteke ({count})"
+
+msgid "Save to…"
+msgstr "Spremi u…"
+
+msgid "Receiving files from {user}"
+msgstr "Primam datoteke od {user}"
+
+msgid "File received from {user}"
+msgstr "Datoteka primljena od {user}"
+
+msgid "{count} files received from {user}"
+msgstr "Datoteke primljene od {user} ({count})"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "Nije uspjelo primanje datoteka od {user}"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} je prihvatio: šaljem…"
+
+msgid "{user} declined the files"
+msgstr "{user} je odbio datoteke"
+
+msgid "{user} received the file"
+msgstr "{user} je primio datoteku"
+
+msgid "{user} received the {count} files"
+msgstr "{user} je primio datoteke ({count})"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} nije mogao primiti datoteke"
+
+msgid "Pick between 1 and {count} files."
+msgstr "Odaberi od 1 do {count} datoteka."
+
+msgid "{name} isn't a file."
+msgstr "{name} nije datoteka."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} je prevelika (najviše 4 GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name} ima ime koje se ne može poslati."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} je stigla drukčija od izvornika (oštećena na putu)."
+
+msgid "Send files to {name}"
+msgstr "Pošalji datoteke na {name}"
+
+msgid "Save the files in"
+msgstr "Spremi datoteke u"
+
+msgid "Open folder"
+msgstr "Otvori mapu"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Dijeli međuspremnik s mojim telefonom"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Kopiraj na jednom, zalijepi na drugom: tekstovi i slike"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Uključi ili isključi zajednički međuspremnik"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "BigLace proširenje za GNOME"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr "Potrebno da telefon dobije ono što kopiraš dok BigLace radi u pozadini"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Uključi"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Lokalna mreža bez poslužitelja"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "Uparite uređaje u ovoj mreži i razgovarajte s njima izravno"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Uključi ili isključi lokalnu mrežu"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Uređaji u blizini"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "Upareno s {name}"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "Nije upareno s {name}"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "Nije moguće uključiti lokalnu mrežu: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Nema BigLacea u blizini. Drugi uređaj mora imati uključenu lokalnu mrežu, u "
+"istoj mreži. Wi-Fi za goste i neki usmjerivači drže uređaje odvojenima: "
+"koristite glavnu mrežu."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Upari"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Čekanje…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "Upariti s {name}?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "Provjerite prikazuje li {name} isti kôd:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Vi"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "U ovoj lokalnoj mreži"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Zaboravi"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Upareno, nije u blizini"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "lokalna mreža je isključena"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+"{name} nije dostupan u lokalnoj mreži — pokušajte ponovno kad bude u blizini"
+
+msgid "End remote access"
+msgstr "Završi daljinski pristup"
+
+msgid "How everyone sees you in conversations."
+msgstr "Kako vas svi vide u razgovorima."
+
+msgid "How this computer appears in the device list."
+msgstr "Kako se ovo računalo prikazuje na popisu uređaja."
+
+msgid "Your names"
+msgstr "Vaša imena"
+
+msgid "Checking…"
+msgstr "Provjera…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} je slobodno."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} je već zauzeto. Odaberite drugo ime."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr "Ime nije moguće provjeriti na ploči. Pokušajte ponovno za trenutak."
+
+msgid "Names saved."
+msgstr "Imena su spremljena."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Netko je upravo uzeo to ime. Odaberite drugo ime."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr "Ime ste promijenili maloprije. Pričekajte minutu i pokušajte ponovno."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Za promjenu imena potreban je noviji BigScale poslužitelj. Zamolite "
+"administratora da ga ažurira."
+
+msgid "Opened a terminal"
+msgstr "Otvorio/la terminal"
+
+msgid "Browsed the files"
+msgstr "Pregledao/la datoteke"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} je otvorio/la terminal na ovom računalu"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} pregledava datoteke na ovom računalu"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "Traje dok ga ta osoba ne zatvori ili dok ga vi ne završite."
+
+msgid "Couldn't end the access"
+msgstr "Pristup nije moguće završiti"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · terminal"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · datoteke"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr ""
+"Ponovno povezivanje s mrežom nije uspjelo. Pokušajte ponovno za trenutak."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Lokalna mreža"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Moji uređaji"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "Na vaše ostale uređaje"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Upari mobitel"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr ""
+#~ "Ili skenirajte ovaj kôd BigLaceom na telefonu (Postavke, Lokalna mreža)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Upari uređaj u ovoj mreži"
+
+#~ msgid "Rename this device"
+#~ msgstr "Preimenuj ovaj uređaj"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "Naziv pod kojim se ovaj uređaj prikazuje ostalim peerovima na VPN-u. Mala "
+#~ "slova, znamenke i crtice. Primjer: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Spremi i primijeni"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr ""
+#~ "Spremljeno. Novi naziv stupa na snagu sljedeći put kada se povežete."
+
+#~ msgid "Device renamed."
+#~ msgstr "Uređaj preimenovan."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "pristup kameri je odbijen"
+
 #~ msgid "Panel credentials"
 #~ msgstr "Podaci za prijavu na panel"
-
-#~ msgid "Username"
-#~ msgstr "Korisničko ime"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "Prijavite se za povezivanje"
@@ -2674,3 +3113,611 @@ msgstr "snimanje zaslona je završilo"
 
 #~ msgid "No other devices found."
 #~ msgstr "Nisu pronađeni drugi uređaji."
+
+#~ msgid "Paired"
+#~ msgstr "Upareno"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} je zatvorio/la terminal na ovom računalu"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} je prestao/la pregledavati datoteke na ovom računalu"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · zaslon"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Daljinski pristup završen"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) više ne gleda ovaj zaslon."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "Sobe su za BigScale grupe. Na lokalnoj mreži nazovite upareni uređaj iz razgovora s njim."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Moj telefon"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Dijeli obavijesti, bateriju i međuspremnik s ovim telefonom"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Pristup samo za mene, radi pomoći"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "Ovo računalo neko vrijeme dopire do uređaja te osobe. Ona ne vidi vaše niti dopire do njih i može to završiti u bilo kojem trenutku"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "Koliko dugo"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 sat"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 dan"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 tjedan"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Pristup za pomoć"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} dopire do uređaja te osobe do {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Završi"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Završi ovaj pristup sada"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "radi pomoći, na 1 sat"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "radi pomoći, na 1 dan"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "radi pomoći, na 1 tjedan"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Završi sada"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "Pristup je završen."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} može dopirati do vaših uređaja sve do {time}, radi pomoći"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "Prihvatiti pomoć od {user}?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Tijekom 1 sata {user} će dopirati do vaših uređaja. Vi nećete vidjeti uređaje te osobe niti dopirati do njih i možete to završiti u bilo kojem trenutku."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Tijekom 1 dana {user} će dopirati do vaših uređaja. Vi nećete vidjeti uređaje te osobe niti dopirati do njih i možete to završiti u bilo kojem trenutku."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Tijekom 1 tjedna {user} će dopirati do vaših uređaja. Vi nećete vidjeti uređaje te osobe niti dopirati do njih i možete to završiti u bilo kojem trenutku."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Gotovo. Traka na vrhu prikazuje pristup i omogućuje da ga završite."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Ukloni razgovor"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "Ukloniti razgovor s {name}?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Njegove poruke brišu se s ovog uređaja. Ako stigne nova poruka, razgovor se vraća."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "Telefon nije dostupan na lokalnoj mreži."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (kamera)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (mikrofon)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Koristi kao web-kameru"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "Koristiti {name} kao web-kameru?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Odaberite što ovo računalo smije koristiti. Telefon pita prije početka, a bilo koja strana može to zaustaviti."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Mikrofon"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Pokreni"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Potvrdite na telefonu za početak."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Web-kamera se nije pokrenula: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Web-kamera je povezana. Odaberite je u aplikaciji koja koristi kameru ili mikrofon."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Web-kamera se zaustavila: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Web-kamera se zaustavila."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "Telefon nije mogao potvrditi ovo računalo. Provjerite rade li na oba ažurni BigLace."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Prednja kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Stražnja kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Zaustavi web-kameru"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Promijeni kameru"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Kamera nije promijenjena: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "Uređaj {name} je nije pokrenuo."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "Preko interneta"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Vaši uređaji bilo gdje, preko poslužitelja vaše mreže"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Samo uređaji u istoj mreži, bez poslužitelja"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "Povezano preko interneta"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Prebaciti na lokalnu mrežu?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Dok ste na lokalnoj mreži, veza preko interneta ostaje isključena. Vraća se kada se prebacite na „Preko interneta”."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Prebaci"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "Preko interneta · 1 vršnjak"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "Preko interneta · {n} vršnjaka"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "Na telefonu odaberite „Lokalna mreža”, a zatim dodirnite „Skeniraj kôd računala”."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Povezivanje s poslužiteljem"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Priprema sustava"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Instaliranje Dockera"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Otvaranje portova"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Provjera portova s interneta"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Pokretanje BigScalea"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Dohvaćanje HTTPS certifikata"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Postavljanje ažuriranja i sigurnosnih kopija"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Pridruživanje ovog računala mreži"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}” nije javna IPv4 adresa. Upotrijebite IP koji vaš pružatelj "
+"usluga prikazuje za poslužitelj."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Upišite korisnika s kojim se prijavljujete na poslužitelj, npr. root ili "
+"ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (naredba ssh) nije instaliran na ovom računalu."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Poslužitelj je odbio prijavu. Provjerite korisnika i lozinku ili ostavite "
+"lozinku praznom kako biste koristili SSH ključ ovog računala."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Poslužitelj nije dostupan preko SSH-a (port 22). Provjerite adresu i radi li"
+" poslužitelj."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Identitet ovog poslužitelja promijenio se od posljednjeg povezivanja. Ako "
+"ste ga ponovno instalirali, uklonite njegov redak iz datoteke known_hosts "
+"aplikacije BigLace i pokušajte ponovno."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Ovaj korisnik treba lozinku za rad kao administrator. Prijavite se kao root "
+"ili s korisnikom koji ima sudo bez lozinke."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale zahtijeva Ubuntu 22.04 ili noviji, ili Debian 12 ili noviji. "
+"Poslužitelj je odgovorio: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Automatska adresa poslužitelja još se ne razrješava. Pričekajte minutu i "
+"pokušajte ponovno."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Ovo računalo ne može doći do poslužitelja na TCP {ports}. Otvorite TCP 80 i "
+"443 te UDP 3478 u vatrozidu svojeg pružatelja usluga za promet s bilo koje "
+"adrese (na Oracle Cloudu: Security List podmreže, ulazni promet s "
+"0.0.0.0/0), a zatim pokušajte ponovno."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale radi, ali internet ne može doći do njega. Otvorite TCP 80 i 443 te "
+"UDP 3478 u vatrozidu svojeg pružatelja usluga (na Oracle Cloudu: Security "
+"List podmreže), a zatim pokušajte ponovno: instalacija se nastavlja ondje "
+"gdje je stala."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Na ovom poslužitelju već postoji BigScale mreža. Upotrijebite „Ja sam "
+"administrator” s lozinkom njezine ploče."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Mreža radi, ali ovo se računalo nije uspjelo pridružiti: {detail}. Pokušajte"
+" „Ja sam administrator” na početnom zaslonu; lozinka ploče nalazi se u vašem"
+" spremištu ključeva."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Instalacija se zaustavila: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Vaša vlastita BigScale mreža"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace instalira sve na vaš poslužitelj i pridružuje ovo računalo novoj "
+"mreži kao njezina administratora. Zatim pozovite koga god želite."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Što vam treba"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Poslužitelj (VPS) s javnim IP-om"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 ili noviji, ili Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Administratorski pristup preko SSH-a"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Korisnik root ili korisnik sa sudo ovlastima"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Portovi otvoreni na ploči pružatelja usluga"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 i 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Još nemate poslužitelj? Kako dobiti besplatni"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Pristup poslužitelju"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Javna IP adresa"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Korisnik"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Lozinka (prazno: koristi se vaš SSH ključ)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Naziv ovog računala na mreži"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Adresa vaše mreže"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Gore upišite IP poslužitelja"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Izvedena iz IP-a, s automatskim HTTPS-om. Nalazi se u pozivnicama; nitko je "
+"ne mora upisivati."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Lozinka se koristi samo za sadašnju prijavu na poslužitelj; ne sprema se."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Stvaranje vaše mreže"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Traje nekoliko minuta. Ne zatvarajte ovaj prozor."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Vaša mreža radi!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Ovo se računalo pridružilo kao administrator."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Vatrozid poslužitelja je uključen: propušta samo SSH i portove BigScalea."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Adresa mreže i ploče"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Otvori ploču u pregledniku"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Stvori moju mrežu"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Natrag"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Nastavi"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Stvori mrežu"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Korak {n} od 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Adresa kopirana"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+"Instalirajte BigScale na vlastiti poslužitelj i budite njegov administrator."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Stvori moju mrežu…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Instalacija je otkazana. Ako je ponovno pokrenete, nastavit će ondje gdje je"
+" stala."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "SSH ključ poslužitelja. Trebao bi odgovarati onome koji prikazuje konzola vašeg pružatelja usluga."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Koristi mrežu ovog računala"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Tailscale je već prijavljen na ovom računalu. BigLace koristi tu mrežu onakvu kakva jest."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Tailscale više nije prijavljen na ovom računalu."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Prestati koristiti ovu mrežu?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace zaboravlja ovu mrežu. Tailscale ostaje prijavljen i povezan na ovom računalu: za odjavu iz njega upotrijebite sam Tailscale."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Prestani koristiti"

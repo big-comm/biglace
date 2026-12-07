@@ -15,6 +15,11 @@ use crate::trf;
 
 /// Messages closer than this from the same person form one block.
 const BLOCK_GAP_MS: u64 = 5 * 60 * 1000;
+/// Messages drawn when a conversation opens, and each time the older ones are reached:
+/// the cost of opening stays the same however long the history is.
+const PAGE: usize = 50;
+/// Older messages are drawn while fewer screens than this are left above.
+const PRELOAD_SCREENS: f64 = 3.0;
 
 thread_local! {
     /// The conversation a room's chat shows right now (no notification for it).
@@ -37,6 +42,8 @@ pub struct ChatPage {
     conv_avatar: libadwaita::Avatar,
     conv_title: gtk4::Label,
     conv_subtitle: gtk4::Label,
+    /// Voice or video call (direct conversations).
+    btn_call: gtk4::MenuButton,
     scroll: gtk4::ScrolledWindow,
     messages: gtk4::Box,
     composer: super::composer::Composer,
@@ -86,7 +93,10 @@ fn signature(m: &Message) -> String {
 }
 
 /// Quick reactions offered first (like Telegram's).
-const QUICK_REACTIONS: [&str; 6] = ["❤️", "👍", "👀", "🙏", "🤓", "😢"];
+/// The reactions shown before the arrow brings the rest.
+const FIRST_REACTIONS: usize = 7;
+
+type UnreadHook = RefCell<Option<Box<dyn Fn(u32)>>>;
 
 #[derive(Default)]
 struct State {
@@ -95,6 +105,12 @@ struct State {
     rendered: RefCell<HashMap<String, Rendered>>,
     /// Last rendered message (to group blocks and day separators).
     last: RefCell<Option<Message>>,
+    /// Older messages aren't drawn now: drawing them, or the conversation just
+    /// opened and isn't at its end yet.
+    older_held: Cell<bool>,
+    /// The oldest message drawn: the history is read from it on, and pages
+    /// before it come as the person scrolls up.
+    first: RefCell<Option<String>>,
     /// The section is on screen.
     visible: Cell<bool>,
     /// Who's on the network, as last listed (to redraw only on a change).
@@ -113,6 +129,8 @@ struct State {
     /// Search hits (message ids, oldest first) and where we are.
     search_hits: RefCell<Vec<String>>,
     search_pos: Cell<usize>,
+    /// Told the unread total each time the sidebar badge is set.
+    unread_hook: UnreadHook,
 }
 
 impl ChatPage {
@@ -184,6 +202,13 @@ impl ChatPage {
             .valign(gtk4::Align::Center)
             .tooltip_text(tr!("Search in this conversation (Ctrl+F)"))
             .build();
+        let btn_call = gtk4::MenuButton::builder()
+            .icon_name("call-start-symbolic")
+            .css_classes(["flat", "circular"])
+            .valign(gtk4::Align::Center)
+            .tooltip_text(tr!("Call"))
+            .build();
+        conv_header.append(&btn_call);
         conv_header.append(&btn_search);
 
         // The pinned message (click: go to it; ✕: unpin).
@@ -471,6 +496,7 @@ impl ChatPage {
             conv_avatar,
             conv_title,
             conv_subtitle,
+            btn_call,
             scroll,
             messages,
             composer,
@@ -719,6 +745,18 @@ impl ChatPage {
                 }
             });
         }
+        // A conversation's own menu: right click, or a long press on touch.
+        {
+            let menu_click = gtk4::GestureClick::builder().button(gtk4::gdk::BUTTON_SECONDARY).build();
+            let page_w = page.clone();
+            menu_click.connect_pressed(move |_, _, x, y| page_w.conv_menu(x, y));
+            page.list.add_controller(menu_click);
+            let press = gtk4::GestureLongPress::new();
+            press.set_touch_only(true);
+            let page_w = page.clone();
+            press.connect_pressed(move |_, x, y| page_w.conv_menu(x, y));
+            page.list.add_controller(press);
+        }
         // People coming online (or leaving): the list follows.
         {
             let page = page.clone();
@@ -742,6 +780,24 @@ impl ChatPage {
                 }
             });
         }
+        // Older messages as the person scrolls up to them (or the first page
+        // doesn't fill the view).
+        {
+            let adj = page.scroll.vadjustment();
+            let p = page.clone();
+            adj.connect_value_changed(move |_| p.preload_older());
+            let p = page.clone();
+            adj.connect_changed(move |_| p.preload_older());
+        }
+        // Read once the person scrolls down to the newest message.
+        {
+            let (page, scroll) = (page.clone(), page.scroll.clone());
+            scroll.connect_edge_reached(move |_, edge| {
+                if edge == gtk4::PositionType::Bottom {
+                    page.mark_current_read();
+                }
+            });
+        }
         // Read when the window comes back to the front.
         {
             let page = page.clone();
@@ -755,9 +811,8 @@ impl ChatPage {
         page
     }
 
-    /// Development builds only: open a conversation (preview).
-    #[cfg(debug_assertions)]
-    pub fn preview_open(&self, id: &ConvId) {
+    /// Open `id` in the visible section (a notification's click, the preview).
+    pub fn open(&self, id: &ConvId) {
         self.state.visible.set(true);
         self.open_conv(id);
     }
@@ -788,6 +843,11 @@ impl ChatPage {
         }
     }
 
+    /// Put the cursor where the next message is typed.
+    pub fn focus_composer(&self) {
+        self.composer.view.grab_focus();
+    }
+
     pub fn set_visible(&self, visible: bool) {
         self.state.visible.set(visible);
         if visible {
@@ -809,12 +869,22 @@ impl ChatPage {
         let n = chat::unread_total();
         self.badge.set_text(&if n > 99 { "99+".to_string() } else { n.to_string() });
         self.badge.set_visible(n > 0);
+        if let Some(hook) = self.state.unread_hook.borrow().as_ref() {
+            hook(n);
+        }
+    }
+
+    /// Run `hook` with the unread total now and whenever it's shown again.
+    pub fn on_unread_change(&self, hook: impl Fn(u32) + 'static) {
+        hook(chat::unread_total());
+        *self.state.unread_hook.borrow_mut() = Some(Box::new(hook));
     }
 
     /// Rebuild the conversation list (groups always listed).
     fn refresh_list(&self) {
         let mut convs = chat::conversations();
-        for g in chat::my_groups() {
+        let local_only = chat::local_only();
+        for g in chat::my_groups().into_iter().filter(|_| !local_only) {
             let id = ConvId::group(&g);
             if !convs.iter().any(|c| c.id == id) {
                 convs.push(chat::Summary { id, last: None, unread: 0 });
@@ -832,7 +902,7 @@ impl ChatPage {
             }
         }
         // Everyone else on the network, right there: one click to talk.
-        let people = people_to_list(&convs);
+        let people = if local_only { vec![] } else { people_to_list(&convs) };
         *self.state.people.borrow_mut() = people_signature(&people);
         if !people.is_empty() {
             let title = gtk4::Label::new(Some(&tr!("People on the network")));
@@ -852,7 +922,33 @@ impl ChatPage {
         self.update_badge();
     }
 
+    /// The menu of the conversation at (`x`, `y`) in the list: remove it from our list.
+    fn conv_menu(&self, x: f64, y: f64) {
+        let Some(row) = self.list.row_at_y(y as i32) else { return };
+        let Some(id) = row_conv(&row) else { return };
+        // A group we're in always shows; people without a conversation have nothing to remove.
+        if id.is_group() || !chat::conversations().iter().any(|c| c.id == id) {
+            return;
+        }
+        let remove = gtk4::Button::builder().label(tr!("Remove conversation")).css_classes(["flat", "error"]).build();
+        let pop = gtk4::Popover::builder().child(&remove).has_arrow(true).build();
+        pop.set_parent(&self.list);
+        pop.set_pointing_to(Some(&gtk4::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+        pop.connect_closed(|p| p.unparent());
+        let (pop_w, win) = (pop.downgrade(), self.win.clone());
+        remove.connect_clicked(move |_| {
+            if let Some(p) = pop_w.upgrade() {
+                p.popdown();
+            }
+            confirm_remove(&win, &id);
+        });
+        pop.popup();
+    }
+
     fn open_conv(&self, id: &ConvId) {
+        // Already in the list (not one of the people without a conversation): only its row gets selected.
+        let listed = chat::conversations().iter().any(|c| c.id == *id)
+            || (id.is_group() && !chat::local_only() && chat::my_groups().contains(&id.name));
         chat::open(id);
         *self.state.current.borrow_mut() = Some(id.clone());
         self.state.rendered.borrow_mut().clear();
@@ -860,29 +956,40 @@ impl ChatPage {
         while let Some(child) = self.messages.first_child() {
             self.messages.remove(&child);
         }
-        self.conv_title.set_text(&id.name);
-        if id.is_group() {
+        self.conv_title.set_text(&chat::title(id));
+        if id.is_lan() {
+            // "Maria (notebook)": initials from the words, not the parenthesis.
+            self.conv_avatar.set_text(Some(&chat::label(&id.name).replace(['(', ')'], "")));
+            self.conv_avatar.set_icon_name(None);
+            self.conv_avatar.set_show_initials(true);
+            crate::avatars::bind_lan_fresh(&self.conv_avatar, &id.name);
+            // Calls go over the pairing.
+            self.btn_call.set_menu_model(Some(&super::call_ui::call_menu(&chat::lan_address(&id.name))));
+            self.btn_call.set_visible(true);
+        } else if id.is_group() {
             self.conv_avatar.set_text(Some(&id.name));
             self.conv_avatar.set_icon_name(Some("system-users-symbolic"));
             self.conv_avatar.set_show_initials(false);
-            crate::avatars::unbind(&self.conv_avatar);
-            self.conv_subtitle.set_text(&tr!("Group"));
+            crate::avatars::bind_group(&self.conv_avatar, &id.name);
+            self.btn_call.set_visible(false);
         } else {
+            self.btn_call.set_menu_model(Some(&super::call_ui::call_menu(&id.name)));
+            // Nobody to call in our own conversation.
+            self.btn_call.set_visible(!chat::is_own(id));
             self.conv_avatar.set_text(Some(&id.name));
             self.conv_avatar.set_icon_name(None);
             self.conv_avatar.set_show_initials(true);
             crate::avatars::bind(&self.conv_avatar, &id.name);
-            self.conv_subtitle.set_text(&tr!("Direct conversation"));
         }
-        for m in chat::messages(id) {
-            // Pictures and voice messages that didn't come down yet.
-            // (Not our own: what we sent and is gone here was moved or
-            // deleted — there's nowhere to fetch it from.)
-            if !m.mine && m.file.as_ref().is_some_and(|f| f.offer.fetch_by_itself() && f.local().is_none()) {
-                files::download(id, &m.id);
-            }
-            self.render(&m, false);
+        self.conv_subtitle.set_text(&subtitle(id));
+        let page = chat::recent(id, PAGE);
+        *self.state.first.borrow_mut() = page.first().map(|m| m.id.clone());
+        for m in &page {
+            fetch_missing(id, m);
+            self.render(m, false);
         }
+        // Older pages wait until the opening scroll to the end is done.
+        self.hold_older_a_moment();
         if self.state.recorder.borrow().is_some() {
             self.stop_recording(false);
         }
@@ -894,21 +1001,55 @@ impl ChatPage {
         self.stack.set_visible_child_name("conv");
         self.scroll_to_end();
         self.mark_current_read();
-        self.refresh_list();
+        if listed {
+            self.select_listed(id);
+        } else {
+            self.refresh_list();
+        }
         self.composer.view.grab_focus();
+    }
+
+    /// Select `id`'s row, leaving the list as it is.
+    fn select_listed(&self, id: &ConvId) {
+        if let Some(row) = self.listed_row(id) {
+            self.list.select_row(Some(&row));
+        }
+    }
+
+    fn listed_row(&self, id: &ConvId) -> Option<gtk4::ListBoxRow> {
+        let mut child = self.list.first_child();
+        while let Some(widget) = child {
+            if let Some(row) = widget.downcast_ref::<gtk4::ListBoxRow>().filter(|r| row_conv(r).as_ref() == Some(id)) {
+                return Some(row.clone());
+            }
+            child = widget.next_sibling();
+        }
+        None
     }
 
     fn mark_current_read(&self) {
         if !self.state.visible.get() || !self.win.is_active() {
             return;
         }
-        if let Some(id) = self.state.current.borrow().clone() {
-            chat::mark_read(&id);
-            if let Some(app) = self.win.application() {
-                app.withdraw_notification(&notification_id(&id));
-            }
+        let Some(id) = self.state.current.borrow().clone() else { return };
+        if !chat::mark_read(&id) {
+            return;
+        }
+        if let Some(app) = self.win.application() {
+            app.withdraw_notification(&notification_id(&id));
         }
         self.update_badge();
+        // Only its row changed (its unread count went): the rest of the list stays.
+        let summary = chat::conversations().into_iter().find(|c| c.id == id);
+        match (self.listed_row(&id), summary) {
+            (Some(old), Some(summary)) => {
+                let row = conv_row(&summary, None);
+                self.list.insert(&row, old.index());
+                self.list.remove(&old);
+                self.list.select_row(Some(&row));
+            }
+            _ => self.refresh_list(),
+        }
     }
 
     fn send_typed(&self) {
@@ -956,7 +1097,7 @@ impl ChatPage {
                 if self.state.current.borrow().as_ref() != Some(&conv) {
                     return;
                 }
-                let msg = chat::messages(&conv).into_iter().find(|m| m.id == id);
+                let msg = chat::message(&conv, &id);
                 let view = self.state.rendered.borrow().get(&id).and_then(|r| r.file.clone());
                 if let (Some(view), Some(m)) = (view, msg) {
                     chat_media::refresh(&view, &m, &conv);
@@ -965,7 +1106,7 @@ impl ChatPage {
             }
             ChatEvent::TransferFailed { conv, id, reason } => {
                 if self.state.current.borrow().as_ref() == Some(&conv) {
-                    let msg = chat::messages(&conv).into_iter().find(|m| m.id == id);
+                    let msg = chat::message(&conv, &id);
                     let view = self.state.rendered.borrow().get(&id).and_then(|r| r.file.clone());
                     if let (Some(view), Some(m)) = (view, msg) {
                         chat_media::refresh(&view, &m, &conv);
@@ -974,6 +1115,34 @@ impl ChatPage {
                 }
             }
             ChatEvent::Typing { conv, user } => self.show_typing(&conv, &user),
+            ChatEvent::Removed(conv) => {
+                if self.state.current.borrow().as_ref() == Some(&conv) {
+                    *self.state.current.borrow_mut() = None;
+                    self.stack.set_visible_child_name("none");
+                }
+                self.refresh_list();
+                self.update_badge();
+            }
+            ChatEvent::ShownChanged => {
+                // A BigScale conversation open now may be another network's.
+                let hidden = self.state.current.borrow().as_ref().is_some_and(|c| !(c.is_lan() && chat::shown(c)));
+                if hidden {
+                    *self.state.current.borrow_mut() = None;
+                    self.stack.set_visible_child_name("none");
+                }
+                self.refresh_list();
+                self.update_badge();
+            }
+            ChatEvent::ReadElsewhere(conv) => {
+                if let Some(app) = self.win.application() {
+                    app.withdraw_notification(&notification_id(&conv));
+                }
+                if self.state.visible.get() {
+                    self.refresh_list();
+                } else {
+                    self.update_badge();
+                }
+            }
             ChatEvent::Incoming { conv, message } => {
                 let looking = self.state.visible.get()
                     && self.win.is_active()
@@ -984,7 +1153,12 @@ impl ChatPage {
                 if !looking && !elsewhere && !self.embedded.get() {
                     self.notify(&conv, &message);
                 }
-                self.update_badge();
+                if looking {
+                    // Arrived in front of the person: read already.
+                    self.mark_current_read();
+                } else {
+                    self.update_badge();
+                }
             }
         }
     }
@@ -997,7 +1171,14 @@ impl ChatPage {
             adj.upper() - adj.page_size() - adj.value() < 80.0
         };
         let mut added = false;
-        let all = chat::messages(&id);
+        // From the oldest drawn on (all of it while fewer than a page are drawn); when that
+        // one went, as many of the newest as are drawn.
+        let first = self.state.first.borrow().clone();
+        let mut all = first.as_deref().map(|f| chat::since(&id, f)).unwrap_or_default();
+        if all.is_empty() {
+            all = chat::recent(&id, self.state.rendered.borrow().len().max(PAGE));
+        }
+        *self.state.first.borrow_mut() = all.first().map(|m| m.id.clone());
         // Deleted here ("for me"): their bubbles go.
         {
             let present: HashSet<&str> = all.iter().map(|m| m.id.as_str()).collect();
@@ -1073,13 +1254,10 @@ impl ChatPage {
     fn render(&self, m: &Message, animate: bool) {
         let prev = self.state.last.borrow().clone();
         let group = self.state.current.borrow().as_ref().is_some_and(ConvId::is_group);
-        if prev.as_ref().is_none_or(|p| day_of(p.at) != day_of(m.at)) {
+        let (look, new_day) = placement(prev.as_ref(), m, group);
+        if new_day {
             self.messages.append(&day_separator(m.at));
         }
-        let continues = prev
-            .as_ref()
-            .is_some_and(|p| p.from == m.from && p.mine == m.mine && m.at.saturating_sub(p.at) < BLOCK_GAP_MS && day_of(p.at) == day_of(m.at));
-        let look = (group && !m.mine && !continues, continues, group && !m.mine);
         let holder = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
         holder.add_css_class("msg-row");
         let (tick, file) = self.fill_bubble(&holder, m, look);
@@ -1101,15 +1279,102 @@ impl ChatPage {
         *self.state.last.borrow_mut() = Some(m.clone());
     }
 
+    /// Draw the page of messages before the first one drawn, above it, the view
+    /// staying where it is. False when there's nothing older.
+    fn load_older(&self) -> bool {
+        let Some(id) = self.current() else { return false };
+        let Some(first) = self.state.first.borrow().clone() else { return false };
+        let older = chat::before(&id, &first, PAGE);
+        if older.is_empty() {
+            return false;
+        }
+        let adj = self.scroll.vadjustment();
+        let (upper, value) = (adj.upper(), adj.value());
+        self.draw_above(&id, &older);
+        once_changed(&adj, move |adj| adj.set_value(value + adj.upper() - upper));
+        true
+    }
+
+    /// Draw `older` (oldest first, ending just before the first one drawn) above
+    /// what's drawn.
+    fn draw_above(&self, id: &ConvId, older: &[Message]) {
+        let Some(first) = self.state.first.borrow().clone() else { return };
+        let group = id.is_group();
+        let mut above: Option<gtk4::Widget> = None;
+        let mut prev: Option<&Message> = None;
+        for m in older {
+            fetch_missing(id, m);
+            let (look, new_day) = placement(prev, m, group);
+            if new_day {
+                let separator = day_separator(m.at);
+                self.messages.insert_child_after(&separator, above.as_ref());
+                above = Some(separator);
+            }
+            let holder = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+            holder.add_css_class("msg-row");
+            let (tick, file) = self.fill_bubble(&holder, m, look);
+            self.messages.insert_child_after(&holder, above.as_ref());
+            above = Some(holder.clone().upcast());
+            self.state.rendered.borrow_mut().insert(m.id.clone(), Rendered { holder, sig: signature(m), look, tick, file });
+            prev = Some(m);
+        }
+        *self.state.first.borrow_mut() = older.first().map(|m| m.id.clone());
+        // What was first now follows these: on the same day its separator goes, and its block may go on.
+        let Some(was_first) = chat::message(id, &first) else { return };
+        let (look, new_day) = placement(prev, &was_first, group);
+        if !new_day {
+            if let Some(separator) = above.as_ref().and_then(WidgetExt::next_sibling).filter(|w| w.has_css_class("day-pill")) {
+                self.messages.remove(&separator);
+            }
+        }
+        let holder = self.state.rendered.borrow().get(&first).filter(|r| r.look != look).map(|r| r.holder.clone());
+        if let Some(holder) = holder {
+            let (tick, file) = self.fill_bubble(&holder, &was_first, look);
+            if let Some(r) = self.state.rendered.borrow_mut().get_mut(&first) {
+                (r.look, r.tick, r.file) = (look, tick, file);
+            }
+        }
+    }
+
+    /// No older page while the view moves somewhere on its own (it would move it again).
+    fn hold_older_a_moment(&self) {
+        self.state.older_held.set(true);
+        let page = self.clone();
+        glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
+            page.state.older_held.set(false);
+            page.preload_older();
+        });
+    }
+
+    /// Few screens left above: draw the older page, once the view settled.
+    fn preload_older(&self) {
+        let adj = self.scroll.vadjustment();
+        if self.state.older_held.get() || adj.page_size() <= 0.0 || adj.value() >= PRELOAD_SCREENS * adj.page_size() {
+            return;
+        }
+        self.state.older_held.set(true);
+        let page = self.clone();
+        glib::idle_add_local_once(move || {
+            page.load_older();
+            page.state.older_held.set(false);
+        });
+    }
+
     fn notify(&self, conv: &ConvId, m: &Message) {
         let Some(app) = self.win.application() else { return };
         let title = if conv.is_group() {
             trf!("{user} in {group}", "user" => m.from, "group" => conv.name)
         } else {
-            m.from.clone()
+            chat::label(&m.from)
         };
         let n = gtk4::gio::Notification::new(&title);
         n.set_body(Some(&message_line(m, 140)));
+        n.set_default_action_and_target_value(&format!("app.{}", super::CHAT_OPEN), Some(&conv.key().to_variant()));
+        n.add_button_with_target_value(
+            &tr!("Reply"),
+            &format!("app.{}", super::phone_link::CHAT_REPLY),
+            Some(&conv.key().to_variant()),
+        );
         app.send_notification(Some(&notification_id(conv)), &n);
     }
 
@@ -1267,6 +1532,7 @@ impl ChatPage {
             .default_width(400)
             .default_height(520)
             .build();
+        super::dialogs::close_on_escape(&dlg);
         let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
         outer.append(&libadwaita::HeaderBar::new());
         let body = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
@@ -1306,7 +1572,7 @@ impl ChatPage {
                 let me = chat::my_groups_refresh();
                 let mut people: Vec<(String, bool)> = Vec::new();
                 for p in crate::tailscale::get_peers() {
-                    if p.user.is_empty() || Some(&p.user) == me.as_ref() || p.user.starts_with('_') || p.user == "tagged-devices" {
+                    if p.user.is_empty() || Some(&p.user) == me.as_ref() || p.user.starts_with('_') || p.user == "tagged-devices" || crate::support::hides(&p.ip, p.online) {
                         continue;
                     }
                     match people.iter_mut().find(|(u, _)| *u == p.user) {
@@ -1320,15 +1586,19 @@ impl ChatPage {
             move |(people, groups)| {
                 status2.set_title(&tr!("Nobody you can reach yet."));
                 let add = |id: ConvId, subtitle: String, online: bool| {
+                    let shown = chat::title(&id);
                     let row = libadwaita::ActionRow::builder()
-                        .title(glib::markup_escape_text(&id.name).as_str())
+                        .title(glib::markup_escape_text(&shown).as_str())
                         .subtitle(subtitle)
                         .activatable(true)
                         .build();
-                    row.set_widget_name(&id.name);
-                    let avatar = libadwaita::Avatar::new(32, Some(&id.name), !id.is_group());
+                    row.set_widget_name(&shown);
+                    let avatar = libadwaita::Avatar::new(32, Some(&shown.replace(['(', ')'], "")), !id.is_group());
                     if id.is_group() {
                         avatar.set_icon_name(Some("system-users-symbolic"));
+                        crate::avatars::bind_group(&avatar, &id.name);
+                    } else if id.is_lan() {
+                        crate::avatars::bind_lan(&avatar, &id.name);
                     } else {
                         crate::avatars::bind(&avatar, &id.name);
                     }
@@ -1347,11 +1617,23 @@ impl ChatPage {
                     });
                     list2.append(&row);
                 };
-                for (user, online) in people {
-                    add(ConvId::direct(&user), if online { tr!("online") } else { tr!("offline") }, online);
+                // One network at a time, as the conversation list.
+                if !chat::local_only() {
+                    if let Some(me) = chat::my_user() {
+                        add(ConvId::direct(&me), tr!("To your other devices"), false);
+                    }
+                    for (user, online) in people {
+                        add(ConvId::direct(&user), if online { tr!("online") } else { tr!("offline") }, online);
+                    }
+                    for g in groups {
+                        add(ConvId::group(&g), tr!("Group"), false);
+                    }
                 }
-                for g in groups {
-                    add(ConvId::group(&g), tr!("Group"), false);
+                #[cfg(target_os = "linux")]
+                if chat::local_only() {
+                    for paired in crate::lan::peers::paired() {
+                        add(ConvId::lan(&paired.key), tr!("On this local network"), false);
+                    }
                 }
             },
         );
@@ -1371,6 +1653,29 @@ fn row_conv(row: &gtk4::ListBoxRow) -> Option<ConvId> {
     Some(ConvId { kind: kind.to_string(), name: n.to_string() })
 }
 
+/// Ask before taking `id` out of the list with its history.
+fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
+    let name = chat::title(id);
+    let dlg = libadwaita::MessageDialog::new(
+        Some(win),
+        Some(&trf!("Remove the conversation with {name}?", "name" => name)),
+        Some(&tr!("Its messages are deleted from this device. If a new message arrives, the conversation comes back.")),
+    );
+    dlg.add_response("cancel", &tr!("Cancel"));
+    dlg.add_response("remove", &tr!("Remove"));
+    dlg.set_response_appearance("remove", libadwaita::ResponseAppearance::Destructive);
+    dlg.set_default_response(Some("cancel"));
+    dlg.set_close_response("cancel");
+    let id = id.clone();
+    dlg.connect_response(None, move |d, r| {
+        d.close();
+        if r == "remove" {
+            chat::remove_conversation(&id);
+        }
+    });
+    dlg.present();
+}
+
 /// One line of the conversation list: avatar, name, last message, time,
 /// unread count.
 /// People on the network we have no conversation with (online first).
@@ -1378,7 +1683,7 @@ fn people_to_list(convs: &[chat::Summary]) -> Vec<(String, bool)> {
     let me = chat::my_user();
     let mut people: Vec<(String, bool)> = Vec::new();
     for p in crate::tailscale::get_peers() {
-        if p.user.is_empty() || Some(&p.user) == me.as_ref() || p.user.starts_with('_') || p.user == "tagged-devices" {
+        if p.user.is_empty() || Some(&p.user) == me.as_ref() || p.user.starts_with('_') || p.user == "tagged-devices" || crate::support::hides(&p.ip, p.online) {
             continue;
         }
         if convs.iter().any(|c| !c.id.is_group() && c.id.name == p.user) {
@@ -1403,9 +1708,12 @@ fn conv_row(c: &chat::Summary, online: Option<bool>) -> gtk4::ListBoxRow {
     let line = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
     line.set_margin_top(6);
     line.set_margin_bottom(6);
-    let avatar = libadwaita::Avatar::new(42, Some(&c.id.name), !c.id.is_group());
+    let avatar = libadwaita::Avatar::new(42, Some(&chat::title(&c.id).replace(['(', ')'], "")), !c.id.is_group());
     if c.id.is_group() {
         avatar.set_icon_name(Some("system-users-symbolic"));
+        crate::avatars::bind_group(&avatar, &c.id.name);
+    } else if c.id.is_lan() {
+        crate::avatars::bind_lan(&avatar, &c.id.name);
     } else {
         crate::avatars::bind(&avatar, &c.id.name);
     }
@@ -1426,7 +1734,7 @@ fn conv_row(c: &chat::Summary, online: Option<bool>) -> gtk4::ListBoxRow {
     texts.set_hexpand(true);
     texts.set_valign(gtk4::Align::Center);
     let top = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
-    let name = gtk4::Label::new(Some(&c.id.name));
+    let name = gtk4::Label::new(Some(&chat::title(&c.id)));
     name.add_css_class("heading");
     name.set_xalign(0.0);
     name.set_hexpand(true);
@@ -1485,6 +1793,40 @@ fn set_tick(t: &gtk4::Label, m: &Message, _group: bool) {
     }
 }
 
+/// How `m` sits after `prev`: its look (sender's name, continues a block,
+/// someone else's in a group) and whether a new day starts at it.
+fn placement(prev: Option<&Message>, m: &Message, group: bool) -> ((bool, bool, bool), bool) {
+    let new_day = prev.is_none_or(|p| day_of(p.at) != day_of(m.at));
+    let continues = prev.is_some_and(|p| p.from == m.from && p.mine == m.mine && m.at.saturating_sub(p.at) < BLOCK_GAP_MS && !new_day);
+    ((group && !m.mine && !continues, continues, group && !m.mine), new_day)
+}
+
+/// Pictures and voice messages that didn't come down yet. (Not our own: what we
+/// sent and is gone here was moved or deleted, so there's nowhere to fetch it from.)
+fn fetch_missing(id: &ConvId, m: &Message) {
+    if !m.mine && m.file.as_ref().is_some_and(|f| f.offer.fetch_by_itself() && f.local().is_none()) {
+        files::download(id, &m.id);
+    }
+}
+
+/// Run `f` once, the next time `adj` changes (the content was laid out again).
+fn once_changed(adj: &gtk4::Adjustment, f: impl FnOnce(&gtk4::Adjustment) + 'static) {
+    let f = Cell::new(Some(f));
+    let handler: Rc<Cell<Option<glib::SignalHandlerId>>> = Rc::default();
+    let id = adj.connect_changed({
+        let handler = handler.clone();
+        move |adj| {
+            if let Some(f) = f.take() {
+                f(adj);
+            }
+            if let Some(id) = handler.take() {
+                adj.disconnect(id);
+            }
+        }
+    });
+    handler.set(Some(id));
+}
+
 fn day_separator(at_ms: u64) -> gtk4::Widget {
     let label = gtk4::Label::new(Some(&day_label(at_ms)));
     label.add_css_class("day-pill");
@@ -1534,6 +1876,9 @@ fn short_time(at_ms: u64) -> String {
 fn message_line(m: &Message, max_chars: usize) -> String {
     if m.deleted {
         return tr!("🗑 Message deleted");
+    }
+    if let Some(call) = &m.call {
+        return chat::call_line(call, m.mine);
     }
     match chat_media::summary(m) {
         Some(file) if m.text.trim().is_empty() => file,
@@ -1637,7 +1982,7 @@ impl ChatPage {
             let quote = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
             quote.add_css_class("bubble-reply");
             quote.add_css_class(&format!("reply-color-{}", color_index(&r.from)));
-            let who = gtk4::Label::new(Some(&r.from));
+            let who = gtk4::Label::new(Some(&chat::label(&r.from)));
             who.add_css_class("bubble-reply-name");
             who.set_xalign(0.0);
             let what = gtk4::Label::new(Some(&r.preview));
@@ -1662,6 +2007,10 @@ impl ChatPage {
             b.append(&view.slot);
             view
         });
+        if let Some(call) = &m.call {
+            let peer = if conv.is_lan() { chat::lan_address(&conv.name) } else { conv.name.clone() };
+            b.append(&super::call_ui::call_entry(call, m.mine, &peer));
+        }
         let text = gtk4::Label::new(None);
         text.add_css_class("bubble-text");
         if m.deleted {
@@ -1732,7 +2081,7 @@ impl ChatPage {
         }
         let time = gtk4::Label::new(Some(&clock(m.at)));
         meta.append(&time);
-        let tick = (m.mine && !m.deleted).then(|| {
+        let tick = (m.mine && !m.deleted && m.call.is_none()).then(|| {
             let t = gtk4::Label::new(None);
             t.add_css_class("tick");
             meta.append(&t);
@@ -1775,51 +2124,22 @@ impl ChatPage {
         (outer.upcast(), tick, file)
     }
 
-    /// The actions popover for message `m`, Telegram-style: quick
-    /// reactions on top, then reply, edit, pin, copy, forward, delete, select.
+    /// The actions popover for message `m`, as in Telegram: its reactions,
+    /// animated, in a capsule on top; reply, copy, forward, pin, edit,
+    /// select and delete in a card below it.
     fn show_actions(&self, anchor: &gtk4::Box, m: &Message, x: f64, y: f64) {
         let Some(conv) = self.current() else { return };
         let pop = gtk4::Popover::builder().has_arrow(false).build();
         pop.add_css_class("msg-actions");
         pop.set_parent(anchor);
         pop.set_pointing_to(Some(&gtk4::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-        let col = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+        let col = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
         if !m.deleted {
-            let row = gtk4::Box::new(gtk4::Orientation::Horizontal, 2);
-            row.add_css_class("react-row");
-            for emoji in QUICK_REACTIONS {
-                let b = gtk4::Button::builder().label(emoji).build();
-                b.add_css_class("react-pick");
-                let (page, id, pop) = (self.clone(), m.id.clone(), pop.clone());
-                b.connect_clicked(move |_| {
-                    pop.popdown();
-                    page.react(&id, emoji);
-                });
-                row.append(&b);
-            }
-            let more = gtk4::Button::builder()
-                .icon_name("pan-down-symbolic")
-                .tooltip_text(tr!("More reactions"))
-                .build();
-            more.add_css_class("react-more");
-            {
-                let (page, id, pop, anchor) = (self.clone(), m.id.clone(), pop.clone(), anchor.clone());
-                more.connect_clicked(move |_| {
-                    pop.popdown();
-                    let (page2, id2) = (page.clone(), id.clone());
-                    let picker = super::emoji_picker::build(move |e| page2.react(&id2, e));
-                    picker.set_parent(&anchor);
-                    picker.connect_closed(|p| {
-                        let p = p.clone();
-                        glib::idle_add_local_once(move || p.unparent());
-                    });
-                    picker.popup();
-                });
-            }
-            row.append(&more);
-            col.append(&row);
-            col.append(&gtk4::Separator::new(gtk4::Orientation::Horizontal));
+            col.append(&self.reaction_capsule(&pop, anchor, &m.id));
         }
+        let card = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+        card.add_css_class("msg-menu-card");
+        card.set_halign(gtk4::Align::Start);
         let item = |icon: &str, label: String, destructive: bool, act: Box<dyn Fn()>| {
             let b = gtk4::Button::builder()
                 .child(&libadwaita::ButtonContent::builder().icon_name(icon).label(label).halign(gtk4::Align::Start).build())
@@ -1833,15 +2153,17 @@ impl ChatPage {
                 pop.popdown();
                 act();
             });
-            col.append(&b);
+            card.append(&b);
         };
         if !m.deleted {
             let (page, msg) = (self.clone(), m.clone());
             item("mail-reply-sender-symbolic", tr!("Reply"), false, Box::new(move || page.start_reply(&msg)));
-            if m.mine && m.file.is_none() && m.forwarded_from.is_none() && !m.text.trim().is_empty() {
-                let (page, msg) = (self.clone(), m.clone());
-                item("document-edit-symbolic", tr!("Edit"), false, Box::new(move || page.start_edit(&msg)));
+            if !m.text.trim().is_empty() {
+                let (page, id) = (self.clone(), m.id.clone());
+                item("edit-copy-symbolic", tr!("Copy text"), false, Box::new(move || page.copy_messages(std::slice::from_ref(&id))));
             }
+            let (page, id) = (self.clone(), m.id.clone());
+            item("mail-forward-symbolic", tr!("Forward"), false, Box::new(move || page.forward_dialog(vec![id.clone()])));
             let pinned_now = chat::pinned(&conv).is_some_and(|p| p.id == m.id);
             let (page, id) = (self.clone(), m.id.clone());
             item(
@@ -1850,23 +2172,68 @@ impl ChatPage {
                 false,
                 Box::new(move || page.toggle_pin(&id, pinned_now)),
             );
-            if !m.text.trim().is_empty() {
-                let (page, id) = (self.clone(), m.id.clone());
-                item("edit-copy-symbolic", tr!("Copy text"), false, Box::new(move || page.copy_messages(std::slice::from_ref(&id))));
+            if m.mine && m.file.is_none() && m.forwarded_from.is_none() && !m.text.trim().is_empty() {
+                let (page, msg) = (self.clone(), m.clone());
+                item("document-edit-symbolic", tr!("Edit"), false, Box::new(move || page.start_edit(&msg)));
             }
-            let (page, id) = (self.clone(), m.id.clone());
-            item("mail-forward-symbolic", tr!("Forward"), false, Box::new(move || page.forward_dialog(vec![id.clone()])));
         }
         let (page, id) = (self.clone(), m.id.clone());
-        item("user-trash-symbolic", tr!("Delete"), true, Box::new(move || page.confirm_delete(vec![id.clone()])));
-        let (page, id) = (self.clone(), m.id.clone());
         item("object-select-symbolic", tr!("Select"), false, Box::new(move || page.start_selection(&id)));
+        let (page, id) = (self.clone(), m.id.clone());
+        item("user-trash-symbolic", tr!("Delete"), true, Box::new(move || page.confirm_delete(vec![id.clone()])));
+        col.append(&card);
         pop.set_child(Some(&col));
         pop.connect_closed(|p| {
             let p = p.clone();
             glib::idle_add_local_once(move || p.unparent());
         });
         pop.popup();
+    }
+
+    /// The first reactions, animated; the arrow brings the rest and then any emoji.
+    fn reaction_capsule(&self, pop: &gtk4::Popover, anchor: &gtk4::Box, id: &str) -> gtk4::Box {
+        let row = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+        row.add_css_class("react-capsule");
+        row.set_halign(gtk4::Align::Start);
+        let pick = |emoji: &'static str| {
+            let b = gtk4::Button::builder().child(&super::animated_emoji::build(emoji, 30)).tooltip_text(emoji).build();
+            b.add_css_class("react-pick");
+            let (page, id, pop) = (self.clone(), id.to_string(), pop.clone());
+            b.connect_clicked(move |_| {
+                pop.popdown();
+                page.react(&id, emoji);
+            });
+            b
+        };
+        let (first, rest) = super::animated_emoji::REACTIONS.split_at(FIRST_REACTIONS);
+        for &emoji in first {
+            row.append(&pick(emoji));
+        }
+        let more = gtk4::Button::builder().icon_name("pan-down-symbolic").tooltip_text(tr!("More reactions")).build();
+        more.add_css_class("react-more");
+        row.append(&more);
+        let rest: Vec<gtk4::Button> = rest.iter().map(|&emoji| pick(emoji)).collect();
+        let (page, id, pop, anchor) = (self.clone(), id.to_string(), pop.clone(), anchor.clone());
+        more.connect_clicked(move |more| {
+            // First the other reactions, in place of the arrow; then any emoji.
+            let row = more.parent().and_downcast::<gtk4::Box>();
+            if let Some(row) = row.filter(|_| rest.first().is_some_and(|b| b.parent().is_none())) {
+                for b in &rest {
+                    row.insert_child_after(b, more.prev_sibling().as_ref());
+                }
+                return;
+            }
+            pop.popdown();
+            let (page, id) = (page.clone(), id.clone());
+            let picker = super::emoji_picker::build(move |e| page.react(&id, e));
+            picker.set_parent(&anchor);
+            picker.connect_closed(|p| {
+                let p = p.clone();
+                glib::idle_add_local_once(move || p.unparent());
+            });
+            picker.popup();
+        });
+        row
     }
 
     fn react(&self, id: &str, emoji: &str) {
@@ -1890,7 +2257,7 @@ impl ChatPage {
     fn start_reply(&self, m: &Message) {
         *self.state.editing.borrow_mut() = None;
         *self.state.reply_to.borrow_mut() = Some(m.id.clone());
-        self.show_reply_bar("mail-reply-sender-symbolic", &trf!("Reply to {name}", "name" => m.from), &chat::preview_line(m));
+        self.show_reply_bar("mail-reply-sender-symbolic", &trf!("Reply to {name}", "name" => chat::label(&m.from)), &chat::preview_line(m));
     }
 
     fn start_edit(&self, m: &Message) {
@@ -1935,8 +2302,7 @@ impl ChatPage {
     /// The text of messages `ids` to the clipboard (several: "who: text").
     fn copy_messages(&self, ids: &[String]) {
         let Some(conv) = self.current() else { return };
-        let all = chat::messages(&conv);
-        let picked: Vec<&Message> = ids.iter().filter_map(|id| all.iter().find(|m| &m.id == id && !m.deleted)).collect();
+        let picked: Vec<Message> = ids.iter().filter_map(|id| chat::message(&conv, id).filter(|m| !m.deleted)).collect();
         let text = if picked.len() == 1 {
             markdown::plain_text(&picked[0].text)
         } else {
@@ -1982,8 +2348,7 @@ impl ChatPage {
         if ids.is_empty() {
             return;
         }
-        let all = chat::messages(&conv);
-        let ours = ids.iter().all(|id| all.iter().any(|m| &m.id == id && m.mine && !m.deleted));
+        let ours = ids.iter().all(|id| chat::message(&conv, id).is_some_and(|m| m.mine && !m.deleted));
         let heading = if ids.len() == 1 {
             tr!("Delete the message?")
         } else {
@@ -2083,21 +2448,46 @@ impl ChatPage {
     fn selected_in_order(&self) -> Vec<String> {
         let Some(conv) = self.current() else { return vec![] };
         let sel = self.state.selected.borrow();
-        chat::messages(&conv).into_iter().filter(|m| sel.contains(&m.id)).map(|m| m.id).collect()
+        chat::in_order(&conv, &sel.iter().cloned().collect::<Vec<_>>())
     }
 
     /// Bring message `id` into view and make it flash.
     fn scroll_to_message(&self, id: &str) {
+        // Older than what's drawn: draw from it down to what's drawn first.
+        let mut drew = false;
+        let drawn = self.state.rendered.borrow().contains_key(id);
+        let first = self.state.first.borrow().clone();
+        if let (false, Some(conv), Some(first)) = (drawn, self.current(), first) {
+            let older: Vec<Message> = chat::since(&conv, id).into_iter().take_while(|m| m.id != first).collect();
+            if !older.is_empty() {
+                self.draw_above(&conv, &older);
+                drew = true;
+            }
+        }
         let Some(holder) = self.state.rendered.borrow().get(id).map(|r| r.holder.clone()) else {
             super::show_toast(&self.toast, &tr!("That message isn't here anymore."), 3);
             return;
         };
-        if let Some(p) = holder.compute_point(&self.messages, &gtk4::graphene::Point::new(0.0, 0.0)) {
-            let adj = self.scroll.vadjustment();
-            adj.set_value((f64::from(p.y()) - adj.page_size() / 3.0).max(0.0));
+        if drew {
+            // No older page moves the view while it goes there.
+            self.hold_older_a_moment();
         }
-        holder.add_css_class("flash");
-        glib::timeout_add_local_once(std::time::Duration::from_millis(1600), move || holder.remove_css_class("flash"));
+        // Where it is once laid out: the same place two frames in a row.
+        let (messages, adj) = (self.messages.clone(), self.scroll.vadjustment());
+        let last = Cell::new(None);
+        holder.add_tick_callback(move |holder, _| {
+            let y = holder.compute_point(&messages, &gtk4::graphene::Point::new(0.0, 0.0)).map(|p| p.y());
+            if y.is_none() || last.replace(y) != y {
+                return glib::ControlFlow::Continue;
+            }
+            if let Some(y) = y {
+                adj.set_value((f64::from(y) - adj.page_size() / 3.0).max(0.0));
+            }
+            holder.add_css_class("flash");
+            let holder = holder.clone();
+            glib::timeout_add_local_once(std::time::Duration::from_millis(1600), move || holder.remove_css_class("flash"));
+            glib::ControlFlow::Break
+        });
     }
 
     fn clear_search(&self) {
@@ -2114,11 +2504,7 @@ impl ChatPage {
             self.clear_search();
             return;
         }
-        let hits: Vec<String> = chat::messages(&conv)
-            .into_iter()
-            .filter(|m| !m.deleted && super::emoji_picker::fold(&markdown::plain_text(&m.text)).contains(&q))
-            .map(|m| m.id)
-            .collect();
+        let hits = chat::find(&conv, |m| !m.deleted && super::emoji_picker::fold(&markdown::plain_text(&m.text)).contains(&q));
         let n = hits.len();
         *self.state.search_hits.borrow_mut() = hits;
         if n == 0 {
@@ -2166,8 +2552,21 @@ impl ChatPage {
         glib::timeout_add_local_once(std::time::Duration::from_secs(5), move || {
             if page.state.typing_gen.get() == gen {
                 page.conv_subtitle.remove_css_class("typing");
-                page.conv_subtitle.set_text(&if conv.is_group() { tr!("Group") } else { tr!("Direct conversation") });
+                page.conv_subtitle.set_text(&subtitle(&conv));
             }
         });
+    }
+}
+
+/// What the header says under a conversation's name when nobody is typing.
+fn subtitle(conv: &ConvId) -> String {
+    if conv.is_lan() {
+        tr!("On this local network")
+    } else if conv.is_group() {
+        tr!("Group")
+    } else if chat::is_own(conv) {
+        tr!("To your other devices")
+    } else {
+        tr!("Direct conversation")
     }
 }

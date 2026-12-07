@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:42\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Romanian <ro@li.org>\n"
@@ -472,10 +472,10 @@ msgstr "grupul {group}"
 msgid "Cancel this invite: the link stops working"
 msgstr "Anulați această invitație: linkul nu va mai funcționa"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr ""
-"Persoana pe care o invitați va ajunge la dispozitivele dvs., iar dvs. la ale "
-"ei."
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr ""
+#~ "Persoana pe care o invitați va ajunge la dispozitivele dvs., iar dvs. la ale "
+#~ "ei."
 
 msgid "Who is it for? (optional)"
 msgstr "Pentru cine este? (opțional)"
@@ -1698,25 +1698,6 @@ msgstr "Completează URL-ul, numele de utilizator și parola."
 msgid "Signed in. Press Connect to join the network."
 msgstr "Autentificat. Apăsați Conectare pentru a vă alătura rețelei."
 
-msgid "Rename this device"
-msgstr "Redenumiți acest dispozitiv"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"Numele sub care acest dispozitiv apare pentru ceilalți colegi din VPN. "
-"Litere mici, cifre și cratime. Exemplu: tales-laptop."
-
-msgid "Save & apply"
-msgstr "Salvați și aplicați"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "Salvat. Noul nume va intra în vigoare data viitoare când vă conectați."
-
-msgid "Device renamed."
-msgstr "Dispozitiv redenumit."
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "Redenumirea a eșuat: {error}"
@@ -2097,13 +2078,6 @@ msgstr "Accesul la ecranul lui {name} s-a încheiat: {error}"
 
 msgid "Give back control"
 msgstr "Predă controlul"
-
-msgid "Connected · 1 peer"
-msgstr "Conectat · 1 peer"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "Conectat · {n} peeri"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2555,9 +2529,6 @@ msgstr ""
 "ecranul de acolo este blocat, iar GNOME nu permite accesul la distanță la un "
 "ecran blocat — rugați persoana să îl deblocheze"
 
-msgid "access to the camera was refused"
-msgstr "accesul la cameră a fost refuzat"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Oprește sau pornește microfonul într-o cameră BigLace"
 
@@ -2581,11 +2552,486 @@ msgstr "Cheia de pre-autentificare salvată nu a putut fi citită: {error}"
 msgid "the screen capture ended"
 msgstr "capturarea ecranului s-a încheiat"
 
+msgid "Username"
+msgstr "Nume utilizator"
+
+msgid "Change the group's photo"
+msgstr "Schimbă fotografia grupului"
+
+msgid "Remove the group's photo"
+msgstr "Elimină fotografia grupului"
+
+msgid "Choose the group's photo"
+msgstr "Alege fotografia grupului"
+
+msgid "Group photo removed."
+msgstr "Fotografia grupului a fost eliminată."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "Fotografia grupului a fost actualizată. Toți cei din grup o vor vedea."
+
+msgid "battery {level}%"
+msgstr "baterie {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "baterie {level}%, se încarcă"
+
+msgid "{device} is connected to your account."
+msgstr "{device} este conectat la contul dvs."
+
+msgid "{free} free of {total}"
+msgstr "{free} liberi din {total}"
+
+msgid "Opened a link from {device}"
+msgstr "S-a deschis un link de pe {device}"
+
+msgid "Reply to {who}"
+msgstr "Răspuns către {who}"
+
+msgid "Send"
+msgstr "Trimite"
+
+msgid "{text} (on {device})"
+msgstr "{text} (pe {device})"
+
+msgid "Sign in with my phone"
+msgstr "Intră cu telefonul meu"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr "Telefonul dvs. este deja în rețea cu BigLace: scanați un cod cu el."
+
+msgid "Rename group"
+msgstr "Redenumește grupul"
+
+msgid "Rename {group}"
+msgstr "Redenumește {group}"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "Membrii, conversația, camera și fotografia continuă sub noul nume."
+
+msgid "Rename"
+msgstr "Redenumește"
+
+msgid "The group is called {group} now."
+msgstr "Grupul se numește acum {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"Telefonul dvs. trebuie să fie deja în rețea, cu BigLace. Acest calculator "
+"intră în același cont."
+
+msgid "Network address"
+msgstr "Adresa rețelei"
+
+msgid "Show the code"
+msgstr "Arată codul"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"Pe telefon, deschideți BigLace, atingeți „Scanează codul QR” și îndreptați-l "
+"spre acest cod. Apoi confirmați pe telefon."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Scrieți adresa rețelei, de ex. vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Se așteaptă telefonul · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "Acest calculator a intrat în contul {user}."
+
+msgid "Answer"
+msgstr "Răspunde"
+
+msgid "busy"
+msgstr "ocupat"
+
+msgid "Call"
+msgstr "Apelează"
+
+msgid "Calling…"
+msgstr "Se apelează…"
+
+msgid "Call {user}"
+msgstr "Apelează pe {user}"
+
+msgid "Call with {user}"
+msgstr "Apel cu {user}"
+
+msgid "declined"
+msgstr "respins"
+
+msgid "Declined video call"
+msgstr "Apel video respins"
+
+msgid "Declined voice call"
+msgstr "Apel vocal respins"
+
+msgid "Hang up"
+msgstr "Închide"
+
+msgid "In a call · {time}"
+msgstr "În apel · {time}"
+
+msgid "Incoming video call"
+msgstr "Apel video primit"
+
+msgid "Incoming voice call"
+msgstr "Apel vocal primit"
+
+msgid "Leave the room you're in first."
+msgstr "Ieși mai întâi din camera în care ești."
+
+msgid "Missed video call"
+msgstr "Apel video ratat"
+
+msgid "Missed voice call"
+msgstr "Apel vocal ratat"
+
+msgid "no answer"
+msgstr "fără răspuns"
+
+msgid "Outgoing video call"
+msgstr "Apel video efectuat"
+
+msgid "Outgoing voice call"
+msgstr "Apel vocal efectuat"
+
+msgid "The call has ended."
+msgstr "Apelul s-a încheiat."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} nu poate primi apeluri acum."
+
+msgid "{user} is calling you"
+msgstr "{user} te apelează"
+
+msgid "{user} is video calling you"
+msgstr "{user} te apelează video"
+
+msgid "Video call"
+msgstr "Apel video"
+
+msgid "Video calling…"
+msgstr "Apel video în curs…"
+
+msgid "Voice call"
+msgstr "Apel vocal"
+
+msgid "You're already in a call."
+msgstr "Ești deja într-un apel."
+
+msgid "Preparing the files for {name}…"
+msgstr "Se pregătesc fișierele pentru {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "Se așteaptă ca {name} să accepte…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} vrea să-ți trimită un fișier"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} vrea să-ți trimită fișiere ({count})"
+
+msgid "Save to…"
+msgstr "Salvează în…"
+
+msgid "Receiving files from {user}"
+msgstr "Se primesc fișiere de la {user}"
+
+msgid "File received from {user}"
+msgstr "Fișier primit de la {user}"
+
+msgid "{count} files received from {user}"
+msgstr "Fișiere primite de la {user} ({count})"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "Nu s-au putut primi fișierele de la {user}"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} a acceptat: se trimite…"
+
+msgid "{user} declined the files"
+msgstr "{user} a refuzat fișierele"
+
+msgid "{user} received the file"
+msgstr "{user} a primit fișierul"
+
+msgid "{user} received the {count} files"
+msgstr "{user} a primit fișierele ({count})"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} nu a putut primi fișierele"
+
+msgid "Pick between 1 and {count} files."
+msgstr "Alege între 1 și {count} fișiere."
+
+msgid "{name} isn't a file."
+msgstr "{name} nu este un fișier."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} este prea mare (cel mult 4 GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name} are un nume care nu poate fi trimis."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} a ajuns diferit de original (deteriorat pe drum)."
+
+msgid "Send files to {name}"
+msgstr "Trimite fișiere către {name}"
+
+msgid "Save the files in"
+msgstr "Salvează fișierele în"
+
+msgid "Open folder"
+msgstr "Deschide dosarul"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Partajează clipboardul cu telefonul meu"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Copiezi pe unul, lipești pe celălalt: texte și imagini"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Pornește sau oprește clipboardul partajat"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "Extensia BigLace pentru GNOME"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"Necesară ca telefonul să primească ce copiezi cât timp BigLace rulează în "
+"fundal"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Pornește"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Rețea locală fără server"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "Asociați dispozitive din această rețea și vorbiți direct cu ele"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Pornește sau oprește rețeaua locală"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Dispozitive din apropiere"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "Asociat cu {name}"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "Neasociat cu {name}"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "Rețeaua locală nu a putut fi pornită: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Niciun BigLace în apropiere. Celălalt dispozitiv trebuie să aibă rețeaua "
+"locală pornită, în aceeași rețea. Rețelele Wi-Fi pentru oaspeți și unele "
+"routere țin dispozitivele separate: folosește rețeaua principală."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Asociază"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Se așteaptă…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "Asociați cu {name}?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "Verificați că {name} arată același cod:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Tu"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "În această rețea locală"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Uită"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Asociat, nu e în apropiere"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "rețeaua locală este oprită"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+"{name} nu poate fi contactat în rețeaua locală — încearcă din nou când este "
+"în apropiere"
+
+msgid "End remote access"
+msgstr "Încheie accesul la distanță"
+
+msgid "How everyone sees you in conversations."
+msgstr "Cum vă văd toți în conversații."
+
+msgid "How this computer appears in the device list."
+msgstr "Cum apare acest computer în lista de dispozitive."
+
+msgid "Your names"
+msgstr "Numele dvs."
+
+msgid "Checking…"
+msgstr "Se verifică…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} este liber."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} este deja folosit. Alegeți alt nume."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr ""
+"Numele nu a putut fi verificat cu panoul. Încercați din nou peste câteva "
+"momente."
+
+msgid "Names saved."
+msgstr "Nume salvate."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Cineva tocmai a luat acest nume. Alegeți alt nume."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr ""
+"V-ați schimbat numele acum câteva momente. Așteptați un minut și încercați "
+"din nou."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Schimbarea numelor necesită un server BigScale mai nou. Cereți "
+"administratorului să îl actualizeze."
+
+msgid "Opened a terminal"
+msgstr "A deschis un terminal"
+
+msgid "Browsed the files"
+msgstr "A răsfoit fișierele"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} a deschis un terminal pe acest computer"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} răsfoiește fișierele de pe acest computer"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "Continuă până când persoana îl închide sau până când îl încheiați dvs."
+
+msgid "Couldn't end the access"
+msgstr "Accesul nu a putut fi încheiat"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · terminal"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · fișiere"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr ""
+"Nu s-a putut realiza reconectarea la rețea. Încercați din nou peste câteva "
+"momente."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Rețea locală"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Dispozitivele mele"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "Către celelalte dispozitive"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Asociază un telefon"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr "Sau scanați acest cod cu BigLace pe telefon (Setări, Rețea locală)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Asociază un dispozitiv din această rețea"
+
+#~ msgid "Rename this device"
+#~ msgstr "Redenumiți acest dispozitiv"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "Numele sub care acest dispozitiv apare pentru ceilalți colegi din VPN. "
+#~ "Litere mici, cifre și cratime. Exemplu: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Salvați și aplicați"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr ""
+#~ "Salvat. Noul nume va intra în vigoare data viitoare când vă conectați."
+
+#~ msgid "Device renamed."
+#~ msgstr "Dispozitiv redenumit."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "accesul la cameră a fost refuzat"
+
 #~ msgid "Panel credentials"
 #~ msgstr "Credențiale panou"
-
-#~ msgid "Username"
-#~ msgstr "Nume utilizator"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "Autentifică-te pentru a te conecta"
@@ -2702,3 +3148,613 @@ msgstr "capturarea ecranului s-a încheiat"
 
 #~ msgid "No other devices found."
 #~ msgstr "Nu s-au găsit alte dispozitive."
+
+#~ msgid "Paired"
+#~ msgstr "Asociat"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} a închis terminalul de pe acest computer"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} a încetat să răsfoiască fișierele de pe acest computer"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · ecran"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Acces la distanță încheiat"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) nu mai vede acest ecran."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "Camerele sunt pentru grupurile BigScale. Pe rețeaua locală, sunați un dispozitiv asociat din conversația cu el."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Telefonul meu"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Partajează notificările, bateria și clipboardul cu acest telefon"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Doar eu ajung la dispozitivele persoanei, pentru a ajuta"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "Acest computer ajunge la dispozitivele persoanei pentru o vreme. Persoana nu vede și nu ajunge la ale dvs. și poate încheia oricând"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "Pentru cât timp"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 oră"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 zi"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 săptămână"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Acces de asistență"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} ajunge la dispozitivele persoanei până la {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Încheie"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Încheie acum acest acces"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "pentru a ajuta, timp de 1 oră"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "pentru a ajuta, timp de 1 zi"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "pentru a ajuta, timp de 1 săptămână"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Încheie acum"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "Accesul s-a încheiat."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} poate ajunge la dispozitivele dvs. până la {time}, pentru a vă ajuta"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "Permiteți ca {user} să vă ajute?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Timp de 1 oră, {user} va ajunge la dispozitivele dvs. Nu veți vedea dispozitivele acestei persoane și nici nu veți ajunge la ele. Puteți încheia oricând."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Timp de 1 zi, {user} va ajunge la dispozitivele dvs. Nu veți vedea dispozitivele acestei persoane și nici nu veți ajunge la ele. Puteți încheia oricând."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Timp de 1 săptămână, {user} va ajunge la dispozitivele dvs. Nu veți vedea dispozitivele acestei persoane și nici nu veți ajunge la ele. Puteți încheia oricând."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Gata. Bannerul de sus arată accesul și vă permite să-l încheiați."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Elimină conversația"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "Eliminați conversația cu {name}?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Mesajele ei sunt șterse de pe acest dispozitiv. Dacă sosește un mesaj nou, conversația revine."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "Telefonul nu poate fi accesat în rețeaua locală."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (cameră)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (microfon)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Folosește ca webcam"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "Folosiți {name} ca webcam?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Alegeți ce poate folosi acest computer. Telefonul întreabă înainte de a porni și oricare parte îl poate opri."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Cameră"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Microfon"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Pornește"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Confirmați pe telefon pentru a porni."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Webcamul nu a pornit: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Webcam conectat. Alegeți-l în aplicația care folosește camera sau microfonul."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Webcamul s-a oprit: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Webcamul s-a oprit."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "Telefonul nu a putut confirma acest computer. Asigurați-vă că ambele rulează un BigLace actualizat."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Camera frontală"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Camera din spate"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Oprește webcamul"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Schimbă camera"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Camera nu s-a schimbat: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "{name} nu l-a pornit."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "Prin internet"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Dispozitivele dvs. oriunde, prin serverul rețelei dvs."
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Doar dispozitivele din aceeași rețea, fără server"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "Conectat prin internet"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Comutați la rețeaua locală?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Cât timp sunteți în rețeaua locală, conexiunea prin internet rămâne oprită. Revine când comutați la „Prin internet”."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Comută"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "Prin internet · 1 peer"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "Prin internet · {n} peeri"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "Pe telefon, alegeți „Rețea locală”, apoi atingeți „Scanează codul unui calculator”."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Conectare la server"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Pregătirea sistemului"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Instalarea Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Deschiderea porturilor"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Verificarea porturilor din internet"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Pornirea BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Obținerea certificatului HTTPS"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Configurarea actualizărilor și a copiilor de rezervă"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Alăturarea acestui calculator la rețea"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}” nu este o adresă IPv4 publică. Folosiți IP-ul pe care furnizorul"
+" îl afișează pentru server."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Introduceți utilizatorul cu care vă autentificați pe server, de exemplu root"
+" sau ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (comanda ssh) nu este instalat pe acest calculator."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Serverul a refuzat autentificarea. Verificați utilizatorul și parola sau "
+"lăsați parola goală pentru a folosi cheia SSH a acestui calculator."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Serverul nu a putut fi contactat prin SSH (portul 22). Verificați adresa și "
+"dacă serverul este pornit."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Identitatea acestui server s-a schimbat de la ultima conexiune. Dacă l-ați "
+"reinstalat, ștergeți linia lui din fișierul known_hosts al BigLace și "
+"încercați din nou."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Acest utilizator are nevoie de parolă pentru a acționa ca administrator. "
+"Autentificați-vă ca root sau cu un utilizator care are sudo fără parolă."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale necesită Ubuntu 22.04 sau mai nou ori Debian 12 sau mai nou. "
+"Serverul a răspuns: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Adresa automată a serverului nu se rezolvă încă. Așteptați un minut și "
+"încercați din nou."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Acest calculator nu poate ajunge la server pe TCP {ports}. Deschideți TCP 80"
+" și 443 și UDP 3478 în firewallul furnizorului, pentru trafic din orice "
+"sursă (pe Oracle Cloud: Security List a subrețelei, intrare de la "
+"0.0.0.0/0), apoi încercați din nou."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale rulează, dar nu poate fi accesat din internet. Deschideți TCP 80 și"
+" 443 și UDP 3478 în firewallul furnizorului (pe Oracle Cloud: Security List "
+"a subrețelei), apoi încercați din nou: instalarea continuă de unde s-a "
+"oprit."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Acest server are deja o rețea BigScale. Folosiți „Sunt administratorul” cu "
+"parola panoului ei."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Rețeaua funcționează, dar acest calculator nu i s-a putut alătura: {detail}."
+" Încercați „Sunt administratorul” pe ecranul de start; parola panoului se "
+"află în setul de chei."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Instalarea s-a oprit: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Propria dvs. rețea BigScale"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace instalează totul pe serverul dvs. și alătură acest calculator noii "
+"rețele ca administrator. Apoi invitați pe cine doriți."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "De ce aveți nevoie"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Un server (VPS) cu IP public"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 sau mai nou ori Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Acces de administrator prin SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Utilizatorul root sau un utilizator cu sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Porturi deschise în panoul furnizorului"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 și 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Nu aveți încă un server? Cum obțineți unul gratuit"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Acces la server"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Adresă IP publică"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Utilizator"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Parolă (goală: se folosește cheia SSH)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Numele acestui calculator în rețea"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Adresa rețelei dvs."
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Introduceți mai sus IP-ul serverului"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Generată din IP, cu HTTPS automat. Apare în invitații; nimeni nu trebuie să "
+"o tasteze."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Parola este folosită doar acum, pentru autentificarea pe server; nu este "
+"păstrată."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Se creează rețeaua dvs."
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Durează câteva minute. Țineți această fereastră deschisă."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Rețeaua dvs. funcționează!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Acest calculator s-a alăturat rețelei ca administrator."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Firewallul serverului este pornit: lasă să treacă doar SSH și porturile "
+"BigScale."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Adresa rețelei și a panoului"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Deschide panoul în browser"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Creează rețeaua mea"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Înapoi"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Continuă"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Creează rețeaua"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Pasul {n} din 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Adresă copiată"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+"Instalați BigScale pe propriul server și deveniți administratorul lui."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Creează rețeaua mea…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Instalarea a fost anulată. Dacă o rulați din nou, continuă de unde s-a "
+"oprit."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Cheia SSH a serverului. Ar trebui să coincidă cu cea afișată în consola furnizorului dvs."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Folosiți rețeaua acestui computer"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Tailscale este deja autentificat pe acest computer. BigLace folosește rețeaua așa cum este."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Tailscale nu mai este autentificat pe acest computer."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Opriți utilizarea acestei rețele?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace uită această rețea. Tailscale rămâne autentificat și conectat pe acest computer: pentru a vă deconecta de la el, folosiți direct Tailscale."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Opriți utilizarea"

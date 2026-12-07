@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 07:04-0300\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:44\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Chinese <zh@li.org>\n"
@@ -438,8 +438,8 @@ msgstr "群组 {group}"
 msgid "Cancel this invite: the link stops working"
 msgstr "取消此邀请：链接将失效"
 
-msgid "The person you invite will reach your devices, and you theirs."
-msgstr "你邀请的人将可以访问你的设备，你也可以访问他们的设备。"
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "你邀请的人将可以访问你的设备，你也可以访问他们的设备。"
 
 msgid "Who is it for? (optional)"
 msgstr "邀请给谁？（可选）"
@@ -1599,25 +1599,6 @@ msgstr "请填写 URL、用户名和密码。"
 msgid "Signed in. Press Connect to join the network."
 msgstr "已登录。点击“连接”以加入网络。"
 
-msgid "Rename this device"
-msgstr "重命名此设备"
-
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"此设备在 VPN 上向其他对等节点显示的名称。仅限小写字母、数字和连字符。示例："
-"tales-laptop。"
-
-msgid "Save & apply"
-msgstr "保存并应用"
-
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "已保存。新名称将在您下次连接时生效。"
-
-msgid "Device renamed."
-msgstr "设备已重命名。"
-
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "重命名失败：{error}"
@@ -1973,13 +1954,6 @@ msgstr "对 {name} 屏幕的访问已结束：{error}"
 
 msgid "Give back control"
 msgstr "交还控制权"
-
-msgid "Connected · 1 peer"
-msgstr "已连接 · 1 个对等点"
-
-#, rust-format
-msgid "Connected · {n} peers"
-msgstr "已连接 · {n} 个对等点"
 
 #, rust-format
 msgid "In the room {group} · muted"
@@ -2416,9 +2390,6 @@ msgid ""
 "locked screen — ask the person to unlock it"
 msgstr "那边的屏幕已锁定，而 GNOME 不允许远程访问锁定的屏幕 — 请让对方解锁"
 
-msgid "access to the camera was refused"
-msgstr "摄像头访问被拒绝"
-
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "在 BigLace 房间中静音或取消静音麦克风"
 
@@ -2441,11 +2412,469 @@ msgstr "无法读取已保存的预授权密钥：{error}"
 msgid "the screen capture ended"
 msgstr "屏幕捕获已结束"
 
+msgid "Username"
+msgstr "用户名"
+
+msgid "Change the group's photo"
+msgstr "更改群组照片"
+
+msgid "Remove the group's photo"
+msgstr "移除群组照片"
+
+msgid "Choose the group's photo"
+msgstr "选择群组照片"
+
+msgid "Group photo removed."
+msgstr "已移除群组照片。"
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "群组照片已更新。群组里的每个人都会看到。"
+
+msgid "battery {level}%"
+msgstr "电量 {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "电量 {level}%，正在充电"
+
+msgid "{device} is connected to your account."
+msgstr "{device} 已连接到你的账户。"
+
+msgid "{free} free of {total}"
+msgstr "{total} 中可用 {free}"
+
+msgid "Opened a link from {device}"
+msgstr "已打开来自 {device} 的链接"
+
+msgid "Reply to {who}"
+msgstr "回复 {who}"
+
+msgid "Send"
+msgstr "发送"
+
+msgid "{text} (on {device})"
+msgstr "{text}（在 {device} 上）"
+
+msgid "Sign in with my phone"
+msgstr "用我的手机登录"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr "你的手机已通过 BigLace 加入网络：用它扫描一个二维码。"
+
+msgid "Rename group"
+msgstr "重命名群组"
+
+msgid "Rename {group}"
+msgstr "重命名 {group}"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "成员、对话、房间和照片都会沿用新名称。"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "The group is called {group} now."
+msgstr "群组现在名为 {group}。"
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr "你的手机必须已通过 BigLace 加入网络。这台电脑将加入同一个账户。"
+
+msgid "Network address"
+msgstr "网络地址"
+
+msgid "Show the code"
+msgstr "显示代码"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"在手机上打开 BigLace，点击“扫描二维码”并对准这个代码。然后在手机上确认。"
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "输入网络地址，例如 vpn.example.org。"
+
+msgid "Waiting for the phone · {time}"
+msgstr "正在等待手机 · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "这台电脑已加入账户 {user}。"
+
+msgid "Answer"
+msgstr "接听"
+
+msgid "busy"
+msgstr "忙线"
+
+msgid "Call"
+msgstr "通话"
+
+msgid "Calling…"
+msgstr "正在呼叫…"
+
+msgid "Call {user}"
+msgstr "呼叫 {user}"
+
+msgid "Call with {user}"
+msgstr "与 {user} 通话"
+
+msgid "declined"
+msgstr "已拒绝"
+
+msgid "Declined video call"
+msgstr "已拒绝的视频通话"
+
+msgid "Declined voice call"
+msgstr "已拒绝的语音通话"
+
+msgid "Hang up"
+msgstr "挂断"
+
+msgid "In a call · {time}"
+msgstr "通话中 · {time}"
+
+msgid "Incoming video call"
+msgstr "视频来电"
+
+msgid "Incoming voice call"
+msgstr "语音来电"
+
+msgid "Leave the room you're in first."
+msgstr "请先离开你所在的房间。"
+
+msgid "Missed video call"
+msgstr "未接视频通话"
+
+msgid "Missed voice call"
+msgstr "未接语音通话"
+
+msgid "no answer"
+msgstr "无人接听"
+
+msgid "Outgoing video call"
+msgstr "拨出的视频通话"
+
+msgid "Outgoing voice call"
+msgstr "拨出的语音通话"
+
+msgid "The call has ended."
+msgstr "通话已结束。"
+
+msgid "{user} can't take calls right now."
+msgstr "{user} 现在无法接听通话。"
+
+msgid "{user} is calling you"
+msgstr "{user} 正在呼叫你"
+
+msgid "{user} is video calling you"
+msgstr "{user} 正在向你发起视频通话"
+
+msgid "Video call"
+msgstr "视频通话"
+
+msgid "Video calling…"
+msgstr "正在视频呼叫…"
+
+msgid "Voice call"
+msgstr "语音通话"
+
+msgid "You're already in a call."
+msgstr "你已经在通话中。"
+
+msgid "Preparing the files for {name}…"
+msgstr "正在为 {name} 准备文件…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "正在等待 {name} 接受…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} 想给你发送一个文件"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} 想给你发送 {count} 个文件"
+
+msgid "Save to…"
+msgstr "保存到…"
+
+msgid "Receiving files from {user}"
+msgstr "正在接收来自 {user} 的文件"
+
+msgid "File received from {user}"
+msgstr "已收到来自 {user} 的文件"
+
+msgid "{count} files received from {user}"
+msgstr "已收到来自 {user} 的 {count} 个文件"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "无法接收来自 {user} 的文件"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} 已接受：正在发送…"
+
+msgid "{user} declined the files"
+msgstr "{user} 拒绝了文件"
+
+msgid "{user} received the file"
+msgstr "{user} 已收到文件"
+
+msgid "{user} received the {count} files"
+msgstr "{user} 已收到 {count} 个文件"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} 无法接收文件"
+
+msgid "Pick between 1 and {count} files."
+msgstr "请选择 1 到 {count} 个文件。"
+
+msgid "{name} isn't a file."
+msgstr "{name} 不是文件。"
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} 太大（最多 4 GB）。"
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name} 的名称无法发送。"
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} 与原文件不一致（传输中损坏）。"
+
+msgid "Send files to {name}"
+msgstr "发送文件到 {name}"
+
+msgid "Save the files in"
+msgstr "将文件保存到"
+
+msgid "Open folder"
+msgstr "打开文件夹"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "与我的手机共享剪贴板"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "在一处复制，在另一处粘贴：文字和图片"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "开启或关闭共享剪贴板"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "适用于 GNOME 的 BigLace 扩展"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr "BigLace 在后台时，需要它才能把你复制的内容发到手机"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "开启"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "无服务器的局域网"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "与此网络中的设备配对并直接交流"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "开关局域网"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "附近的设备"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "已与 {name} 配对"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "未与 {name} 配对"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "无法开启局域网：{error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"附近没有 BigLace。另一台设备需要在同一网络中开启局域网。访客 Wi-Fi 和某些路由"
+"器会隔离设备：请使用主网络。"
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "配对"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "等待中…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "与 {name} 配对吗？"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "请确认 {name} 显示的代码相同："
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "你"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "在此局域网中"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "忘记"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "已配对，不在附近"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "本地网络已关闭"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr "无法在本地网络上连接到 {name} — 等它在附近时再试"
+
+msgid "End remote access"
+msgstr "结束远程访问"
+
+msgid "How everyone sees you in conversations."
+msgstr "大家在对话中看到的你的名称。"
+
+msgid "How this computer appears in the device list."
+msgstr "这台计算机在设备列表中显示的名称。"
+
+msgid "Your names"
+msgstr "你的名称"
+
+msgid "Checking…"
+msgstr "正在检查…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} 可以使用。"
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} 已被使用。请选择其他名称。"
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr "无法通过面板检查该名称。请稍后重试。"
+
+msgid "Names saved."
+msgstr "名称已保存。"
+
+msgid "Someone just took that name. Choose another name."
+msgstr "有人刚刚用了这个名称。请选择其他名称。"
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr "你刚刚更改过名称。请等待一分钟后重试。"
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr "更改名称需要较新的 BigScale 服务器。请让管理员更新服务器。"
+
+msgid "Opened a terminal"
+msgstr "打开了终端"
+
+msgid "Browsed the files"
+msgstr "浏览了文件"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} 在这台计算机上打开了终端"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} 正在浏览这台计算机上的文件"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "会一直持续，直到对方关闭或你结束它。"
+
+msgid "Couldn't end the access"
+msgstr "无法结束访问"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · 终端"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · 文件"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "无法重新连接到网络。请稍后重试。"
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "局域网"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "我的设备"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "发送到你的其他设备"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "配对手机"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr "或者用手机上的 BigLace 扫描此代码（设置，局域网）"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "配对此网络中的设备"
+
+#~ msgid "Rename this device"
+#~ msgstr "重命名此设备"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "此设备在 VPN 上向其他对等节点显示的名称。仅限小写字母、数字和连字符。示"
+#~ "例：tales-laptop。"
+
+#~ msgid "Save & apply"
+#~ msgstr "保存并应用"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr "已保存。新名称将在您下次连接时生效。"
+
+#~ msgid "Device renamed."
+#~ msgstr "设备已重命名。"
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "摄像头访问被拒绝"
+
 #~ msgid "Panel credentials"
 #~ msgstr "面板凭据"
-
-#~ msgid "Username"
-#~ msgstr "用户名"
 
 #~ msgid "Sign in to connect"
 #~ msgstr "登录以连接"
@@ -2556,3 +2985,576 @@ msgstr "屏幕捕获已结束"
 
 #~ msgid "No other devices found."
 #~ msgstr "未找到其他设备。"
+
+#~ msgid "Paired"
+#~ msgstr "已配对"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} 关闭了这台计算机上的终端"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} 已停止浏览这台计算机上的文件"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · 屏幕"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "远程访问已结束"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) 已不再查看此屏幕。"
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "房间供 BigScale 群组使用。在局域网中，请从已配对设备的对话中拨打电话。"
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "我的手机"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "与这部手机共享通知、电量和剪贴板"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "仅由我访问对方的设备，用于协助"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "这台计算机在一段时间内可以访问对方的设备。对方看不到也无法访问你的设备，并且可以随时结束"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "时长"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 小时"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 天"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 周"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "协助访问"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} 可以访问对方的设备，直到 {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "结束"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "立即结束此访问"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "用于协助，1 小时"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "用于协助，1 天"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "用于协助，1 周"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "立即结束"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "访问已结束。"
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} 可以访问你的设备直到 {time}，以便为你提供协助"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "让 {user} 协助你吗？"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "在 1 小时内，{user} 将可以访问你的设备。你无法查看或访问对方的设备，并且可以随时结束。"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "在 1 天内，{user} 将可以访问你的设备。你无法查看或访问对方的设备，并且可以随时结束。"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "在 1 周内，{user} 将可以访问你的设备。你无法查看或访问对方的设备，并且可以随时结束。"
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "完成。顶部的横幅会显示此访问，并可在那里结束。"
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "移除对话"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "要移除与 {name} 的对话吗？"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "其消息将从此设备中删除。如果收到新消息，对话会重新出现。"
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "无法在本地网络上访问手机。"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (摄像头)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (麦克风)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "用作网络摄像头"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "要将 {name} 用作网络摄像头吗？"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "选择这台计算机获取的内容。手机会在开始前询问，任何一方都可以停止。"
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "摄像头"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "麦克风"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "开始"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "请在手机上确认以开始。"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "网络摄像头未能启动：{error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "网络摄像头已连接。请在使用摄像头或麦克风的应用中选择它。"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "网络摄像头已停止：{error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "网络摄像头已停止。"
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "手机无法确认这台计算机。请确保双方都运行最新版本的 BigLace。"
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "前置摄像头"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "后置摄像头"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "停止网络摄像头"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "切换摄像头"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "未能切换摄像头：{error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "{name} 未启动它。"
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "通过互联网"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "通过你的网络服务器，随时随地访问你的设备"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "仅限同一网络中的设备，无需服务器"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "已通过互联网连接"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "切换到局域网？"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "使用局域网期间，通过互联网的连接将保持关闭。切换回“通过互联网”后即可恢复。"
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "切换"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "通过互联网 · 1 个对等点"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "通过互联网 · {n} 个对等点"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "在手机上选择“局域网”，然后点按“扫描电脑的代码”。"
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "正在连接服务器"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "正在准备系统"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "正在安装 Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "正在开放端口"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "正在从互联网检查端口"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "正在启动 BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "正在获取 HTTPS 证书"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "正在设置更新和备份"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "正在将此电脑加入网络"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr "“{address}”不是公网 IPv4 地址。请使用服务商为该服务器显示的 IP。"
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr "输入你登录服务器所用的用户，例如 root 或 ubuntu。"
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "此电脑未安装 OpenSSH（ssh 命令）。"
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr "服务器拒绝了登录。请检查用户和密码，或将密码留空以使用此电脑的 SSH 密钥。"
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr "无法通过 SSH（端口 22）连接到服务器。请检查地址，并确认服务器正在运行。"
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr "此服务器的身份自上次连接以来已更改。如果你重装了它，请从 BigLace 的 known_hosts 文件中删除它对应的那一行，然后重试。"
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr "此用户需要密码才能以管理员身份操作。请以 root 登录，或使用可免密码 sudo 的用户。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr "BigScale 需要 Ubuntu 22.04 或更新版本，或 Debian 12 或更新版本。服务器返回：{detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr "服务器的自动地址尚无法解析。请等待一分钟后重试。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"此电脑无法通过 TCP {ports} 连接到服务器。请在服务商的防火墙中为来自任何地址的流量开放 TCP 80 和 443 以及 UDP 3478（在"
+" Oracle Cloud 上：子网的 Security List，入站来源 0.0.0.0/0），然后重试。"
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale 正在运行，但无法从互联网访问。请在服务商的防火墙中开放 TCP 80 和 443 以及 UDP 3478（在 Oracle Cloud"
+" 上：子网的 Security List），然后重试：安装会从中断处继续。"
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr "此服务器已有一个 BigScale 网络。请使用“我是管理员”并输入其面板密码。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr "网络已运行，但此电脑无法加入：{detail}。请在开始屏幕上尝试“我是管理员”；面板密码保存在你的密钥环中。"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "安装已停止：{detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "你自己的 BigScale 网络"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr "BigLace 会在你的服务器上安装所需的一切，并将此电脑以管理员身份加入新网络。之后就可以邀请任何人。"
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "你需要"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "一台有公网 IP 的服务器（VPS）"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 或更新版本，或 Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "通过 SSH 的管理员权限"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "root 用户，或有 sudo 权限的用户"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "在服务商面板中开放的端口"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 和 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "还没有服务器？如何免费获取一台"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "服务器访问"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "公网 IP 地址"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "用户"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "密码（留空：使用你的 SSH 密钥）"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "此电脑在网络上的名称"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "你的网络地址"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "请在上方输入服务器的 IP"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr "由 IP 生成，自动启用 HTTPS。它会包含在邀请中，无需任何人输入。"
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "密码仅用于本次登录服务器，不会被保存。"
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "正在创建你的网络"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "需要几分钟。请保持此窗口打开。"
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "你的网络已就绪！"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "此电脑已以管理员身份加入。"
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr "服务器防火墙已开启：只放行 SSH 和 BigScale 的端口。"
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "网络和面板的地址"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "在浏览器中打开面板"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "创建我的网络"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "返回"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "继续"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "创建网络"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "第 {n} 步，共 4 步"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "地址已复制"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "在你自己的服务器上安装 BigScale 并成为其管理员。"
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "创建我的网络…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr "安装已取消。再次运行时，会从停下的地方继续。"
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "服务器的 SSH 密钥。它应与你的服务商控制台显示的一致。"
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "使用这台计算机的网络"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "这台计算机上的 Tailscale 已登录。BigLace 将按原样使用该网络。"
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "这台计算机上的 Tailscale 已不再处于登录状态。"
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "停止使用此网络？"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace 将忘记此网络。Tailscale 在这台计算机上仍保持登录和连接：如需退出登录，请直接使用 Tailscale。"
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "停止使用"
