@@ -5,7 +5,6 @@
 use gtk4::{gio, glib, prelude::*};
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::time::{Duration, Instant};
 
 use crate::transfer::{self, Action, TransferEvent};
 use crate::{tr, trf};
@@ -82,18 +81,46 @@ struct Shown {
     /// The notification server's id; 0 until it answered.
     id: u32,
     percent: u64,
-    at: Instant,
+    /// Of the updates after the first, from [`update_urgency`].
+    urgency: u8,
 }
 
 const NOTIFICATIONS: &str = "org.freedesktop.Notifications";
+const NOTIFICATIONS_PATH: &str = "/org/freedesktop/Notifications";
 
-/// Updates closer together than GNOME Shell's 4 s banner time keep the banner up until the end.
-const PROGRESS_REFRESH: Duration = Duration::from_secs(2);
+/// The specification's urgency levels.
+const URGENCY_LOW: u8 = 0;
+const URGENCY_NORMAL: u8 = 1;
+
+/// The urgency of a progress notification's updates. GNOME Shell bounces its banner on every
+/// update of a normal one, where a low one changes in place and then in the notification list;
+/// Plasma updates a normal one in place, and keeps no low one.
+async fn update_urgency(bus: &gio::DBusConnection) -> u8 {
+    let server = bus
+        .call_future(Some(NOTIFICATIONS), NOTIFICATIONS_PATH, NOTIFICATIONS, "GetServerInformation", None, None, gio::DBusCallFlags::NONE, -1)
+        .await;
+    match server {
+        Ok(reply) if reply.get::<(String, String, String, String)>().is_some_and(|(name, ..)| name == "gnome-shell") => URGENCY_LOW,
+        Ok(_) => URGENCY_NORMAL,
+        Err(e) => {
+            eprintln!("transfer progress notification: {e}");
+            URGENCY_NORMAL
+        }
+    }
+}
 
 /// Show or update (`replaces`, 0 for a new one) a progress notification; its id.
-async fn show_progress(bus: &gio::DBusConnection, replaces: u32, title: &str, body: &str, percent: u64) -> Result<u32, glib::Error> {
+async fn show_progress(
+    bus: &gio::DBusConnection,
+    replaces: u32,
+    urgency: u8,
+    title: &str,
+    body: &str,
+    percent: u64,
+) -> Result<u32, glib::Error> {
     let hints = glib::VariantDict::new(None);
     hints.insert("desktop-entry", crate::APP_ID);
+    hints.insert("urgency", urgency);
     // The progress bar of Plasma and other servers that draw one.
     hints.insert("value", i32::try_from(percent).unwrap_or(100));
     // Built item by item: a `Variant` inside a tuple's `to_variant` is boxed (`v`), where Notify takes `a{sv}`.
@@ -110,7 +137,7 @@ async fn show_progress(bus: &gio::DBusConnection, replaces: u32, title: &str, bo
     let reply = bus
         .call_future(
             Some(NOTIFICATIONS),
-            "/org/freedesktop/Notifications",
+            NOTIFICATIONS_PATH,
             NOTIFICATIONS,
             "Notify",
             Some(&args),
@@ -127,7 +154,7 @@ async fn close_progress(bus: &gio::DBusConnection, shown: Option<Shown>) {
     let Some(Shown { id, .. }) = shown.filter(|s| s.id != 0) else { return };
     let close = bus.call_future(
         Some(NOTIFICATIONS),
-        "/org/freedesktop/Notifications",
+        NOTIFICATIONS_PATH,
         NOTIFICATIONS,
         "CloseNotification",
         Some(&(id,).to_variant()),
@@ -187,28 +214,7 @@ async fn notify(app: &gtk4::Application, bus: &gio::DBusConnection, event: Trans
         TransferEvent::Offered { id, from, device, items } => {
             app.send_notification(Some(&notification_id(&id)), &offer(&id, &from, &device, &items));
         }
-        TransferEvent::Progress { id, from, done, total } => {
-            let percent = (done * 100).checked_div(total).unwrap_or(100);
-            let replaces = match shown.get(&id) {
-                Some(s) if s.percent == percent && s.at.elapsed() < PROGRESS_REFRESH => return,
-                Some(s) => s.id,
-                None => {
-                    // The offer's Accept and Decline are answered now.
-                    app.withdraw_notification(&notification_id(&id));
-                    0
-                }
-            };
-            let title = trf!("Receiving files from {user}", "user" => crate::chat::label(&from));
-            let body = format!("{percent}% · {} / {}", glib::format_size(done), glib::format_size(total));
-            let progress_id = match show_progress(bus, replaces, &title, &body, percent).await {
-                Ok(progress_id) => progress_id,
-                Err(e) => {
-                    eprintln!("transfer progress notification: {e}");
-                    0
-                }
-            };
-            shown.insert(id, Shown { id: progress_id, percent, at: Instant::now() });
-        }
+        TransferEvent::Progress { id, from, done, total } => show_receive_progress(app, bus, shown, id, &from, done, total).await,
         TransferEvent::Received { id, from, dir, count } => {
             close_progress(bus, shown.remove(&id)).await;
             let n = gio::Notification::new(&if count == 1 {
@@ -235,6 +241,44 @@ async fn notify(app: &gtk4::Application, bus: &gio::DBusConnection, event: Trans
             app.send_notification(Some(&notification_id(&id)), &gio::Notification::new(&answer(&to, action, count)));
         }
     }
+}
+
+/// A receive's progress, on one notification updated in place (its first update replaces the offer).
+async fn show_receive_progress(
+    app: &gtk4::Application,
+    bus: &gio::DBusConnection,
+    shown: &mut HashMap<String, Shown>,
+    id: String,
+    from: &str,
+    done: u64,
+    total: u64,
+) {
+    let percent = (done * 100).checked_div(total).unwrap_or(100);
+    let (replaces, updates) = match shown.get(&id) {
+        Some(s) if s.percent == percent => return,
+        Some(s) => (Some(s.id), s.urgency),
+        None => {
+            // The offer's Accept and Decline are answered now.
+            app.withdraw_notification(&notification_id(&id));
+            (None, update_urgency(bus).await)
+        }
+    };
+    let title = trf!("Receiving files from {user}", "user" => crate::chat::label(from));
+    let body = format!("{percent}% · {} / {}", glib::format_size(done), glib::format_size(total));
+    // The first one shows a banner. GNOME Shell judges an update by the urgency the
+    // notification had before it, so a low urgency for the updates goes out with the first.
+    let urgency = if replaces.is_some() { updates } else { URGENCY_NORMAL };
+    let mut progress_id = 0;
+    match show_progress(bus, replaces.unwrap_or(0), urgency, &title, &body, percent).await {
+        Ok(id) => progress_id = id,
+        Err(e) => eprintln!("transfer progress notification: {e}"),
+    }
+    if replaces.is_none() && progress_id != 0 && updates != URGENCY_NORMAL {
+        if let Err(e) = show_progress(bus, progress_id, updates, &title, &body, percent).await {
+            eprintln!("transfer progress notification: {e}");
+        }
+    }
+    shown.insert(id, Shown { id: progress_id, percent, urgency: updates });
 }
 
 /// `from` offers `items`: their names and size, with Accept, Save to… and Decline.
