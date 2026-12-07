@@ -88,10 +88,9 @@ impl StepRows {
                     &gtk4::Image::from_icon_name("content-loading-symbolic"),
                     Some("wait"),
                 );
-                mark.add_named(
-                    &gtk4::Spinner::builder().spinning(true).build(),
-                    Some("run"),
-                );
+                let spinner = gtk4::Spinner::new();
+                super::spin_while_mapped(&spinner);
+                mark.add_named(&spinner, Some("run"));
                 let ok = gtk4::Image::from_icon_name("object-select-symbolic");
                 ok.add_css_class("success");
                 mark.add_named(&ok, Some("done"));
