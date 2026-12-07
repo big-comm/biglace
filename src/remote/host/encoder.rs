@@ -145,12 +145,8 @@ fn vbv_kbits(kbps: u32) -> u32 {
     (kbps * VBV_MS / 1000).max(1)
 }
 
-/// Holds the bitrate to what the viewer's link carries: the socket's send
-/// buffer filling up (sending blocks) is the sign of a link slower than the
-/// video. Optimistic start, quick retreat, slow return near the rate the link
-/// last held back and quick beyond it: a connection that starts through a
-/// relay and turns direct a few seconds later climbs back in seconds, not a
-/// minute.
+/// Holds the bitrate to what the viewer's link carries (sending blocks when it
+/// is slower): quick retreat, slow return near the last limit, quick beyond it.
 pub(crate) struct RateControl {
     ceiling: u32,
     current: u32,
@@ -328,7 +324,7 @@ mod tests {
     /// a tenth every 4 windows up to 4.25 Mbit/s (a quarter above it), then a
     /// quarter every 2 windows to the 30 Mbit/s ceiling: 19 s instead of 52 s.
     #[test]
-    fn freed_link_climbs_fast_past_its_limit() {
+    fn freed_link_climbs_fast() {
         let mut rate = RateControl::new(30_000);
         let carried = 3_400 * 1000 / 8 / 2;
         assert_eq!(rate.observe(carried, WINDOW / 2, WINDOW), Some(2_720));
