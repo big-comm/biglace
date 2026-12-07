@@ -346,7 +346,7 @@ fn build_connecting_page() -> gtk4::Box {
     bx.set_vexpand(true);
     let spinner = gtk4::Spinner::new();
     spinner.set_size_request(48, 48);
-    spinner.start();
+    super::spin_while_mapped(&spinner);
     let lbl = gtk4::Label::new(Some(&tr!("Connecting…")));
     lbl.add_css_class("title-3");
     bx.append(&spinner);

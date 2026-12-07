@@ -2154,6 +2154,13 @@ fn show_section(nav: &gtk4::ListBox, name: &str) {
     }
 }
 
+/// Spin `spinner` only while it is on screen: a spinning one on a hidden page
+/// keeps GTK redrawing the whole window at 60 Hz.
+fn spin_while_mapped(spinner: &gtk4::Spinner) {
+    spinner.connect_map(gtk4::Spinner::start);
+    spinner.connect_unmap(gtk4::Spinner::stop);
+}
+
 /// Run `work` on a worker thread and hand its result to `done` on the GTK
 /// main loop. The main loop is woken by the channel only when the result
 /// arrives — no timer polls a shared slot in the meantime.
