@@ -49,11 +49,15 @@ pub struct Hello {
     /// Wired network cards, so others can wake this computer later.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lan: Vec<crate::wake::Lan>,
+    /// Wi-Fi networks, from which this computer can wake others.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wifi_lan: Vec<crate::wake::Lan>,
 }
 
 impl Hello {
     /// What this build announces about itself.
     pub fn local() -> Self {
+        let (lan, wifi_lan) = crate::wake::local_cards();
         Self {
             app: APP_ID.to_string(),
             protocol: PROTOCOL,
@@ -70,7 +74,8 @@ impl Hello {
                         .then(|| crate::remote::RESIZE_CAPABILITY.to_string()),
                 )
                 .collect(),
-            lan: crate::wake::local_lans(),
+            lan,
+            wifi_lan,
         }
     }
 
