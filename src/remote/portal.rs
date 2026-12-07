@@ -34,9 +34,18 @@ pub const NO_PORTAL: &str = "this computer's desktop has no working remote-deskt
 /// and take input. Blocking (a D-Bus round trip); call once.
 pub fn available() -> bool {
     zbus::block_on(async {
-        let Ok(rd) = RemoteDesktop::new().await else { return false };
-        rd.available_device_types().await.is_ok_and(|d| !d.is_empty())
+        let (Ok(rd), Ok(sc)) = (RemoteDesktop::new().await, Screencast::new().await) else { return false };
+        portals_work(&rd, &sc).await
     })
+}
+
+/// A portal frontend with no backend for these (a portals.conf pointing GNOME
+/// at another desktop's backends) answers but offers nothing: no input device
+/// or no cursor mode, and refuses the session later with an obscure "invalid
+/// argument".
+async fn portals_work(rd: &RemoteDesktop, sc: &Screencast) -> bool {
+    rd.available_device_types().await.is_ok_and(|d| !d.is_empty())
+        && sc.available_cursor_modes().await.is_ok_and(|m| !m.is_empty())
 }
 
 // evdev button codes (linux/input-event-codes.h).
@@ -103,11 +112,7 @@ pub fn start(embed_cursor: bool) -> anyhow::Result<Portal> {
                 let setup = async {
                     let rd = RemoteDesktop::new().await?;
                     let sc = Screencast::new().await?;
-                    // A portal frontend with no backend for these (e.g. a
-                    // portals.conf pointing GNOME at another desktop's
-                    // backends) offers nothing: say so instead of failing
-                    // on an obscure "invalid argument" later.
-                    if rd.available_device_types().await.map_or(true, |d| d.is_empty()) {
+                    if !portals_work(&rd, &sc).await {
                         anyhow::bail!(NO_PORTAL);
                     }
                     let session = rd.create_session(Default::default()).await?;
@@ -126,7 +131,7 @@ pub fn start(embed_cursor: bool) -> anyhow::Result<Portal> {
                     // Viewers that understand it get the pointer in the
                     // frames instead (its real shape; the portal doesn't
                     // tell the shape apart).
-                    let modes = sc.available_cursor_modes().await.unwrap_or(CursorMode::EMBEDDED);
+                    let modes = sc.available_cursor_modes().await?;
                     let order = if embed_cursor {
                         [CursorMode::EMBEDDED, CursorMode::HIDDEN, CursorMode::METADATA]
                     } else {
