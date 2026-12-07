@@ -5,6 +5,7 @@
 use gtk4::{gio, glib, prelude::*};
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
 
 use crate::transfer::{self, Action, TransferEvent};
 use crate::{tr, trf};
@@ -81,9 +82,14 @@ struct Shown {
     /// The notification server's id; 0 until it answered.
     id: u32,
     percent: u64,
+    at: Instant,
     /// Of the updates after the first, from [`update_urgency`].
     urgency: u8,
 }
+
+/// The shortest time between two updates: BigDesktop's shell refuses a sender's notifications
+/// past a few per second.
+const PROGRESS_INTERVAL: Duration = Duration::from_millis(500);
 
 const NOTIFICATIONS: &str = "org.freedesktop.Notifications";
 const NOTIFICATIONS_PATH: &str = "/org/freedesktop/Notifications";
@@ -255,7 +261,7 @@ async fn show_receive_progress(
 ) {
     let percent = (done * 100).checked_div(total).unwrap_or(100);
     let (replaces, updates) = match shown.get(&id) {
-        Some(s) if s.percent == percent => return,
+        Some(s) if s.percent == percent || s.at.elapsed() < PROGRESS_INTERVAL => return,
         Some(s) => (Some(s.id), s.urgency),
         None => {
             // The offer's Accept and Decline are answered now.
@@ -268,7 +274,8 @@ async fn show_receive_progress(
     // The first one shows a banner. GNOME Shell judges an update by the urgency the
     // notification had before it, so a low urgency for the updates goes out with the first.
     let urgency = if replaces.is_some() { updates } else { URGENCY_NORMAL };
-    let mut progress_id = 0;
+    // A refused update keeps the notification it would have changed.
+    let mut progress_id = replaces.unwrap_or(0);
     match show_progress(bus, replaces.unwrap_or(0), urgency, &title, &body, percent).await {
         Ok(id) => progress_id = id,
         Err(e) => eprintln!("transfer progress notification: {e}"),
@@ -278,7 +285,7 @@ async fn show_receive_progress(
             eprintln!("transfer progress notification: {e}");
         }
     }
-    shown.insert(id, Shown { id: progress_id, percent, urgency: updates });
+    shown.insert(id, Shown { id: progress_id, percent, at: Instant::now(), urgency: updates });
 }
 
 /// `from` offers `items`: their names and size, with Accept, Save to… and Decline.
