@@ -3,7 +3,9 @@
 //! offer Accept, Save to… and Decline, show progress and say how it went.
 
 use gtk4::{gio, glib, prelude::*};
+use std::collections::HashMap;
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
 
 use crate::transfer::{self, Action, TransferEvent};
 use crate::{tr, trf};
@@ -59,15 +61,83 @@ pub fn wire(win: &libadwaita::ApplicationWindow) {
     let weak = win.downgrade();
     glib::spawn_future_local(async move {
         let rx = transfer::events();
-        // The last whole percent shown per transfer: progress updates the notification only when it moves.
-        let mut shown: std::collections::HashMap<String, u64> = Default::default();
+        let bus = gio::bus_get_future(gio::BusType::Session).await;
+        let mut shown: HashMap<String, Shown> = HashMap::new();
         while let Ok(event) = rx.recv().await {
             let Some(app) = weak.upgrade().and_then(|w| w.application()) else {
                 break;
             };
-            notify(&app, event, &mut shown);
+            match &bus {
+                Ok(bus) => notify(&app, bus, event, &mut shown).await,
+                Err(e) => eprintln!("transfer notifications: no session bus: {e}"),
+            }
         }
     });
+}
+
+/// A receive's progress notification, sent straight to `org.freedesktop.Notifications`:
+/// GNOME Shell updates one of those in place, where it pops a `GApplication` notification
+/// up anew on each update.
+struct Shown {
+    /// The notification server's id; 0 until it answered.
+    id: u32,
+    percent: u64,
+    at: Instant,
+}
+
+const NOTIFICATIONS: &str = "org.freedesktop.Notifications";
+
+/// Updates closer together than GNOME Shell's 4 s banner time keep the banner up until the end.
+const PROGRESS_REFRESH: Duration = Duration::from_secs(2);
+
+/// Show or update (`replaces`, 0 for a new one) a progress notification; its id.
+async fn show_progress(bus: &gio::DBusConnection, replaces: u32, title: &str, body: &str, percent: u64) -> Result<u32, glib::Error> {
+    let hints = glib::VariantDict::new(None);
+    hints.insert("desktop-entry", crate::APP_ID);
+    // The progress bar of Plasma and other servers that draw one.
+    hints.insert("value", i32::try_from(percent).unwrap_or(100));
+    // Built item by item: a `Variant` inside a tuple's `to_variant` is boxed (`v`), where Notify takes `a{sv}`.
+    let args = glib::Variant::tuple_from_iter([
+        "BigLace".to_variant(),
+        replaces.to_variant(),
+        crate::APP_ID.to_variant(),
+        title.to_variant(),
+        body.to_variant(),
+        Vec::<String>::new().to_variant(),
+        hints.end(),
+        (-1i32).to_variant(),
+    ]);
+    let reply = bus
+        .call_future(
+            Some(NOTIFICATIONS),
+            "/org/freedesktop/Notifications",
+            NOTIFICATIONS,
+            "Notify",
+            Some(&args),
+            None,
+            gio::DBusCallFlags::NONE,
+            -1,
+        )
+        .await?;
+    Ok(reply.get::<(u32,)>().map_or(0, |(id,)| id))
+}
+
+/// Take down a progress notification shown with [`show_progress`].
+async fn close_progress(bus: &gio::DBusConnection, shown: Option<Shown>) {
+    let Some(Shown { id, .. }) = shown.filter(|s| s.id != 0) else { return };
+    let close = bus.call_future(
+        Some(NOTIFICATIONS),
+        "/org/freedesktop/Notifications",
+        NOTIFICATIONS,
+        "CloseNotification",
+        Some(&(id,).to_variant()),
+        None,
+        gio::DBusCallFlags::NONE,
+        -1,
+    );
+    if let Err(e) = close.await {
+        eprintln!("transfer progress notification: {e}");
+    }
 }
 
 /// Accept, Decline, Save to… and Open folder, for the notifications' buttons.
@@ -112,26 +182,35 @@ fn add_actions(app: &gtk4::Application, win: &libadwaita::ApplicationWindow) {
 }
 
 /// One transfer event on the notifications (one notification per transfer, updated).
-fn notify(app: &gtk4::Application, event: TransferEvent, shown: &mut std::collections::HashMap<String, u64>) {
+async fn notify(app: &gtk4::Application, bus: &gio::DBusConnection, event: TransferEvent, shown: &mut HashMap<String, Shown>) {
     match event {
         TransferEvent::Offered { id, from, device, items } => {
             app.send_notification(Some(&notification_id(&id)), &offer(&id, &from, &device, &items));
         }
         TransferEvent::Progress { id, from, done, total } => {
             let percent = (done * 100).checked_div(total).unwrap_or(100);
-            if shown.insert(id.clone(), percent) == Some(percent) {
-                return;
-            }
-            let n = gio::Notification::new(&trf!("Receiving files from {user}", "user" => crate::chat::label(&from)));
-            n.set_body(Some(&format!(
-                "{percent}% · {} / {}",
-                glib::format_size(done),
-                glib::format_size(total)
-            )));
-            app.send_notification(Some(&notification_id(&id)), &n);
+            let replaces = match shown.get(&id) {
+                Some(s) if s.percent == percent && s.at.elapsed() < PROGRESS_REFRESH => return,
+                Some(s) => s.id,
+                None => {
+                    // The offer's Accept and Decline are answered now.
+                    app.withdraw_notification(&notification_id(&id));
+                    0
+                }
+            };
+            let title = trf!("Receiving files from {user}", "user" => crate::chat::label(&from));
+            let body = format!("{percent}% · {} / {}", glib::format_size(done), glib::format_size(total));
+            let progress_id = match show_progress(bus, replaces, &title, &body, percent).await {
+                Ok(progress_id) => progress_id,
+                Err(e) => {
+                    eprintln!("transfer progress notification: {e}");
+                    0
+                }
+            };
+            shown.insert(id, Shown { id: progress_id, percent, at: Instant::now() });
         }
         TransferEvent::Received { id, from, dir, count } => {
-            shown.remove(&id);
+            close_progress(bus, shown.remove(&id)).await;
             let n = gio::Notification::new(&if count == 1 {
                 trf!("File received from {user}", "user" => crate::chat::label(&from))
             } else {
@@ -143,12 +222,15 @@ fn notify(app: &gtk4::Application, event: TransferEvent, shown: &mut std::collec
             app.send_notification(Some(&notification_id(&id)), &n);
         }
         TransferEvent::Failed { id, from, reason } => {
-            shown.remove(&id);
+            close_progress(bus, shown.remove(&id)).await;
             let n = gio::Notification::new(&trf!("Couldn't receive the files from {user}", "user" => crate::chat::label(&from)));
             n.set_body(Some(&reason));
             app.send_notification(Some(&notification_id(&id)), &n);
         }
-        TransferEvent::Gone { id } => app.withdraw_notification(&notification_id(&id)),
+        TransferEvent::Gone { id } => {
+            close_progress(bus, shown.remove(&id)).await;
+            app.withdraw_notification(&notification_id(&id));
+        }
         TransferEvent::Answered { id, to, action, count } => {
             app.send_notification(Some(&notification_id(&id)), &gio::Notification::new(&answer(&to, action, count)));
         }
