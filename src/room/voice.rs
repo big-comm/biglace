@@ -7,7 +7,7 @@
 /// A peer's voice → the speakers, as RTP rebuilt from the sequence and
 /// timestamp each packet carries. The jitter buffer passes packets in order
 /// at once and waits up to 60 ms for a missing one, which the decoder conceals.
-pub const PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-timestamp=true \
+pub const PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-timestamp=true max-buffers=25 leaky-type=downstream \
        caps=application/x-rtp,media=audio,clock-rate=48000,encoding-name=OPUS,payload=96 \
      ! rtpjitterbuffer latency=60 do-lost=true drop-on-latency=true \
      ! rtpopusdepay ! opusdec plc=true \
@@ -20,6 +20,9 @@ use std::time::{Duration, Instant};
 /// dropped before the jitter buffer, which would otherwise chop the speech
 /// after it for seconds while it catches up.
 const MAX_LAG: Duration = Duration::from_millis(120);
+/// Voice late for this long without a break is the path's new delay, not a
+/// burst: from then on it plays.
+const REBASE_AFTER: Duration = Duration::from_millis(500);
 
 /// RTP payload type of the rebuilt packets, as `PLAYBACK_DESC` expects.
 const PAYLOAD_TYPE: u8 = 96;
@@ -44,38 +47,63 @@ pub fn rtp(sequence: u32, timestamp: u32, opus: &[u8]) -> Vec<u8> {
 /// A peer's voice on its way into the jitter buffer of `PLAYBACK_DESC`.
 pub struct Ingress {
     src: gstreamer_app::AppSrc,
-    /// When the last packet passed on arrived, and its RTP timestamp.
-    last: Option<(Instant, u32)>,
+    timeline: Option<Timeline>,
 }
 
 impl Ingress {
     pub fn new(src: gstreamer_app::AppSrc) -> Self {
-        Self { src, last: None }
+        Self { src, timeline: None }
     }
 
     /// Pass one packet, arrived `now`, on as RTP, unless it is stale.
     pub fn push(&mut self, sequence: u32, timestamp: u32, opus: &[u8], now: Instant) {
-        if on_time(&mut self.last, timestamp, now) {
+        if on_time(&mut self.timeline, timestamp, now) {
             let _ = self.src.push_buffer(gstreamer::Buffer::from_slice(rtp(sequence, timestamp, opus)));
         }
     }
 }
 
+/// How late a peer's voice arrives against the sender's clock, in
+/// microseconds since its first packet.
+struct Timeline {
+    start: Instant,
+    /// The newest RTP timestamp, and its count of 48 kHz ticks since the
+    /// first one (past the 32-bit wrap).
+    newest: u32,
+    newest_ticks: i64,
+    /// The usual delay: the least seen, drawn slowly up to what passes so it
+    /// follows the drift between the two clocks.
+    base: i64,
+    /// Since when voice has come more than [`MAX_LAG`] late.
+    late_since: Option<Instant>,
+}
+
 /// Whether a packet stamped `timestamp` that arrived `now` is within
-/// [`MAX_LAG`] of the sender's timeline, measured from the last one passed.
-fn on_time(last: &mut Option<(Instant, u32)>, timestamp: u32, now: Instant) -> bool {
-    if let Some((arrived, previous)) = *last {
-        let advance = timestamp.wrapping_sub(previous);
-        // Behind the last one passed: reordered, the jitter buffer places it.
-        if advance > u32::MAX / 2 {
-            return true;
-        }
-        let sent_later = Duration::from_micros(u64::from(advance) * 1_000 / 48);
-        if now.saturating_duration_since(arrived).saturating_sub(sent_later) > MAX_LAG {
-            return false;
-        }
+/// [`MAX_LAG`] of the usual delay, or late long enough to become it.
+fn on_time(timeline: &mut Option<Timeline>, timestamp: u32, now: Instant) -> bool {
+    let Some(t) = timeline else {
+        *timeline = Some(Timeline { start: now, newest: timestamp, newest_ticks: 0, base: 0, late_since: None });
+        return true;
+    };
+    // A reordered packet stays behind the newest; its delay counts the same.
+    let ticks = t.newest_ticks + i64::from(timestamp.wrapping_sub(t.newest) as i32);
+    if ticks > t.newest_ticks {
+        (t.newest, t.newest_ticks) = (timestamp, ticks);
     }
-    *last = Some((now, timestamp));
+    let arrived = i64::try_from(now.saturating_duration_since(t.start).as_micros()).unwrap_or(i64::MAX);
+    let delay = arrived.saturating_sub(ticks * 1_000 / 48);
+    t.base = t.base.min(delay);
+    let lag = delay - t.base;
+    if lag <= MAX_LAG.as_micros() as i64 {
+        t.base += lag / 64;
+        t.late_since = None;
+        return true;
+    }
+    let since = *t.late_since.get_or_insert(now);
+    if now.saturating_duration_since(since) < REBASE_AFTER {
+        return false;
+    }
+    (t.base, t.late_since) = (delay, None);
     true
 }
 
@@ -83,25 +111,47 @@ fn on_time(last: &mut Option<(Instant, u32)>, timestamp: u32, now: Instant) -> b
 mod tests {
     use super::*;
 
-    /// 20 ms packets in real time pass; a 3 s hold delivered at once is
-    /// dropped until packets sent after the hold arrive; a late reordered
-    /// packet and a mute gap (timestamp jump with the time) pass.
+    const FRAME: u32 = 960;
+
+    /// Feeds packet `i` (sent at `20 * i` ms) arriving at `arrival(i)` ms.
+    fn feed(timeline: &mut Option<Timeline>, start: Instant, packets: impl Iterator<Item = (u32, u64)>) -> Vec<bool> {
+        packets.map(|(i, ms)| on_time(timeline, i.wrapping_mul(FRAME), start + Duration::from_millis(ms))).collect()
+    }
+
+    /// Real time passes; a 3 s hold delivered at once is dropped up to the
+    /// packets sent in the last 120 ms of it; then fresh, reordered and
+    /// after-a-mute voice passes.
     #[test]
     fn stale_bursts_are_dropped() {
-        const FRAME: u32 = 960;
         let start = Instant::now();
-        let at = |ms: u64| start + Duration::from_millis(ms);
-        let mut last = None;
-        for i in 0..50 {
-            assert!(on_time(&mut last, i * FRAME, at(u64::from(i) * 20)), "steady packet {i}");
-        }
-        // Packets 50..200 (3 s) held, then all delivered at 4000 ms.
-        let burst: Vec<bool> = (50..200).map(|i| on_time(&mut last, i * FRAME, at(4_000))).collect();
-        assert!(burst[..100].iter().all(|passed| !passed), "the stale part of the burst played");
+        let mut t = None;
+        assert!(feed(&mut t, start, (0..50).map(|i| (i, u64::from(i) * 20))).iter().all(|p| *p));
+        let burst = feed(&mut t, start, (50..200).map(|i| (i, 4_000)));
+        assert!(burst[..140].iter().all(|passed| !passed), "the stale part of the burst played");
         assert!(burst[145..].iter().all(|passed| *passed), "the burst's recent end was dropped");
-        assert!(on_time(&mut last, 200 * FRAME, at(4_010)), "fresh voice after the burst");
-        assert!(on_time(&mut last, 199 * FRAME, at(4_015)), "a reordered packet");
-        assert!(on_time(&mut last, 400 * FRAME, at(8_010)), "voice after a 4 s mute");
+        assert_eq!(feed(&mut t, start, [(200, 4_010), (199, 4_015), (400, 8_010)].into_iter()), [true; 3]);
+    }
+
+    /// A path that stays 200 ms slower loses half a second, then plays.
+    #[test]
+    fn a_slower_path_plays_after_a_moment() {
+        let start = Instant::now();
+        let mut t = None;
+        let passed = feed(&mut t, start, (0..200).map(|i| (i, u64::from(i) * 20 + if i < 50 { 0 } else { 200 })));
+        let dropped = passed.iter().filter(|p| !**p).count();
+        assert!((20..=30).contains(&dropped), "{dropped} packets dropped");
+        assert!(passed[100..].iter().all(|p| *p), "still dropping after the path settled");
+    }
+
+    /// Clocks 100 ppm apart for an hour, with 40 ms of jitter, lose nothing;
+    /// nor does the timestamp's wrap.
+    #[test]
+    fn drift_and_jitter_pass() {
+        let start = Instant::now();
+        let mut t = None;
+        let first = u32::MAX / FRAME - 10;
+        let packets = (0..180_000u32).map(|i| (first.wrapping_add(i), u64::from(i) * 20 + u64::from(i) / 500 + u64::from(i * 7 % 41)));
+        assert!(feed(&mut t, start, packets).iter().all(|p| *p));
     }
 
     /// The rebuilt RTP header is what `rtpopusdepay` expects (RFC 3550).
