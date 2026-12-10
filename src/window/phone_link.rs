@@ -97,7 +97,7 @@ fn on_event(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
         }
         LinkEvent::Notify { ip, device, key, app: from_app, title, text, can_reply } => {
             let Some(app) = win.application() else { return };
-            let heading = if title.is_empty() { from_app.clone() } else { format!("{from_app} · {title}") };
+            let heading = if title.is_empty() { from_app } else { format!("{from_app} · {title}") };
             let n = gio::Notification::new(&heading);
             n.set_body(Some(&trf!("{text} (on {device})", "text" => text, "device" => device)));
             if can_reply {

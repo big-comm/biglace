@@ -307,7 +307,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
                 split.set_max_sidebar_width(SIDEBAR_MAX);
                 return;
             }
-            let full = (split.width() as f64 * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
+            let full = (f64::from(split.width()) * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
             let (from, to) = if rail { (full, sidebar::RAIL_WIDTH) } else { (sidebar::RAIL_WIDTH, full) };
             let target = {
                 let split = split.clone();
@@ -351,16 +351,16 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
         });
     }
     if compact.get() {
-        let set_rail = set_rail.clone();
+        let set_rail = set_rail;
         // Once the window has its size (the rail's width animates from it).
         glib::idle_add_local_once(move || set_rail(true));
     }
 
     {
         let (sections, split, content_page, invites_page, groups_page, rooms_page, chat_page) = (
-            sections.clone(),
+            sections,
             split.clone(),
-            content_page.clone(),
+            content_page,
             invites_page.clone(),
             groups_page.clone(),
             rooms_page.clone(),
@@ -437,7 +437,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
 
     let ui = Ui {
         win: win.clone(),
-        toast: toast.clone(),
+        toast,
         sidebar: sidebar_widgets,
         content: content_widgets,
         invites: invites_page,
@@ -609,13 +609,13 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
             // Probe off-thread so a hung tailscaled at login can't freeze the
             // just-shown window; fire do_connect from the main loop once the
             // probe reports the daemon is up but not yet connected.
-            let ctx2 = ctx.clone();
+            let ctx2 = ctx;
             run_in_background(
                 || tailscale::is_service_active() && !tailscale::get_status().online,
                 move |should| {
                     if should {
                         let c = ctx2.cfg.borrow().clone();
-                        do_connect(&ctx2, c.server_url, c.authkey, c.hostname.clone());
+                        do_connect(&ctx2, c.server_url, c.authkey, c.hostname);
                     }
                 },
             );
@@ -975,7 +975,7 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
             // minutes after the user explicitly told it not to.
             let c = ctx_inner.cfg.borrow().clone();
             if c.auto_reconnect && has_connect_config(&c) && !ctx_inner.current_online.get() {
-                do_connect(&ctx_inner, c.server_url, c.authkey, c.hostname.clone());
+                do_connect(&ctx_inner, c.server_url, c.authkey, c.hostname);
             }
         });
         // Stash the SourceId so the disconnect handler can cancel us. Replace
@@ -1395,7 +1395,7 @@ fn forget_account(ctx: &Ctx, panel: &str, user: &str) {
     if config::save(&updated).is_ok() {
         *ctx.cfg.borrow_mut() = updated;
     }
-    gtk4::prelude::WidgetExt::activate_action(&ctx.ui.win, "win.refresh", None).ok();
+    refresh_now(&ctx.ui.win);
 }
 
 /// Join the network tailscaled is already signed in to, keeping its login and
@@ -1796,7 +1796,7 @@ fn wire_signals(ctx: &Ctx) {
     {
         let win_w = ctx.ui.win.clone();
         ctx.ui.content.btn_refresh.connect_clicked(move |_| {
-            gtk4::prelude::WidgetExt::activate_action(&win_w, "win.refresh", None).ok();
+            refresh_now(&win_w);
         });
     }
 
@@ -2016,7 +2016,7 @@ fn wire_signals(ctx: &Ctx) {
                     );
                     return;
                 }
-                do_connect(&ctx2, c.server_url, c.authkey, c.hostname.clone());
+                do_connect(&ctx2, c.server_url, c.authkey, c.hostname);
             }
         });
     }
@@ -2103,7 +2103,7 @@ fn wire_signals(ctx: &Ctx) {
 /// (ERROR_SERVICE_ALREADY_RUNNING), which is success from the user's point of
 /// view. Anything else — access denied (5), disabled (1058), missing (1060) —
 /// is a real failure that used to be reported as success.
-#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+#[cfg_attr(not(target_os = "windows"), allow(dead_code, reason = "used by the Windows build only"))]
 fn sc_start_succeeded(code: Option<i32>) -> bool {
     matches!(code, Some(0) | Some(1056))
 }
@@ -2149,6 +2149,13 @@ fn show_section(nav: &gtk4::ListBox, name: &str) {
         }
         child = w.next_sibling();
     }
+}
+
+/// Re-read the config and the status now, as the refresh button does.
+pub(super) fn refresh_now(widget: &impl IsA<gtk4::Widget>) {
+    // Registered on the main window before any page exists; a widget outside
+    // it has no status to show.
+    let _ = WidgetExt::activate_action(widget, "win.refresh", None);
 }
 
 /// The pixels of `pixbuf` as a texture (straight alpha, as gdk-pixbuf keeps them).
@@ -2586,6 +2593,7 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
         } else {
             cfg_snap.hostname.clone()
         };
+        #[expect(clippy::redundant_clone, reason = "cfg_snap is borrowed again by the sort below")]
         let url = if cfg_snap.server_url.is_empty() {
             tr!("Server not set")
         } else {

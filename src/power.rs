@@ -475,9 +475,9 @@ mod tests {
         assert!(!should_lock(&Resume { locked_boot: 1_100, ..r.clone() }, 1_100, "5"), "already locked this boot");
         assert!(!should_lock(&r, 0, "5"));
         // Session restart: same boot, a new session.
-        let s = Resume { relogin: true, ..r.clone() };
+        let s = Resume { relogin: true, ..r };
         assert!(should_lock(&s, 900, "7"), "new session after signing back in");
         assert!(!should_lock(&s, 900, "3"), "still the session that asked");
-        assert!(!should_lock(&Resume { locked_session: "7".into(), ..s.clone() }, 900, "7"), "already locked");
+        assert!(!should_lock(&Resume { locked_session: "7".into(), ..s }, 900, "7"), "already locked");
     }
 }

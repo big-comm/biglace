@@ -339,9 +339,9 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
         });
         row.add_suffix(&btn_term);
 
-        let host_files = host.clone();
-        let ip_files = ip_fallback.clone();
-        let ssh_user_files = ssh_user.clone();
+        let host_files = host;
+        let ip_files = ip_fallback;
+        let ssh_user_files = ssh_user;
         let btn_files = gtk4::Button::builder()
             .icon_name("folder-symbolic")
             .css_classes(["flat"])

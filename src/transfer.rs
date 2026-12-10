@@ -342,7 +342,7 @@ mod tests {
             Item { id: "../x".into(), ..good.clone() },
             Item { size: files::MAX_SIZE + 1, ..good.clone() },
             Item { sha256: "z".repeat(64), ..good.clone() },
-            Item { sha256: "0".repeat(10), ..good.clone() },
+            Item { sha256: "0".repeat(10), ..good },
         ];
         for item in bad {
             assert!(!item.valid(), "{item:?}");

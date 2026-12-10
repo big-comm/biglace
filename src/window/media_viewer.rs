@@ -75,7 +75,7 @@ pub fn show(parent: &impl IsA<gtk4::Widget>, path: &std::path::Path, video: bool
     super::dialogs::close_on_escape(&win);
     // Stop the video with the window.
     {
-        let stage = stage.clone();
+        let stage = stage;
         win.connect_close_request(move |_| {
             if let Some(s) = stage.downcast_ref::<gtk4::Video>().and_then(|v| v.media_stream()) {
                 s.set_playing(false);
@@ -105,7 +105,7 @@ fn picture_stage(path: &std::path::Path) -> gtk4::Widget {
 
     // Zoom 1 = fit the view; above it, the picture grows and scrolls.
     let apply = {
-        let (scroll, picture, zoom) = (scroll.clone(), picture.clone(), zoom.clone());
+        let (scroll, picture, zoom) = (scroll.clone(), picture, zoom.clone());
         Rc::new(move |z: f64, at: Option<(f64, f64)>| {
             let z = z.clamp(1.0, MAX_ZOOM);
             let old = zoom.replace(z);
@@ -137,7 +137,7 @@ fn picture_stage(path: &std::path::Path) -> gtk4::Widget {
     {
         let wheel = gtk4::EventControllerScroll::new(gtk4::EventControllerScrollFlags::VERTICAL);
         wheel.set_propagation_phase(gtk4::PropagationPhase::Capture);
-        let (apply, zoom, pointer) = (apply.clone(), zoom.clone(), pointer.clone());
+        let (apply, zoom, pointer) = (apply.clone(), zoom.clone(), pointer);
         wheel.connect_scroll(move |c, _, dy| {
             // Plain wheel zooms while the picture fits; once zoomed, the
             // wheel scrolls and Ctrl+wheel zooms (like image viewers).
@@ -165,7 +165,6 @@ fn picture_stage(path: &std::path::Path) -> gtk4::Widget {
     }
     {
         let click = gtk4::GestureClick::new();
-        let (apply, zoom) = (apply.clone(), zoom.clone());
         click.connect_pressed(move |_, n, x, y| {
             if n == 2 {
                 apply(if zoom.get() > 1.0 { 1.0 } else { 2.5 }, Some((x, y)));

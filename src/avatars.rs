@@ -468,7 +468,10 @@ fn take_lan(key: &str, device: &str) {
 /// Nobody to ask now: keep what we have, ask again in a minute.
 fn retry_soon(key: &str) {
     if let Ok(mut k) = known().lock() {
-        k.insert(key.to_string(), (None, Instant::now() - RECHECK + Duration::from_secs(60)));
+        // Checked as if RECHECK ago bar a minute; just after boot the clock reaches
+        // back less than that, and the next ask waits the full RECHECK.
+        let at = Instant::now().checked_sub(RECHECK.saturating_sub(Duration::from_secs(60))).unwrap_or_else(Instant::now);
+        k.insert(key.to_string(), (None, at));
     }
     if cached_any(key).is_some() {
         let _ = updates().0.try_send(key.to_string());

@@ -483,7 +483,6 @@ impl Composer {
         let keys = gtk4::EventControllerKey::new();
         keys.set_propagation_phase(gtk4::PropagationPhase::Capture);
         {
-            let (pop, list) = (pop.clone(), list.clone());
             keys.connect_key_pressed(move |_, key, _, _| {
                 use gtk4::gdk::Key;
                 if !pop.is_visible() {

@@ -423,7 +423,7 @@ impl ChatPage {
         reply_bar.add_css_class("reply-bar");
         let reply_icon = gtk4::Image::from_icon_name("mail-reply-sender-symbolic");
         reply_icon.add_css_class("reply-bar-icon");
-        reply_bar.append(&reply_icon.clone());
+        reply_bar.append(&reply_icon);
         reply_bar.append(&reply_texts);
         reply_bar.append(&btn_reply_close);
         let reply_reveal = gtk4::Revealer::builder()
@@ -488,7 +488,7 @@ impl ChatPage {
         toolbar.set_content(Some(&body));
 
         let page = Self {
-            side: (list_scroll.clone().upcast(), side_sep.upcast()),
+            side: (list_scroll.upcast(), side_sep.upcast()),
             embedded: Rc::default(),
             toolbar,
             menu_btn,
@@ -662,7 +662,7 @@ impl ChatPage {
         }
         {
             // Ctrl+F searches; Esc leaves a reply, an edit or a selection.
-            let (page, btn, toolbar) = (page.clone(), btn_search.clone(), page.toolbar.clone());
+            let (page, btn, toolbar) = (page.clone(), btn_search, page.toolbar.clone());
             let keys = gtk4::EventControllerKey::new();
             keys.set_propagation_phase(gtk4::PropagationPhase::Capture);
             keys.connect_key_pressed(move |_, key, _, mods| {
@@ -714,7 +714,7 @@ impl ChatPage {
             page.composer.on_mention_candidates(move || {
                 let me = chat::my_user();
                 let Some(conv) = state.current.borrow().clone() else { return vec![] };
-                let people = if conv.is_group() { chat::group_members(&conv.name) } else { vec![conv.name.clone()] };
+                let people = if conv.is_group() { chat::group_members(&conv.name) } else { vec![conv.name] };
                 people.into_iter().filter(|p| Some(p) != me.as_ref()).collect()
             });
         }
@@ -1586,7 +1586,7 @@ impl ChatPage {
             let list = list.clone();
             search.connect_search_changed(move |_| list.invalidate_filter());
         }
-        let (on_pick2, list2, status2, dlg2) = (on_pick.clone(), list.clone(), status.clone(), dlg.clone());
+        let (on_pick2, list2, status2, dlg2) = (on_pick, list, status, dlg.clone());
         super::run_in_background(
             || {
                 let me = chat::my_groups_refresh();
@@ -1630,7 +1630,7 @@ impl ChatPage {
                         dot.set_valign(gtk4::Align::Center);
                         row.add_suffix(&dot);
                     }
-                    let (on_pick, dlg, id) = (on_pick2.clone(), dlg2.clone(), id.clone());
+                    let (on_pick, dlg, id) = (on_pick2.clone(), dlg2.clone(), id);
                     row.connect_activated(move |_| {
                         dlg.close();
                         on_pick(id.clone());

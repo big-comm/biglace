@@ -173,8 +173,10 @@ pub fn prove(challenge: &str) -> Option<String> {
 
 /// Send a signed request to the panel's peer API. `body` is sent verbatim
 /// (JSON) and is what the signature covers.
-// `ureq::Error` is large, but it's what every caller already matches on.
-#[allow(clippy::result_large_err)]
+#[expect(
+    clippy::result_large_err,
+    reason = "`ureq::Error` is large, but it is what every caller already matches on"
+)]
 pub fn send(
     agent: &ureq::Agent,
     method: &str,

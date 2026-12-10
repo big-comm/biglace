@@ -1902,7 +1902,7 @@ mod tests {
         let start = Instant::now();
         let mut watch = SessionWatch::default();
         assert!(!watch.due(&silent, start));
-        assert!(!watch.due(&silent, start + STALE_SESSION - Duration::from_secs(1)));
+        assert!(!watch.due(&silent, start + STALE_SESSION.saturating_sub(Duration::from_secs(1))));
         assert!(watch.due(&silent, start + STALE_SESSION));
         // Not reopened (the server did not answer): the same wait again.
         let again = start + STALE_SESSION;

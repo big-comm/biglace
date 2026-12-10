@@ -285,7 +285,7 @@ fn forget_local_identity(
     } else {
         super::show_toast(overlay, &tr!("Signed out."), 3);
     }
-    gtk4::prelude::WidgetExt::activate_action(parent, "win.refresh", None).ok();
+    super::refresh_now(parent);
 }
 
 fn offer_local_sign_out(
@@ -506,19 +506,19 @@ pub fn show_panel_login(
     {
         let dlg2 = dlg.clone();
         let win2 = parent.clone();
-        let lbl_err2 = lbl_err.clone();
-        let er_url2 = er_url.clone();
-        let er_user2 = er_user.clone();
-        let er_pass2 = er_pass.clone();
-        let er_node2 = er_node.clone();
+        let lbl_err2 = lbl_err;
+        let er_url2 = er_url;
+        let er_user2 = er_user;
+        let er_pass2 = er_pass;
+        let er_node2 = er_node;
         let cfg2 = cfg.clone();
         let sidebar2 = sidebar.clone();
         let toast2 = overlay.clone();
         let btn_ok_w = btn_ok.clone();
-        let btn_cancel_w = btn_cancel.clone();
-        let ok_idle_w = ok_label_idle.clone();
-        let ok_busy_w = ok_busy_box.clone();
-        let busy_c = busy.clone();
+        let btn_cancel_w = btn_cancel;
+        let ok_idle_w = ok_label_idle;
+        let ok_busy_w = ok_busy_box;
+        let busy_c = busy;
 
         btn_ok.connect_clicked(move |_| {
             lbl_err2.set_text("");
@@ -610,7 +610,7 @@ pub fn show_panel_login(
                         // Force the sidebar / status to re-read config now —
                         // otherwise the UI keeps showing the "not signed in"
                         // layout until the next 30s refresh tick.
-                        gtk4::prelude::WidgetExt::activate_action(&win3, "win.refresh", None).ok();
+                        super::refresh_now(&win3);
                     }
                     Err(e) => {
                         *busy_p.borrow_mut() = false;
@@ -860,7 +860,7 @@ fn save_names(
                 Err(e) => e,
             };
             super::show_toast(&overlay, &text, 5);
-            gtk4::prelude::WidgetExt::activate_action(&parent, "win.refresh", None).ok();
+            super::refresh_now(&parent);
         },
     );
 }

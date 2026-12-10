@@ -466,7 +466,7 @@ impl GroupsPage {
                 });
             }
             {
-                let (page, group, popover) = (self.clone(), g.name.clone(), popover.clone());
+                let (page, group, popover) = (self.clone(), g.name.clone(), popover);
                 remove.connect_clicked(move |_| {
                     popover.popdown();
                     page.set_group_photo(&group, None);
@@ -750,7 +750,7 @@ impl GroupsPage {
         let chosen: Rc<RefCell<Vec<String>>> = Rc::default();
         {
             let (list, by_name, by_name_list, contacts_only) =
-                (list.clone(), by_name.clone(), by_name_list.clone(), contacts_only.clone());
+                (list.clone(), by_name.clone(), by_name_list, contacts_only.clone());
             search.connect_search_changed(move |s| {
                 list.invalidate_filter();
                 let typed = s.text().trim().to_lowercase();
@@ -793,7 +793,7 @@ impl GroupsPage {
             });
         }
         {
-            let (page, dlg, group, chosen, err) = (self.clone(), dlg.clone(), group.to_string(), chosen.clone(), err.clone());
+            let (page, dlg, group, chosen, err) = (self.clone(), dlg.clone(), group.to_string(), chosen.clone(), err);
             send.connect_clicked(move |b| {
                 let users = chosen.borrow().clone();
                 if users.is_empty() {
@@ -835,7 +835,7 @@ impl GroupsPage {
             });
         }
         let g = group.to_string();
-        let (list2, status2, send2, intro2) = (list.clone(), status.clone(), send.clone(), intro.clone());
+        let (list2, status2, send2, intro2) = (list, status, send, intro);
         super::run_in_background(
             move || invite::people(&g),
             move |r| match r {
@@ -897,7 +897,7 @@ impl GroupsPage {
 
         wire_name_entry(&entry, &hint, &btn, renaming.clone());
         {
-            let (page, dlg, entry, err) = (self.clone(), dlg.clone(), entry.clone(), err.clone());
+            let (page, dlg, entry, err) = (self.clone(), dlg.clone(), entry.clone(), err);
             btn.connect_clicked(move |b| {
                 err.set_text("");
                 b.set_sensitive(false);

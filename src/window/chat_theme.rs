@@ -275,7 +275,7 @@ pub fn show_dialog(parent: &impl IsA<gtk4::Window>, on_change: impl Fn(&Theme) +
 
     // Everything goes through here: save, show, tell the chat.
     let changed: Rc<dyn Fn()> = {
-        let (theme, on_change, pr, pb) = (theme.clone(), on_change.clone(), preview_root.clone(), preview_backdrop.clone());
+        let (theme, on_change, pr, pb) = (theme.clone(), on_change, preview_root.clone(), preview_backdrop.clone());
         Rc::new(move || {
             let t = theme.borrow().clone();
             save(&t);
