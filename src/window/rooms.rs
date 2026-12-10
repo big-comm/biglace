@@ -239,13 +239,7 @@ impl RoomsPage {
             .child(&in_room)
             .build();
 
-        let loading = gtk4::Spinner::builder()
-            .width_request(32)
-            .height_request(32)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
-        super::spin_while_mapped(&loading);
+        let loading = libadwaita::Spinner::new();
         let error_page = libadwaita::StatusPage::builder()
             .icon_name("audio-input-microphone-symbolic")
             .title(tr!("Rooms unavailable"))
@@ -797,9 +791,7 @@ impl RoomsPage {
     /// A viewer asks to control our screen.
     fn ask_control(&self, viewer: u64, user: &str) {
         let Some(win) = self.toolbar.root().and_downcast::<gtk4::Window>() else { return };
-        let dlg = libadwaita::MessageDialog::builder()
-            .transient_for(&win)
-            .modal(true)
+        let dlg = libadwaita::AlertDialog::builder()
             .heading(trf!("{user} asks to control your screen", "user" => user))
             .body(tr!("They'll be able to use your mouse and keyboard. You can take control back at any time."))
             .build();
@@ -817,8 +809,10 @@ impl RoomsPage {
         });
         // Unanswered for a while: no.
         let d = dlg.clone();
-        glib::timeout_add_seconds_local_once(60, move || d.close());
-        dlg.present();
+        glib::timeout_add_seconds_local_once(60, move || {
+            d.close();
+        });
+        dlg.present(Some(&win));
     }
 }
 

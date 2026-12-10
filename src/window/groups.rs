@@ -191,13 +191,7 @@ impl GroupsPage {
             ))
             .child(&btn_first)
             .build();
-        let loading = gtk4::Spinner::builder()
-            .width_request(32)
-            .height_request(32)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
-        super::spin_while_mapped(&loading);
+        let loading = libadwaita::Spinner::new();
         let error_page = libadwaita::StatusPage::builder()
             .icon_name("system-users-symbolic")
             .title(tr!("Groups unavailable"))
@@ -513,7 +507,7 @@ impl GroupsPage {
     }
 
     fn ask(&self, heading: &str, body: &str, verb: &str, then: impl Fn() + 'static) {
-        let dlg = libadwaita::MessageDialog::new(Some(&self.win), Some(heading), Some(body));
+        let dlg = libadwaita::AlertDialog::new(Some(heading), Some(body));
         dlg.add_response("cancel", &tr!("Cancel"));
         dlg.add_response("ok", verb);
         dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Destructive);
@@ -525,7 +519,7 @@ impl GroupsPage {
                 then();
             }
         });
-        dlg.present();
+        dlg.present(Some(&self.win));
     }
 
     /// Run a group call in the background, then refresh or explain.
@@ -654,7 +648,7 @@ impl GroupsPage {
                 ),
                 (None, None) => return,
             };
-            let dlg = libadwaita::MessageDialog::new(Some(&page.win), Some(&heading), Some(&body));
+            let dlg = libadwaita::AlertDialog::new(Some(&heading), Some(&body));
             dlg.add_response("cancel", &tr!("Cancel"));
             dlg.add_response("ok", &tr!("Join"));
             dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Suggested);
@@ -682,7 +676,7 @@ impl GroupsPage {
                 );
             });
             page.win.present();
-            dlg.present();
+            dlg.present(Some(&page.win));
         });
     }
 

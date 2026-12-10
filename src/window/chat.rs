@@ -1676,8 +1676,7 @@ fn row_conv(row: &gtk4::ListBoxRow) -> Option<ConvId> {
 /// Ask before taking `id` out of the list with its history.
 fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
     let name = chat::title(id);
-    let dlg = libadwaita::MessageDialog::new(
-        Some(win),
+    let dlg = libadwaita::AlertDialog::new(
         Some(&trf!("Remove the conversation with {name}?", "name" => name)),
         Some(&tr!("Its messages are deleted from this device. If a new message arrives, the conversation comes back.")),
     );
@@ -1693,7 +1692,7 @@ fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
             chat::remove_conversation(&id);
         }
     });
-    dlg.present();
+    dlg.present(Some(win));
 }
 
 /// One line of the conversation list: avatar, name, last message, time,
@@ -2374,9 +2373,7 @@ impl ChatPage {
         } else {
             trf!("Delete {count} messages?", "count" => ids.len().to_string())
         };
-        let dlg = libadwaita::MessageDialog::builder()
-            .transient_for(&self.win)
-            .modal(true)
+        let dlg = libadwaita::AlertDialog::builder()
             .heading(heading)
             .body(if ours {
                 tr!("“For everyone” removes it from the other computers too.")
@@ -2414,7 +2411,7 @@ impl ChatPage {
                 _ => {}
             }
         });
-        dlg.present();
+        dlg.present(Some(&self.win));
     }
 
     fn start_selection(&self, id: &str) {

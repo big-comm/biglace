@@ -91,8 +91,7 @@ fn controls(btn: &gtk4::Button, video: bool, toast: &libadwaita::ToastOverlay) {
 
 /// What to take from the phone, then ask it.
 fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, target: &str, name: &str) {
-    let dlg = libadwaita::MessageDialog::new(
-        Some(win),
+    let dlg = libadwaita::AlertDialog::new(
         Some(&trf!("Use {name} as a webcam?", "name" => name)),
         Some(&tr!("Pick what this computer gets. The phone asks before it starts, and either side can stop it.")),
     );
@@ -141,7 +140,7 @@ fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, ta
             },
         );
     });
-    dlg.present();
+    dlg.present(Some(win));
 }
 
 /// Say when a phone's webcam starts and ends.

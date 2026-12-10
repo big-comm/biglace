@@ -153,7 +153,7 @@ fn decode_queue() -> &'static (Mutex<Vec<Decode>>, Condvar) {
                     .load(Ordering::Relaxed)
                     .then(|| gtk4::gdk_pixbuf::Pixbuf::from_file_at_scale(&job.path, job.size.0, job.size.1, true).ok())
                     .flatten()
-                    .map(|pb| gdk::Texture::for_pixbuf(&pb));
+                    .map(|pb| super::texture_from_pixbuf(&pb));
                 let _ = job.texture.send_blocking(texture);
             }
         });
@@ -245,9 +245,7 @@ fn media(
     center.set_valign(gtk4::Align::Center);
     let round = gtk4::Button::builder().css_classes(["media-round", "circular"]).build();
     if busy {
-        let spinner = gtk4::Spinner::new();
-        super::spin_while_mapped(&spinner);
-        round.set_child(Some(&spinner));
+        round.set_child(Some(&libadwaita::Spinner::new()));
         round.set_can_target(false);
     } else if local.is_some() {
         round.set_icon_name("media-playback-start-symbolic");
@@ -322,9 +320,7 @@ fn card(
     row.add_css_class("file-card");
     let icon = gtk4::Button::builder().css_classes(["file-icon", "circular"]).valign(gtk4::Align::Center).build();
     if busy {
-        let spinner = gtk4::Spinner::new();
-        super::spin_while_mapped(&spinner);
-        icon.set_child(Some(&spinner));
+        icon.set_child(Some(&libadwaita::Spinner::new()));
         icon.set_can_target(false);
     } else if local.is_some() {
         icon.set_icon_name("text-x-generic-symbolic");
@@ -382,9 +378,7 @@ fn player(m: &Message, conv: &ConvId, local: Option<&std::path::Path>, busy: boo
     row.add_css_class("voice-player");
     let play = gtk4::Button::builder().css_classes(["voice-play", "circular"]).valign(gtk4::Align::Center).build();
     if busy {
-        let spinner = gtk4::Spinner::new();
-        super::spin_while_mapped(&spinner);
-        play.set_child(Some(&spinner));
+        play.set_child(Some(&libadwaita::Spinner::new()));
         play.set_can_target(false);
     } else if local.is_some() {
         play.set_icon_name("media-playback-start-symbolic");

@@ -304,13 +304,7 @@ impl InvitesPage {
             .child(&clamp)
             .build();
 
-        let loading = gtk4::Spinner::builder()
-            .width_request(32)
-            .height_request(32)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
-        super::spin_while_mapped(&loading);
+        let loading = libadwaita::Spinner::new();
         let error_page = libadwaita::StatusPage::builder()
             .icon_name("mail-send-symbolic")
             .title(tr!("Invites unavailable"))

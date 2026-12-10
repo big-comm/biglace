@@ -1445,13 +1445,10 @@ fn mark_enrolled(mut c: config::Config) -> config::Config {
     c
 }
 
-/// Preferences window: the behaviour switches (built in `sidebar`), the
-/// tailscale operator shortcut, and signing out. Built once, hidden on close.
-fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesWindow, gtk4::Button) {
-    let win = libadwaita::PreferencesWindow::builder()
-        .transient_for(&ui.win)
-        .modal(true)
-        .hide_on_close(true)
+/// Preferences dialog: the behaviour switches (built in `sidebar`), the
+/// tailscale operator shortcut, and signing out. Built once, presented again.
+fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesDialog, gtk4::Button) {
+    let dialog = libadwaita::PreferencesDialog::builder()
         .search_enabled(false)
         .title(tr!("Preferences"))
         .build();
@@ -1491,7 +1488,7 @@ fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesWindow, gtk4::Button) {
         .halign(gtk4::Align::Start)
         .build();
     {
-        let (main, prefs) = (ui.win.clone(), win.clone());
+        let (main, prefs) = (ui.win.clone(), dialog.clone());
         sign_out.connect_clicked(move |_| {
             prefs.close();
             let _ = gtk4::prelude::WidgetExt::activate_action(&main, "win.sign-out", None);
@@ -1500,13 +1497,13 @@ fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesWindow, gtk4::Button) {
     account.add(&sign_out);
     page.add(&account);
 
-    win.add(&page);
+    dialog.add(&page);
     // Who may use this computer, and the history of accesses (read again
     // each time the window opens).
     let access = access_page::AccessPage::build();
-    win.add(&access.page);
-    win.connect_show(move |_| access.refresh());
-    (win, sign_out)
+    dialog.add(&access.page);
+    dialog.connect_map(move |_| access.refresh());
+    (dialog, sign_out)
 }
 
 // ─── Menu (hamburger) ────────────────────────────────────────────────────────
@@ -1770,7 +1767,7 @@ fn setup_menu(ctx: &Ctx) {
             // Mirror the main window's gating (nothing to sign out of yet).
             let can = main.lookup_action("sign-out").is_some_and(|a| a.is_enabled());
             sign_out.set_sensitive(can);
-            prefs.present();
+            prefs.present(Some(&main));
         });
         ctx.ui.win.add_action(&action);
         if let Some(app) = ctx.ui.win.application() {
@@ -2154,11 +2151,16 @@ fn show_section(nav: &gtk4::ListBox, name: &str) {
     }
 }
 
-/// Spin `spinner` only while it is on screen: a spinning one on a hidden page
-/// keeps GTK redrawing the whole window at 60 Hz.
-fn spin_while_mapped(spinner: &gtk4::Spinner) {
-    spinner.connect_map(gtk4::Spinner::start);
-    spinner.connect_unmap(gtk4::Spinner::stop);
+/// The pixels of `pixbuf` as a texture (straight alpha, as gdk-pixbuf keeps them).
+fn texture_from_pixbuf(pixbuf: &gtk4::gdk_pixbuf::Pixbuf) -> gtk4::gdk::Texture {
+    let format = if pixbuf.has_alpha() {
+        gtk4::gdk::MemoryFormat::R8g8b8a8
+    } else {
+        gtk4::gdk::MemoryFormat::R8g8b8
+    };
+    let stride = pixbuf.rowstride().unsigned_abs() as usize;
+    let pixels = pixbuf.read_pixel_bytes();
+    gtk4::gdk::MemoryTexture::new(pixbuf.width(), pixbuf.height(), format, &pixels, stride).upcast()
 }
 
 /// Run `work` on a worker thread and hand its result to `done` on the GTK

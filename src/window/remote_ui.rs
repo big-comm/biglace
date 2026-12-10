@@ -113,7 +113,7 @@ fn notify_ended(win: &libadwaita::ApplicationWindow, session: &remote::HostSessi
 fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest) {
     // Bring BigLace forward: the question must not wait behind other windows.
     win.present();
-    let dlg = libadwaita::MessageDialog::new(Some(win), None::<&str>, None::<&str>);
+    let dlg = libadwaita::AlertDialog::new(None::<&str>, None::<&str>);
     dlg.add_css_class("consent-dialog");
     let body = consent_body(&req.who, &req.device);
     let remember = gtk4::CheckButton::builder()
@@ -164,7 +164,7 @@ fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest)
             glib::ControlFlow::Continue
         });
     }
-    dlg.present();
+    dlg.present(Some(win));
 }
 
 const CONSENT_SECONDS: u32 = 60;
@@ -333,7 +333,7 @@ fn confirm_power(win: &libadwaita::Window, action: &'static str, name: &str, ses
             tr!("Shut Down"),
         )
     };
-    let dlg = libadwaita::MessageDialog::builder().transient_for(win).modal(true).heading(heading).body(body).build();
+    let dlg = libadwaita::AlertDialog::builder().heading(heading).body(body).build();
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("go", &label);
     dlg.set_response_appearance("go", libadwaita::ResponseAppearance::Destructive);
@@ -346,7 +346,7 @@ fn confirm_power(win: &libadwaita::Window, action: &'static str, name: &str, ses
             }
         }
     });
-    dlg.present();
+    dlg.present(Some(win));
 }
 
 /// Watch the screen `name` shows to the voice room of `group` (view only,

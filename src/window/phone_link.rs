@@ -117,7 +117,7 @@ fn on_event(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
 
 /// A small window to type a reply to `title`; `send` gets the text.
 fn ask_reply(win: &libadwaita::ApplicationWindow, title: &str, send: impl Fn(String) + 'static) {
-    let dlg = libadwaita::MessageDialog::new(Some(win), Some(&trf!("Reply to {who}", "who" => title)), None);
+    let dlg = libadwaita::AlertDialog::new(Some(&trf!("Reply to {who}", "who" => title)), None);
     let entry = gtk4::Entry::builder().activates_default(true).placeholder_text(tr!("Message")).build();
     dlg.set_extra_child(Some(&entry));
     dlg.add_response("cancel", &tr!("Cancel"));
@@ -133,6 +133,6 @@ fn ask_reply(win: &libadwaita::ApplicationWindow, title: &str, send: impl Fn(Str
         }
     });
     win.present();
-    dlg.present();
+    dlg.present(Some(win));
     entry.grab_focus();
 }

@@ -215,8 +215,7 @@ pub fn show(
     let btn_cancel = gtk4::Button::with_label(&tr!("Cancel"));
     let ok_idle = gtk4::Label::new(Some(&tr!("Join")));
     let ok_busy = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    let spinner = gtk4::Spinner::new();
-    ok_busy.append(&spinner);
+    ok_busy.append(&libadwaita::Spinner::new());
     ok_busy.append(&gtk4::Label::new(Some(&tr!("Joining…"))));
     let btn_ok = gtk4::Button::builder()
         .css_classes(["suggested-action"])
@@ -245,12 +244,11 @@ pub fn show(
     }
 
     let set_busy = {
-        let (btn_ok, btn_cancel, ok_idle, ok_busy, spinner, busy) = (
+        let (btn_ok, btn_cancel, ok_idle, ok_busy, busy) = (
             btn_ok.clone(),
             btn_cancel.clone(),
             ok_idle.clone(),
             ok_busy.clone(),
-            spinner.clone(),
             busy.clone(),
         );
         move |on: bool| {
@@ -259,9 +257,7 @@ pub fn show(
             btn_cancel.set_sensitive(!on);
             if on {
                 btn_ok.set_child(Some(&ok_busy));
-                spinner.start();
             } else {
-                spinner.stop();
                 btn_ok.set_child(Some(&ok_idle));
             }
         }

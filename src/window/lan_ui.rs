@@ -149,8 +149,7 @@ fn turn(cfg: &Rc<RefCell<config::Config>>, qr: &gtk4::Box, toast: &libadwaita::T
 /// "Switch to the local network?": BigScale stays off while it is on.
 /// `answer` gets whether the person agreed.
 fn confirm_local_only(win: &libadwaita::ApplicationWindow, answer: impl Fn(bool) + 'static) {
-    let dlg = libadwaita::MessageDialog::new(
-        Some(win),
+    let dlg = libadwaita::AlertDialog::new(
         Some(&tr!("Switch to the local network?")),
         Some(&tr!(
             "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
@@ -162,7 +161,7 @@ fn confirm_local_only(win: &libadwaita::ApplicationWindow, answer: impl Fn(bool)
     dlg.set_default_response(Some("local"));
     dlg.set_close_response("cancel");
     dlg.connect_response(None, move |_, response| answer(response == "local"));
-    dlg.present();
+    dlg.present(Some(win));
 }
 
 /// Announce us and look for the others; the code to scan follows our address.
@@ -376,8 +375,7 @@ fn add_send_button(row: &libadwaita::ActionRow, device: &Nearby, toast: &libadwa
 /// The code both people compare; our person's answer goes back to the pairing.
 fn ask_code(win: &libadwaita::ApplicationWindow, name: &str, code: &str, answer: std::sync::mpsc::SyncSender<bool>) {
     let spaced = format!("{} {}", code.get(..3).unwrap_or(code), code.get(3..).unwrap_or(""));
-    let dialog = libadwaita::MessageDialog::new(
-        Some(win),
+    let dialog = libadwaita::AlertDialog::new(
         Some(&trf!("Pair with {name}?", "name" => name)),
         Some(&trf!("Check that {name} shows the same code:", "name" => name)),
     );
@@ -390,5 +388,5 @@ fn ask_code(win: &libadwaita::ApplicationWindow, name: &str, code: &str, answer:
     dialog.connect_response(None, move |_, response| {
         let _ = answer.try_send(response == "pair");
     });
-    dialog.present();
+    dialog.present(Some(win));
 }

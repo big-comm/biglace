@@ -421,7 +421,7 @@ fn pick_picture(
 ) {
     let filter = gtk4::FileFilter::new();
     filter.set_name(Some(&tr!("Pictures")));
-    filter.add_pixbuf_formats();
+    filter.add_mime_type("image/*");
     let filters = gtk4::gio::ListStore::new::<gtk4::FileFilter>();
     filters.append(&filter);
     let chooser = gtk4::FileDialog::builder()
