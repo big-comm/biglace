@@ -26,11 +26,14 @@ use std::sync::atomic::{AtomicU16, AtomicU32, AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use base64::Engine as _;
+
+use crate::remote::now_us;
 use openssl::symm::{decrypt_aead, encrypt_aead, Cipher};
 
 /// A peer's voice → the speakers, as RTP rebuilt from the sequence and
-/// timestamp each packet carries. The jitter buffer holds 60 ms; the decoder
-/// recovers a lost packet from the next one's FEC, or conceals it.
+/// timestamp each packet carries. The jitter buffer passes packets in order
+/// at once and waits up to 60 ms for a missing one; the decoder recovers it
+/// from the next packet's FEC, or conceals it.
 pub const PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-timestamp=true \
        caps=application/x-rtp,media=audio,clock-rate=48000,encoding-name=OPUS,payload=96 \
      ! rtpjitterbuffer latency=60 do-lost=true drop-on-latency=true \
@@ -38,8 +41,8 @@ pub const PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-ti
      ! level name=level interval=50000000 post-messages=true \
      ! audioconvert ! audioresample ! autoaudiosink sync=false";
 
-/// Datagram kinds. A keepalive is sent while muted, so the other side still
-/// learns whether its datagrams arrive.
+/// Datagram kinds. A keepalive answers a peer's datagram when ours have
+/// stopped (muted, or no microphone), so it still learns its datagrams arrive.
 const VOICE: u8 = 1;
 const KEEPALIVE: u8 = 2;
 /// Kind and sequence, in the clear.
@@ -47,8 +50,11 @@ const HEADER: usize = 5;
 const TAG: usize = 16;
 /// Larger datagrams are refused unopened (a 20 ms voice packet is under 200 bytes).
 pub const MAX_DATAGRAM: usize = 1400;
-/// A voice datagram older than this many packets behind the newest is refused.
+/// A voice packet this many or more behind the newest, by either path, is
+/// refused: a replay, or a connection's backlog delivered after an outage.
 const REPLAY_WINDOW: u32 = 64;
+/// A peer's datagram is answered with a keepalive when ours to it are this old.
+const KEEPALIVE_AFTER_US: u64 = 200_000;
 /// Datagrams to a peer carry the voice while its reports of what it received
 /// are this recent; past it, TCP carries the voice again.
 const DATAGRAMS_FRESH_US: u64 = 600_000;
@@ -140,8 +146,12 @@ pub struct PeerVoice {
     /// What the peer advertised: its datagram port (0: none) and key.
     port: AtomicU16,
     open_key: Mutex<Option<[u8; 32]>>,
-    /// The newest voice sequence received from the peer by datagram, 0 before any.
+    /// The newest voice sequence received from the peer by datagram, 0 before
+    /// any, and by either path.
     received: AtomicU32,
+    newest: AtomicU32,
+    /// When we last sent the peer a datagram (µs).
+    sent_at_us: AtomicU64,
     /// The newest of our sequences the peer reports, and when it last grew (µs).
     reported: AtomicU32,
     reported_at_us: AtomicU64,
@@ -163,6 +173,8 @@ impl PeerVoice {
             port: AtomicU16::new(0),
             open_key: Mutex::new(None),
             received: AtomicU32::new(0),
+            newest: AtomicU32::new(0),
+            sent_at_us: AtomicU64::new(0),
             reported: AtomicU32::new(0),
             reported_at_us: AtomicU64::new(0),
             keepalives: AtomicU32::new(0),
@@ -209,6 +221,22 @@ impl PeerVoice {
         at != 0 && now_us.saturating_sub(at) < DATAGRAMS_FRESH_US
     }
 
+    /// Whether voice packet `sequence` is still worth playing, whichever path
+    /// brought it; records it as the newest.
+    pub fn fresh(&self, sequence: u32) -> bool {
+        if u64::from(sequence) + u64::from(REPLAY_WINDOW) <= u64::from(self.newest.load(Ordering::Relaxed)) {
+            return false;
+        }
+        self.newest.fetch_max(sequence, Ordering::Relaxed);
+        true
+    }
+
+    /// Whether a datagram from the peer at `now_us` should be answered with a
+    /// keepalive: ours to it have stopped.
+    pub fn owes_keepalive(&self, now_us: u64) -> bool {
+        now_us.saturating_sub(self.sent_at_us.load(Ordering::Relaxed)) >= KEEPALIVE_AFTER_US
+    }
+
     fn report(&self, ours: u32, now_us: u64) {
         if self.reported.fetch_max(ours, Ordering::Relaxed) < ours {
             self.reported_at_us.store(now_us, Ordering::Relaxed);
@@ -223,14 +251,16 @@ impl PeerVoice {
         body.extend_from_slice(&timestamp.to_be_bytes());
         body.extend_from_slice(opus);
         let _ = socket.send_to(&seal(&self.seal_key, VOICE, sequence, &body), to);
+        self.sent_at_us.store(now_us(), Ordering::Relaxed);
     }
 
-    /// Send a keepalive (while muted): it carries our report to the peer.
+    /// Send a keepalive: it carries our report to the peer.
     pub fn send_keepalive(&self, socket: &UdpSocket) {
         let Some(to) = self.destination() else { return };
         let sequence = self.keepalives.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
         let report = self.received.load(Ordering::Relaxed).to_be_bytes();
         let _ = socket.send_to(&seal(&self.seal_key, KEEPALIVE, sequence, &report), to);
+        self.sent_at_us.store(now_us(), Ordering::Relaxed);
     }
 
     /// A datagram that came from `from` at `now_us`: what it held, if it is
@@ -244,8 +274,7 @@ impl PeerVoice {
         let report = u32::from_be_bytes(body.get(..4)?.try_into().ok()?);
         match kind {
             VOICE if body.len() >= 8 => {
-                let newest = self.received.load(Ordering::Relaxed);
-                if u64::from(sequence) + u64::from(REPLAY_WINDOW) <= u64::from(newest) {
+                if !self.fresh(sequence) {
                     return None;
                 }
                 self.received.fetch_max(sequence, Ordering::Relaxed);
@@ -260,6 +289,14 @@ impl PeerVoice {
             _ => None,
         }
     }
+}
+
+/// Wake the thread blocked receiving on `socket`, so it sees the room left.
+/// Linux wakes a receiver on a shutdown even of an unconnected socket (and
+/// reports `ENOTCONN`); no datagram is needed, so a tailnet address already
+/// gone does not leave the thread behind.
+pub fn wake(socket: &UdpSocket) {
+    let _ = socket2::SockRef::from(socket).shutdown(std::net::Shutdown::Read);
 }
 
 #[cfg(test)]
@@ -347,6 +384,33 @@ mod tests {
         assert_eq!(lan.advert(4242)["port"], 0);
         assert!(lan.learn(&PeerVoice::new(None).advert(5000)));
         assert_eq!(lan.destination(), None);
+    }
+
+    /// A backlog the connection delivers after the datagrams moved on is
+    /// stale, and a replayed datagram too.
+    #[test]
+    fn packets_far_behind_are_stale() {
+        let v = PeerVoice::new(None);
+        assert!(v.fresh(500));
+        assert!(v.fresh(500 - REPLAY_WINDOW + 1), "reordered within the window");
+        assert!(!v.fresh(500 - REPLAY_WINDOW), "a backlog behind the window");
+        assert!(v.fresh(501));
+    }
+
+    /// Leaving wakes the datagram thread without sending it anything.
+    #[test]
+    fn wake_unblocks_the_receiver() {
+        let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let receiver = socket.try_clone().unwrap();
+        let (done, finished) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut buf = [0u8; 16];
+            let _ = receiver.recv_from(&mut buf);
+            let _ = done.send(());
+        });
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        wake(&socket);
+        assert!(finished.recv_timeout(std::time::Duration::from_secs(2)).is_ok(), "the receiver is still blocked");
     }
 
     /// The rebuilt RTP header is what `rtpopusdepay` expects (RFC 3550).

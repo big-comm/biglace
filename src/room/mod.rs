@@ -48,8 +48,6 @@ const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 /// Voice frames waiting for a peer's connection (200 ms); a stalled
 /// connection loses the newest rather than holding up the microphone.
 const VOICE_QUEUE: usize = 10;
-/// While muted, one keepalive datagram per this many 20 ms microphone packets.
-const KEEPALIVE_EVERY: u32 = 10;
 
 /// Microphone → voice Opus (mono 48 kHz, 20 ms frames, DTX, in-band FEC).
 pub const MIC_DESC: &str = "pulsesrc name=mic buffer-time=40000 latency-time=10000 \
@@ -335,10 +333,13 @@ impl Room {
         {
             let writer = writer.clone();
             let _ = std::thread::Builder::new().name("biglace-room-send".into()).spawn(move || {
-                // Ends when the peer is dropped, with its end of the queue.
+                // Ends when the peer is dropped, with its end of the queue. A
+                // failed write leaves the stream unusable: closing it lets the
+                // reader drop the peer, and the next heartbeat redials.
                 for frame in queued {
                     let Ok(mut w) = writer.lock() else { break };
                     if write_frame(&mut *w, Kind::Audio, &frame).is_err() {
+                        let _ = w.shutdown(std::net::Shutdown::Both);
                         break;
                     }
                 }
@@ -410,6 +411,10 @@ impl Room {
                         if let Some((_, src)) = &out {
                             let buffer = if rtp {
                                 let (sequence, timestamp) = voice::parse_prefix(head.try_into().unwrap_or(&[0; 8]));
+                                // The connection's backlog after an outage the datagrams outran.
+                                if !peer_voice.fresh(sequence) {
+                                    continue;
+                                }
                                 voice::rtp(sequence, timestamp, packet)
                             } else {
                                 packet.to_vec()
@@ -458,7 +463,8 @@ impl Room {
         });
     }
 
-    /// A voice datagram from `from`: played if it is one of our peers'.
+    /// A datagram from `from`: played if it is one of our peers' voice, and
+    /// answered with a keepalive when ours to that peer have stopped.
     fn datagram(&self, from: std::net::SocketAddr, datagram: &[u8]) {
         let peer = self
             .peers
@@ -469,9 +475,12 @@ impl Room {
         // Without a playback nothing is received, so nothing is reported: the
         // peer keeps its voice on the connection.
         let Some(src) = rtp_in.lock().ok().and_then(|s| s.clone()) else { return };
-        let Some(voice::Received::Voice { sequence, timestamp, opus }) = peer_voice.receive(from, datagram, now_us()) else {
-            return;
-        };
+        let now = now_us();
+        let Some(received) = peer_voice.receive(from, datagram, now) else { return };
+        if let (Some(socket), true) = (&self.socket, peer_voice.owes_keepalive(now)) {
+            peer_voice.send_keepalive(socket);
+        }
+        let voice::Received::Voice { sequence, timestamp, opus } = received else { return };
         if opus.len() > VOICE_PACKET {
             self.heard_voice(&last_voice);
         }
@@ -542,23 +551,17 @@ impl Room {
     /// encoder's clock, to everyone: by datagram where they take them, and
     /// over the connection unless their reports show the datagrams arrive.
     fn broadcast(&self, packet: &[u8], pts_ns: u64) {
+        // A muted stretch takes no sequence numbers: to the jitter buffer it
+        // is a jump of the timestamp, not a loss. Our reports still reach the
+        // others in keepalives answering their datagrams.
+        if self.muted.load(Ordering::Relaxed) {
+            return;
+        }
         let peers: Vec<(Arc<voice::PeerVoice>, std::sync::mpsc::SyncSender<Vec<u8>>)> = self
             .peers
             .lock()
             .map(|p| p.values().map(|peer| (peer.voice.clone(), peer.voice_frames.clone())).collect())
             .unwrap_or_default();
-        if self.muted.load(Ordering::Relaxed) {
-            // Our reports still have to reach the others while we're silent.
-            // A muted stretch takes no sequence numbers: to the jitter buffer
-            // it is a jump of the timestamp, not a loss.
-            let packet_number = pts_ns / 20_000_000;
-            if let (Some(socket), 0) = (&self.socket, packet_number % u64::from(KEEPALIVE_EVERY)) {
-                for (peer_voice, _) in &peers {
-                    peer_voice.send_keepalive(socket);
-                }
-            }
-            return;
-        }
         let sequence = self.voice_sequence.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
         if packet.len() > VOICE_PACKET {
             self.heard_voice(&self.my_last_voice_us);
@@ -890,9 +893,7 @@ pub fn leave() {
     let _ = room.wake.try_send(());
     // Wake the datagram thread, which then sees the room stopped.
     if let Some(socket) = &room.socket {
-        if let Ok(own) = socket.local_addr() {
-            let _ = socket.send_to(&[], own);
-        }
+        voice::wake(socket);
     }
     if let Ok(mut peers) = room.peers.lock() {
         peers.clear();
