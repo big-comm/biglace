@@ -62,7 +62,7 @@ pub fn sign_in_with_phone(
         })
     };
     {
-        let (start, er_panel, er_device, lbl_err) = (start.clone(), er_panel.clone(), er_device.clone(), lbl_err.clone());
+        let (start, er_panel, er_device, lbl_err) = (start.clone(), er_panel.clone(), er_device.clone(), lbl_err);
         btn_show.connect_clicked(move |_| match entered(&er_panel, &er_device) {
             Ok((panel, device)) => {
                 lbl_err.set_visible(false);
@@ -75,7 +75,6 @@ pub fn sign_in_with_phone(
         });
     }
     {
-        let (start, er_panel, er_device) = (start.clone(), er_panel.clone(), er_device.clone());
         again.connect_clicked(move |_| start(normalize_server_url(&er_panel.text()), sanitize_hostname(&er_device.text())));
     }
     dlg.present();

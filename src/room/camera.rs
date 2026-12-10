@@ -419,7 +419,7 @@ mod tests {
     /// The real camera, through PipeWire (run by hand
     /// on a machine with a camera: `cargo test real_camera -- --ignored`).
     #[test]
-    #[ignore]
+    #[ignore = "needs a real camera"]
     fn real_camera_through_pipewire() {
         let _turn = crate::remote::heavy_test();
         let list = devices();
@@ -466,10 +466,9 @@ mod tests {
         }
         std::env::set_var("BIGLACE_FAKE_CAMERA", "1");
         let decoder = Arc::new(Decoder::new("peer").unwrap());
-        let d2 = decoder.clone();
         let cap = start(None, "me", move |encoded| {
             if let Encoded::Picture(p) = encoded {
-                d2.push(p);
+                decoder.push(p);
             }
         })
         .unwrap();

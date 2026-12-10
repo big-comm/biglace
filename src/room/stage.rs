@@ -193,7 +193,7 @@ pub fn start(with_sound: bool) -> Result<(), String> {
                     let damage = dirty.as_ref().and_then(|d| crate::remote::damage_x11::watch(d.clone(), pointer));
                     (dirty.clone().filter(|_| damage.is_some()), damage)
                 };
-                match host::stream_screen(&send, &pipelines, dirty.clone(), &stage.stop, true, &stage.want_key, &stage.no_viewers) {
+                match host::stream_screen(&send, &pipelines, dirty, &stage.stop, true, &stage.want_key, &stage.no_viewers) {
                     Ok(true) if stage.restart.swap(false, Ordering::AcqRel) => continue 'source,
                     Ok(true) => tailscale::dbg("stage: nobody watching, capture paused"),
                     Ok(false) => break,
@@ -554,7 +554,7 @@ fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity)
     if let Ok(mut v) = stage.viewers.lock() {
         v.push(Viewer {
             id,
-            ip: ip.clone(),
+            ip,
             who: identity.login.clone(),
             tx: tx.clone(),
             video_queued: video_queued.clone(),

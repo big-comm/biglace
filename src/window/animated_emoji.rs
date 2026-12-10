@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use gtk4::gdk_pixbuf::prelude::*;
 use gtk4::gdk_pixbuf::PixbufAnimation;
-use gtk4::{gdk, gio, glib, prelude::*};
+use gtk4::{gio, glib, prelude::*};
 
 /// The reactions offered on a message, in order; each has its animation below.
 pub const REACTIONS: [&str; 10] = ["❤️", "👍", "👀", "🙏", "🤓", "😢", "😂", "🔥", "🎉", "👏"];
@@ -68,7 +68,7 @@ fn play(picture: &gtk4::Image, animation: &PixbufAnimation) {
     let step = move || -> Option<std::time::Duration> {
         let picture = weak.upgrade().filter(WidgetExt::is_mapped)?;
         frames.advance(std::time::SystemTime::now());
-        picture.set_paintable(Some(&gdk::Texture::for_pixbuf(&frames.pixbuf())));
+        picture.set_paintable(Some(&super::texture_from_pixbuf(&frames.pixbuf())));
         frames.delay_time()
     };
     fn schedule(step: std::rc::Rc<dyn Fn() -> Option<std::time::Duration>>) {

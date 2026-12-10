@@ -183,7 +183,7 @@ file.
 
 ### Linux
 
-Runtime: `gtk4` (≥ 4.12), `libadwaita` (≥ 1.4), `tailscale`, `openssl`.
+Runtime: `gtk4` (≥ 4.24), `libadwaita` (≥ 1.10), `tailscale`, `openssl`.
 Build: `rust`, `cargo`, `pkgconf`.
 
 ```bash

@@ -5,8 +5,8 @@ pkgdesc="Mesh VPN client with a graphical interface for Headscale/Tailscale"
 depends=(
     'tailscale'
     'openssh'
-    'gtk4'
-    'libadwaita'
+    'gtk4>=1:4.24'
+    'libadwaita>=1:1.10'
     # Wayland remote input: reads the compositor's keymap.
     'libxkbcommon'
     'gettext'

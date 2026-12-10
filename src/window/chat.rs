@@ -22,8 +22,9 @@ const PAGE: usize = 50;
 const PRELOAD_SCREENS: f64 = 3.0;
 
 thread_local! {
-    /// The conversation a room's chat shows right now (no notification for it).
-    static ON_SCREEN: RefCell<Option<ConvId>> = const { RefCell::new(None) };
+    /// The conversation a room's chat shows, and the chat itself: no
+    /// notification for it while that chat is on screen.
+    static ON_SCREEN: RefCell<Option<(ConvId, glib::WeakRef<gtk4::Widget>)>> = const { RefCell::new(None) };
 }
 
 #[derive(Clone)]
@@ -113,6 +114,9 @@ struct State {
     first: RefCell<Option<String>>,
     /// The section is on screen.
     visible: Cell<bool>,
+    /// The view is at the newest message, and stays there as the list
+    /// grows (a new message, a picture loading) until the person scrolls up.
+    at_end: Cell<bool>,
     /// Who's on the network, as last listed (to redraw only on a change).
     people: RefCell<String>,
     /// A voice message being recorded, and its loudness so far.
@@ -419,7 +423,7 @@ impl ChatPage {
         reply_bar.add_css_class("reply-bar");
         let reply_icon = gtk4::Image::from_icon_name("mail-reply-sender-symbolic");
         reply_icon.add_css_class("reply-bar-icon");
-        reply_bar.append(&reply_icon.clone());
+        reply_bar.append(&reply_icon);
         reply_bar.append(&reply_texts);
         reply_bar.append(&btn_reply_close);
         let reply_reveal = gtk4::Revealer::builder()
@@ -484,7 +488,7 @@ impl ChatPage {
         toolbar.set_content(Some(&body));
 
         let page = Self {
-            side: (list_scroll.clone().upcast(), side_sep.upcast()),
+            side: (list_scroll.upcast(), side_sep.upcast()),
             embedded: Rc::default(),
             toolbar,
             menu_btn,
@@ -658,7 +662,7 @@ impl ChatPage {
         }
         {
             // Ctrl+F searches; Esc leaves a reply, an edit or a selection.
-            let (page, btn, toolbar) = (page.clone(), btn_search.clone(), page.toolbar.clone());
+            let (page, btn, toolbar) = (page.clone(), btn_search, page.toolbar.clone());
             let keys = gtk4::EventControllerKey::new();
             keys.set_propagation_phase(gtk4::PropagationPhase::Capture);
             keys.connect_key_pressed(move |_, key, _, mods| {
@@ -710,7 +714,7 @@ impl ChatPage {
             page.composer.on_mention_candidates(move || {
                 let me = chat::my_user();
                 let Some(conv) = state.current.borrow().clone() else { return vec![] };
-                let people = if conv.is_group() { chat::group_members(&conv.name) } else { vec![conv.name.clone()] };
+                let people = if conv.is_group() { chat::group_members(&conv.name) } else { vec![conv.name] };
                 people.into_iter().filter(|p| Some(p) != me.as_ref()).collect()
             });
         }
@@ -780,6 +784,18 @@ impl ChatPage {
                 }
             });
         }
+        // At the end, the view follows what's added below.
+        {
+            let adj = page.scroll.vadjustment();
+            let p = page.clone();
+            adj.connect_value_changed(move |adj| p.state.at_end.set(adj.upper() - adj.page_size() - adj.value() < 80.0));
+            let p = page.clone();
+            adj.connect_changed(move |adj| {
+                if p.state.at_end.get() {
+                    adj.set_value(adj.upper() - adj.page_size());
+                }
+            });
+        }
         // Older messages as the person scrolls up to them (or the first page
         // doesn't fill the view).
         {
@@ -834,7 +850,8 @@ impl ChatPage {
                     self.open_conv(id);
                 }
                 self.set_visible(true);
-                ON_SCREEN.with(|o| *o.borrow_mut() = Some(id.clone()));
+                let chat = self.toolbar.clone().upcast::<gtk4::Widget>().downgrade();
+                ON_SCREEN.with(|o| *o.borrow_mut() = Some((id.clone(), chat)));
             }
             None => {
                 self.set_visible(false);
@@ -1149,7 +1166,12 @@ impl ChatPage {
                     && self.state.current.borrow().as_ref() == Some(&conv);
                 // One notification per message: the Chat page sends it (the
                 // room's chat doesn't), unless the room's chat shows it now.
-                let elsewhere = self.win.is_active() && ON_SCREEN.with(|o| o.borrow().as_ref() == Some(&conv));
+                let elsewhere = self.win.is_active()
+                    && ON_SCREEN.with(|o| {
+                        o.borrow()
+                            .as_ref()
+                            .is_some_and(|(shown, chat)| shown == &conv && chat.upgrade().is_some_and(|c| c.is_mapped()))
+                    });
                 if !looking && !elsewhere && !self.embedded.get() {
                     self.notify(&conv, &message);
                 }
@@ -1166,10 +1188,7 @@ impl ChatPage {
     /// New messages of the open conversation, and delivery ticks.
     fn sync_current(&self) {
         let Some(id) = self.state.current.borrow().clone() else { return };
-        let near_end = {
-            let adj = self.scroll.vadjustment();
-            adj.upper() - adj.page_size() - adj.value() < 80.0
-        };
+        let near_end = self.state.at_end.get();
         let mut added = false;
         // From the oldest drawn on (all of it while fewer than a page are drawn); when that
         // one went, as many of the newest as are drawn.
@@ -1238,6 +1257,7 @@ impl ChatPage {
     }
 
     fn scroll_to_end(&self) {
+        self.state.at_end.set(true);
         // Now, and again once a new bubble finished sliding in (it grows
         // the list while it animates).
         for delay in [0, 260] {
@@ -1566,7 +1586,7 @@ impl ChatPage {
             let list = list.clone();
             search.connect_search_changed(move |_| list.invalidate_filter());
         }
-        let (on_pick2, list2, status2, dlg2) = (on_pick.clone(), list.clone(), status.clone(), dlg.clone());
+        let (on_pick2, list2, status2, dlg2) = (on_pick, list, status, dlg.clone());
         super::run_in_background(
             || {
                 let me = chat::my_groups_refresh();
@@ -1610,7 +1630,7 @@ impl ChatPage {
                         dot.set_valign(gtk4::Align::Center);
                         row.add_suffix(&dot);
                     }
-                    let (on_pick, dlg, id) = (on_pick2.clone(), dlg2.clone(), id.clone());
+                    let (on_pick, dlg, id) = (on_pick2.clone(), dlg2.clone(), id);
                     row.connect_activated(move |_| {
                         dlg.close();
                         on_pick(id.clone());
@@ -1656,8 +1676,7 @@ fn row_conv(row: &gtk4::ListBoxRow) -> Option<ConvId> {
 /// Ask before taking `id` out of the list with its history.
 fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
     let name = chat::title(id);
-    let dlg = libadwaita::MessageDialog::new(
-        Some(win),
+    let dlg = libadwaita::AlertDialog::new(
         Some(&trf!("Remove the conversation with {name}?", "name" => name)),
         Some(&tr!("Its messages are deleted from this device. If a new message arrives, the conversation comes back.")),
     );
@@ -1667,13 +1686,12 @@ fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
     dlg.set_default_response(Some("cancel"));
     dlg.set_close_response("cancel");
     let id = id.clone();
-    dlg.connect_response(None, move |d, r| {
-        d.close();
+    dlg.connect_response(None, move |_, r| {
         if r == "remove" {
             chat::remove_conversation(&id);
         }
     });
-    dlg.present();
+    dlg.present(Some(win));
 }
 
 /// One line of the conversation list: avatar, name, last message, time,
@@ -2354,9 +2372,7 @@ impl ChatPage {
         } else {
             trf!("Delete {count} messages?", "count" => ids.len().to_string())
         };
-        let dlg = libadwaita::MessageDialog::builder()
-            .transient_for(&self.win)
-            .modal(true)
+        let dlg = libadwaita::AlertDialog::builder()
             .heading(heading)
             .body(if ours {
                 tr!("“For everyone” removes it from the other computers too.")
@@ -2394,7 +2410,7 @@ impl ChatPage {
                 _ => {}
             }
         });
-        dlg.present();
+        dlg.present(Some(&self.win));
     }
 
     fn start_selection(&self, id: &str) {

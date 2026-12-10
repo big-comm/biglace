@@ -42,8 +42,6 @@ pub const PATH_PREFIX: &str = "/v1/room/";
 const HEARTBEAT: Duration = Duration::from_secs(5);
 /// "Talking" lasts this long after the last voice packet.
 const TALKING_HOLD_US: u64 = 400_000;
-/// DTX packets during silence are a few bytes; voice is more.
-const VOICE_PACKET: usize = 12;
 /// A peer that stops reading for this long is dropped.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -470,16 +468,13 @@ impl Room {
     fn datagram(self: &Arc<Self>, from: std::net::SocketAddr, datagram: &[u8]) {
         let peer = self.peers.lock().ok().and_then(|p| {
             p.iter().find(|(_, p)| p.link.address() == from.ip()).map(|(ip, p)| {
-                (ip.clone(), p.link.clone(), p.rtp_in.clone(), p.last_voice_us.clone(), p.camera_in.clone(), p.resends.clone())
+                (ip.clone(), p.link.clone(), p.rtp_in.clone(), p.camera_in.clone(), p.resends.clone())
             })
         });
-        let Some((ip, link, rtp_in, last_voice, camera_in, resends)) = peer else { return };
+        let Some((ip, link, rtp_in, camera_in, resends)) = peer else { return };
         match link.receive(from, datagram) {
             Some(datagram::Datagram::Voice { sequence, timestamp, opus }) => {
                 let Some(src) = rtp_in.lock().ok().and_then(|s| s.clone()) else { return };
-                if opus.len() > VOICE_PACKET {
-                    self.heard_voice(&last_voice);
-                }
                 let _ = src.push_buffer(gstreamer::Buffer::from_slice(voice::rtp(sequence, timestamp, &opus)));
             }
             Some(datagram::Datagram::Video(packet)) => {
@@ -548,6 +543,20 @@ impl Room {
         let now = now_us();
         if now.saturating_sub(last.swap(now, Ordering::Relaxed)) >= TALKING_HOLD_US {
             let _ = self.wake.try_send(());
+        }
+    }
+
+    /// `key` (us or a peer) sounds like speech now: the loudness the voice
+    /// meters show, so background noise that still fills packets doesn't
+    /// count as talking.
+    fn heard_speech(&self, key: &str) {
+        if key == self.my_ip {
+            self.heard_voice(&self.my_last_voice_us);
+            return;
+        }
+        let last = self.peers.lock().ok().and_then(|p| p.get(key).map(|peer| peer.last_voice_us.clone()));
+        if let Some(last) = last {
+            self.heard_voice(&last);
         }
     }
 
@@ -633,9 +642,6 @@ impl Room {
         let Some(socket) = self.socket.get() else { return };
         let peers = self.links();
         let sequence = self.voice_sequence.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
-        if packet.len() > VOICE_PACKET {
-            self.heard_voice(&self.my_last_voice_us);
-        }
         let timestamp = voice::rtp_timestamp(pts_ns);
         for link in peers {
             link.send_voice(socket, sequence, timestamp, packet);
@@ -687,8 +693,14 @@ fn watch_levels(p: &gstreamer::Pipeline, room: std::sync::Weak<Room>, key: Strin
     use gstreamer::prelude::*;
     let Some(bus) = p.bus() else { return };
     bus.set_sync_handler(move |_, msg| {
+        if let gstreamer::MessageView::Error(e) = msg.view() {
+            tailscale::dbg(&format!("room: {key}'s sound stopped: {}", e.error()));
+        }
         let level = msg.structure().filter(|s| s.name() == "level").and_then(loudness);
         if let (Some(level), Some(room)) = (level, room.upgrade().filter(|r| !r.stop.load(Ordering::Acquire))) {
+            if speaking(level) {
+                room.heard_speech(&key);
+            }
             let before = room.levels.lock().ok().and_then(|mut l| l.insert(key.clone(), (level, now_us())));
             // Silence going on stays quiet; speaking, or its end, is shown.
             if speaking(level) || before.is_some_and(|(v, _)| speaking(v)) {
@@ -1144,24 +1156,7 @@ mod tests {
             eprintln!("no level element here; skipping");
             return;
         }
-        let room = Arc::new(Room {
-            call_with: None,
-            group: "familia".into(),
-            my_ip: "100.64.0.1".into(),
-            muted: AtomicBool::new(false),
-            stop: AtomicBool::new(false),
-            roster: Mutex::default(),
-            peers: Mutex::default(),
-            dialing: Mutex::default(),
-            my_last_voice_us: AtomicU64::new(0),
-            levels: Mutex::default(),
-            camera: Mutex::default(),
-            wake: std::sync::mpsc::sync_channel(1).0,
-            socket: OnceLock::new(),
-            voice_sequence: std::sync::atomic::AtomicU32::new(0),
-        camera_history: Mutex::new(resend::ResendHistory::new()),
-        camera_sequence: std::sync::atomic::AtomicU32::new(0),
-        });
+        let room = test_room("familia", Vec::new(), std::sync::mpsc::sync_channel(1).0);
         let changes = room_view_wakeups();
         let p = gst::parse::launch(
             "audiotestsrc is-live=true samplesperbuffer=960 volume=0.3 \
@@ -1204,24 +1199,7 @@ mod tests {
                 .unwrap()
         };
         let (wake, woken) = std::sync::mpsc::sync_channel(1);
-        let room = Arc::new(Room {
-            call_with: None,
-            group: "talk-test".into(),
-            my_ip: "100.64.0.1".into(),
-            muted: AtomicBool::new(false),
-            stop: AtomicBool::new(false),
-            roster: Mutex::new(vec![Participant { user: "ana".into(), device: "pc".into(), ip: "100.64.0.1".into(), muted: false }]),
-            peers: Mutex::default(),
-            dialing: Mutex::default(),
-            my_last_voice_us: AtomicU64::new(0),
-            levels: Mutex::default(),
-            camera: Mutex::default(),
-            wake,
-            socket: OnceLock::new(),
-            voice_sequence: std::sync::atomic::AtomicU32::new(0),
-        camera_history: Mutex::new(resend::ResendHistory::new()),
-        camera_sequence: std::sync::atomic::AtomicU32::new(0),
-        });
+        let room = test_room("talk-test", vec![Participant { user: "ana".into(), device: "pc".into(), ip: "100.64.0.1".into(), muted: false }], wake);
         let events = events();
         let (tid_tx, tid_rx) = std::sync::mpsc::channel();
         let worker = {
@@ -1341,6 +1319,60 @@ mod tests {
         assert!(played >= 3_900, "datagrams: {played} ms of sound out of 4000");
     }
 
+    /// A room of us alone (100.64.0.1) for the tests.
+    fn test_room(group: &str, roster: Vec<Participant>, wake: std::sync::mpsc::SyncSender<()>) -> Arc<Room> {
+        Arc::new(Room {
+            call_with: None,
+            group: group.into(),
+            my_ip: "100.64.0.1".into(),
+            muted: AtomicBool::new(false),
+            stop: AtomicBool::new(false),
+            roster: Mutex::new(roster),
+            peers: Mutex::default(),
+            dialing: Mutex::default(),
+            my_last_voice_us: AtomicU64::new(0),
+            levels: Mutex::default(),
+            camera: Mutex::default(),
+            wake,
+            socket: OnceLock::new(),
+            voice_sequence: std::sync::atomic::AtomicU32::new(0),
+            camera_history: Mutex::new(resend::ResendHistory::new()),
+            camera_sequence: std::sync::atomic::AtomicU32::new(0),
+        })
+    }
+
+    /// Talking follows loudness, not packets: background noise that the
+    /// encoder still sends in full packets leaves a person quiet.
+    #[test]
+    fn only_speech_loudness_counts_as_talking() {
+        use gstreamer as gst;
+        use gstreamer::prelude::*;
+        let _turn = crate::remote::heavy_test();
+        if gst::init().is_err() || gst::ElementFactory::find("level").is_none() {
+            eprintln!("no level element here; skipping");
+            return;
+        }
+        let talked = |source: &str| -> bool {
+            let room = test_room("familia", Vec::new(), std::sync::mpsc::sync_channel(1).0);
+            let p = gst::parse::launch(&format!(
+                "{source} num-buffers=25 samplesperbuffer=960 ! level name=level interval=50000000 post-messages=true ! fakesink"
+            ))
+            .unwrap()
+            .downcast::<gst::Pipeline>()
+            .unwrap();
+            watch_levels(&p, Arc::downgrade(&room), "100.64.0.1".into());
+            p.set_state(gst::State::Playing).unwrap();
+            // The level handler takes every bus message, EOS too: give the
+            // 25 buffers (0.5 s of sound, unsynced) time to pass.
+            std::thread::sleep(Duration::from_millis(500));
+            p.set_state(gst::State::Null).unwrap();
+            room.my_last_voice_us.load(Ordering::Relaxed) != 0
+        };
+        // -60 dBFS of hiss: a fan or a quiet room, above what Opus DTX drops.
+        assert!(!talked("audiotestsrc wave=pink-noise volume=0.001"), "noise counted as talking");
+        assert!(talked("audiotestsrc wave=sine volume=0.3"), "a voice-level tone was not talking");
+    }
+
     /// The microphone pipeline (a test tone here) produces voice Opus, and
     /// mostly-silent input gets DTX'd down to tiny packets.
     #[test]
@@ -1369,9 +1401,11 @@ mod tests {
         let voice = encode("sine");
         let silence = encode("silence");
         assert!(voice.len() >= 20, "{} packets", voice.len());
-        assert!(voice.iter().filter(|p| p.len() > VOICE_PACKET).count() > voice.len() / 2);
+        // DTX packets during silence are a few bytes; voice is more.
+        let speech = |p: &&Vec<u8>| p.len() > 12;
+        assert!(voice.iter().filter(speech).count() > voice.len() / 2);
         assert!(
-            silence.iter().filter(|p| p.len() > VOICE_PACKET).count() < silence.len() / 4,
+            silence.iter().filter(speech).count() < silence.len() / 4,
             "silence isn't DTX'd: {:?}",
             silence.iter().map(Vec::len).collect::<Vec<_>>()
         );

@@ -30,9 +30,7 @@ pub(super) fn close_on_escape(win: &impl IsA<gtk4::Window>) {
 }
 
 pub fn show_about(parent: &libadwaita::ApplicationWindow) {
-    let about = libadwaita::AboutWindow::builder()
-        .transient_for(parent)
-        .modal(true)
+    let about = libadwaita::AboutDialog::builder()
         .application_name("BigLace")
         .application_icon("org.communitybig.biglace")
         .developer_name("BigCommunity")
@@ -48,7 +46,7 @@ pub fn show_about(parent: &libadwaita::ApplicationWindow) {
         .license_type(gtk4::License::MitX11)
         .comments(tr!("Mesh VPN client for BigScale/Headscale."))
         .build();
-    about.present();
+    about.present(Some(parent));
 }
 
 pub fn show_set_operator(parent: &libadwaita::ApplicationWindow) {
@@ -64,13 +62,9 @@ pub fn show_set_operator(parent: &libadwaita::ApplicationWindow) {
                 Ok(()) => tr!("Done. You will no longer need a password to connect or disconnect."),
                 Err(e) => trf!("Failed: {error}", "error" => e),
             };
-            let dlg = libadwaita::MessageDialog::new(
-                Some(&parent_w),
-                Some(&tr!("Tailscale operator")),
-                Some(&body),
-            );
+            let dlg = libadwaita::AlertDialog::new(Some(&tr!("Tailscale operator")), Some(&body));
             dlg.add_response("ok", &tr!("OK"));
-            dlg.present();
+            dlg.present(Some(&parent_w));
         },
     );
 }
@@ -100,8 +94,7 @@ pub fn confirm_sign_out(
 
     let dlg = if external {
         // Tailscale's own login: leaving only makes BigLace forget it.
-        let dlg = libadwaita::MessageDialog::new(
-            Some(parent),
+        let dlg = libadwaita::AlertDialog::new(
             Some(&tr!("Stop using this network?")),
             Some(&tr!(
                 "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
@@ -112,8 +105,7 @@ pub fn confirm_sign_out(
         dlg.set_response_appearance("forget", libadwaita::ResponseAppearance::Destructive);
         dlg
     } else if account.is_empty() {
-        let dlg = libadwaita::MessageDialog::new(
-            Some(parent),
+        let dlg = libadwaita::AlertDialog::new(
             Some(&tr!("Sign out of current account?")),
             Some(&tr!(
                 "This will disconnect from the network, sign this device out of \
@@ -126,8 +118,7 @@ pub fn confirm_sign_out(
         dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Destructive);
         dlg
     } else {
-        let dlg = libadwaita::MessageDialog::new(
-            Some(parent),
+        let dlg = libadwaita::AlertDialog::new(
             Some(&tr!("Leave the network?")),
             Some(&trf!(
                 "This device leaves the network and its name becomes free. Your account {user} is kept: you can come back later from this computer, without an invite.\n\nIf you won't come back, delete the account and the name {user} becomes free too.",
@@ -159,8 +150,7 @@ pub fn confirm_sign_out(
     let overlay_w = overlay.clone();
     let cfg_w = cfg.clone();
     let sidebar_w = sidebar.clone();
-    dlg.connect_response(None, move |dlg, resp| {
-        dlg.close();
+    dlg.connect_response(None, move |_, resp| {
         match resp {
             "ok" => sign_out(&parent_w, &overlay_w, &cfg_w, &sidebar_w, false, online),
             "delete" => sign_out(&parent_w, &overlay_w, &cfg_w, &sidebar_w, true, online),
@@ -168,7 +158,7 @@ pub fn confirm_sign_out(
             _ => {}
         }
     });
-    dlg.present();
+    dlg.present(Some(parent));
 }
 
 /// Time for the panel's reply to arrive before it removes this device (and
@@ -294,7 +284,7 @@ fn forget_local_identity(
     } else {
         super::show_toast(overlay, &tr!("Signed out."), 3);
     }
-    gtk4::prelude::WidgetExt::activate_action(parent, "win.refresh", None).ok();
+    super::refresh_now(parent);
 }
 
 fn offer_local_sign_out(
@@ -303,8 +293,7 @@ fn offer_local_sign_out(
     cfg: &Rc<RefCell<config::Config>>,
     error: &str,
 ) {
-    let dlg = libadwaita::MessageDialog::new(
-        Some(parent),
+    let dlg = libadwaita::AlertDialog::new(
         Some(&tr!("Couldn't reach the server")),
         Some(&trf!(
             "The control server didn't confirm the sign-out: {error}\n\nYou can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it.",
@@ -320,8 +309,7 @@ fn offer_local_sign_out(
     let parent_w = parent.clone();
     let overlay_w = overlay.clone();
     let cfg_w = cfg.clone();
-    dlg.connect_response(None, move |dlg, resp| {
-        dlg.close();
+    dlg.connect_response(None, move |_, resp| {
         if resp != "local" {
             return;
         }
@@ -338,7 +326,7 @@ fn offer_local_sign_out(
             move |()| forget_local_identity(&parent_t, &overlay_t, &cfg_t, false),
         );
     });
-    dlg.present();
+    dlg.present(Some(parent));
 }
 
 pub fn show_panel_login(
@@ -478,9 +466,7 @@ pub fn show_panel_login(
 
     let ok_busy_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
     ok_busy_box.set_halign(gtk4::Align::Center);
-    let ok_spinner = gtk4::Spinner::new();
-    ok_spinner.set_size_request(16, 16);
-    ok_busy_box.append(&ok_spinner);
+    ok_busy_box.append(&libadwaita::Spinner::new());
     ok_busy_box.append(&gtk4::Label::new(Some(&tr!("Connecting…"))));
 
     let btn_ok = gtk4::Button::builder()
@@ -518,41 +504,31 @@ pub fn show_panel_login(
     {
         let dlg2 = dlg.clone();
         let win2 = parent.clone();
-        let lbl_err2 = lbl_err.clone();
-        let er_url2 = er_url.clone();
-        let er_user2 = er_user.clone();
-        let er_pass2 = er_pass.clone();
-        let er_node2 = er_node.clone();
         let cfg2 = cfg.clone();
         let sidebar2 = sidebar.clone();
         let toast2 = overlay.clone();
         let btn_ok_w = btn_ok.clone();
-        let btn_cancel_w = btn_cancel.clone();
-        let ok_idle_w = ok_label_idle.clone();
-        let ok_busy_w = ok_busy_box.clone();
-        let ok_spinner_w = ok_spinner.clone();
-        let busy_c = busy.clone();
 
         btn_ok.connect_clicked(move |_| {
-            lbl_err2.set_text("");
+            lbl_err.set_text("");
 
-            let node_text = sanitize_hostname(&er_node2.text());
+            let node_text = sanitize_hostname(&er_node.text());
             if let Err(message) = validate_hostname(&node_text) {
-                lbl_err2.set_text(&message);
+                lbl_err.set_text(&message);
                 return;
             }
-            er_node2.set_text(&node_text);
-            let panel_url = match panel::normalize_panel_url(&er_url2.text()) {
+            er_node.set_text(&node_text);
+            let panel_url = match panel::normalize_panel_url(&er_url.text()) {
                 Ok(url) => url,
                 Err(e) => {
-                    lbl_err2.set_text(&e.to_string());
+                    lbl_err.set_text(&e.to_string());
                     return;
                 }
             };
             let creds = PanelCredentials {
                 url: panel_url,
-                username: er_user2.text().trim().to_string(),
-                password: er_pass2.text().to_string(),
+                username: er_user.text().trim().to_string(),
+                password: er_pass.text().to_string(),
                 node: node_text.clone(),
                 // Tailscale hostname is the BigScale identifier the user
                 // chose — what becomes `<hostname>.bigscale.net`. The OS user
@@ -561,31 +537,29 @@ pub fn show_panel_login(
             };
 
             if creds.username.is_empty() || creds.password.is_empty() || creds.node.is_empty() {
-                lbl_err2.set_text(&tr!("Fill in URL, username and password."));
+                lbl_err.set_text(&tr!("Fill in URL, username and password."));
                 return;
             }
 
             // Visual busy state: disable OK + Cancel, swap label for spinner,
             // and block the window close button (see `busy` above).
             btn_ok_w.set_sensitive(false);
-            btn_cancel_w.set_sensitive(false);
-            btn_ok_w.set_child(Some(&ok_busy_w));
-            ok_spinner_w.start();
-            *busy_c.borrow_mut() = true;
+            btn_cancel.set_sensitive(false);
+            btn_ok_w.set_child(Some(&ok_busy_box));
+            *busy.borrow_mut() = true;
 
             let creds_t = creds.clone();
 
             let dlg3 = dlg2.clone();
             let win3 = win2.clone();
-            let lbl_err3 = lbl_err2.clone();
+            let lbl_err3 = lbl_err.clone();
             let cfg3 = cfg2.clone();
             let sidebar3 = sidebar2.clone();
             let toast3 = toast2.clone();
             let btn_ok_w2 = btn_ok_w.clone();
-            let btn_cancel_w2 = btn_cancel_w.clone();
-            let ok_idle_w2 = ok_idle_w.clone();
-            let ok_spinner_w2 = ok_spinner_w.clone();
-            let busy_p = busy_c.clone();
+            let btn_cancel_w2 = btn_cancel.clone();
+            let ok_idle_w2 = ok_label_idle.clone();
+            let busy_p = busy.clone();
             let panel_url = creds.url.clone();
             let username = creds.username.clone();
             let password = creds.password.clone();
@@ -625,13 +599,12 @@ pub fn show_panel_login(
                         // Force the sidebar / status to re-read config now —
                         // otherwise the UI keeps showing the "not signed in"
                         // layout until the next 30s refresh tick.
-                        gtk4::prelude::WidgetExt::activate_action(&win3, "win.refresh", None).ok();
+                        super::refresh_now(&win3);
                     }
                     Err(e) => {
                         *busy_p.borrow_mut() = false;
                         lbl_err3.set_text(&trf!("Error: {error}", "error" => e));
                         // Restore the idle button state so the user can retry.
-                        ok_spinner_w2.stop();
                         btn_ok_w2.set_child(Some(&ok_idle_w2));
                         btn_ok_w2.set_sensitive(true);
                         btn_cancel_w2.set_sensitive(true);
@@ -692,7 +665,7 @@ pub fn show_names(parent: &libadwaita::ApplicationWindow, overlay: &libadwaita::
         &tr!("How this computer appears in the device list."),
     );
 
-    let dlg = libadwaita::MessageDialog::new(Some(parent), Some(&tr!("Your names")), None);
+    let dlg = libadwaita::AlertDialog::new(Some(&tr!("Your names")), None);
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("save", &tr!("Save"));
     dlg.set_response_appearance("save", libadwaita::ResponseAppearance::Suggested);
@@ -705,9 +678,9 @@ pub fn show_names(parent: &libadwaita::ApplicationWindow, overlay: &libadwaita::
     checks.watch(&account, &account_note, NameKind::Account, account_now.unwrap_or_default(), 32);
     checks.watch(&device, &device_note, NameKind::Device, device_now, 63);
 
+    dlg.present(Some(parent));
     let (cfg, parent, overlay) = (cfg.clone(), parent.clone(), overlay.clone());
-    dlg.connect_response(None, move |dlg, resp| {
-        dlg.close();
+    dlg.connect_response(None, move |_, resp| {
         let (a, d) = typing.get();
         if resp != "save" {
             return;
@@ -716,7 +689,6 @@ pub fn show_names(parent: &libadwaita::ApplicationWindow, overlay: &libadwaita::
         let new_device = (d == Typed::Free).then(|| sanitize_hostname(&device.text()));
         save_names(&parent, &overlay, &cfg, panel, new_account, new_device);
     });
-    dlg.present();
 }
 
 /// Checking each name as it is typed.
@@ -729,7 +701,7 @@ struct NameChecks {
 
 impl NameChecks {
     /// Save in `dlg` stays off until both names can be kept and one changed.
-    fn new(panel: bool, dlg: &libadwaita::MessageDialog) -> Self {
+    fn new(panel: bool, dlg: &libadwaita::AlertDialog) -> Self {
         let typing: Typing = Rc::new(Cell::new((Typed::Unchanged, Typed::Unchanged)));
         let gate: Rc<dyn Fn()> = {
             let (dlg, typing) = (dlg.clone(), typing.clone());
@@ -876,7 +848,7 @@ fn save_names(
                 Err(e) => e,
             };
             super::show_toast(&overlay, &text, 5);
-            gtk4::prelude::WidgetExt::activate_action(&parent, "win.refresh", None).ok();
+            super::refresh_now(&parent);
         },
     );
 }

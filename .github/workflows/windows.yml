@@ -36,11 +36,11 @@ on:
 
 env:
   # Pin gvsbuild so reproducible builds don't drift when upstream cuts a new
-  # release. Bump deliberately (read the gvsbuild release notes — sometimes
-  # they break ABI). Latest known-good as of 2026-05.
-  GVSBUILD_VERSION: '2026.4.1'
+  # release. Bump deliberately (read the gvsbuild release notes: sometimes
+  # they break ABI), with the libadwaita this app requires.
+  GVSBUILD_VERSION: '2026.10.0'
   # SHA-256 must be updated with GVSBUILD_VERSION before the runtime is shipped.
-  GVSBUILD_SHA256: 'a6c3e4b222a5a699f2f33140635033124d70f5ca21f9e9fc845d76e5337530ab'
+  GVSBUILD_SHA256: '8005b860447e73b10c7f508b1f348e2b6390e01dd61fd5c617b8190a046022fe'
   # Rust target. Use MSVC over GNU because gvsbuild ships MSVC import libs.
   TARGET: 'x86_64-pc-windows-msvc'
 
@@ -101,6 +101,7 @@ jobs:
           # Build the exact source the package was tagged from. Falls back to
           # the workflow's own ref when no tag is in play (e.g. ad-hoc runs).
           ref: ${{ steps.resolve.outputs.tag }}
+          persist-credentials: false
 
       # ── Rust toolchain ───────────────────────────────────────────────────
       # Stable + the MSVC target. dtolnay/rust-toolchain is the most maintained
@@ -113,29 +114,13 @@ jobs:
           toolchain: stable
           targets: ${{ env.TARGET }}
 
-      - name: Cache cargo registry
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
-          restore-keys: cargo-${{ runner.os }}-
-
       # ── GTK4 + Libadwaita runtime (gvsbuild prebuilt) ────────────────────
       # gvsbuild publishes a single zip with bin/, lib/, include/, share/.
       # We extract it under a stable path so PKG_CONFIG_PATH and the link
       # search dirs in the next step can find the .pc files and import libs.
-      - name: Cache gvsbuild
-        id: cache-gvsbuild
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: C:\gtk-build\gtk\x64\release
-          key: gvsbuild-${{ env.GVSBUILD_VERSION }}-x64
-
+      # No cache: this job publishes a release, so the archive is fetched and
+      # its checksum verified on every run.
       - name: Download gvsbuild
-        if: steps.cache-gvsbuild.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           $url = "https://github.com/wingtk/gvsbuild/releases/download/${{ env.GVSBUILD_VERSION }}/GTK4_Gvsbuild_${{ env.GVSBUILD_VERSION }}_x64.zip"
@@ -325,9 +310,7 @@ jobs:
           # --install-version overrides the Cargo.toml 1.0.0 with the numeric
           # version derived from the tag so upgrades actually replace in place.
           #
-          # The MSI goes to its own folder, outside `target`: `target` is
-          # restored from the cargo cache, so an MSI written there came back
-          # in the next run and got attached to the next release too.
+          # The MSI goes to its own folder, which the next steps upload whole.
           New-Item -ItemType Directory -Force -Path msi-out | Out-Null
           cargo wix `
               --no-build `
@@ -353,10 +336,13 @@ jobs:
         if: >-
           github.event_name == 'repository_dispatch' ||
           (github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '')
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
-        with:
-          files: msi-out/*.msi
-          tag_name: ${{ steps.resolve.outputs.tag }}
-          fail_on_unmatched_files: true
+        shell: pwsh
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: |
+          $msi = @(Get-ChildItem msi-out/*.msi)
+          if ($msi.Count -eq 0) { throw "No MSI to attach." }
+          gh release upload $env:TAG $msi.FullName --clobber
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed." }

@@ -97,7 +97,7 @@ fn on_event(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
         }
         LinkEvent::Notify { ip, device, key, app: from_app, title, text, can_reply } => {
             let Some(app) = win.application() else { return };
-            let heading = if title.is_empty() { from_app.clone() } else { format!("{from_app} · {title}") };
+            let heading = if title.is_empty() { from_app } else { format!("{from_app} · {title}") };
             let n = gio::Notification::new(&heading);
             n.set_body(Some(&trf!("{text} (on {device})", "text" => text, "device" => device)));
             if can_reply {
@@ -117,7 +117,7 @@ fn on_event(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
 
 /// A small window to type a reply to `title`; `send` gets the text.
 fn ask_reply(win: &libadwaita::ApplicationWindow, title: &str, send: impl Fn(String) + 'static) {
-    let dlg = libadwaita::MessageDialog::new(Some(win), Some(&trf!("Reply to {who}", "who" => title)), None);
+    let dlg = libadwaita::AlertDialog::new(Some(&trf!("Reply to {who}", "who" => title)), None);
     let entry = gtk4::Entry::builder().activates_default(true).placeholder_text(tr!("Message")).build();
     dlg.set_extra_child(Some(&entry));
     dlg.add_response("cancel", &tr!("Cancel"));
@@ -132,7 +132,6 @@ fn ask_reply(win: &libadwaita::ApplicationWindow, title: &str, send: impl Fn(Str
             send(text);
         }
     });
-    win.present();
-    dlg.present();
+    super::present_unprompted(&dlg, win);
     entry.grab_focus();
 }

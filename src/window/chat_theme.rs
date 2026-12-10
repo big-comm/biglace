@@ -275,7 +275,7 @@ pub fn show_dialog(parent: &impl IsA<gtk4::Window>, on_change: impl Fn(&Theme) +
 
     // Everything goes through here: save, show, tell the chat.
     let changed: Rc<dyn Fn()> = {
-        let (theme, on_change, pr, pb) = (theme.clone(), on_change.clone(), preview_root.clone(), preview_backdrop.clone());
+        let (theme, on_change, pr, pb) = (theme.clone(), on_change, preview_root.clone(), preview_backdrop.clone());
         Rc::new(move || {
             let t = theme.borrow().clone();
             save(&t);
@@ -421,7 +421,16 @@ fn pick_picture(
 ) {
     let filter = gtk4::FileFilter::new();
     filter.set_name(Some(&tr!("Pictures")));
-    filter.add_pixbuf_formats();
+    // What gdk-pixbuf, which loads the picture below, can read.
+    for format in gtk4::gdk_pixbuf::Pixbuf::formats() {
+        for mime in format.mime_types() {
+            filter.add_mime_type(&mime);
+        }
+        // Native pickers that match by name (Windows) need the suffixes.
+        for suffix in format.extensions() {
+            filter.add_suffix(&suffix);
+        }
+    }
     let filters = gtk4::gio::ListStore::new::<gtk4::FileFilter>();
     filters.append(&filter);
     let chooser = gtk4::FileDialog::builder()

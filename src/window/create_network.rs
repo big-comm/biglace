@@ -88,9 +88,7 @@ impl StepRows {
                     &gtk4::Image::from_icon_name("content-loading-symbolic"),
                     Some("wait"),
                 );
-                let spinner = gtk4::Spinner::new();
-                super::spin_while_mapped(&spinner);
-                mark.add_named(&spinner, Some("run"));
+                mark.add_named(&libadwaita::Spinner::new(), Some("run"));
                 let ok = gtk4::Image::from_icon_name("object-select-symbolic");
                 ok.add_css_class("success");
                 mark.add_named(&ok, Some("done"));
@@ -288,7 +286,6 @@ fn access_page(cfg: &Rc<RefCell<config::Config>>) -> AccessPage {
     addr_group.add(&addr_row);
     access.append(&addr_group);
     {
-        let addr_row = addr_row.clone();
         e_ip.connect_changed(move |entry| match sslip_host(&entry.text()) {
             Some(host) => addr_row.set_title(&host),
             None => addr_row.set_title(&tr!("Type the server's IP above")),
@@ -652,7 +649,7 @@ impl Wizard {
                 if let Some(dlg) = w.dlg.upgrade() {
                     dlg.close();
                 }
-                gtk4::prelude::WidgetExt::activate_action(&w.parent, action, None).ok();
+                let _ = gtk4::prelude::WidgetExt::activate_action(&w.parent, action, None);
             });
         }
         self.on_click(&done.panel, |w, _| {

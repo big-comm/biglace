@@ -191,13 +191,7 @@ impl GroupsPage {
             ))
             .child(&btn_first)
             .build();
-        let loading = gtk4::Spinner::builder()
-            .width_request(32)
-            .height_request(32)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
-        super::spin_while_mapped(&loading);
+        let loading = libadwaita::Spinner::new();
         let error_page = libadwaita::StatusPage::builder()
             .icon_name("system-users-symbolic")
             .title(tr!("Groups unavailable"))
@@ -472,7 +466,7 @@ impl GroupsPage {
                 });
             }
             {
-                let (page, group, popover) = (self.clone(), g.name.clone(), popover.clone());
+                let (page, group, popover) = (self.clone(), g.name.clone(), popover);
                 remove.connect_clicked(move |_| {
                     popover.popdown();
                     page.set_group_photo(&group, None);
@@ -513,19 +507,18 @@ impl GroupsPage {
     }
 
     fn ask(&self, heading: &str, body: &str, verb: &str, then: impl Fn() + 'static) {
-        let dlg = libadwaita::MessageDialog::new(Some(&self.win), Some(heading), Some(body));
+        let dlg = libadwaita::AlertDialog::new(Some(heading), Some(body));
         dlg.add_response("cancel", &tr!("Cancel"));
         dlg.add_response("ok", verb);
         dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Destructive);
         dlg.set_default_response(Some("cancel"));
         dlg.set_close_response("cancel");
-        dlg.connect_response(None, move |d, r| {
-            d.close();
+        dlg.connect_response(None, move |_, r| {
             if r == "ok" {
                 then();
             }
         });
-        dlg.present();
+        dlg.present(Some(&self.win));
     }
 
     /// Run a group call in the background, then refresh or explain.
@@ -654,15 +647,14 @@ impl GroupsPage {
                 ),
                 (None, None) => return,
             };
-            let dlg = libadwaita::MessageDialog::new(Some(&page.win), Some(&heading), Some(&body));
+            let dlg = libadwaita::AlertDialog::new(Some(&heading), Some(&body));
             dlg.add_response("cancel", &tr!("Cancel"));
             dlg.add_response("ok", &tr!("Join"));
             dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Suggested);
             dlg.set_default_response(Some("ok"));
             dlg.set_close_response("cancel");
             let page2 = page.clone();
-            dlg.connect_response(None, move |d, r| {
-                d.close();
+            dlg.connect_response(None, move |_, r| {
                 if r != "ok" {
                     return;
                 }
@@ -681,8 +673,7 @@ impl GroupsPage {
                     done,
                 );
             });
-            page.win.present();
-            dlg.present();
+            super::present_unprompted(&dlg, &page.win);
         });
     }
 
@@ -756,7 +747,7 @@ impl GroupsPage {
         let chosen: Rc<RefCell<Vec<String>>> = Rc::default();
         {
             let (list, by_name, by_name_list, contacts_only) =
-                (list.clone(), by_name.clone(), by_name_list.clone(), contacts_only.clone());
+                (list.clone(), by_name.clone(), by_name_list, contacts_only.clone());
             search.connect_search_changed(move |s| {
                 list.invalidate_filter();
                 let typed = s.text().trim().to_lowercase();
@@ -799,7 +790,7 @@ impl GroupsPage {
             });
         }
         {
-            let (page, dlg, group, chosen, err) = (self.clone(), dlg.clone(), group.to_string(), chosen.clone(), err.clone());
+            let (page, dlg, group, chosen, err) = (self.clone(), dlg.clone(), group.to_string(), chosen.clone(), err);
             send.connect_clicked(move |b| {
                 let users = chosen.borrow().clone();
                 if users.is_empty() {
@@ -841,7 +832,7 @@ impl GroupsPage {
             });
         }
         let g = group.to_string();
-        let (list2, status2, send2, intro2) = (list.clone(), status.clone(), send.clone(), intro.clone());
+        let (list2, status2, send2, intro2) = (list, status, send, intro);
         super::run_in_background(
             move || invite::people(&g),
             move |r| match r {
@@ -903,7 +894,7 @@ impl GroupsPage {
 
         wire_name_entry(&entry, &hint, &btn, renaming.clone());
         {
-            let (page, dlg, entry, err) = (self.clone(), dlg.clone(), entry.clone(), err.clone());
+            let (page, dlg, entry, err) = (self.clone(), dlg.clone(), entry.clone(), err);
             btn.connect_clicked(move |b| {
                 err.set_text("");
                 b.set_sensitive(false);

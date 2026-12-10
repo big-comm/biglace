@@ -16,7 +16,7 @@ use super::{peers, tls};
 use crate::remote::{read_frame, write_frame, Kind};
 
 /// How long a person has to answer a pairing code.
-const ANSWER_WAIT: Duration = Duration::from_secs(120);
+pub(crate) const ANSWER_WAIT: Duration = Duration::from_secs(120);
 /// Reads on the network give up after this, so a silent peer can't hold a thread.
 const READ_WAIT: Duration = Duration::from_secs(30);
 /// A file transfer silent this long is given up, to be resumed on a fresh connection.

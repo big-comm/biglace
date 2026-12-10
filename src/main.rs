@@ -83,7 +83,6 @@ static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 // the process's working set. `background_thread:true` activates the
 // builtin reclaimer so we don't have to drive `mallctl("epoch")` ourselves.
 #[cfg(all(feature = "jemalloc", any(target_os = "linux", target_os = "macos")))]
-#[allow(non_upper_case_globals)]
 #[export_name = "malloc_conf"]
 pub static MALLOC_CONF: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0\0";
 
@@ -93,7 +92,7 @@ pub static MALLOC_CONF: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muz
 /// creates (feat → minor, fix/perf/docs/… → patch, breaking → major) by
 /// rewriting this assignment. Reading it from `CARGO_PKG_VERSION` hid it from
 /// gitrepo, which is how the version sat at 1.0.0 through dozens of releases.
-pub const APP_VERSION: &str = "1.85.14";
+pub const APP_VERSION: &str = "1.85.15";
 pub const APP_ID: &str = "org.communitybig.biglace";
 
 /// Date-based build stamp (`YY.MM.DD-HHMM`) — the scheme the GitHub release
