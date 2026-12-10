@@ -343,7 +343,7 @@ impl Decoder {
         let decoder = Self::with_source(
             ip,
             &format!(
-                "appsrc name=src is-live=true format=time do-timestamp=true \
+                "appsrc name=src is-live=true format=time do-timestamp=true leaky-type=downstream \
                    caps=application/x-rtp,media=video,clock-rate=90000,encoding-name=H264,payload={RTP_PAYLOAD_TYPE} \
                  ! rtpjitterbuffer latency=150 do-retransmission=true do-lost=true \
                  ! rtph264depay request-keyframe=true wait-for-keyframe=true ! h264parse"

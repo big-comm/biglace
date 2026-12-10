@@ -195,11 +195,11 @@ struct Room {
     /// (the tailnet's, or the local network's for a paired device).
     socket: OnceLock<std::net::UdpSocket>,
     /// The sequence of our last microphone packet.
-    voice_sequence: std::sync::atomic::AtomicU32,
+    voice_sequence: AtomicU64,
     /// Our camera's recent RTP packets, and the sequence of our last
     /// camera datagram.
     camera_history: Mutex<resend::ResendHistory>,
-    camera_sequence: std::sync::atomic::AtomicU32,
+    camera_sequence: AtomicU64,
 }
 
 fn current() -> &'static Mutex<Option<Arc<Room>>> {
@@ -334,6 +334,11 @@ impl Room {
             .ok()?;
         let receiver = socket.try_clone().ok()?;
         if self.socket.set(socket).is_ok() {
+            // Paired with `leave`: one of the two sees the other's write.
+            std::sync::atomic::fence(Ordering::SeqCst);
+            if self.stop.load(Ordering::Relaxed) {
+                return None;
+            }
             let weak = Arc::downgrade(self);
             let _ = std::thread::Builder::new().name("biglace-room-voice".into()).spawn(move || {
                 let mut buf = [0u8; datagram::MAX_DATAGRAM + 1];
@@ -367,6 +372,10 @@ impl Room {
         }
         let Ok(stream_for_peer) = stream.try_clone() else { return };
         if let Ok(mut peers) = self.peers.lock() {
+            // `leave` stops the room before it clears the peers under this lock.
+            if self.stop.load(Ordering::Acquire) {
+                return;
+            }
             peers.insert(
                 ip.to_string(),
                 Peer {
@@ -383,7 +392,7 @@ impl Room {
                 },
             );
         }
-        emit(self.view());
+        self.emit_view();
         let room = self.clone();
         let ip = ip.to_string();
         let _ = std::thread::Builder::new().name("biglace-room-peer".into()).spawn(move || {
@@ -392,6 +401,7 @@ impl Room {
             let mut out: Option<(gstreamer::Pipeline, gstreamer_app::AppSrc)> = None;
             // Their camera, decoded while it's on.
             let mut decoder: Option<camera::Decoder> = None;
+            let mut told_old = false;
             loop {
                 if room.stop.load(Ordering::Acquire) {
                     break;
@@ -408,7 +418,8 @@ impl Room {
                             d.push(&payload);
                         }
                     }
-                    Ok((Kind::Audio, _)) if out.is_none() => {
+                    Ok((Kind::Audio, _)) if out.is_none() && !told_old => {
+                        told_old = true;
                         tailscale::dbg(&format!("room: {ip} sends its voice over the connection: it needs a newer BigLace"));
                     }
                     Ok((Kind::RoomState, payload)) => {
@@ -439,7 +450,7 @@ impl Room {
                                     link.send_keepalive(socket);
                                 }
                             }
-                            emit(room.view());
+                            room.emit_view();
                         }
                     }
                     Ok(_) => {}
@@ -459,8 +470,16 @@ impl Room {
                     peers.remove(&ip);
                 }
             }
-            emit(room.view());
+            room.emit_view();
         });
+    }
+
+    /// Show the room as it is now, unless it was left: a left room's threads
+    /// winding down must not show it again.
+    fn emit_view(&self) {
+        if !self.stop.load(Ordering::Acquire) {
+            emit(self.view());
+        }
     }
 
     /// A datagram from `from`, if it is one of our peers': its voice played,
@@ -495,11 +514,12 @@ impl Room {
                     return;
                 };
                 let now = now_us();
-                for packet in sequences.iter().filter_map(|&s| history.get(s)) {
+                // Only what this peer was sent: not the camera from before it came.
+                for packet in sequences.iter().filter(|&&s| link.was_sent_video(s)).filter_map(|&s| history.get(s)) {
+                    let Some(sequence) = datagram::next_sequence(&self.camera_sequence) else { break };
                     if !budget.take(now) {
                         break;
                     }
-                    let sequence = self.camera_sequence.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
                     link.send_video(socket, sequence, packet);
                 }
             }
@@ -608,7 +628,7 @@ impl Room {
                     history.keep(packet);
                 }
                 for link in self.links().iter().filter(|l| l.takes_video()) {
-                    let sequence = self.camera_sequence.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
+                    let Some(sequence) = datagram::next_sequence(&self.camera_sequence) else { return };
                     link.send_video(socket, sequence, packet);
                 }
             }
@@ -637,12 +657,14 @@ impl Room {
     fn broadcast(&self, packet: &[u8], pts_ns: u64) {
         // A muted stretch takes no sequence numbers: to the jitter buffer it
         // is a jump of the timestamp, not a loss.
-        if self.muted.load(Ordering::Relaxed) {
+        // A packet of its TOC byte alone is DTX in silence, sent every 20 ms
+        // with no sound in it: it takes no sequence either.
+        if self.muted.load(Ordering::Relaxed) || packet.len() <= 1 {
             return;
         }
         let Some(socket) = self.socket.get() else { return };
         let peers = self.links();
-        let sequence = self.voice_sequence.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
+        let Some(sequence) = datagram::next_sequence(&self.voice_sequence) else { return };
         let timestamp = voice::rtp_timestamp(pts_ns);
         for link in peers {
             link.send_voice(socket, sequence, timestamp, packet);
@@ -876,9 +898,9 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         camera: Mutex::new(None),
         wake,
         socket: OnceLock::new(),
-        voice_sequence: std::sync::atomic::AtomicU32::new(0),
+        voice_sequence: AtomicU64::new(0),
         camera_history: Mutex::new(resend::ResendHistory::new()),
-        camera_sequence: std::sync::atomic::AtomicU32::new(0),
+        camera_sequence: AtomicU64::new(0),
     });
     let mic = start_mic(&room, mic_desc);
     match &mic {
@@ -889,7 +911,7 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         *cur = Some(room.clone());
     }
     room.reconcile();
-    emit(room.view());
+    room.emit_view();
 
     let _ = std::thread::Builder::new().name("biglace-room".into()).spawn(move || {
         let mic = mic.ok();
@@ -949,7 +971,9 @@ pub fn leave() {
     camera::forget(&room.my_ip);
     room.stop.store(true, Ordering::Release);
     let _ = room.wake.try_send(());
-    // Wake the datagram thread, which then sees the room stopped.
+    // Wake the datagram thread, which then sees the room stopped; paired
+    // with `voice_socket`, which starts none once it sees the stop.
+    std::sync::atomic::fence(Ordering::SeqCst);
     if let Some(socket) = room.socket.get() {
         datagram::wake(socket);
     }
@@ -965,6 +989,13 @@ pub fn leave() {
 /// Turn our camera on (`path`: which one; None: the first) or off.
 pub fn set_camera(on: bool, path: Option<String>) -> Result<(), String> {
     let room = room().ok_or_else(|| crate::tr!("you are not in a room"))?;
+    // Nothing of the last camera is sent again.
+    if let Ok(mut history) = room.camera_history.lock() {
+        *history = resend::ResendHistory::new();
+    }
+    for link in room.links() {
+        link.forget_video();
+    }
     if on {
         let weak = Arc::downgrade(&room);
         let capture = camera::start(path.as_deref(), &room.my_ip, move |encoded| {
@@ -982,7 +1013,7 @@ pub fn set_camera(on: bool, path: Option<String>) -> Result<(), String> {
         camera::forget(&room.my_ip);
     }
     room.send_state();
-    emit(room.view());
+    room.emit_view();
     Ok(())
 }
 
@@ -1003,7 +1034,7 @@ pub fn set_muted(muted: bool) {
     if let Some(room) = room() {
         room.muted.store(muted, Ordering::Relaxed);
         room.send_state();
-        emit(room.view());
+        room.emit_view();
     }
 }
 
@@ -1079,9 +1110,9 @@ mod tests {
             camera: Mutex::new(None),
             wake,
             socket: OnceLock::new(),
-            voice_sequence: std::sync::atomic::AtomicU32::new(0),
+            voice_sequence: AtomicU64::new(0),
         camera_history: Mutex::new(resend::ResendHistory::new()),
-        camera_sequence: std::sync::atomic::AtomicU32::new(0),
+        camera_sequence: AtomicU64::new(0),
         };
         assert!(room.admits("100.64.0.2"));
         assert!(!room.admits("100.64.0.3"), "another device of the network");
@@ -1336,9 +1367,9 @@ mod tests {
             camera: Mutex::default(),
             wake,
             socket: OnceLock::new(),
-            voice_sequence: std::sync::atomic::AtomicU32::new(0),
+            voice_sequence: AtomicU64::new(0),
             camera_history: Mutex::new(resend::ResendHistory::new()),
-            camera_sequence: std::sync::atomic::AtomicU32::new(0),
+            camera_sequence: AtomicU64::new(0),
         })
     }
 

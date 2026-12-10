@@ -11,14 +11,15 @@
 //! - A datagram is `[kind][sequence]` in the clear and its body sealed with
 //!   ChaCha20-Poly1305 under the sender's key; the kind and sequence are the
 //!   associated data and, together, the nonce, so each kind counts its own
-//!   sequences. Only the peer's address, as its connection gives it, and its
+//!   sequences and stops at the last one rather than reuse a nonce. Each
+//!   sequence is taken once, within a window behind the newest. Only the peer's address, as its connection gives it, and its
 //!   advertised port are listened to, and nothing is ever sent in answer to
 //!   a datagram that did not open.
 //! - A keepalive every heartbeat keeps a firewall's way in open while a side
 //!   sends nothing (muted, no microphone, no camera).
 
 use std::net::{IpAddr, SocketAddr, UdpSocket};
-use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU32, AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use base64::Engine as _;
@@ -38,10 +39,6 @@ const TAG: usize = 16;
 /// Larger datagrams are refused unopened: a voice packet is under 200
 /// bytes, a camera packet under `camera::RTP_MTU`.
 pub const MAX_DATAGRAM: usize = 1400;
-/// A voice or camera datagram this many or more behind the newest of its
-/// kind is refused as a replay.
-const VOICE_WINDOW: u32 = 64;
-const VIDEO_WINDOW: u32 = 512;
 /// The most camera packets one resend request names.
 pub const MAX_RESEND: usize = 64;
 
@@ -50,6 +47,70 @@ pub fn new_key() -> [u8; 32] {
     let mut key = [0u8; 32];
     getrandom::getrandom(&mut key).expect("the OS random source failed");
     key
+}
+
+/// The next sequence of `counter`, or None once every one was used.
+pub fn next_sequence(counter: &AtomicU64) -> Option<u32> {
+    u32::try_from(counter.fetch_add(1, Ordering::Relaxed).saturating_add(1)).ok()
+}
+
+/// The sequences of one kind already taken from a peer: the newest, and
+/// which of the `64 * WORDS` before it arrived (RFC 6479's sliding window).
+struct Seen<const WORDS: usize> {
+    newest: u32,
+    /// Bit `i` of the window: sequence `newest - i` was taken.
+    bits: [u64; WORDS],
+}
+
+impl<const WORDS: usize> Seen<WORDS> {
+    const SPAN: u32 = 64 * WORDS as u32;
+
+    fn new() -> Self {
+        Self { newest: 0, bits: [0; WORDS] }
+    }
+
+    /// Take `sequence` if it was not taken and is within the window.
+    fn take(&mut self, sequence: u32) -> bool {
+        if sequence > self.newest {
+            self.slide(sequence - self.newest);
+            self.newest = sequence;
+            self.bits[0] |= 1;
+            return true;
+        }
+        let behind = self.newest - sequence;
+        if behind >= Self::SPAN {
+            return false;
+        }
+        let (word, bit) = ((behind / 64) as usize, behind % 64);
+        if self.bits[word] & (1 << bit) != 0 {
+            return false;
+        }
+        self.bits[word] |= 1 << bit;
+        true
+    }
+
+    /// Move every bit `by` places further behind.
+    fn slide(&mut self, by: u32) {
+        if by >= Self::SPAN {
+            self.bits = [0; WORDS];
+            return;
+        }
+        let (words, bits) = ((by / 64) as usize, by % 64);
+        for i in (0..WORDS).rev() {
+            let from = i.checked_sub(words);
+            let high = from.map_or(0, |f| self.bits[f] << bits);
+            let carry = match from.and_then(|f| f.checked_sub(1)) {
+                Some(f) if bits > 0 => self.bits[f] >> (64 - bits),
+                _ => 0,
+            };
+            self.bits[i] = high | carry;
+        }
+    }
+}
+
+/// Take `sequence` from `seen`; false for a replay.
+fn fresh<const WORDS: usize>(seen: &Mutex<Seen<WORDS>>, sequence: u32) -> bool {
+    seen.lock().is_ok_and(|mut s| s.take(sequence))
 }
 
 fn nonce(kind: u8, sequence: u32) -> [u8; 12] {
@@ -110,11 +171,16 @@ pub struct PeerLink {
     port: AtomicU16,
     open_key: Mutex<Option<[u8; 32]>>,
     takes_video: AtomicBool,
-    newest_voice: AtomicU32,
-    newest_video: AtomicU32,
+    /// The RTP sequence of the first camera packet it was sent, plus one
+    /// (0: none yet in this camera session).
+    first_video: AtomicU32,
+    voice_seen: Mutex<Seen<1>>,
+    video_seen: Mutex<Seen<8>>,
+    requests_seen: Mutex<Seen<1>>,
+    keepalives_seen: Mutex<Seen<1>>,
     /// Our own sequences of the kinds counted per peer.
-    keepalives: AtomicU32,
-    requests: AtomicU32,
+    keepalives: AtomicU64,
+    requests: AtomicU64,
 }
 
 impl PeerLink {
@@ -127,10 +193,13 @@ impl PeerLink {
             port: AtomicU16::new(0),
             open_key: Mutex::new(None),
             takes_video: AtomicBool::new(false),
-            newest_voice: AtomicU32::new(0),
-            newest_video: AtomicU32::new(0),
-            keepalives: AtomicU32::new(0),
-            requests: AtomicU32::new(0),
+            first_video: AtomicU32::new(0),
+            voice_seen: Mutex::new(Seen::new()),
+            video_seen: Mutex::new(Seen::new()),
+            requests_seen: Mutex::new(Seen::new()),
+            keepalives_seen: Mutex::new(Seen::new()),
+            keepalives: AtomicU64::new(0),
+            requests: AtomicU64::new(0),
         }
     }
 
@@ -193,25 +262,43 @@ impl PeerLink {
     /// Send camera RTP packet `rtp` as datagram `sequence` (the room's count;
     /// a packet sent again takes a new one).
     pub fn send_video(&self, socket: &UdpSocket, sequence: u32, rtp: &[u8]) {
+        if let Some(first) = super::resend::sequence(rtp) {
+            let _ = self.first_video.compare_exchange(0, u32::from(first) + 1, Ordering::Relaxed, Ordering::Relaxed);
+        }
         self.send(socket, VIDEO, sequence, rtp);
+    }
+
+    /// Whether camera RTP packet `rtp_sequence` went to this peer in this
+    /// camera session: it may ask for it again.
+    pub fn was_sent_video(&self, rtp_sequence: u16) -> bool {
+        let first = self.first_video.load(Ordering::Relaxed);
+        first != 0 && rtp_sequence.wrapping_sub((first - 1) as u16) < 0x8000
+    }
+
+    /// A new camera session: nothing sent before it may be asked for again.
+    pub fn forget_video(&self) {
+        self.first_video.store(0, Ordering::Relaxed);
     }
 
     /// Ask for these RTP sequences of its camera again, at most `MAX_RESEND`.
     pub fn send_resend(&self, socket: &UdpSocket, sequences: &[u16]) {
         let body: Vec<u8> = sequences.iter().take(MAX_RESEND).flat_map(|s| s.to_be_bytes()).collect();
-        let sequence = self.requests.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
-        self.send(socket, RESEND, sequence, &body);
+        if let Some(sequence) = next_sequence(&self.requests) {
+            self.send(socket, RESEND, sequence, &body);
+        }
     }
 
     /// Ask its camera for a keyframe.
     pub fn send_keyframe_request(&self, socket: &UdpSocket) {
-        let sequence = self.requests.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
-        self.send(socket, KEYFRAME, sequence, &[]);
+        if let Some(sequence) = next_sequence(&self.requests) {
+            self.send(socket, KEYFRAME, sequence, &[]);
+        }
     }
 
     pub fn send_keepalive(&self, socket: &UdpSocket) {
-        let sequence = self.keepalives.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
-        self.send(socket, KEEPALIVE, sequence, &[]);
+        if let Some(sequence) = next_sequence(&self.keepalives) {
+            self.send(socket, KEEPALIVE, sequence, &[]);
+        }
     }
 
     /// A datagram that came from `from`: what it held, if it is this peer's,
@@ -222,24 +309,17 @@ impl PeerLink {
         }
         let key = (*self.open_key.lock().ok()?)?;
         let (kind, sequence, body) = open(&key, datagram)?;
-        let fresh = |newest: &AtomicU32, window: u32| {
-            if u64::from(sequence) + u64::from(window) <= u64::from(newest.load(Ordering::Relaxed)) {
-                return false;
-            }
-            newest.fetch_max(sequence, Ordering::Relaxed);
-            true
-        };
         match kind {
-            VOICE if body.len() >= 4 && fresh(&self.newest_voice, VOICE_WINDOW) => {
+            VOICE if body.len() >= 4 && fresh(&self.voice_seen, sequence) => {
                 let timestamp = u32::from_be_bytes(body[..4].try_into().ok()?);
                 Some(Datagram::Voice { sequence, timestamp, opus: body[4..].to_vec() })
             }
-            VIDEO if body.len() >= 12 && fresh(&self.newest_video, VIDEO_WINDOW) => Some(Datagram::Video(body)),
-            RESEND if body.len() % 2 == 0 && body.len() <= 2 * MAX_RESEND => {
+            VIDEO if body.len() >= 12 && fresh(&self.video_seen, sequence) => Some(Datagram::Video(body)),
+            RESEND if body.len() % 2 == 0 && body.len() <= 2 * MAX_RESEND && fresh(&self.requests_seen, sequence) => {
                 Some(Datagram::Resend(body.as_chunks::<2>().0.iter().map(|s| u16::from_be_bytes(*s)).collect()))
             }
-            KEYFRAME => Some(Datagram::Keyframe),
-            KEEPALIVE => Some(Datagram::Keepalive),
+            KEYFRAME if fresh(&self.requests_seen, sequence) => Some(Datagram::Keyframe),
+            KEEPALIVE if fresh(&self.keepalives_seen, sequence) => Some(Datagram::Keepalive),
             _ => None,
         }
     }
@@ -318,16 +398,40 @@ mod tests {
         let impostor = seal(&b.seal_key, VOICE, 101, &[0u8; 5]);
         assert_eq!(b.receive(from, &impostor), None, "wrong key");
         assert!(b.receive(from, &d).is_some());
-        a.send_voice(&a_sock, 100 + VOICE_WINDOW - 1, 0, b"x");
-        let (_, newer) = recv(&b_sock);
-        assert!(b.receive(from, &newer).is_some());
-        assert!(b.receive(from, &d).is_some(), "reordered within the window");
-        a.send_voice(&a_sock, 100 + VOICE_WINDOW, 0, b"x");
-        let (_, newest) = recv(&b_sock);
+        assert_eq!(b.receive(from, &d), None, "the same datagram again");
+        let voice = |sequence| {
+            a.send_voice(&a_sock, sequence, 0, b"x");
+            recv(&b_sock).1
+        };
+        let (late, behind, newest) = (voice(99), voice(36), voice(99 + 63));
         assert!(b.receive(from, &newest).is_some());
-        assert_eq!(b.receive(from, &d), None, "a replay behind the window");
+        assert!(b.receive(from, &late).is_some(), "reordered within the window");
+        assert_eq!(b.receive(from, &behind), None, "behind the window");
+        a.send_keyframe_request(&a_sock);
+        let (_, request) = recv(&b_sock);
+        assert_eq!(b.receive(from, &request), Some(Datagram::Keyframe));
+        assert_eq!(b.receive(from, &request), None, "a request again");
         let oversized_request = seal(&a.seal_key, RESEND, 9, &[0u8; 2 * MAX_RESEND + 2]);
         assert_eq!(b.receive(from, &oversized_request), None, "a resend request past its cap");
+    }
+
+    /// Each sequence is taken once, in any order within the window, as
+    /// the window slides across its words.
+    #[test]
+    fn each_sequence_is_taken_once() {
+        let mut seen = Seen::<8>::new();
+        // Sequences 1..=1000 arriving in pairs swapped, and each twice.
+        for pair in (1..=1000u32).collect::<Vec<_>>().chunks(2) {
+            for &s in pair.iter().rev() {
+                assert!(seen.take(s), "{s} refused the first time");
+                assert!(!seen.take(s), "{s} taken twice");
+            }
+        }
+        assert!(!seen.take(1000 - 512), "one window behind");
+        assert!(!seen.take(1000 - 511), "taken already, at the window's edge");
+        assert!(seen.take(1000 + 700), "a jump past the window");
+        assert!(seen.take(1000 + 700 - 511), "skipped by the jump, still in the window");
+        assert!(!seen.take(1000), "from before the jump");
     }
 
     /// A peer that advertised no port gets nothing; one that did not say it
