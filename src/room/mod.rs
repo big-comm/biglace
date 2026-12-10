@@ -466,16 +466,16 @@ impl Room {
             .ok()
             .and_then(|p| p.get(&from.ip().to_string()).map(|p| (p.voice.clone(), p.rtp_in.clone(), p.last_voice_us.clone())));
         let Some((peer_voice, rtp_in, last_voice)) = peer else { return };
+        // Without a playback nothing is received, so nothing is reported: the
+        // peer keeps its voice on the connection.
+        let Some(src) = rtp_in.lock().ok().and_then(|s| s.clone()) else { return };
         let Some(voice::Received::Voice { sequence, timestamp, opus }) = peer_voice.receive(from, datagram, now_us()) else {
             return;
         };
         if opus.len() > VOICE_PACKET {
             self.heard_voice(&last_voice);
         }
-        let src = rtp_in.lock().ok().and_then(|s| s.clone());
-        if let Some(src) = src {
-            let _ = src.push_buffer(gstreamer::Buffer::from_slice(voice::rtp(sequence, timestamp, &opus)));
-        }
+        let _ = src.push_buffer(gstreamer::Buffer::from_slice(voice::rtp(sequence, timestamp, &opus)));
     }
 
     /// Records a voice packet in `last` (ours or a peer's), waking the room
