@@ -150,8 +150,7 @@ pub fn confirm_sign_out(
     let overlay_w = overlay.clone();
     let cfg_w = cfg.clone();
     let sidebar_w = sidebar.clone();
-    dlg.connect_response(None, move |dlg, resp| {
-        dlg.close();
+    dlg.connect_response(None, move |_, resp| {
         match resp {
             "ok" => sign_out(&parent_w, &overlay_w, &cfg_w, &sidebar_w, false, online),
             "delete" => sign_out(&parent_w, &overlay_w, &cfg_w, &sidebar_w, true, online),
@@ -310,8 +309,7 @@ fn offer_local_sign_out(
     let parent_w = parent.clone();
     let overlay_w = overlay.clone();
     let cfg_w = cfg.clone();
-    dlg.connect_response(None, move |dlg, resp| {
-        dlg.close();
+    dlg.connect_response(None, move |_, resp| {
         if resp != "local" {
             return;
         }
@@ -691,8 +689,7 @@ pub fn show_names(parent: &libadwaita::ApplicationWindow, overlay: &libadwaita::
 
     dlg.present(Some(parent));
     let (cfg, parent, overlay) = (cfg.clone(), parent.clone(), overlay.clone());
-    dlg.connect_response(None, move |dlg, resp| {
-        dlg.close();
+    dlg.connect_response(None, move |_, resp| {
         let (a, d) = typing.get();
         if resp != "save" {
             return;

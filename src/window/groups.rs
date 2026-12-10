@@ -513,8 +513,7 @@ impl GroupsPage {
         dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Destructive);
         dlg.set_default_response(Some("cancel"));
         dlg.set_close_response("cancel");
-        dlg.connect_response(None, move |d, r| {
-            d.close();
+        dlg.connect_response(None, move |_, r| {
             if r == "ok" {
                 then();
             }
@@ -655,8 +654,7 @@ impl GroupsPage {
             dlg.set_default_response(Some("ok"));
             dlg.set_close_response("cancel");
             let page2 = page.clone();
-            dlg.connect_response(None, move |d, r| {
-                d.close();
+            dlg.connect_response(None, move |_, r| {
                 if r != "ok" {
                     return;
                 }

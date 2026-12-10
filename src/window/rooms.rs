@@ -807,11 +807,15 @@ impl RoomsPage {
                 std::thread::spawn(move || room::stage::deny(viewer));
             }
         });
-        // Unanswered for a while: no.
+        // Unanswered for a while: no. An answered alert has already left its window.
         let d = dlg.clone();
         glib::timeout_add_seconds_local_once(60, move || {
-            d.close();
+            if d.parent().is_some() {
+                d.close();
+            }
         });
+        // The alert lives in the window, which may be hidden in the tray.
+        win.present();
         dlg.present(Some(&win));
     }
 }

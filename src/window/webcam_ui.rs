@@ -123,8 +123,7 @@ fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, ta
         });
     }
     let (toast, target, name) = (toast.clone(), target.to_string(), name.to_string());
-    dlg.connect_response(None, move |d, r| {
-        d.close();
+    dlg.connect_response(None, move |_, r| {
         if r != "start" {
             return;
         }

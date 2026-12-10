@@ -1686,8 +1686,7 @@ fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
     dlg.set_default_response(Some("cancel"));
     dlg.set_close_response("cancel");
     let id = id.clone();
-    dlg.connect_response(None, move |d, r| {
-        d.close();
+    dlg.connect_response(None, move |_, r| {
         if r == "remove" {
             chat::remove_conversation(&id);
         }

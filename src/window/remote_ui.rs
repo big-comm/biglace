@@ -135,11 +135,10 @@ fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest)
     {
         let answered = answered.clone();
         let reply = reply.clone();
-        dlg.connect_response(None, move |d, r| {
+        dlg.connect_response(None, move |_, r| {
             answered.set(true);
             let allow = r == "allow";
             let _ = reply.send((allow, allow && remember.is_active()));
-            d.close();
         });
     }
     // The host gives up after a minute; don't leave a dead question up. The
@@ -1008,16 +1007,23 @@ fn wire_input(
             send(Input::Key { keysym, pressed: false });
         });
     }
-    // Leaving the window (Alt+Tab, a dialog) with keys down: let them go
-    // there too, or they stay pressed on the remote screen.
+    // Keys down when the picture stops getting them (Alt+Tab, a dialog inside
+    // the window): let them go there too, or they stay pressed on the remote screen.
+    let release_held = Rc::new(move || {
+        for (_, keysym) in held.borrow_mut().drain() {
+            send(Input::Key { keysym, pressed: false });
+        }
+    });
     {
+        let release_held = release_held.clone();
         win.connect_is_active_notify(move |w| {
             if !w.is_active() {
-                for (_, keysym) in held.borrow_mut().drain() {
-                    send(Input::Key { keysym, pressed: false });
-                }
+                release_held();
             }
         });
     }
+    let focus = gtk4::EventControllerFocus::new();
+    focus.connect_leave(move |_| release_held());
+    picture.add_controller(focus);
     picture.add_controller(keys);
 }

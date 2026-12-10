@@ -421,7 +421,16 @@ fn pick_picture(
 ) {
     let filter = gtk4::FileFilter::new();
     filter.set_name(Some(&tr!("Pictures")));
-    filter.add_mime_type("image/*");
+    // What gdk-pixbuf, which loads the picture below, can read.
+    for format in gtk4::gdk_pixbuf::Pixbuf::formats() {
+        for mime in format.mime_types() {
+            filter.add_mime_type(&mime);
+        }
+        // Native pickers that match by name (Windows) need the suffixes.
+        for suffix in format.extensions() {
+            filter.add_suffix(&suffix);
+        }
+    }
     let filters = gtk4::gio::ListStore::new::<gtk4::FileFilter>();
     filters.append(&filter);
     let chooser = gtk4::FileDialog::builder()

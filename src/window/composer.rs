@@ -268,8 +268,7 @@ impl Composer {
         dlg.set_default_response(Some("ok"));
         dlg.set_close_response("cancel");
         let (view, field) = (self.view.clone(), entry.clone());
-        dlg.connect_response(None, move |d, r| {
-            d.close();
+        dlg.connect_response(None, move |_, r| {
             if r != "ok" {
                 return;
             }
