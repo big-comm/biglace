@@ -158,7 +158,7 @@ struct Peer {
     /// How many of our camera's packets it may still ask for again.
     resends: Arc<Mutex<resend::ResendBudget>>,
     /// The jitter buffer's input, once the peer advertised `voice`.
-    rtp_in: Arc<Mutex<Option<gstreamer_app::AppSrc>>>,
+    rtp_in: Arc<Mutex<Option<voice::Ingress>>>,
     muted: Arc<AtomicBool>,
     sharing: Arc<AtomicBool>,
     camera: Arc<AtomicBool>,
@@ -357,7 +357,7 @@ impl Room {
         let sharing = Arc::new(AtomicBool::new(false));
         let cam = Arc::new(AtomicBool::new(false));
         let last_voice = Arc::new(AtomicU64::new(0));
-        let rtp_in: Arc<Mutex<Option<gstreamer_app::AppSrc>>> = Arc::default();
+        let rtp_in: Arc<Mutex<Option<voice::Ingress>>> = Arc::default();
         let link = Arc::new(datagram::PeerLink::new(device));
         let camera_in: Arc<Mutex<Option<camera::Decoder>>> = Arc::default();
         self.voice_socket(local);
@@ -431,7 +431,7 @@ impl Room {
                                 if let Some((p, src)) = &out {
                                     watch_levels(p, Arc::downgrade(&room), ip.clone());
                                     if let Ok(mut slot) = rtp_in.lock() {
-                                        *slot = Some(src.clone());
+                                        *slot = Some(voice::Ingress::new(src.clone()));
                                     }
                                 }
                                 // Open a firewall's way in for their voice.
@@ -474,8 +474,9 @@ impl Room {
         let Some((ip, link, rtp_in, camera_in, resends)) = peer else { return };
         match link.receive(from, datagram) {
             Some(datagram::Datagram::Voice { sequence, timestamp, opus }) => {
-                let Some(src) = rtp_in.lock().ok().and_then(|s| s.clone()) else { return };
-                let _ = src.push_buffer(gstreamer::Buffer::from_slice(voice::rtp(sequence, timestamp, &opus)));
+                if let Some(voice) = rtp_in.lock().ok().as_mut().and_then(|slot| slot.as_mut()) {
+                    voice.push(sequence, timestamp, &opus, std::time::Instant::now());
+                }
             }
             Some(datagram::Datagram::Video(packet)) => {
                 let Ok(mut decoder) = camera_in.lock() else { return };
