@@ -297,7 +297,6 @@ fn media(
         round.connect_clicked(move |_| act());
     }
     if !busy {
-        let act = act;
         on_click(&picture, move || act());
     }
     if local.is_some() {

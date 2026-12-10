@@ -286,7 +286,6 @@ fn access_page(cfg: &Rc<RefCell<config::Config>>) -> AccessPage {
     addr_group.add(&addr_row);
     access.append(&addr_group);
     {
-        let addr_row = addr_row;
         e_ip.connect_changed(move |entry| match sslip_host(&entry.text()) {
             Some(host) => addr_row.set_title(&host),
             None => addr_row.set_title(&tr!("Type the server's IP above")),

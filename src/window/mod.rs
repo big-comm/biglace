@@ -351,7 +351,6 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
         });
     }
     if compact.get() {
-        let set_rail = set_rail;
         // Once the window has its size (the rail's width animates from it).
         glib::idle_add_local_once(move || set_rail(true));
     }
@@ -609,13 +608,12 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
             // Probe off-thread so a hung tailscaled at login can't freeze the
             // just-shown window; fire do_connect from the main loop once the
             // probe reports the daemon is up but not yet connected.
-            let ctx2 = ctx;
             run_in_background(
                 || tailscale::is_service_active() && !tailscale::get_status().online,
                 move |should| {
                     if should {
-                        let c = ctx2.cfg.borrow().clone();
-                        do_connect(&ctx2, c.server_url, c.authkey, c.hostname);
+                        let c = ctx.cfg.borrow().clone();
+                        do_connect(&ctx, c.server_url, c.authkey, c.hostname);
                     }
                 },
             );
@@ -1445,7 +1443,7 @@ fn mark_enrolled(mut c: config::Config) -> config::Config {
     c
 }
 
-/// Preferences dialog: the behaviour switches (built in `sidebar`), the
+/// Preferences dialog: the behavior switches (built in `sidebar`), the
 /// tailscale operator shortcut, and signing out. Built once, presented again.
 fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesDialog, gtk4::Button) {
     let dialog = libadwaita::PreferencesDialog::builder()
@@ -1499,7 +1497,7 @@ fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesDialog, gtk4::Button) {
 
     dialog.add(&page);
     // Who may use this computer, and the history of accesses (read again
-    // each time the window opens).
+    // each time the dialog opens).
     let access = access_page::AccessPage::build();
     dialog.add(&access.page);
     dialog.connect_map(move |_| access.refresh());
@@ -2151,8 +2149,19 @@ fn show_section(nav: &gtk4::ListBox, name: &str) {
     }
 }
 
+/// Show `alert` for a request that arrived by itself: the window comes up from
+/// the tray, and the alert goes over the dialog window open on it, which would
+/// otherwise cover it.
+fn present_unprompted(alert: &libadwaita::AlertDialog, win: &impl IsA<gtk4::Window>) {
+    win.present();
+    match win.application().and_then(|app| app.active_window()) {
+        Some(top) => alert.present(Some(&top)),
+        None => alert.present(Some(win.upcast_ref::<gtk4::Window>())),
+    }
+}
+
 /// Re-read the config and the status now, as the refresh button does.
-pub(super) fn refresh_now(widget: &impl IsA<gtk4::Widget>) {
+fn refresh_now(widget: &impl IsA<gtk4::Widget>) {
     // Registered on the main window before any page exists; a widget outside
     // it has no status to show.
     let _ = WidgetExt::activate_action(widget, "win.refresh", None);

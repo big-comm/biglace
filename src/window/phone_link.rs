@@ -132,7 +132,6 @@ fn ask_reply(win: &libadwaita::ApplicationWindow, title: &str, send: impl Fn(Str
             send(text);
         }
     });
-    win.present();
-    dlg.present(Some(win));
+    super::present_unprompted(&dlg, win);
     entry.grab_focus();
 }

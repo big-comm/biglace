@@ -73,7 +73,7 @@ fn is_cached_of(file: &str, key: &str) -> bool {
         .is_some_and(|hash| hash.len() == 16 && hash.bytes().all(|c| c.is_ascii_hexdigit()))
 }
 
-/// What we know per account: the photo version (None: no photo) and when.
+/// What we know per account: the photo version (None: no photo) and when to ask again.
 type Known = Mutex<HashMap<String, (Option<String>, Instant)>>;
 
 fn known() -> &'static Known {
@@ -207,7 +207,7 @@ pub fn request(users: Vec<String>) {
         known()
             .lock()
             .ok()
-            .and_then(|k| k.get(u).map(|(_, at)| now.duration_since(*at) < RECHECK))
+            .and_then(|k| k.get(u).map(|(_, due)| now < *due))
             .unwrap_or(false)
     };
     let wanted: Vec<String> = users.into_iter().filter(|u| key_ok(u) && !fresh(u)).collect();
@@ -373,7 +373,7 @@ pub fn group_renamed(from: &str, to: &str) {
 /// No photo for `key`: drop any copy.
 fn forget(key: &str) {
     if let Ok(mut k) = known().lock() {
-        k.insert(key.to_string(), (None, Instant::now()));
+        k.insert(key.to_string(), (None, Instant::now() + RECHECK));
     }
     if cached_any(key).is_some() {
         remove_cached(key);
@@ -398,7 +398,7 @@ fn take_local(key: &str, file: &std::path::Path) {
         _ => false,
     };
     if let Ok(mut k) = known().lock() {
-        k.insert(key.to_string(), (hash, Instant::now()));
+        k.insert(key.to_string(), (hash, Instant::now() + RECHECK));
     }
     if changed {
         let _ = updates().0.try_send(key.to_string());
@@ -427,7 +427,7 @@ fn take_remote(key: &str, holder: &str, photo_path: &str, peers: &[crate::tailsc
         Remote::NoPhoto => forget(key),
         Remote::Photo(h) => {
             if let Ok(mut k) = known().lock() {
-                k.insert(key.to_string(), (Some(h.clone()), Instant::now()));
+                k.insert(key.to_string(), (Some(h.clone()), Instant::now() + RECHECK));
             }
             if !cached_path(key, &h).exists() {
                 if let Some(bytes) = download(&from_ip, photo_path) {
@@ -449,7 +449,7 @@ fn take_lan(key: &str, device: &str) {
             Ok(None) => forget(key),
             Ok(Some(crate::lan::pairing::Photo { version, bytes })) => {
                 if let Ok(mut k) = known().lock() {
-                    k.insert(key.to_string(), (Some(version), Instant::now()));
+                    k.insert(key.to_string(), (Some(version), Instant::now() + RECHECK));
                 }
                 if let Some(bytes) = bytes.filter(|b| is_image(b)) {
                     keep(key, &bytes);
@@ -468,10 +468,7 @@ fn take_lan(key: &str, device: &str) {
 /// Nobody to ask now: keep what we have, ask again in a minute.
 fn retry_soon(key: &str) {
     if let Ok(mut k) = known().lock() {
-        // Checked as if RECHECK ago bar a minute; just after boot the clock reaches
-        // back less than that, and the next ask waits the full RECHECK.
-        let at = Instant::now().checked_sub(RECHECK.saturating_sub(Duration::from_secs(60))).unwrap_or_else(Instant::now);
-        k.insert(key.to_string(), (None, at));
+        k.insert(key.to_string(), (None, Instant::now() + Duration::from_secs(60)));
     }
     if cached_any(key).is_some() {
         let _ = updates().0.try_send(key.to_string());

@@ -346,8 +346,7 @@ mod tests {
         }
         std::env::set_var("BIGLACE_FAKE_CAMERA", "1");
         let decoder = Arc::new(Decoder::new("peer").unwrap());
-        let d2 = decoder;
-        let cap = start(None, "me", move |p| d2.push(p)).unwrap();
+        let cap = start(None, "me", move |p| decoder.push(p)).unwrap();
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
         while frame("peer").is_none() && std::time::Instant::now() < deadline {
             std::thread::sleep(std::time::Duration::from_millis(100));

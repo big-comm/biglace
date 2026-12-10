@@ -388,5 +388,12 @@ fn ask_code(win: &libadwaita::ApplicationWindow, name: &str, code: &str, answer:
     dialog.connect_response(None, move |_, response| {
         let _ = answer.try_send(response == "pair");
     });
-    dialog.present(Some(win));
+    // Unanswered when the pairing stops waiting: nobody reads the answer any more.
+    let open = dialog.clone();
+    glib::timeout_add_local_once(crate::lan::pairing::ANSWER_WAIT, move || {
+        if open.parent().is_some() {
+            open.close();
+        }
+    });
+    super::present_unprompted(&dialog, win);
 }

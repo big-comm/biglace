@@ -504,40 +504,31 @@ pub fn show_panel_login(
     {
         let dlg2 = dlg.clone();
         let win2 = parent.clone();
-        let lbl_err2 = lbl_err;
-        let er_url2 = er_url;
-        let er_user2 = er_user;
-        let er_pass2 = er_pass;
-        let er_node2 = er_node;
         let cfg2 = cfg.clone();
         let sidebar2 = sidebar.clone();
         let toast2 = overlay.clone();
         let btn_ok_w = btn_ok.clone();
-        let btn_cancel_w = btn_cancel;
-        let ok_idle_w = ok_label_idle;
-        let ok_busy_w = ok_busy_box;
-        let busy_c = busy;
 
         btn_ok.connect_clicked(move |_| {
-            lbl_err2.set_text("");
+            lbl_err.set_text("");
 
-            let node_text = sanitize_hostname(&er_node2.text());
+            let node_text = sanitize_hostname(&er_node.text());
             if let Err(message) = validate_hostname(&node_text) {
-                lbl_err2.set_text(&message);
+                lbl_err.set_text(&message);
                 return;
             }
-            er_node2.set_text(&node_text);
-            let panel_url = match panel::normalize_panel_url(&er_url2.text()) {
+            er_node.set_text(&node_text);
+            let panel_url = match panel::normalize_panel_url(&er_url.text()) {
                 Ok(url) => url,
                 Err(e) => {
-                    lbl_err2.set_text(&e.to_string());
+                    lbl_err.set_text(&e.to_string());
                     return;
                 }
             };
             let creds = PanelCredentials {
                 url: panel_url,
-                username: er_user2.text().trim().to_string(),
-                password: er_pass2.text().to_string(),
+                username: er_user.text().trim().to_string(),
+                password: er_pass.text().to_string(),
                 node: node_text.clone(),
                 // Tailscale hostname is the BigScale identifier the user
                 // chose — what becomes `<hostname>.bigscale.net`. The OS user
@@ -546,29 +537,29 @@ pub fn show_panel_login(
             };
 
             if creds.username.is_empty() || creds.password.is_empty() || creds.node.is_empty() {
-                lbl_err2.set_text(&tr!("Fill in URL, username and password."));
+                lbl_err.set_text(&tr!("Fill in URL, username and password."));
                 return;
             }
 
             // Visual busy state: disable OK + Cancel, swap label for spinner,
             // and block the window close button (see `busy` above).
             btn_ok_w.set_sensitive(false);
-            btn_cancel_w.set_sensitive(false);
-            btn_ok_w.set_child(Some(&ok_busy_w));
-            *busy_c.borrow_mut() = true;
+            btn_cancel.set_sensitive(false);
+            btn_ok_w.set_child(Some(&ok_busy_box));
+            *busy.borrow_mut() = true;
 
             let creds_t = creds.clone();
 
             let dlg3 = dlg2.clone();
             let win3 = win2.clone();
-            let lbl_err3 = lbl_err2.clone();
+            let lbl_err3 = lbl_err.clone();
             let cfg3 = cfg2.clone();
             let sidebar3 = sidebar2.clone();
             let toast3 = toast2.clone();
             let btn_ok_w2 = btn_ok_w.clone();
-            let btn_cancel_w2 = btn_cancel_w.clone();
-            let ok_idle_w2 = ok_idle_w.clone();
-            let busy_p = busy_c.clone();
+            let btn_cancel_w2 = btn_cancel.clone();
+            let ok_idle_w2 = ok_label_idle.clone();
+            let busy_p = busy.clone();
             let panel_url = creds.url.clone();
             let username = creds.username.clone();
             let password = creds.password.clone();

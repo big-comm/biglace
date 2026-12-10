@@ -673,8 +673,7 @@ impl GroupsPage {
                     done,
                 );
             });
-            page.win.present();
-            dlg.present(Some(&page.win));
+            super::present_unprompted(&dlg, &page.win);
         });
     }
 

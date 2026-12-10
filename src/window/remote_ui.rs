@@ -111,8 +111,6 @@ fn notify_ended(win: &libadwaita::ApplicationWindow, session: &remote::HostSessi
 }
 
 fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest) {
-    // Bring BigLace forward: the question must not wait behind other windows.
-    win.present();
     let dlg = libadwaita::AlertDialog::new(None::<&str>, None::<&str>);
     dlg.add_css_class("consent-dialog");
     let body = consent_body(&req.who, &req.device);
@@ -163,7 +161,7 @@ fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest)
             glib::ControlFlow::Continue
         });
     }
-    dlg.present(Some(win));
+    super::present_unprompted(&dlg, win);
 }
 
 const CONSENT_SECONDS: u32 = 60;
@@ -458,7 +456,6 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
     }
     {
         // Fullscreen hides the header bar; keep a way back.
-        let toolbar = toolbar;
         win.connect_fullscreened_notify(move |w| toolbar.set_reveal_top_bars(!w.is_fullscreen()));
     }
 
@@ -838,7 +835,6 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
         });
     }
     {
-        let session = session;
         win.connect_close_request(move |_| {
             if let Some(s) = session.borrow_mut().take() {
                 s.close();
@@ -1007,23 +1003,14 @@ fn wire_input(
             send(Input::Key { keysym, pressed: false });
         });
     }
-    // Keys down when the picture stops getting them (Alt+Tab, a dialog inside
-    // the window): let them go there too, or they stay pressed on the remote screen.
-    let release_held = Rc::new(move || {
+    // Keys down when the picture loses the focus (Alt+Tab, a dialog inside the
+    // window): let them go there too, or they stay pressed on the remote screen.
+    let focus = gtk4::EventControllerFocus::new();
+    focus.connect_leave(move |_| {
         for (_, keysym) in held.borrow_mut().drain() {
             send(Input::Key { keysym, pressed: false });
         }
     });
-    {
-        let release_held = release_held.clone();
-        win.connect_is_active_notify(move |w| {
-            if !w.is_active() {
-                release_held();
-            }
-        });
-    }
-    let focus = gtk4::EventControllerFocus::new();
-    focus.connect_leave(move |_| release_held());
     picture.add_controller(focus);
     picture.add_controller(keys);
 }

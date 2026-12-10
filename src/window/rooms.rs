@@ -331,7 +331,6 @@ impl RoomsPage {
             });
         }
         {
-            let stage = stage;
             btn_speaker.connect_toggled(move |b| {
                 if b.is_active() {
                     stage.set_layout(super::room_stage::Layout::Speaker);
@@ -353,10 +352,9 @@ impl RoomsPage {
         }
         {
             // Over the room (narrow window), a click outside closes it.
-            let btn = btn_chat;
             page.chat_split.connect_show_sidebar_notify(move |s| {
-                if btn.is_active() != s.shows_sidebar() {
-                    btn.set_active(s.shows_sidebar());
+                if btn_chat.is_active() != s.shows_sidebar() {
+                    btn_chat.set_active(s.shows_sidebar());
                 }
             });
         }
@@ -814,9 +812,7 @@ impl RoomsPage {
                 d.close();
             }
         });
-        // The alert lives in the window, which may be hidden in the tray.
-        win.present();
-        dlg.present(Some(&win));
+        super::present_unprompted(&dlg, &win);
     }
 }
 

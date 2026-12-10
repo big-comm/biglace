@@ -75,7 +75,6 @@ pub fn show(parent: &impl IsA<gtk4::Widget>, path: &std::path::Path, video: bool
     super::dialogs::close_on_escape(&win);
     // Stop the video with the window.
     {
-        let stage = stage;
         win.connect_close_request(move |_| {
             if let Some(s) = stage.downcast_ref::<gtk4::Video>().and_then(|v| v.media_stream()) {
                 s.set_playing(false);

@@ -667,7 +667,6 @@ pub fn show_dialog(parent: &libadwaita::ApplicationWindow, page: &InvitesPage, p
     {
         let (page, steps, picture, link_label, lbl_err, hint) =
             (page.clone(), steps, picture, link_label, lbl_err, hint);
-        let row_note = row_note;
         btn_create.connect_clicked(move |btn| {
             lbl_err.set_text("");
             let idx = radios.iter().position(|r| r.is_active()).unwrap_or(0);

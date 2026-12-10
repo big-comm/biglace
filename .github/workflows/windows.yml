@@ -36,8 +36,8 @@ on:
 
 env:
   # Pin gvsbuild so reproducible builds don't drift when upstream cuts a new
-  # release. Bump deliberately (read the gvsbuild release notes — sometimes
-  # they break ABI). Latest known-good as of 2026-05.
+  # release. Bump deliberately (read the gvsbuild release notes: sometimes
+  # they break ABI), with the libadwaita this app requires.
   GVSBUILD_VERSION: '2026.10.0'
   # SHA-256 must be updated with GVSBUILD_VERSION before the runtime is shipped.
   GVSBUILD_SHA256: '8005b860447e73b10c7f508b1f348e2b6390e01dd61fd5c617b8190a046022fe'
@@ -310,9 +310,7 @@ jobs:
           # --install-version overrides the Cargo.toml 1.0.0 with the numeric
           # version derived from the tag so upgrades actually replace in place.
           #
-          # The MSI goes to its own folder, outside `target`: `target` is
-          # restored from the cargo cache, so an MSI written there came back
-          # in the next run and got attached to the next release too.
+          # The MSI goes to its own folder, which the next steps upload whole.
           New-Item -ItemType Directory -Force -Path msi-out | Out-Null
           cargo wix `
               --no-build `
