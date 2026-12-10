@@ -9,8 +9,7 @@
 //!   with the device key and checked like a remote-screen request.
 //! - The microphone is captured once and encoded as voice Opus (20 ms, DTX:
 //!   tiny packets while you're silent, which also tells the others when
-//!   you're talking), then sent to every peer: over the tailnet in datagrams
-//!   where they get through, otherwise over the connection (see `voice`).
+//!   you're talking), then sent to every peer in datagrams (see `voice`).
 //!   Each peer's sound plays on its own stream through a jitter buffer;
 //!   PipeWire mixes them. With bigsound installed, the default microphone
 //!   already has noise reduction and echo cancellation.
@@ -45,9 +44,6 @@ const TALKING_HOLD_US: u64 = 400_000;
 const VOICE_PACKET: usize = 12;
 /// A peer that stops reading for this long is dropped.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
-/// Voice frames waiting for a peer's connection (200 ms); a stalled
-/// connection loses the newest rather than holding up the microphone.
-const VOICE_QUEUE: usize = 10;
 
 /// Microphone → voice Opus (mono 48 kHz, 20 ms frames, DTX, in-band FEC).
 pub const MIC_DESC: &str = "pulsesrc name=mic buffer-time=40000 latency-time=10000 \
@@ -55,11 +51,6 @@ pub const MIC_DESC: &str = "pulsesrc name=mic buffer-time=40000 latency-time=100
      ! level name=level interval=50000000 post-messages=true \
      ! opusenc bitrate=32000 frame-size=20 audio-type=voice dtx=true inband-fec=true packet-loss-percentage=10 \
      ! appsink name=asink sync=false max-buffers=50 drop=true";
-/// The voice of a peer from before `voice` → the speakers (played as it arrives).
-pub const PEER_OUT_DESC: &str = "appsrc name=asrc is-live=true format=time do-timestamp=true \
-       caps=audio/x-opus,channel-mapping-family=0,channels=1,rate=48000 \
-     ! opusdec plc=true ! level name=level interval=50000000 post-messages=true \
-     ! audioconvert ! audioresample ! autoaudiosink sync=false";
 /// A sound level older than this is silence (DTX: nothing arrives then).
 pub const LEVEL_STALE_US: u64 = 250_000;
 /// A level from here up shows the person as speaking.
@@ -148,13 +139,20 @@ pub fn room_view_changed() {
         .retain(|tx| !matches!(tx.try_send(()), Err(async_channel::TrySendError::Closed(()))));
 }
 
+/// A connection to a peer, as dialed or accepted: the device's address
+/// and ours on it, which its voice datagrams use too.
+struct Connection {
+    stream: TcpStream,
+    reader: BufReader<TcpStream>,
+    device: std::net::IpAddr,
+    local: std::net::IpAddr,
+}
+
 /// A live connection to one peer.
 struct Peer {
     writer: Arc<Mutex<TcpStream>>,
     stream: TcpStream,
     voice: Arc<voice::PeerVoice>,
-    /// Voice frames for the connection, written by the peer's sender thread.
-    voice_frames: std::sync::mpsc::SyncSender<Vec<u8>>,
     /// The jitter buffer's input, once the peer advertised `voice`.
     rtp_in: Arc<Mutex<Option<gstreamer_app::AppSrc>>>,
     muted: Arc<AtomicBool>,
@@ -189,8 +187,9 @@ struct Room {
     /// Wakes the room thread (`keep_current`): someone started talking, or
     /// the room was left.
     wake: std::sync::mpsc::SyncSender<()>,
-    /// Voice datagrams, on our tailnet address; `None` on the LAN.
-    socket: Option<std::net::UdpSocket>,
+    /// Voice datagrams, on the address our first peer's connection reached
+    /// (the tailnet's, or the local network's for a paired device).
+    socket: OnceLock<std::net::UdpSocket>,
     /// The sequence of our last microphone packet.
     voice_sequence: std::sync::atomic::AtomicU32,
 }
@@ -289,7 +288,7 @@ impl Room {
             let room = self.clone();
             let _ = std::thread::Builder::new().name("biglace-room-dial".into()).spawn(move || {
                 match room.dial(&ip) {
-                    Ok((stream, reader)) => room.add_peer(&ip, stream, reader),
+                    Ok(connection) => room.add_peer(&ip, connection),
                     Err(e) => tailscale::dbg(&format!("room: can't reach {ip}: {e}")),
                 }
                 if let Ok(mut d) = room.dialing.lock() {
@@ -301,20 +300,47 @@ impl Room {
 
     /// Connect to the peer at `ip`: over the tailnet, or over the pairing for
     /// a paired device on the local network.
-    fn dial(&self, ip: &str) -> Result<(TcpStream, BufReader<TcpStream>), String> {
+    fn dial(&self, ip: &str) -> Result<Connection, String> {
         #[cfg(target_os = "linux")]
         if let Some(key) = crate::chat::lan_key(ip) {
             let ask = crate::lan::pairing::RoomAsk { room: self.group.clone() };
-            let stream = crate::lan::pairing::take_over(key, &ask).map_err(|_| "not reachable on the local network".to_string())?;
-            let reader = stream.try_clone().map_err(|e| e.to_string())?;
-            return Ok((stream, BufReader::new(reader)));
+            let handed = crate::lan::pairing::take_over(key, &ask).map_err(|_| "not reachable on the local network".to_string())?;
+            let reader = handed.stream.try_clone().map_err(|e| e.to_string())?;
+            return Ok(Connection { stream: handed.stream, reader: BufReader::new(reader), device: handed.device, local: handed.local });
         }
         let path = format!("{PATH_PREFIX}{}", self.group);
-        crate::remote::client::dial(ip, &path, &[], Duration::from_secs(8)).map_err(|e| format!("{e:?}"))
+        let (stream, reader) = crate::remote::client::dial(ip, &path, &[], Duration::from_secs(8)).map_err(|e| format!("{e:?}"))?;
+        let device = stream.peer_addr().map_err(|e| e.to_string())?.ip();
+        let local = stream.local_addr().map_err(|e| e.to_string())?.ip();
+        Ok(Connection { stream, reader, device, local })
+    }
+
+    /// The socket voice datagrams use, made on `local` with its receiving
+    /// thread when the room has none yet.
+    fn voice_socket(self: &Arc<Self>, local: std::net::IpAddr) -> Option<&std::net::UdpSocket> {
+        if let Some(socket) = self.socket.get() {
+            return Some(socket);
+        }
+        let socket = std::net::UdpSocket::bind((local, 0))
+            .map_err(|e| tailscale::dbg(&format!("room: no voice datagrams on {local}: {e}")))
+            .ok()?;
+        let receiver = socket.try_clone().ok()?;
+        if self.socket.set(socket).is_ok() {
+            let weak = Arc::downgrade(self);
+            let _ = std::thread::Builder::new().name("biglace-room-voice".into()).spawn(move || {
+                let mut buf = [0u8; voice::MAX_DATAGRAM + 1];
+                while let Ok((n, from)) = receiver.recv_from(&mut buf) {
+                    let Some(room) = weak.upgrade().filter(|r| !r.stop.load(Ordering::Acquire)) else { break };
+                    room.datagram(from, &buf[..n]);
+                }
+            });
+        }
+        self.socket.get()
     }
 
     /// A connection to `ip` is up (dialed or accepted): read its sound.
-    fn add_peer(self: &Arc<Self>, ip: &str, stream: TcpStream, mut reader: BufReader<TcpStream>) {
+    fn add_peer(self: &Arc<Self>, ip: &str, connection: Connection) {
+        let Connection { stream, mut reader, device, local } = connection;
         let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
         let _ = stream.set_nodelay(true);
         let Ok(writer) = stream.try_clone() else { return };
@@ -324,26 +350,11 @@ impl Room {
         let cam = Arc::new(AtomicBool::new(false));
         let last_voice = Arc::new(AtomicU64::new(0));
         let rtp_in: Arc<Mutex<Option<gstreamer_app::AppSrc>>> = Arc::default();
-        let peer_voice = Arc::new(voice::PeerVoice::new(ip.parse().ok()));
-        // Tell them our state right away, before any voice.
+        let peer_voice = Arc::new(voice::PeerVoice::new(device));
+        self.voice_socket(local);
+        // Tell them our state right away.
         if let Ok(mut w) = writer.lock() {
             let _ = write_frame(&mut *w, Kind::RoomState, self.state_json(&peer_voice).as_bytes());
-        }
-        let (voice_frames, queued) = std::sync::mpsc::sync_channel::<Vec<u8>>(VOICE_QUEUE);
-        {
-            let writer = writer.clone();
-            let _ = std::thread::Builder::new().name("biglace-room-send".into()).spawn(move || {
-                // Ends when the peer is dropped, with its end of the queue. A
-                // failed write leaves the stream unusable: closing it lets the
-                // reader drop the peer, and the next heartbeat redials.
-                for frame in queued {
-                    let Ok(mut w) = writer.lock() else { break };
-                    if write_frame(&mut *w, Kind::Audio, &frame).is_err() {
-                        let _ = w.shutdown(std::net::Shutdown::Both);
-                        break;
-                    }
-                }
-            });
         }
         let Ok(stream_for_peer) = stream.try_clone() else { return };
         if let Ok(mut peers) = self.peers.lock() {
@@ -353,7 +364,6 @@ impl Room {
                     writer,
                     stream: stream_for_peer,
                     voice: peer_voice.clone(),
-                    voice_frames,
                     rtp_in: rtp_in.clone(),
                     muted: muted.clone(),
                     sharing: sharing.clone(),
@@ -366,22 +376,9 @@ impl Room {
         let room = self.clone();
         let ip = ip.to_string();
         let _ = std::thread::Builder::new().name("biglace-room-peer".into()).spawn(move || {
-            // Their sound plays from their first voice packet or their
-            // `voice` advert, whichever comes first: an advert means RTP
-            // through the jitter buffer, voice before one means a peer from
-            // before `voice`.
+            // Their sound plays once they advertise where their datagrams
+            // come from and how they are sealed.
             let mut out: Option<(gstreamer::Pipeline, gstreamer_app::AppSrc)> = None;
-            let mut rtp = false;
-            let play = |desc: &str| match start_playback(desc) {
-                Ok(p) => {
-                    watch_levels(&p.0, Arc::downgrade(&room), ip.clone());
-                    Some(p)
-                }
-                Err(e) => {
-                    tailscale::dbg(&format!("room: can't play {ip}'s sound: {e}"));
-                    None
-                }
-            };
             // Their camera, decoded while it's on.
             let mut decoder: Option<camera::Decoder> = None;
             loop {
@@ -400,27 +397,8 @@ impl Room {
                             d.push(&payload);
                         }
                     }
-                    Ok((Kind::Audio, payload)) if payload.len() > 8 => {
-                        let (head, packet) = payload.split_at(8);
-                        if packet.len() > VOICE_PACKET {
-                            room.heard_voice(&last_voice);
-                        }
-                        if out.is_none() {
-                            out = play(PEER_OUT_DESC);
-                        }
-                        if let Some((_, src)) = &out {
-                            let buffer = if rtp {
-                                let (sequence, timestamp) = voice::parse_prefix(head.try_into().unwrap_or(&[0; 8]));
-                                // The connection's backlog after an outage the datagrams outran.
-                                if !peer_voice.fresh(sequence) {
-                                    continue;
-                                }
-                                voice::rtp(sequence, timestamp, packet)
-                            } else {
-                                packet.to_vec()
-                            };
-                            let _ = src.push_buffer(gstreamer::Buffer::from_slice(buffer));
-                        }
+                    Ok((Kind::Audio, _)) if out.is_none() => {
+                        tailscale::dbg(&format!("room: {ip} sends its voice over the connection: it needs a newer BigLace"));
                     }
                     Ok((Kind::RoomState, payload)) => {
                         if let Ok(v) = serde_json::from_slice::<serde_json::Value>(&payload) {
@@ -432,11 +410,19 @@ impl Room {
                                 camera::forget(&ip);
                             }
                             cam.store(on, Ordering::Relaxed);
-                            if !rtp && out.is_none() && v.get("voice").is_some_and(|a| peer_voice.learn(a)) {
-                                out = play(voice::PLAYBACK_DESC);
-                                rtp = out.is_some();
-                                if let (Some((_, src)), Ok(mut slot)) = (&out, rtp_in.lock()) {
-                                    *slot = Some(src.clone());
+                            if out.is_none() && v.get("voice").is_some_and(|a| peer_voice.learn(a)) {
+                                out = start_playback(voice::PLAYBACK_DESC)
+                                    .inspect_err(|e| tailscale::dbg(&format!("room: can't play {ip}'s sound: {e}")))
+                                    .ok();
+                                if let Some((p, src)) = &out {
+                                    watch_levels(p, Arc::downgrade(&room), ip.clone());
+                                    if let Ok(mut slot) = rtp_in.lock() {
+                                        *slot = Some(src.clone());
+                                    }
+                                }
+                                // Open a firewall's way in for their voice.
+                                if let Some(socket) = room.socket.get() {
+                                    peer_voice.send_keepalive(socket);
                                 }
                             }
                             emit(room.view());
@@ -463,28 +449,29 @@ impl Room {
         });
     }
 
-    /// A datagram from `from`: played if it is one of our peers' voice, and
-    /// answered with a keepalive when ours to that peer have stopped.
+    /// A datagram from `from`: played if it is one of our peers' voice.
     fn datagram(&self, from: std::net::SocketAddr, datagram: &[u8]) {
-        let peer = self
-            .peers
-            .lock()
-            .ok()
-            .and_then(|p| p.get(&from.ip().to_string()).map(|p| (p.voice.clone(), p.rtp_in.clone(), p.last_voice_us.clone())));
+        let peer = self.peers.lock().ok().and_then(|p| {
+            p.values()
+                .find(|p| p.voice.address() == from.ip())
+                .map(|p| (p.voice.clone(), p.rtp_in.clone(), p.last_voice_us.clone()))
+        });
         let Some((peer_voice, rtp_in, last_voice)) = peer else { return };
-        // Without a playback nothing is received, so nothing is reported: the
-        // peer keeps its voice on the connection.
         let Some(src) = rtp_in.lock().ok().and_then(|s| s.clone()) else { return };
-        let now = now_us();
-        let Some(received) = peer_voice.receive(from, datagram, now) else { return };
-        if let (Some(socket), true) = (&self.socket, peer_voice.owes_keepalive(now)) {
-            peer_voice.send_keepalive(socket);
-        }
-        let voice::Received::Voice { sequence, timestamp, opus } = received else { return };
+        let Some(voice::Voice { sequence, timestamp, opus }) = peer_voice.receive(from, datagram) else { return };
         if opus.len() > VOICE_PACKET {
             self.heard_voice(&last_voice);
         }
         let _ = src.push_buffer(gstreamer::Buffer::from_slice(voice::rtp(sequence, timestamp, &opus)));
+    }
+
+    /// Keep a firewall's way in open for each peer's datagrams while we send none.
+    fn keep_voice_ways_open(&self) {
+        let Some(socket) = self.socket.get() else { return };
+        let peers: Vec<Arc<voice::PeerVoice>> = self.peers.lock().map(|p| p.values().map(|peer| peer.voice.clone()).collect()).unwrap_or_default();
+        for peer_voice in peers {
+            peer_voice.send_keepalive(socket);
+        }
     }
 
     /// Records a voice packet in `last` (ours or a peer's), waking the room
@@ -548,41 +535,28 @@ impl Room {
     }
 
     /// Send one encoded microphone packet, which starts at `pts_ns` on the
-    /// encoder's clock, to everyone: by datagram where they take them, and
-    /// over the connection unless their reports show the datagrams arrive.
+    /// encoder's clock, to everyone.
     fn broadcast(&self, packet: &[u8], pts_ns: u64) {
         // A muted stretch takes no sequence numbers: to the jitter buffer it
-        // is a jump of the timestamp, not a loss. Our reports still reach the
-        // others in keepalives answering their datagrams.
+        // is a jump of the timestamp, not a loss.
         if self.muted.load(Ordering::Relaxed) {
             return;
         }
-        let peers: Vec<(Arc<voice::PeerVoice>, std::sync::mpsc::SyncSender<Vec<u8>>)> = self
-            .peers
-            .lock()
-            .map(|p| p.values().map(|peer| (peer.voice.clone(), peer.voice_frames.clone())).collect())
-            .unwrap_or_default();
+        let Some(socket) = self.socket.get() else { return };
+        let peers: Vec<Arc<voice::PeerVoice>> = self.peers.lock().map(|p| p.values().map(|peer| peer.voice.clone()).collect()).unwrap_or_default();
         let sequence = self.voice_sequence.fetch_add(1, Ordering::Relaxed).wrapping_add(1);
         if packet.len() > VOICE_PACKET {
             self.heard_voice(&self.my_last_voice_us);
         }
         let timestamp = voice::rtp_timestamp(pts_ns);
-        let mut frame = voice::prefix(sequence, timestamp).to_vec();
-        frame.extend_from_slice(packet);
-        let now = now_us();
-        for (peer_voice, frames) in peers {
-            if let Some(socket) = &self.socket {
-                peer_voice.send_voice(socket, sequence, timestamp, packet);
-            }
-            if !peer_voice.datagrams_arrive(now) {
-                let _ = frames.try_send(frame.clone());
-            }
+        for peer_voice in peers {
+            peer_voice.send_voice(socket, sequence, timestamp, packet);
         }
     }
 
     /// What `peer` needs to know about us.
     fn state_json(&self, peer: &voice::PeerVoice) -> String {
-        let port = self.socket.as_ref().and_then(|s| s.local_addr().ok()).map_or(0, |a| a.port());
+        let port = self.socket.get().and_then(|s| s.local_addr().ok()).map_or(0, |a| a.port());
         serde_json::json!({
             "muted": self.muted.load(Ordering::Relaxed),
             "sharing": stage::presenting(),
@@ -688,8 +662,8 @@ fn dials(me: &str, them: &str) -> bool {
     me < them
 }
 
-/// A peer's playback pipeline from `desc` (`PEER_OUT_DESC` or
-/// `voice::PLAYBACK_DESC`), playing.
+/// A peer's playback pipeline from `desc` (`voice::PLAYBACK_DESC`, or a
+/// test's), playing.
 fn start_playback(desc: &str) -> anyhow::Result<(gstreamer::Pipeline, gstreamer_app::AppSrc)> {
     use gstreamer as gst;
     use gstreamer::prelude::*;
@@ -785,18 +759,8 @@ pub fn join_call(key: &str, mut peer: Participant) -> Result<(), String> {
     Ok(())
 }
 
-/// A socket for voice datagrams on our tailnet address `my_ip`; `None` for
-/// a pairing address on the local network.
-fn voice_socket(my_ip: &str) -> Option<std::net::UdpSocket> {
-    let ip: std::net::IpAddr = my_ip.parse().ok()?;
-    std::net::UdpSocket::bind((ip, 0))
-        .map_err(|e| tailscale::dbg(&format!("room: no voice datagrams on {ip}: {e}")))
-        .ok()
-}
-
 fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Participant>, mic_desc: &str) {
     let (wake, woken) = std::sync::mpsc::sync_channel(1);
-    let my_ip_for_socket = my_ip.clone();
     let room = Arc::new(Room {
         group: group.to_string(),
         call_with,
@@ -810,19 +774,9 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         levels: Mutex::new(HashMap::new()),
         camera: Mutex::new(None),
         wake,
-        socket: voice_socket(&my_ip_for_socket),
+        socket: OnceLock::new(),
         voice_sequence: std::sync::atomic::AtomicU32::new(0),
     });
-    if let Some(socket) = room.socket.as_ref().and_then(|s| s.try_clone().ok()) {
-        let weak = Arc::downgrade(&room);
-        let _ = std::thread::Builder::new().name("biglace-room-voice".into()).spawn(move || {
-            let mut buf = [0u8; voice::MAX_DATAGRAM + 1];
-            while let Ok((n, from)) = socket.recv_from(&mut buf) {
-                let Some(room) = weak.upgrade().filter(|r| !r.stop.load(Ordering::Acquire)) else { break };
-                room.datagram(from, &buf[..n]);
-            }
-        });
-    }
     let mic = start_mic(&room, mic_desc);
     match &mic {
         Ok(p) => watch_levels(p, Arc::downgrade(&room), room.my_ip.clone()),
@@ -857,6 +811,7 @@ fn keep_current(room: &Arc<Room>, woken: &std::sync::mpsc::Receiver<()>) {
         }
         if std::time::Instant::now() >= next_beat {
             next_beat = std::time::Instant::now() + HEARTBEAT;
+            room.keep_voice_ways_open();
             if room.call_with.is_some() {
                 room.reconcile();
             } else {
@@ -892,7 +847,7 @@ pub fn leave() {
     room.stop.store(true, Ordering::Release);
     let _ = room.wake.try_send(());
     // Wake the datagram thread, which then sees the room stopped.
-    if let Some(socket) = &room.socket {
+    if let Some(socket) = room.socket.get() {
         voice::wake(socket);
     }
     if let Ok(mut peers) = room.peers.lock() {
@@ -977,23 +932,24 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
     }
     let _ = write!(&stream, "HTTP/1.1 200 OK\r\nContent-Type: application/x-biglace-room\r\n\r\n");
     let _ = stream.set_read_timeout(None);
-    let Ok(reader) = stream.try_clone() else { return };
-    room.add_peer(&ip, stream, BufReader::new(reader));
+    let (Ok(reader), Ok(local)) = (stream.try_clone(), stream.local_addr()) else { return };
+    let connection = Connection { reader: BufReader::new(reader), stream, device: peer, local: local.ip() };
+    room.add_peer(&ip, connection);
 }
 
 /// A paired device on the local network in the call `group` with us connects
 /// (see `crate::lan`): the call's roster names its pairing address.
 #[cfg(target_os = "linux")]
 pub fn accept_lan(tls: openssl::ssl::SslStream<TcpStream>, key: &str, group: &str) {
-    use crate::lan::pairing::answer;
+    use crate::lan::pairing::{answer, Handed};
     let ip = crate::chat::lan_address(key);
     let Some(room) = room().filter(|r| r.group == group && r.admits(&ip)) else {
         answer(tls, Some("unavailable"));
         return;
     };
-    if let Some(stream) = answer(tls, None) {
+    if let Some(Handed { stream, device, local }) = answer(tls, None) {
         let Ok(reader) = stream.try_clone() else { return };
-        room.add_peer(&ip, stream, BufReader::new(reader));
+        room.add_peer(&ip, Connection { stream, reader: BufReader::new(reader), device, local });
     }
 }
 
@@ -1019,7 +975,7 @@ mod tests {
             levels: Mutex::new(HashMap::new()),
             camera: Mutex::new(None),
             wake,
-            socket: None,
+            socket: OnceLock::new(),
             voice_sequence: std::sync::atomic::AtomicU32::new(0),
         };
         assert!(room.admits("100.64.0.2"));
@@ -1109,7 +1065,7 @@ mod tests {
             levels: Mutex::default(),
             camera: Mutex::default(),
             wake: std::sync::mpsc::sync_channel(1).0,
-            socket: None,
+            socket: OnceLock::new(),
             voice_sequence: std::sync::atomic::AtomicU32::new(0),
         });
         let changes = room_view_wakeups();
@@ -1167,7 +1123,7 @@ mod tests {
             levels: Mutex::default(),
             camera: Mutex::default(),
             wake,
-            socket: None,
+            socket: OnceLock::new(),
             voice_sequence: std::sync::atomic::AtomicU32::new(0),
         });
         let events = events();
@@ -1259,10 +1215,8 @@ mod tests {
 
     /// Guards: regression: a call losing 10% of its packets (and a burst of
     /// three) with up to 40 ms of jitter keeps playing on time through the
-    /// jitter buffer: losses are filled, not waited for. Over TCP, where each
-    /// loss holds the stream until it is sent again (fast retransmit: three
-    /// packets later plus a 45 ms round trip), the sound falls behind by the
-    /// stall and the speakers run dry.
+    /// jitter buffer: losses are filled, not waited for, as a TCP stream
+    /// waiting for each one sent again would.
     #[test]
     fn lost_packets_are_filled_on_time() {
         let _turn = crate::remote::heavy_test();
@@ -1289,28 +1243,12 @@ mod tests {
         let (late, played) = play_in_real_time(voice::PLAYBACK_DESC, datagrams);
         assert!(late <= 60, "datagrams: fell {late} ms behind");
         assert!(played >= 3_900, "datagrams: {played} ms of sound out of 4000");
-
-        let mut held_until = 0u64;
-        let stream: Vec<(u64, Vec<u8>)> = packets
-            .iter()
-            .enumerate()
-            .map(|(i, (opus, _))| {
-                let sent = i as u64 * 20;
-                if lost[i] {
-                    held_until = held_until.max(sent + 3 * 20 + 45);
-                }
-                (sent.max(held_until), opus.clone())
-            })
-            .collect();
-        let (late, _) = play_in_real_time(PEER_OUT_DESC, stream);
-        assert!(late > 60, "over TCP the sound should fall behind; it fell {late} ms");
     }
 
-    /// The room's sound chain works: microphone pipeline (a test tone here)
-    /// produces voice Opus, mostly-silent input gets DTX'd down to tiny
-    /// packets, and the playback chain decodes them.
+    /// The microphone pipeline (a test tone here) produces voice Opus, and
+    /// mostly-silent input gets DTX'd down to tiny packets.
     #[test]
-    fn voice_chain_encodes_and_decodes() {
+    fn voice_chain_encodes_with_dtx() {
         use gstreamer as gst;
         use gstreamer::prelude::*;
         let _turn = crate::remote::heavy_test();
@@ -1341,17 +1279,5 @@ mod tests {
             "silence isn't DTX'd: {:?}",
             silence.iter().map(Vec::len).collect::<Vec<_>>()
         );
-        // Decode what was encoded.
-        let desc = PEER_OUT_DESC.replace("autoaudiosink sync=false", "appsink name=out sync=false");
-        let p = gst::parse::launch(&desc).unwrap().downcast::<gst::Pipeline>().unwrap();
-        let src = p.by_name("asrc").unwrap().downcast::<gstreamer_app::AppSrc>().unwrap();
-        let out = p.by_name("out").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
-        p.set_state(gst::State::Playing).unwrap();
-        for pkt in &voice {
-            src.push_buffer(gst::Buffer::from_slice(pkt.clone())).unwrap();
-        }
-        let decoded = out.try_pull_sample(gst::ClockTime::from_seconds(3));
-        p.set_state(gst::State::Null).unwrap();
-        assert!(decoded.is_some(), "playback chain decoded nothing");
     }
 }

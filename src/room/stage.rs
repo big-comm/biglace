@@ -517,14 +517,14 @@ fn in_room(ip: &str) -> bool {
 /// A paired device on the local network in this call or room starts watching (see `crate::lan`).
 #[cfg(target_os = "linux")]
 pub fn accept_lan(tls: openssl::ssl::SslStream<TcpStream>, key: &str, name: &str, group: &str) {
-    use crate::lan::pairing::answer;
+    use crate::lan::pairing::{answer, Handed};
     let ip = crate::chat::lan_address(key);
     let Some(stage) = stage().filter(|s| s.group == group && in_room(&ip)) else {
         answer(tls, Some("unavailable"));
         return;
     };
     crate::remote::limit_send_queue(tls.get_ref());
-    if let Some(stream) = answer(tls, None) {
+    if let Some(Handed { stream, .. }) = answer(tls, None) {
         let identity = Identity { login: name.to_string(), display_name: name.to_string(), device: name.to_string() };
         watch(stream, &stage, ip, &identity);
     }

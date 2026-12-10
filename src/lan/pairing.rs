@@ -4,7 +4,7 @@
 
 use std::collections::HashSet;
 use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
@@ -296,16 +296,30 @@ pub(crate) enum Takeover {
     Link,
 }
 
+/// A connection taken over: its plain end (see `super::bridge`), and the
+/// addresses its TLS connection runs between, which a call's datagrams use.
+pub(crate) struct Handed {
+    pub stream: TcpStream,
+    pub device: IpAddr,
+    pub local: IpAddr,
+}
+
+/// `tls`'s addresses, then `tls` as a plain socket.
+fn hand_over(tls: openssl::ssl::SslStream<TcpStream>) -> std::io::Result<Handed> {
+    let (device, local) = (tls.get_ref().peer_addr()?.ip(), tls.get_ref().local_addr()?.ip());
+    Ok(Handed { stream: super::bridge::bridge(tls)?, device, local })
+}
+
 /// Answer a [`Takeover`]: refused for `why`, or allowed, the connection then
-/// handed over as a plain socket (see `super::bridge`).
-pub(crate) fn answer(mut tls: openssl::ssl::SslStream<TcpStream>, refused: Option<&str>) -> Option<TcpStream> {
+/// handed over.
+pub(crate) fn answer(mut tls: openssl::ssl::SslStream<TcpStream>, refused: Option<&str>) -> Option<Handed> {
     let sent = handshake::send(&mut tls, &Answer { ok: refused.is_none(), error: refused.map(str::to_string) });
     if refused.is_some() || sent.is_err() {
         return None;
     }
     // Calls and screens wait on the other side for as long as they last.
     let _ = tls.get_ref().set_read_timeout(None);
-    super::bridge::bridge(tls).inspect_err(|e| crate::tailscale::dbg(&format!("lan: no bridge: {e}"))).ok()
+    hand_over(tls).inspect_err(|e| crate::tailscale::dbg(&format!("lan: no bridge: {e}"))).ok()
 }
 
 /// Messages from a paired device, each acknowledged once kept, or one file or our photo it asks for;
@@ -434,8 +448,8 @@ pub(crate) enum TakeoverError {
 }
 
 /// Ask the paired device `key` for a [`Takeover`] (`ask`), waiting while the
-/// person there answers; on yes, the connection, as a plain socket (see `super::bridge`).
-pub(crate) fn take_over(key: &str, ask: &impl serde::Serialize) -> Result<TcpStream, TakeoverError> {
+/// person there answers; on yes, the connection handed over.
+pub(crate) fn take_over(key: &str, ask: &impl serde::Serialize) -> Result<Handed, TakeoverError> {
     let mut s = talk_to(key).map_err(TakeoverError::Lan)?;
     let lost = |_| TakeoverError::Lan(LanError::Unreachable);
     handshake::send(&mut s, ask).map_err(lost)?;
@@ -444,7 +458,7 @@ pub(crate) fn take_over(key: &str, ask: &impl serde::Serialize) -> Result<TcpStr
         return Err(TakeoverError::Refused(answer.error.unwrap_or_default()));
     }
     let _ = s.get_ref().set_read_timeout(None);
-    super::bridge::bridge(s).map_err(lost)
+    hand_over(s).map_err(lost)
 }
 
 /// The paired device `key` as it announces itself on the network now, if it's nearby.
