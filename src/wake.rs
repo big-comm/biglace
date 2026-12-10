@@ -5,8 +5,10 @@
 //!
 //! While a computer is on, its BigLace announces its wired network cards
 //! (hardware address and local network) in `/v1/hello`; the others keep
-//! that, so they still know it once it's off. The computer must have
-//! Wake-on-LAN turned on (BIOS/UEFI and network card) and a cable.
+//! that, so they still know it once it's off. Its Wi-Fi networks are
+//! announced apart: from there it can send the packet, not be woken. The
+//! computer must have Wake-on-LAN turned on (BIOS/UEFI and network card)
+//! and a cable.
 
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, UdpSocket};
@@ -63,9 +65,10 @@ pub fn magic_packet(mac: [u8; 6]) -> Vec<u8> {
     p
 }
 
-/// This computer's wired cards with an IPv4 address (no Wi-Fi, no virtual
-/// interfaces: Wake-on-LAN needs a real cable).
-pub fn local_lans() -> Vec<Lan> {
+/// This computer's cards with an IPv4 address: the wired ones, which can be
+/// woken, and the Wi-Fi ones, which can only send the packet (no virtual
+/// interfaces: a bridge or tunnel reaches no switched-off computer).
+pub fn local_cards() -> (Vec<Lan>, Vec<Lan>) {
     #[derive(Deserialize)]
     struct Addr {
         local: String,
@@ -77,18 +80,19 @@ pub fn local_lans() -> Vec<Lan> {
         #[serde(default)]
         addr_info: Vec<Addr>,
     }
+    let (mut wired, mut wireless) = (Vec::new(), Vec::new());
     if !cfg!(target_os = "linux") {
-        return vec![];
+        return (wired, wireless);
     }
-    let Ok(out) = std::process::Command::new("ip").args(["-j", "-4", "addr", "show"]).output() else { return vec![] };
+    let Ok(out) = std::process::Command::new("ip").args(["-j", "-4", "addr", "show"]).output() else {
+        return (wired, wireless);
+    };
     let ifaces: Vec<Iface> = serde_json::from_slice(&out.stdout).unwrap_or_default();
     let sys = PathBuf::from("/sys/class/net");
-    let mut lans = Vec::new();
     for i in ifaces {
         let dir = sys.join(&i.ifname);
-        let physical = dir.join("device").exists() && !dir.join("wireless").exists();
         let ether = std::fs::read_to_string(dir.join("type")).map(|t| t.trim() == "1").unwrap_or(false);
-        if !physical || !ether {
+        if !dir.join("device").exists() || !ether {
             continue;
         }
         let Ok(mac) = std::fs::read_to_string(dir.join("address")) else { continue };
@@ -96,11 +100,26 @@ pub fn local_lans() -> Vec<Lan> {
         if mac_bytes(&mac).is_none() {
             continue;
         }
+        let list = if dir.join("wireless").exists() { &mut wireless } else { &mut wired };
         for a in i.addr_info {
-            lans.push(Lan { mac: mac.clone(), ip: a.local, prefix: a.prefixlen });
+            list.push(Lan { mac: mac.clone(), ip: a.local, prefix: a.prefixlen });
         }
     }
-    lans
+    (wired, wireless)
+}
+
+/// Every card this computer can send a magic packet from.
+fn sending_cards() -> Vec<Lan> {
+    let (mut cards, wireless) = local_cards();
+    cards.extend(wireless);
+    cards
+}
+
+/// A virtual machine's card (QEMU/KVM, VirtualBox, VMware, Hyper-V, Xen): a
+/// switched-off virtual machine ignores magic packets.
+fn virtual_card(mac: &str) -> bool {
+    const VENDORS: &[&str] = &["52:54:00", "08:00:27", "00:0c:29", "00:50:56", "00:05:69", "00:15:5d", "00:16:3e"];
+    VENDORS.iter().any(|v| mac.starts_with(v))
 }
 
 /// Send the magic packet for `mac` out of the card at `from`.
@@ -161,20 +180,26 @@ pub fn remember(ip: &str, lans: &[Lan]) {
     }
 }
 
+/// The cards the peer at `ip` can be woken through.
+fn wake_targets(ip: &str) -> Vec<Lan> {
+    let Ok(k) = known_map().lock() else { return vec![] };
+    k.get(ip).into_iter().flatten().filter(|l| !virtual_card(&l.mac)).cloned().collect()
+}
+
 /// We know how to wake the peer at `ip`.
 pub fn can_wake(ip: &str) -> bool {
-    known_map().lock().is_ok_and(|k| k.get(ip).is_some_and(|l| !l.is_empty()))
+    !wake_targets(ip).is_empty()
 }
 
 /// Wake the peer at tailnet address `ip`. Blocking. Returns who sent the
 /// packet (this computer, or another one on that network).
 pub fn wake(ip: &str) -> Result<String, String> {
-    let targets = known_map().lock().ok().and_then(|k| k.get(ip).cloned()).unwrap_or_default();
+    let targets = wake_targets(ip);
     if targets.is_empty() {
         return Err(crate::tr!("BigLace doesn't know that computer's network card yet"));
     }
     // On the same network ourselves?
-    let mine = local_lans();
+    let mine = sending_cards();
     let mut sent = false;
     for t in &targets {
         let Some(mac) = mac_bytes(&t.mac) else { continue };
@@ -188,7 +213,8 @@ pub fn wake(ip: &str) -> Result<String, String> {
     // Another computer of ours (or of a contact) on that network.
     for p in crate::tailscale::get_peers().iter().filter(|p| p.online && !p.ipv4.is_empty() && p.ipv4 != ip) {
         let Some(hello) = crate::agent::client::cached(&p.ipv4) else { continue };
-        if !hello.supports(CAPABILITY) || !hello.lan.iter().any(|l| targets.iter().any(|t| same_network(l, t))) {
+        let reaches = hello.lan.iter().chain(&hello.wifi_lan).any(|l| targets.iter().any(|t| same_network(l, t)));
+        if !hello.supports(CAPABILITY) || !reaches {
             continue;
         }
         for t in &targets {
@@ -242,7 +268,7 @@ pub fn serve(
         return respond(&stream, 429, "Too Many Requests");
     }
     let mut sent = false;
-    for lan in local_lans() {
+    for lan in sending_cards() {
         sent |= send_magic(mac, &lan).is_ok();
     }
     crate::tailscale::dbg(&format!("wake: magic packet for {} from {} ({sent})", path, identity.login));
@@ -273,6 +299,14 @@ mod tests {
         assert!(same_network(&lan("192.168.131.10", 24), &lan("192.168.131.200", 24)));
         assert!(!same_network(&lan("192.168.131.10", 24), &lan("192.168.68.10", 24)));
         assert!(!same_network(&lan("10.0.0.1", 0), &lan("192.168.0.1", 0)));
+    }
+
+    /// QEMU's and VirtualBox's vendor prefixes, from the IEEE registry.
+    #[test]
+    fn virtual_machine_cards_recognized() {
+        assert!(virtual_card("52:54:00:1d:a5:9d"));
+        assert!(virtual_card("08:00:27:12:34:56"));
+        assert!(!virtual_card("9c:6b:00:5d:66:a5"));
     }
 
     /// The packet really leaves through a card and is what WoL expects.

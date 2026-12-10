@@ -120,6 +120,9 @@ pub struct Stage {
     speaker: Rc<RefCell<(String, std::time::Instant)>>,
     /// A look is due once a voice may have gone silent without a word.
     recheck: Rc<Cell<bool>>,
+    /// The layout, the people in order and who is large, as last placed:
+    /// placing them again rebuilds every tile and drops its hover.
+    placed: Rc<RefCell<(Layout, Vec<String>, String)>>,
 }
 
 impl Stage {
@@ -157,6 +160,7 @@ impl Stage {
             layout: Rc::new(Cell::new(Layout::Grid)),
             speaker: Rc::new(RefCell::new((String::new(), std::time::Instant::now()))),
             recheck: Rc::default(),
+            placed: Rc::new(RefCell::new((Layout::Grid, Vec::new(), String::new()))),
         };
         // Redrawn only when a picture or a voice changes.
         {
@@ -227,6 +231,15 @@ impl Stage {
 
     /// Put the tiles where the layout wants them.
     fn arrange(&self) {
+        let placement = (
+            self.layout.get(),
+            self.tiles.borrow().iter().map(|t| t.ip.clone()).collect::<Vec<_>>(),
+            self.speaker.borrow().0.clone(),
+        );
+        if *self.placed.borrow() == placement {
+            return;
+        }
+        *self.placed.borrow_mut() = placement;
         for parent in [self.grid.upcast_ref::<gtk4::Widget>(), self.big.upcast_ref(), self.strip.upcast_ref()] {
             while let Some(c) = parent.first_child() {
                 if let Some(fb) = parent.downcast_ref::<gtk4::FlowBox>() {

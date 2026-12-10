@@ -11,6 +11,8 @@ use crate::room::{self, MemberView, RoomEvent};
 use crate::tr;
 use crate::trf;
 
+const CHAT_CHIME: &str = "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga";
+
 #[derive(Clone)]
 pub struct RoomsPage {
     /// The group's conversation beside the room.
@@ -19,6 +21,8 @@ pub struct RoomsPage {
     /// Messages in the group's conversation while it was closed.
     chat_news: Rc<std::cell::Cell<u32>>,
     chat_badge: gtk4::Label,
+    /// The short sound of a message in the room's conversation, while it plays.
+    chime: Rc<RefCell<Option<gtk4::MediaFile>>>,
     chat_split: libadwaita::OverlaySplitView,
     pub toolbar: libadwaita::ToolbarView,
     pub menu_btn: gtk4::MenuButton,
@@ -26,7 +30,8 @@ pub struct RoomsPage {
     /// Rooms of my groups (not in a room).
     list: gtk4::ListBox,
     /// Inside a room.
-    in_title: libadwaita::WindowTitle,
+    in_title: gtk4::Label,
+    in_subtitle: gtk4::Label,
     members: gtk4::ListBox,
     btn_mute: gtk4::ToggleButton,
     /// "Leave", or "Hang up" in a call.
@@ -150,9 +155,18 @@ impl RoomsPage {
         in_box.set_margin_bottom(24);
         in_box.set_margin_start(12);
         in_box.set_margin_end(12);
-        let in_title = libadwaita::WindowTitle::new("", "");
+        // Plain labels: AdwWindowTitle is sized for a header bar and clips
+        // a larger font.
+        let in_title = gtk4::Label::new(None);
         in_title.add_css_class("title-2");
-        in_box.append(&in_title);
+        in_title.set_wrap(true);
+        in_title.set_justify(gtk4::Justification::Center);
+        let in_subtitle = gtk4::Label::new(None);
+        in_subtitle.add_css_class("dim-label");
+        let heading = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+        heading.append(&in_title);
+        heading.append(&in_subtitle);
+        in_box.append(&heading);
         let members = gtk4::ListBox::new();
         members.add_css_class("boxed-list");
         members.set_selection_mode(gtk4::SelectionMode::None);
@@ -210,7 +224,7 @@ impl RoomsPage {
         share_banner.add_css_class("share-banner");
         share_banner.set_halign(gtk4::Align::Center);
         share_banner.set_visible(false);
-        in_box.insert_child_after(&share_banner, Some(&in_title));
+        in_box.insert_child_after(&share_banner, Some(&heading));
         in_box.append(&controls);
         let share_sound = gtk4::CheckButton::builder()
             .label(tr!("Include the computer's sound when sharing the screen"))
@@ -272,12 +286,14 @@ impl RoomsPage {
             btn_chat: btn_chat.clone(),
             chat_news: Rc::default(),
             chat_badge,
+            chime: Rc::default(),
             chat_split,
             toolbar,
             menu_btn,
             stack,
             list,
             in_title,
+            in_subtitle,
             members,
             btn_mute,
             leave_look,
@@ -423,8 +439,8 @@ impl RoomsPage {
                 super::run_in_background(crate::call::leave_room, move |()| page.refresh());
             });
         }
-        // Someone wrote in the group while its conversation is closed: count
-        // it on the Chat button and make the button pulse.
+        // Someone wrote in the room's conversation: a chime, and while the
+        // conversation is closed a count on the Chat button that pulses.
         {
             let page = page.clone();
             let rx = crate::chat::events();
@@ -591,7 +607,15 @@ impl RoomsPage {
     }
 
     fn chat_message_arrived(&self, conv: &crate::chat::ConvId) {
-        if self.conversation().as_ref() != Some(conv) || self.chat_split.shows_sidebar() {
+        if self.conversation().as_ref() != Some(conv) {
+            return;
+        }
+        // People in a room look at the stage, and the desktop shows no banner
+        // for the window in front: the room hears every message.
+        let chime = gtk4::MediaFile::for_filename(CHAT_CHIME);
+        chime.play();
+        self.chime.replace(Some(chime));
+        if self.chat_split.shows_sidebar() {
             return;
         }
         self.chat_news.set(self.chat_news.get().saturating_add(1));
@@ -637,7 +661,7 @@ impl RoomsPage {
                     trf!("📺 You're showing your screen · {count} people watching", "count" => watchers.to_string())
                 });
                 self.announce_shares(&group, &members);
-                self.in_title.set_title(&room_title(&group, call_with.as_deref()));
+                self.in_title.set_label(&room_title(&group, call_with.as_deref()));
                 self.leave_look.set_label(&if call_with.is_some() { tr!("Hang up") } else { tr!("Leave") });
                 let talking = members.iter().filter(|m| m.talking).count();
                 let people = if members.len() == 1 {
@@ -645,7 +669,7 @@ impl RoomsPage {
                 } else {
                     trf!("{count} people", "count" => members.len().to_string())
                 };
-                self.in_title.set_subtitle(&trf!(
+                self.in_subtitle.set_label(&trf!(
                     "{people} · {talking} talking",
                     "people" => people,
                     "talking" => talking.to_string()

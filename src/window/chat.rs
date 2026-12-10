@@ -22,8 +22,9 @@ const PAGE: usize = 50;
 const PRELOAD_SCREENS: f64 = 3.0;
 
 thread_local! {
-    /// The conversation a room's chat shows right now (no notification for it).
-    static ON_SCREEN: RefCell<Option<ConvId>> = const { RefCell::new(None) };
+    /// The conversation a room's chat shows, and the chat itself: no
+    /// notification for it while that chat is on screen.
+    static ON_SCREEN: RefCell<Option<(ConvId, glib::WeakRef<gtk4::Widget>)>> = const { RefCell::new(None) };
 }
 
 #[derive(Clone)]
@@ -113,6 +114,9 @@ struct State {
     first: RefCell<Option<String>>,
     /// The section is on screen.
     visible: Cell<bool>,
+    /// The view is at the newest message, and stays there as the list
+    /// grows (a new message, a picture loading) until the person scrolls up.
+    at_end: Cell<bool>,
     /// Who's on the network, as last listed (to redraw only on a change).
     people: RefCell<String>,
     /// A voice message being recorded, and its loudness so far.
@@ -780,6 +784,18 @@ impl ChatPage {
                 }
             });
         }
+        // At the end, the view follows what's added below.
+        {
+            let adj = page.scroll.vadjustment();
+            let p = page.clone();
+            adj.connect_value_changed(move |adj| p.state.at_end.set(adj.upper() - adj.page_size() - adj.value() < 80.0));
+            let p = page.clone();
+            adj.connect_changed(move |adj| {
+                if p.state.at_end.get() {
+                    adj.set_value(adj.upper() - adj.page_size());
+                }
+            });
+        }
         // Older messages as the person scrolls up to them (or the first page
         // doesn't fill the view).
         {
@@ -834,7 +850,8 @@ impl ChatPage {
                     self.open_conv(id);
                 }
                 self.set_visible(true);
-                ON_SCREEN.with(|o| *o.borrow_mut() = Some(id.clone()));
+                let chat = self.toolbar.clone().upcast::<gtk4::Widget>().downgrade();
+                ON_SCREEN.with(|o| *o.borrow_mut() = Some((id.clone(), chat)));
             }
             None => {
                 self.set_visible(false);
@@ -1149,7 +1166,12 @@ impl ChatPage {
                     && self.state.current.borrow().as_ref() == Some(&conv);
                 // One notification per message: the Chat page sends it (the
                 // room's chat doesn't), unless the room's chat shows it now.
-                let elsewhere = self.win.is_active() && ON_SCREEN.with(|o| o.borrow().as_ref() == Some(&conv));
+                let elsewhere = self.win.is_active()
+                    && ON_SCREEN.with(|o| {
+                        o.borrow()
+                            .as_ref()
+                            .is_some_and(|(shown, chat)| shown == &conv && chat.upgrade().is_some_and(|c| c.is_mapped()))
+                    });
                 if !looking && !elsewhere && !self.embedded.get() {
                     self.notify(&conv, &message);
                 }
@@ -1166,10 +1188,7 @@ impl ChatPage {
     /// New messages of the open conversation, and delivery ticks.
     fn sync_current(&self) {
         let Some(id) = self.state.current.borrow().clone() else { return };
-        let near_end = {
-            let adj = self.scroll.vadjustment();
-            adj.upper() - adj.page_size() - adj.value() < 80.0
-        };
+        let near_end = self.state.at_end.get();
         let mut added = false;
         // From the oldest drawn on (all of it while fewer than a page are drawn); when that
         // one went, as many of the newest as are drawn.
@@ -1238,6 +1257,7 @@ impl ChatPage {
     }
 
     fn scroll_to_end(&self) {
+        self.state.at_end.set(true);
         // Now, and again once a new bubble finished sliding in (it grows
         // the list while it animates).
         for delay in [0, 260] {
