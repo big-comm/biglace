@@ -527,9 +527,13 @@ impl Room {
             .map(|p| p.values().map(|peer| peer.writer.clone()).collect())
             .unwrap_or_default();
         for w in writers {
-            // A slow connection skips pictures rather than delaying voices.
+            // A slow connection skips pictures. A write that times out
+            // leaves part of a frame on the stream: closing it lets the
+            // reader drop the peer and the next heartbeat redial it.
             if let Ok(mut w) = w.try_lock() {
-                let _ = write_frame(&mut *w, Kind::CamVideo, payload);
+                if write_frame(&mut *w, Kind::CamVideo, payload).is_err() {
+                    let _ = w.shutdown(std::net::Shutdown::Both);
+                }
             }
         }
     }
