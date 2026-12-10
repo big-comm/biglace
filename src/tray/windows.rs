@@ -37,7 +37,16 @@ pub struct HandleImpl {
 }
 
 impl HandleImpl {
-    pub fn update(&self, connected: bool, peer_count: usize) {
+    /// Not shown on Windows yet.
+    pub fn update_room(&self, _room: Option<(String, bool)>) {}
+
+    /// Not shown on Windows yet.
+    pub fn update_unread(&self, _count: u32) {}
+
+    /// Not shown on Windows yet.
+    pub fn update_visits(&self, _visits: Vec<(String, &'static str)>) {}
+
+    pub fn update(&self, connected: bool, peer_count: usize, _local: bool) {
         // Worker may have exited (e.g. tray init failed and we never started
         // the loop); a dropped update is harmless — there's nothing to refresh.
         let _ = self.update_tx.send(Update {
@@ -179,12 +188,12 @@ fn run_tray_thread(
 fn tooltip_text(connected: bool, peer_count: usize) -> String {
     if connected {
         match peer_count {
-            0 => format!("BigLace — {}", tr!("Connected")),
-            1 => format!("BigLace — {}", tr!("Connected · 1 peer")),
+            0 => format!("BigLace — {}", tr!("Connected over the internet")),
+            1 => format!("BigLace — {}", tr!("Over the internet · 1 peer")),
             // Use the same msgid as the Linux backend so pt-BR (and word
             // orders that differ) translate the whole phrase, not just the
             // prefix with "peers" hardcoded in English.
-            n => format!("BigLace — {}", trf!("Connected · {n} peers", "n" => n)),
+            n => format!("BigLace — {}", trf!("Over the internet · {n} peers", "n" => n)),
         }
     } else {
         format!("BigLace — {}", tr!("Disconnected"))

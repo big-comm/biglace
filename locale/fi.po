@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-01 15:35\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:35\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Finnish <fi@li.org>\n"
@@ -12,148 +12,42 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:76
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:136
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1114
-msgid "Disconnect"
-msgstr "Katkaise yhteys"
+msgid "Invalid device address."
+msgstr "Virheellinen laitteen osoite."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:47
-msgid "Main menu"
-msgstr "Päävalikko"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:590
-msgid "Sign in with panel account"
-msgstr "Kirjaudu sisään paneelitilillä"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:592
-msgid "Make this user the tailscale operator"
-msgstr "Tee tästä käyttäjästä tailscale-operaattori"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:594
-msgid "About BigLace"
-msgstr "Tietoja BigLacesta"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:42
-msgid "Tailscale operator"
-msgstr "Tailscale-operaattori"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:37
-msgid "Done. You will no longer need a password to connect or disconnect."
+msgid ""
+"No file manager could open the SFTP location. Install one (Dolphin, "
+"Nautilus, Nemo, Thunar…) and try again."
 msgstr ""
-"Valmis. Et enää tarvitse salasanaa yhdistämiseen tai yhteyden "
-"katkaisemiseen."
+"Mikään tiedostonhallinta ei voinut avata SFTP-sijaintia. Asenna jokin "
+"(Dolphin, Nautilus, Nemo, Thunar…) ja yritä uudelleen."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:38
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Epäonnistui: {error}"
+msgid ""
+"No file manager could open the SFTP location. Install WinSCP and try again."
+msgstr ""
+"Mikään tiedostonhallinta ei voinut avata SFTP-sijaintia. Asenna WinSCP ja "
+"yritä uudelleen."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:45
-msgid "OK"
-msgstr "OK"
+msgid ""
+"No terminal emulator found. Install one (Konsole, GNOME Terminal, xterm…) "
+"and try again."
+msgstr ""
+"Pääte-emulaattoria ei löytynyt. Asenna jokin (Konsole, GNOME Terminal, "
+"xterm…) ja yritä uudelleen."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:387
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:729
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:962
-#, rust-format
-msgid "Error: {error}"
-msgstr "Virhe: {error}"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:29
-msgid "Mesh VPN client for BigScale/Headscale."
-msgstr "Mesh VPN -asiakasohjelma BigScale/Headscale-palvelulle."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:164
-msgid "Panel credentials"
-msgstr "Paneelin tunnistetiedot"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:173
-msgid "Panel URL"
-msgstr "Paneelin URL-osoite"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:180
-msgid "Username"
-msgstr "Käyttäjätunnus"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:184
-msgid "Password"
-msgstr "Salasana"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:75
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:247
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:448
-msgid "Cancel"
-msgstr "Peruuta"
-
-#. The OK button needs to flip between "Sign in" and "spinner + Connecting…"
-#. while the HTTP call is in flight. Build both children up front and just
-#. swap the button's child — simpler than juggling visibility flags.
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:252
-msgid "Sign in"
-msgstr "Kirjaudu sisään"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:309
-msgid "Fill in URL, username and password."
-msgstr "Täytä URL-osoite, käyttäjätunnus ja salasana."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:159
-msgid "Start service"
-msgstr "Käynnistä palvelu"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:95
-msgid "Server URL"
-msgstr "Palvelimen URL-osoite"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:206
-msgid "This device"
-msgstr "Tämä laite"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:83
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:81
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:136
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1124
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1129
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:240
-msgid "Connect"
-msgstr "Yhdistä"
-
-#. ── Devices on the network ──
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:223
-msgid "Devices on the network"
-msgstr "Verkon laitteet"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:557
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:630
 msgid "Failed to run tailscale"
 msgstr "Tailscalen suoritus epäonnistui"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:577
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:610
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:642
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:714
 msgid "Failed to connect — check the server URL and key."
 msgstr ""
-"Yhteyden muodostaminen epäonnistui — tarkista palvelimen URL-osoite ja "
-"avain."
+"Yhteyden muodostaminen epäonnistui — tarkista palvelimen URL-osoite ja avain."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:598
 msgid "Failed to run pkexec tailscale"
 msgstr "pkexec tailscalen suoritus epäonnistui"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:781
-msgid "Could not determine the current user."
-msgstr "Nykyistä käyttäjää ei voitu määrittää."
+msgid "Enter the server URL before connecting."
+msgstr "Syötä palvelimen URL ennen yhdistämistä."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:787
-msgid "Failed to run pkexec tailscale set"
-msgstr "pkexec tailscale set -komennon suoritus epäonnistui"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:789
-msgid "Failed to set tailscale operator."
-msgstr "Tailscale-operaattorin asettaminen epäonnistui."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:707
 msgid ""
 "The pre-auth key was rejected by the server. Generate a new key in the "
 "BigScale panel and try again."
@@ -161,323 +55,484 @@ msgstr ""
 "Palvelin hylkäsi esitodennusavaimen. Luo uusi avain BigScale-paneelissa ja "
 "yritä uudelleen."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:710
+msgid "Sign in or paste a pre-auth key first."
+msgstr "Kirjaudu ensin sisään tai liitä ennakkoon todennusavain."
+
 #, rust-format
 msgid "Login rejected by server: {detail}"
 msgstr "Palvelin hylkäsi sisäänkirjautumisen: {detail}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:138
-msgid "Apply manual setup"
-msgstr "Ota käyttöön manuaalinen asetus"
+msgid "Could not determine the current user."
+msgstr "Nykyistä käyttäjää ei voitu määrittää."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:140
-msgid "Save"
-msgstr "Tallenna"
+msgid "Failed to run pkexec tailscale set"
+msgstr "pkexec tailscale set -komennon suoritus epäonnistui"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:159
-msgid "Connect automatically"
-msgstr "Yhdistä automaattisesti"
+msgid "Failed to set tailscale operator."
+msgstr "Tailscale-operaattorin asettaminen epäonnistui."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:160
-msgid "Join the network when BigLace starts"
-msgstr "Liity verkkoon, kun BigLace käynnistyy"
+msgid "Invite someone"
+msgstr "Kutsu joku"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1079
-msgid "Sign in or paste a pre-auth key"
-msgstr "Kirjaudu sisään tai liitä ennakkoon todennusavain"
+msgid "Open admin panel"
+msgstr "Avaa hallintapaneeli"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1091
-msgid "Server not set"
-msgstr "Palvelinta ei ole asetettu"
+msgid "Devices"
+msgstr "Laitteet"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:711
-msgid "Setup saved"
-msgstr "Asetukset tallennettu"
+msgid "Chat"
+msgstr "Keskustelu"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:653
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:805
-msgid "Sign in or paste a pre-auth key first."
-msgstr "Kirjaudu ensin sisään tai liitä ennakkoon todennusavain."
+msgid "Invites"
+msgstr "Kutsut"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:96
-msgid "Sign in to connect"
-msgstr "Kirjaudu sisään yhdistääksesi"
+msgid "Groups"
+msgstr "Ryhmät"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:97
-msgid "Use the panel on the left to sign in or paste a pre-auth key."
-msgstr ""
-"Käytä vasemmanpuoleista paneelia kirjautuaksesi sisään tai liittääksesi "
-"ennakkoon todennusavaimen."
+msgid "Rooms"
+msgstr "Huoneet"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:105
-msgid "Not connected"
-msgstr "Ei yhteyttä"
+msgid "Pictures"
+msgstr "Kuvat"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:106
-msgid "Press Connect on the left to join the network."
-msgstr "Paina vasemmalla olevaa Yhdistä-painiketta liittyäksesi verkkoon."
+msgid "Choose your photo"
+msgstr "Valitse kuvasi"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:183
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:259
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1026
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1119
-msgid "Connecting…"
-msgstr "Yhdistetään…"
+msgid "Photo updated. Everyone you're connected to will see it."
+msgstr "Kuva päivitetty. Kaikki, joihin olet yhteydessä, näkevät sen."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:232
-msgid "No other devices on the network yet."
-msgstr "Verkossa ei ole vielä muita laitteita."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:216
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:178
-msgid "Copy IP address"
-msgstr "Kopioi IP-osoite"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:888
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:186
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:271
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:280
-msgid "IP address copied"
-msgstr "IP-osoite kopioitu"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:231
-msgid "Open files (SFTP)"
-msgstr "Avaa tiedostot (SFTP)"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:246
-msgid "Open terminal (SSH)"
-msgstr "Avaa pääte (SSH)"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:50
-msgid "offline"
-msgstr "offline"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1023
-msgid "Service stopped"
-msgstr "Palvelu pysäytetty"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:58
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:172
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:40
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1025
-msgid "Disconnected"
-msgstr "Yhteys katkaistu"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:53
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:167
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:953
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1027
-msgid "Connected"
-msgstr "Yhdistetty"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:59
-msgid "Refresh"
-msgstr "Päivitä"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:373
-msgid "Signed in. Press Connect to join the network."
-msgstr "Kirjautunut sisään. Paina Yhdistä liittyäksesi verkkoon."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1240
-msgid "no other devices"
-msgstr "ei muita laitteita"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1242
 #, rust-format
-msgid "{online} online"
-msgstr "{online} verkossa"
+msgid "Could not change the photo: {error}"
+msgstr "Kuvan vaihto epäonnistui: {error}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1244
-#, rust-format
-msgid "{online} online · {offline} offline"
-msgstr "{online} verkossa · {offline} offline"
+msgid "Sign in with an access key"
+msgstr "Kirjaudu käyttöavaimella"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:153
-msgid "The tailscale service is not running"
-msgstr "Tailscale-palvelu ei ole käynnissä"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:155
-msgid "BigLace needs the tailscaled background service to manage the network."
-msgstr "BigLace tarvitsee tailscaled-taustapalvelun verkon hallintaan."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:108
-msgid "Pre-auth key"
-msgstr "Esivaltuutusavain"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1024
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1078
-msgid "Not signed in"
-msgstr "Ei kirjauduttu sisään"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:81
-msgid "Advanced: use a pre-auth key"
-msgstr "Lisäasetukset: käytä ennakkoon myönnettyä avainta"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:82
-msgid "Already have a key from your administrator? Paste it here."
-msgstr "Onko sinulla jo avain ylläpitäjältäsi? Liitä se tähän."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:68
-msgid "Sign out of current account?"
-msgstr "Kirjaudutaanko ulos nykyisestä tilistä?"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:70
 msgid ""
-"This will disconnect from the network, sign this device out of the current "
-"control server, and forget the saved password. You'll then be able to sign "
-"in with a different account."
+"Paste the key the administrator gave you. It's used once, to register this "
+"device."
 msgstr ""
-"Tämä katkaisee yhteyden verkkoon, kirjaa tämän laitteen ulos nykyisestä "
-"hallintapalvelimesta ja unohtaa tallennetun salasanan. Tämän jälkeen voit "
-"kirjautua sisään toisella tilillä."
+"Liitä ylläpitäjän antama avain. Sitä käytetään kerran tämän laitteen "
+"rekisteröintiin."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:76
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:591
+msgid "Server URL"
+msgstr "Palvelimen URL-osoite"
+
+msgid "Access key"
+msgstr "Käyttöavain"
+
+msgid "Device name on the network"
+msgstr "Laitteen nimi verkossa"
+
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgid "Connect"
+msgstr "Yhdistä"
+
+msgid ""
+"The key to this account is no longer on this computer. Join with a new "
+"invite."
+msgstr ""
+"Tämän tilin avain ei ole enää tällä tietokoneella. Liity uudella kutsulla."
+
+#, rust-format
+msgid "Welcome back, {name}! Connecting…"
+msgstr "Tervetuloa takaisin, {name}! Yhdistetään…"
+
+#, rust-format
+msgid "Error: {error}"
+msgstr "Virhe: {error}"
+
+#, rust-format
+msgid ""
+"The account {user} no longer exists on this network. Join with a new invite."
+msgstr "Tiliä {user} ei ole enää tässä verkossa. Liity uudella kutsulla."
+
+msgid "Preferences"
+msgstr "Asetukset"
+
+msgid "General"
+msgstr "Yleiset"
+
+msgid "Behaviour"
+msgstr "Toiminta"
+
+msgid "System"
+msgstr "Järjestelmä"
+
+msgid "Make this user the tailscale operator"
+msgstr "Tee tästä käyttäjästä tailscale-operaattori"
+
+msgid ""
+"Lets BigLace manage the connection without asking for a password each time"
+msgstr "Antaa BigLacen hallita yhteyttä kysymättä salasanaa joka kerta"
+
+msgid "Account"
+msgstr "Tili"
+
+msgid ""
+"Signing out removes this device's identity from BigLace. You will need a new "
+"invite or key to join again."
+msgstr ""
+"Uloskirjautuminen poistaa tämän laitteen identiteetin BigLacesta. Tarvitset "
+"uuden kutsun tai avaimen liittyäksesi uudelleen."
+
 msgid "Sign out"
 msgstr "Kirjaudu ulos"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:134
-msgid "Signed out."
-msgstr "Kirjauduttu ulos."
+msgid "Connect a phone"
+msgstr "Yhdistä puhelin"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:153
-msgid "Connect via panel account"
-msgstr "Yhdistä paneelin tilillä"
+msgid "Invites you sent"
+msgstr "Lähettämäsi kutsut"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:166
-msgid ""
-"Sign in with your BigScale panel username and password. A device identity "
-"will be created on the network automatically — no manual key needed."
-msgstr ""
-"Kirjaudu sisään BigScale-paneelin käyttäjätunnuksella ja salasanalla. "
-"Laitetunniste luodaan automaattisesti verkkoon – manuaalista avainta ei "
-"tarvita."
+msgid "Change profile photo…"
+msgstr "Vaihda profiilikuva…"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:446
-msgid "Copy"
-msgstr "Kopioi"
+msgid "Join with an invite"
+msgstr "Liity kutsulla"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:197
-msgid "Reconnect on drop"
-msgstr "Yhdistä uudelleen katketessa"
+msgid "Sign in with panel account"
+msgstr "Kirjaudu sisään paneelitilillä"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:198
-msgid "Retry with backoff when the connection is lost"
-msgstr "Yritä uudelleen viiveellä, kun yhteys katkeaa"
+msgid "Leave the network…"
+msgstr "Poistu verkosta…"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:217
-msgid "Notify on peer changes"
-msgstr "Ilmoita vertaisverkon muutoksista"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:218
-msgid "Show a desktop notification when peers go online/offline"
-msgstr ""
-"Näytä työpöytäilmoitus, kun vertaislaitteet menevät online-/offline-tilaan"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:593
 msgid "View tailscaled logs"
 msgstr "Näytä tailscaled-lokit"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1044
+msgid "About BigLace"
+msgstr "Tietoja BigLacesta"
+
+msgid "Connect to the network first, then open the invite link again."
+msgstr "Yhdistä ensin verkkoon ja avaa sitten kutsulinkki uudelleen."
+
+#, rust-format
+msgid "This invite is for another network ({host}). Sign out first to join it."
+msgstr ""
+"Tämä kutsu on toiseen verkkoon ({host}). Kirjaudu ensin ulos liittyäksesi "
+"siihen."
+
+msgid ""
+"This device is already signed in. Sign out first to join with an invite."
+msgstr ""
+"Tämä laite on jo kirjautunut. Kirjaudu ensin ulos liittyäksesi kutsulla."
+
+msgid "Photo removed."
+msgstr "Kuva poistettu."
+
+#, rust-format
+msgid "Could not remove the photo: {error}"
+msgstr "Kuvan poisto epäonnistui: {error}"
+
+#, rust-format
+msgid "Could not open the browser: {error}"
+msgstr "Selaimen avaaminen epäonnistui: {error}"
+
+msgid ""
+"You can't open the admin panel: you're not an administrator of this network, "
+"or the panel can't be reached."
+msgstr ""
+"Et voi avata hallintapaneelia: et ole tämän verkon ylläpitäjä, tai paneelia "
+"ei tavoiteta."
+
+msgid "Enter the server URL before saving."
+msgstr "Syötä palvelimen URL ennen tallentamista."
+
+msgid "Enter the pre-auth key before saving."
+msgstr "Syötä ennakkovarmenne ennen tallentamista."
+
+msgid "Setup saved"
+msgstr "Asetukset tallennettu"
+
+msgid "Could not start the Tailscale service."
+msgstr "Tailscale-palvelun käynnistys epäonnistui."
+
+msgid "IP address copied"
+msgstr "IP-osoite kopioitu"
+
+#, rust-format
+msgid ""
+"Saved, but the pre-auth key could not be stored in the system keyring "
+"({error}). This device can still reconnect; the key is only needed again to "
+"register it anew."
+msgstr ""
+"Tallennettu, mutta esitodennusavainta ei voitu tallentaa järjestelmän "
+"avainnippuun ({error}). Tämä laite voi silti yhdistää uudelleen; avainta "
+"tarvitaan vain laitteen rekisteröimiseen uudelleen."
+
+msgid "Connected"
+msgstr "Yhdistetty"
+
+msgid "Service stopped"
+msgstr "Palvelu pysäytetty"
+
+msgid "Not signed in"
+msgstr "Ei kirjauduttu sisään"
+
+msgid "Disconnected"
+msgstr "Yhteys katkaistu"
+
+msgid "Connecting…"
+msgstr "Yhdistetään…"
+
 msgid "Server unreachable"
 msgstr "Palvelimeen ei yhteyttä"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1054
+msgid "Tailscale can't set DNS"
+msgstr "Tailscale ei voi asettaa DNS:ää"
+
 #, rust-format
 msgid "Update available: v{version}"
 msgstr "Päivitys saatavilla: v{version}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1398
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1461
+#, rust-format
+msgid "Sign in again as {user}"
+msgstr "Kirjaudu uudelleen käyttäjänä {user}"
+
+msgid "(no device name)"
+msgstr "(ei laitennimeä)"
+
+msgid "Sign in or paste a pre-auth key"
+msgstr "Kirjaudu sisään tai liitä ennakkoon todennusavain"
+
+msgid "Server not set"
+msgstr "Palvelinta ei ole asetettu"
+
+msgid "Disconnect"
+msgstr "Katkaise yhteys"
+
+msgid "no other devices"
+msgstr "ei muita laitteita"
+
+#, rust-format
+msgid "{online} online"
+msgstr "{online} verkossa"
+
+#, rust-format
+msgid "{online} online · {offline} offline"
+msgstr "{online} verkossa · {offline} offline"
+
 msgid "is online"
 msgstr "on online"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1399
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1463
 msgid "went offline"
 msgstr "meni offline-tilaan"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:124
-msgid "Unpin from top"
-msgstr "Irrota yläreunasta"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:124
-msgid "Pin to top"
-msgstr "Kiinnitä yläreunaan"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:259
-msgid "DNS name"
-msgstr "DNS-nimi"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:262
-msgid "DNS name copied"
-msgstr "DNS-nimi kopioitu"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:284
-msgid "Owner"
-msgstr "Omistaja"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:346
-msgid "Tags"
-msgstr "Tunnisteet"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:351
-msgid "Last seen"
-msgstr "Viimeksi nähty"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:358
-msgid "Use as exit node"
-msgstr "Käytä poistumissolmuna"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:359
-msgid "Route all traffic through this peer"
-msgstr "Reititä kaikki liikenne tämän vertaisen kautta"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:401
-msgid "Exit node enabled"
-msgstr "Poistumissolmu käytössä"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:401
-msgid "Exit node disabled"
-msgstr "Poistumissolmu pois käytöstä"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:403
-msgid "Failed to update exit node"
-msgstr "Poistumissolmun päivitys epäonnistui"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:146
-msgid "Pinned to top"
-msgstr "Kiinnitetty ylös"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:148
-msgid "Unpinned"
-msgstr "Irrotettu"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:54
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:168
-msgid "Connected · 1 peer"
-msgstr "Yhdistetty · 1 vertaislaite"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:55
 #, rust-format
-msgid "Connected · {n} peers"
-msgstr "Yhdistetty · {n} vertaislaitetta"
+msgid "{count} devices are online"
+msgstr "{count} laitetta on verkossa"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:92
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:80
-msgid "Show BigLace"
-msgstr "Näytä BigLace"
+#, rust-format
+msgid "{count} devices went offline"
+msgstr "{count} laitetta meni offline-tilaan"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:101
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:82
-msgid "Quit"
-msgstr "Lopeta"
+#, rust-format
+msgid "{on_count} online · {off_count} offline"
+msgstr "{on_count} verkossa · {off_count} offline"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:169
-msgid "Connected ·"
-msgstr "Yhdistetty ·"
+msgid ""
+"On the phone, open BigLace and tap “Scan QR code”, then point it at this "
+"code. The phone joins as one of your devices."
+msgstr ""
+"Avaa puhelimessa BigLace ja napauta ”Skannaa QR-koodi”, osoita sitten tätä "
+"koodia. Puhelin liittyy yhdeksi laitteistasi."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:54
+msgid "Asking the panel for a code…"
+msgstr "Pyydetään koodia paneelilta…"
+
+msgid "New code"
+msgstr "Uusi koodi"
+
+msgid "This code is no longer valid."
+msgstr "Tämä koodi ei ole enää voimassa."
+
+#, rust-format
+msgid "Valid for {time} · works once"
+msgstr "Voimassa {time} · toimii kerran"
+
+msgid ""
+"This network's server doesn't pair phones yet. Ask your administrator to "
+"update the panel, or invite the phone instead."
+msgstr ""
+"Tämän verkon palvelin ei vielä osaa yhdistää puhelimia. Pyydä ylläpitäjää "
+"päivittämään paneeli tai kutsu puhelin sen sijaan."
+
+msgid ""
+"Invites from BigLace need a BigScale server that supports them. Ask your "
+"administrator to update the server, or to create the invite in the panel."
+msgstr ""
+"BigLacen kutsut vaativat niitä tukevan BigScale-palvelimen. Pyydä "
+"ylläpitäjää päivittämään palvelin tai luomaan kutsu paneelissa."
+
+msgid "This device can't send invites (it isn't linked to a person's account)."
+msgstr ""
+"Tämä laite ei voi lähettää kutsuja (sitä ei ole liitetty henkilön tiliin)."
+
+msgid ""
+"The panel knows this device by a different key (BigLace was reinstalled?). "
+"Leave the network and join again to fix it."
+msgstr ""
+"Paneeli tuntee tämän laitteen eri avaimella (asennettiinko BigLace "
+"uudelleen?). Korjaa poistumalla verkosta ja liittymällä uudelleen."
+
+msgid ""
+"The panel couldn't confirm this device. Make sure BigLace is up to date and "
+"stays open while connected, then try again."
+msgstr ""
+"Paneeli ei voinut vahvistaa tätä laitetta. Varmista, että BigLace on ajan "
+"tasalla ja pysyy auki yhteyden aikana, ja yritä uudelleen."
+
+msgid "You are no longer in that group."
+msgstr "Et ole enää siinä ryhmässä."
+
+msgid ""
+"On this network everyone can reach everyone, so only the administrator can "
+"invite people."
+msgstr ""
+"Tässä verkossa kaikki tavoittavat kaikki, joten vain ylläpitäjä voi kutsua "
+"ihmisiä."
+
+msgid "You have too many pending invites. Cancel some or try again tomorrow."
+msgstr ""
+"Sinulla on liian monta odottavaa kutsua. Peru joitakin tai yritä uudelleen "
+"huomenna."
+
+msgid ""
+"On this network only administrators invite new people. You can still invite "
+"people already on the network into your groups."
+msgstr ""
+"Tässä verkossa vain ylläpitäjät kutsuvat uusia ihmisiä. Voit silti kutsua jo "
+"verkossa olevia ryhmiisi."
+
+#, rust-format
+msgid "Could not reach the panel: {error}"
+msgstr "Paneelia ei tavoitettu: {error}"
+
+msgid "Waiting to be used"
+msgstr "Odottaa käyttöä"
+
+msgid "Used"
+msgstr "Käytetty"
+
+msgid "Expired"
+msgstr "Vanhentunut"
+
+msgid "Cancelled"
+msgstr "Peruttu"
+
+msgid "Waiting for an administrator's approval"
+msgstr "Odottaa ylläpitäjän hyväksyntää"
+
+msgid "Refresh"
+msgstr "Päivitä"
+
+msgid "Main menu"
+msgstr "Päävalikko"
+
+msgid "Bring someone to your network"
+msgstr "Tuo joku verkkoosi"
+
+msgid ""
+"Create a link or QR code and send it to the person. When they join, you two "
+"can reach each other's devices — no administrator needed. The link works "
+"once and stays valid until it's used or you cancel it."
+msgstr ""
+"Luo linkki tai QR-koodi ja lähetä se henkilölle. Kun hän liittyy, tavoitatte "
+"toistenne laitteet — ylläpitäjää ei tarvita. Linkki toimii kerran ja on "
+"voimassa, kunnes se käytetään tai perut sen."
+
+msgid "No invites yet"
+msgstr "Ei vielä kutsuja"
+
+msgid "Invites unavailable"
+msgstr "Kutsut eivät ole käytettävissä"
+
+#, rust-format
+msgid "{user} joined"
+msgstr "{user} liittyi"
+
+msgid "Invite"
+msgstr "Kutsu"
+
+#, rust-format
+msgid "group {group}"
+msgstr "ryhmä {group}"
+
+msgid "Cancel this invite: the link stops working"
+msgstr "Peru tämä kutsu: linkki lakkaa toimimasta"
+
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "Kutsumasi henkilö tavoittaa laitteesi, ja sinä hänen laitteensa."
+
+msgid "Who is it for? (optional)"
+msgstr "Kenelle se on? (valinnainen)"
+
+msgid "Access"
+msgstr "Pääsy"
+
+msgid "Just the two of us"
+msgstr "Vain me kaksi"
+
+msgid "You see each other's devices, nobody else"
+msgstr "Näette toistenne laitteet, ei kukaan muu"
+
+#, rust-format
+msgid "Also the group {group}"
+msgstr "Myös ryhmä {group}"
+
+msgid "They join the group and see everyone in it"
+msgstr "Hän liittyy ryhmään ja näkee kaikki sen jäsenet"
+
+msgid "A network of their own"
+msgstr "Oma verkko"
+
+msgid ""
+"No link to you: they see only their own devices and whoever they invite "
+"(you're the administrator)"
+msgstr ""
+"Ei yhteyttä sinuun: hän näkee vain omat laitteensa ja kutsumansa ihmiset "
+"(sinä olet ylläpitäjä)"
+
+msgid "Create invite"
+msgstr "Luo kutsu"
+
+msgid "QR code of the invite link"
+msgstr "Kutsulinkin QR-koodi"
+
+msgid ""
+"Send the link or let the person scan the code with their phone. It works "
+"once and stays valid until used or cancelled."
+msgstr ""
+"Lähetä linkki tai anna henkilön skannata koodi puhelimellaan. Se toimii "
+"kerran ja on voimassa, kunnes se käytetään tai perutaan."
+
+msgid "Copy link"
+msgstr "Kopioi linkki"
+
+msgid "Done"
+msgstr "Valmis"
+
+msgid "Copied!"
+msgstr "Kopioitu!"
+
+msgid ""
+"This network asks an administrator to approve each invite: the link starts "
+"working once they do. Its status shows in Invites."
+msgstr ""
+"Tässä verkossa ylläpitäjän on hyväksyttävä jokainen kutsu: linkki alkaa "
+"toimia hyväksynnän jälkeen. Sen tila näkyy Kutsut-osiossa."
+
+msgid "Show the full sidebar"
+msgstr "Näytä koko sivupalkki"
+
+msgid "Show only icons in the sidebar"
+msgstr "Vain kuvakkeet sivupalkissa"
+
+msgid "Sections"
+msgstr "Osiot"
+
 msgid ""
 "Your identity on this mesh — the device name shown to other peers and the "
 "network you're connected to."
@@ -485,11 +540,24 @@ msgstr ""
 "Henkilöllisyytesi tässä mesh-verkossa — laitteen nimi, joka näkyy muille "
 "vertaisille, ja verkko, johon olet yhdistetty."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:71
+msgid "Change photo…"
+msgstr "Vaihda kuva…"
+
+msgid "Remove photo"
+msgstr "Poista kuva"
+
+msgid "Change your photo"
+msgstr "Vaihda kuvasi"
+
 msgid "Rename this device on the network"
 msgstr "Nimeä tämä laite uudelleen verkossa"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:86
+msgid "Advanced: use a pre-auth key"
+msgstr "Lisäasetukset: käytä ennakkoon myönnettyä avainta"
+
+msgid "Already have a key from your administrator? Paste it here."
+msgstr "Onko sinulla jo avain ylläpitäjältäsi? Liitä se tähän."
+
 msgid ""
 "Manual setup — expand to paste a server URL and pre-auth key when you "
 "already received them from your administrator. Most users should sign in "
@@ -499,7 +567,6 @@ msgstr ""
 "ennakkoon luotu avain, jos olet jo saanut ne ylläpitäjältäsi. Useimpien "
 "käyttäjien tulisi kirjautua yllä olevan paneelin painikkeen kautta."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:99
 msgid ""
 "Address of the coordination server (e.g. vpn.example.org). The https:// "
 "scheme is added automatically if you omit it."
@@ -507,7 +574,9 @@ msgstr ""
 "Koordinaatiopalvelimen osoite (esim. vpn.example.org). https://-etuliite "
 "lisätään automaattisesti, jos jätät sen pois."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:111
+msgid "Pre-auth key"
+msgstr "Esivaltuutusavain"
+
 msgid ""
 "One-time or reusable key created on the server (starts with 'hskey-auth-'). "
 "Used to register this device automatically without opening a browser."
@@ -516,58 +585,84 @@ msgstr ""
 "(alkaa 'hskey-auth-'). Käytetään laitteen automaattiseen rekisteröintiin "
 "ilman selaimen avaamista."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:190
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:418
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:124
-msgid "Device name on the network"
-msgstr "Laitteen nimi verkossa"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:127
 msgid ""
-"The name this device shows to other peers on the VPN — this is the Tailscale"
-" hostname, NOT your computer's name and NOT your user. Lowercase letters, "
+"The name this device shows to other peers on the VPN — this is the Tailscale "
+"hostname, NOT your computer's name and NOT your user. Lowercase letters, "
 "digits and hyphens. Example: 'tales-laptop', 'francois', 'office-pc'."
 msgstr ""
-"Nimi, jolla tämä laite näkyy muille vertaisille VPN:ssä — tämä on Tailscalen"
-" isäntänimi, EI tietokoneesi nimi eikä käyttäjätunnuksesi. Pienet kirjaimet,"
-" numerot ja väliviivat. Esimerkki: 'tales-laptop', 'francois', 'office-pc'."
+"Nimi, jolla tämä laite näkyy muille vertaisille VPN:ssä — tämä on Tailscalen "
+"isäntänimi, EI tietokoneesi nimi eikä käyttäjätunnuksesi. Pienet kirjaimet, "
+"numerot ja väliviivat. Esimerkki: 'tales-laptop', 'francois', 'office-pc'."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:144
+msgid "Apply manual setup"
+msgstr "Ota käyttöön manuaalinen asetus"
+
+msgid "Save"
+msgstr "Tallenna"
+
 msgid ""
-"Persist the server, key and device name above. Won't connect — press Connect"
-" afterwards."
+"Persist the server, key and device name above. Won't connect — press Connect "
+"afterwards."
 msgstr ""
 "Tallenna yllä oleva palvelin, avain ja laitteen nimi. Ei yhdistä — paina "
 "Yhdistä sen jälkeen."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:163
-msgid ""
-"When on, BigLace runs 'tailscale up' as soon as it launches, so you join the"
-" mesh without clicking Connect every time."
-msgstr ""
-"Kun päällä, BigLace suorittaa 'tailscale up' -komennon heti käynnistyessään,"
-" joten liityt mesh-verkkoon ilman Yhdistä-painikkeen klikkaamista joka "
-"kerta."
+msgid "Connect automatically"
+msgstr "Yhdistä automaattisesti"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:171
+msgid "Join the network when BigLace starts"
+msgstr "Liity verkkoon, kun BigLace käynnistyy"
+
+msgid ""
+"When on, BigLace runs 'tailscale up' as soon as it launches, so you join the "
+"mesh without clicking Connect every time."
+msgstr ""
+"Kun päällä, BigLace suorittaa 'tailscale up' -komennon heti käynnistyessään, "
+"joten liityt mesh-verkkoon ilman Yhdistä-painikkeen klikkaamista joka kerta."
+
 msgid "Toggle auto-connect on startup"
 msgstr "Ota automaattinen yhdistäminen käyttöön käynnistyksessä"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:201
+msgid "Start BigLace with the session"
+msgstr "Käynnistä BigLace istunnon yhteydessä"
+
+msgid "Open BigLace after you sign in to the desktop"
+msgstr "Avaa BigLace, kun olet kirjautunut työpöydälle"
+
 msgid ""
-"If the tunnel drops (network change, sleep, server hiccup), BigLace silently"
-" retries with growing delays instead of leaving you offline until you "
-"notice."
+"Turn this on to add BigLace to your desktop session startup. Turn it off to "
+"remove it."
+msgstr ""
+"Ota tämä käyttöön lisätäksesi BigLace työpöytäistunnon käynnistykseen. "
+"Poista se käytöstä poistaaksesi sen."
+
+msgid "Toggle start with session"
+msgstr "Vaihda käynnistys istunnon yhteydessä"
+
+msgid "Reconnect on drop"
+msgstr "Yhdistä uudelleen katketessa"
+
+msgid "Retry with backoff when the connection is lost"
+msgstr "Yritä uudelleen viiveellä, kun yhteys katkeaa"
+
+msgid ""
+"If the tunnel drops (network change, sleep, server hiccup), BigLace silently "
+"retries with growing delays instead of leaving you offline until you notice."
 msgstr ""
 "Jos tunneli katkeaa (verkon muutos, lepotila, palvelimen häiriö), BigLace "
 "yrittää uudelleen hiljaisesti kasvavilla viiveillä sen sijaan, että "
 "jättäisit sinut offline-tilaan, kunnes huomaat sen."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:210
 msgid "Toggle auto-reconnect"
 msgstr "Ota automaattinen uudelleenyhdistäminen käyttöön"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:221
+msgid "Notify on peer changes"
+msgstr "Ilmoita vertaisverkon muutoksista"
+
+msgid "Show a desktop notification when peers go online/offline"
+msgstr ""
+"Näytä työpöytäilmoitus, kun vertaislaitteet menevät online-/offline-tilaan"
+
 msgid ""
 "Send a desktop toast when another device on your network goes online or "
 "offline. Rapid bursts are coalesced into a single notification so you don't "
@@ -577,11 +672,9 @@ msgstr ""
 "offline-tilaan. Nopeat purskeet yhdistetään yhdeksi ilmoitukseksi, jotta et "
 "saa roskapostia uudelleenmuodostusten aikana."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:230
 msgid "Toggle peer-change notifications"
 msgstr "Ota vertaismuutosten ilmoitukset käyttöön"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:245
 msgid ""
 "Join or leave the mesh network. When connected, this device becomes "
 "reachable by the other peers in your account."
@@ -589,144 +682,2342 @@ msgstr ""
 "Liity mesh-verkkoon tai poistu siitä. Kun yhteys on muodostettu, tämä laite "
 "on muiden tilisi vertaisten tavoitettavissa."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:177
+msgid "Your photo"
+msgstr "Kuvasi"
+
+msgid "New chat"
+msgstr "Uusi keskustelu"
+
+msgid "Start a conversation with someone on the network"
+msgstr "Aloita keskustelu jonkun verkossa olevan kanssa"
+
+msgid "Chat theme"
+msgstr "Keskustelun teema"
+
+msgid "Conversations"
+msgstr "Keskustelut"
+
+msgid "No conversations yet."
+msgstr "Ei vielä keskusteluja."
+
+msgid "Search in this conversation (Ctrl+F)"
+msgstr "Hae tästä keskustelusta (Ctrl+F)"
+
+msgid "Pinned message"
+msgstr "Kiinnitetty viesti"
+
+msgid "Unpin"
+msgstr "Irrota"
+
+msgid "Search messages"
+msgstr "Hae viestejä"
+
+msgid "Older"
+msgstr "Vanhempi"
+
+msgid "Newer"
+msgstr "Uudempi"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "Send files, pictures or videos"
+msgstr "Lähetä tiedostoja, kuvia tai videoita"
+
+msgid "Send (Enter) — Shift+Enter for a new line"
+msgstr "Lähetä (Enter) — Shift+Enter uudelle riville"
+
+msgid "Record a voice message"
+msgstr "Nauhoita ääniviesti"
+
+msgid "Discard"
+msgstr "Hylkää"
+
+msgid "Send voice message"
+msgstr "Lähetä ääniviesti"
+
+msgid "Copy text"
+msgstr "Kopioi teksti"
+
+msgid "Forward"
+msgstr "Välitä"
+
+msgid "Delete"
+msgstr "Poista"
+
+msgid "Talk with your network"
+msgstr "Keskustele verkkosi kanssa"
+
 msgid ""
-"Address of your BigScale panel (e.g. panel.example.org). The https:// scheme"
-" is added automatically if you omit it."
+"Pick a conversation, or start one. Messages go straight between your "
+"computers — the server never sees them."
+msgstr ""
+"Valitse keskustelu tai aloita uusi. Viestit kulkevat suoraan tietokoneidenne "
+"välillä — palvelin ei koskaan näe niitä."
+
+msgid "People on the network"
+msgstr "Ihmiset verkossa"
+
+msgid "Group"
+msgstr "Ryhmä"
+
+msgid "Direct conversation"
+msgstr "Kahdenkeskinen keskustelu"
+
+msgid "That message is too long."
+msgstr "Viesti on liian pitkä."
+
+#, rust-format
+msgid "Could not send: {error}"
+msgstr "Lähetys epäonnistui: {error}"
+
+#, rust-format
+msgid "Could not download: {error}"
+msgstr "Lataus epäonnistui: {error}"
+
+#, rust-format
+msgid "{user} in {group}"
+msgstr "{user} ryhmässä {group}"
+
+msgid "Send files"
+msgstr "Lähetä tiedostoja"
+
+msgid "Drop to send"
+msgstr "Pudota lähettääksesi"
+
+#, rust-format
+msgid "Could not record: {error}"
+msgstr "Nauhoitus epäonnistui: {error}"
+
+msgid "Too short — record for at least a second."
+msgstr "Liian lyhyt — nauhoita vähintään sekunti."
+
+msgid "Search people and groups"
+msgstr "Hae ihmisiä ja ryhmiä"
+
+msgid "Loading…"
+msgstr "Ladataan…"
+
+msgid "Nobody you can reach yet."
+msgstr "Ei vielä ketään tavoitettavissa."
+
+msgid "online"
+msgstr "paikalla"
+
+msgid "offline"
+msgstr "offline"
+
+#, rust-format
+msgid "You: {text}"
+msgstr "Sinä: {text}"
+
+msgid "Group conversation"
+msgstr "Ryhmäkeskustelu"
+
+#, rust-format
+msgid "Delivered to {people}"
+msgstr "Toimitettu: {people}"
+
+msgid "Waiting to be delivered"
+msgstr "Odottaa toimitusta"
+
+msgid "Today"
+msgstr "Tänään"
+
+msgid "Yesterday"
+msgstr "Eilen"
+
+msgid "🗑 Message deleted"
+msgstr "🗑 Viesti poistettu"
+
+#, rust-format
+msgid "Forwarded from {name}"
+msgstr "Välitetty käyttäjältä {name}"
+
+msgid "edited"
+msgstr "muokattu"
+
+msgid "More reactions"
+msgstr "Lisää reaktioita"
+
+msgid "Reply"
+msgstr "Vastaa"
+
+msgid "Edit"
+msgstr "Muokkaa"
+
+msgid "Pin"
+msgstr "Kiinnitä"
+
+msgid "Select"
+msgstr "Valitse"
+
+#, rust-format
+msgid "Could not react: {error}"
+msgstr "Reagointi epäonnistui: {error}"
+
+#, rust-format
+msgid "Reply to {name}"
+msgstr "Vastaa käyttäjälle {name}"
+
+msgid "Editing message"
+msgstr "Muokataan viestiä"
+
+msgid "Copied."
+msgstr "Kopioitu."
+
+msgid "Forward to…"
+msgstr "Välitä…"
+
+msgid "Forwarded."
+msgstr "Välitetty."
+
+#, rust-format
+msgid "Could not forward: {error}"
+msgstr "Välitys epäonnistui: {error}"
+
+msgid "Delete the message?"
+msgstr "Poistetaanko viesti?"
+
+#, rust-format
+msgid "Delete {count} messages?"
+msgstr "Poistetaanko {count} viestiä?"
+
+msgid "“For everyone” removes it from the other computers too."
+msgstr "”Kaikilta” poistaa sen myös muilta tietokoneilta."
+
+msgid "It's removed from this computer only."
+msgstr "Se poistetaan vain tältä tietokoneelta."
+
+msgid "Delete for me"
+msgstr "Poista minulta"
+
+msgid "Delete for everyone"
+msgstr "Poista kaikilta"
+
+#, rust-format
+msgid "Could not delete: {error}"
+msgstr "Poisto epäonnistui: {error}"
+
+msgid "1 selected"
+msgstr "1 valittu"
+
+#, rust-format
+msgid "{count} selected"
+msgstr "{count} valittu"
+
+msgid "That message isn't here anymore."
+msgstr "Viestiä ei ole enää täällä."
+
+msgid "No results"
+msgstr "Ei tuloksia"
+
+#, rust-format
+msgid "{n} of {total}"
+msgstr "{n}/{total}"
+
+#, rust-format
+msgid "{user} is typing…"
+msgstr "{user} kirjoittaa…"
+
+msgid "typing…"
+msgstr "kirjoittaa…"
+
+msgid ""
+"Groups from BigLace need a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"BigLacen ryhmät vaativat uudemman BigScale-palvelimen. Pyydä ylläpitäjää "
+"päivittämään se."
+
+msgid "This device isn't linked to a person's account, so it has no groups."
+msgstr ""
+"Tätä laitetta ei ole liitetty henkilön tiliin, joten sillä ei ole ryhmiä."
+
+msgid ""
+"On this network everyone already reaches everyone, so groups aren't needed. "
+"The administrator can set access rules first."
+msgstr ""
+"Tässä verkossa kaikki tavoittavat jo kaikki, joten ryhmiä ei tarvita. "
+"Ylläpitäjä voi ensin määrittää käyttösäännöt."
+
+msgid "You already created the maximum number of groups."
+msgstr "Olet jo luonut enimmäismäärän ryhmiä."
+
+msgid "A group with that name already exists. Choose another name."
+msgstr "Samanniminen ryhmä on jo olemassa. Valitse toinen nimi."
+
+msgid ""
+"Use lowercase letters, digits and hyphens, starting with a letter or digit."
+msgstr ""
+"Käytä pieniä kirjaimia, numeroita ja yhdysmerkkejä; alkuun kirjain tai "
+"numero."
+
+msgid ""
+"The administrator uses this group in the network's rules, so it can't be "
+"deleted. Ask the administrator."
+msgstr ""
+"Ylläpitäjä käyttää tätä ryhmää verkon säännöissä, joten sitä ei voi poistaa. "
+"Kysy ylläpitäjältä."
+
+msgid "Only the person who created the group can do that."
+msgstr "Vain ryhmän luoja voi tehdä sen."
+
+msgid "You created this group: delete it instead of leaving."
+msgstr "Loit tämän ryhmän: poista se poistumisen sijaan."
+
+msgid "This group belongs to the administrator; only they can change it."
+msgstr "Tämä ryhmä kuuluu ylläpitäjälle; vain hän voi muuttaa sitä."
+
+msgid "That person is no longer in the group."
+msgstr "Henkilö ei ole enää ryhmässä."
+
+msgid "That group no longer exists, or whoever invited you left it."
+msgstr "Ryhmää ei ole enää olemassa, tai kutsujasi on poistunut siitä."
+
+msgid "That person is no longer on the network."
+msgstr "Henkilö ei ole enää verkossa."
+
+msgid "You're already in that group."
+msgstr "Olet jo siinä ryhmässä."
+
+msgid ""
+"This invite only brings new people into the network, and you're already in "
+"it."
+msgstr "Tämä kutsu tuo verkkoon vain uusia ihmisiä, ja olet jo siinä."
+
+msgid "This invite was already used. Ask for a new one."
+msgstr "Kutsu on jo käytetty. Pyydä uusi."
+
+msgid "This invite expired. Ask for a new one."
+msgstr "Kutsu on vanhentunut. Pyydä uusi."
+
+msgid "This invite is no longer valid. Ask for a new one."
+msgstr "Kutsu ei ole enää voimassa. Pyydä uusi."
+
+msgid "This invite is still waiting for an administrator's approval."
+msgstr "Kutsu odottaa yhä ylläpitäjän hyväksyntää."
+
+msgid "Too many attempts. Wait a minute and try again."
+msgstr "Liian monta yritystä. Odota hetki ja yritä uudelleen."
+
+msgid "New group"
+msgstr "Uusi ryhmä"
+
+msgid "Create a group"
+msgstr "Luo ryhmä"
+
+msgid ""
+"People in the same group reach each other's devices. Create groups for "
+"family, work or friends, and invite people into them."
+msgstr ""
+"Saman ryhmän jäsenet tavoittavat toistensa laitteet. Luo ryhmiä perheelle, "
+"työlle tai ystäville ja kutsu ihmisiä niihin."
+
+msgid "Invitations for you"
+msgstr "Kutsut sinulle"
+
+msgid "Your groups"
+msgstr "Ryhmäsi"
+
+msgid "No groups yet"
+msgstr "Ei vielä ryhmiä"
+
+msgid ""
+"A group lets several people reach each other at once — the family, the "
+"office, a class."
+msgstr ""
+"Ryhmän avulla useampi ihminen tavoittaa toisensa kerralla — perhe, toimisto, "
+"luokka."
+
+msgid "Groups unavailable"
+msgstr "Ryhmät eivät ole käytettävissä"
+
+msgid "Invitation to a group"
+msgstr "Kutsu ryhmään"
+
+#, rust-format
+msgid ""
+"{user} invites you to the group {group}. Open BigLace to accept or decline."
+msgstr ""
+"{user} kutsuu sinut ryhmään {group}. Avaa BigLace hyväksyäksesi tai "
+"hylätäksesi."
+
+#, rust-format
+msgid "{user} invites you to {group}"
+msgstr "{user} kutsuu sinut ryhmään {group}"
+
+msgid "Joining lets you and the group's members reach each other's devices."
+msgstr "Liittymällä sinä ja ryhmän jäsenet tavoitatte toistenne laitteet."
+
+msgid "Decline"
+msgstr "Hylkää"
+
+msgid "Accept"
+msgstr "Hyväksy"
+
+#, rust-format
+msgid "You joined {group}."
+msgstr "Liityit ryhmään {group}."
+
+msgid "Invitation declined."
+msgstr "Kutsu hylätty."
+
+msgid "1 person"
+msgstr "1 henkilö"
+
+#, rust-format
+msgid "{count} people"
+msgstr "{count} henkilöä"
+
+msgid "Created by you"
+msgstr "Sinun luomasi"
+
+#, rust-format
+msgid "Created by {user}"
+msgstr "Luonut {user}"
+
+msgid "Network group (administrator)"
+msgstr "Verkkoryhmä (ylläpitäjä)"
+
+msgid "you"
+msgstr "sinä"
+
+msgid "owner"
+msgstr "omistaja"
+
+#, rust-format
+msgid "Remove {user} from the group"
+msgstr "Poista {user} ryhmästä"
+
+msgid "Invite to this group"
+msgstr "Kutsu tähän ryhmään"
+
+msgid "Delete group"
+msgstr "Poista ryhmä"
+
+msgid "Leave group"
+msgstr "Poistu ryhmästä"
+
+#, rust-format
+msgid "Remove {user}?"
+msgstr "Poistetaanko {user}?"
+
+#, rust-format
+msgid ""
+"{user} leaves the group {group} and no longer reaches its members through it."
+msgstr ""
+"{user} poistuu ryhmästä {group} eikä enää tavoita sen jäseniä sen kautta."
+
+msgid "Remove"
+msgstr "Poista"
+
+#, rust-format
+msgid "{user} was removed from the group."
+msgstr "{user} poistettiin ryhmästä."
+
+#, rust-format
+msgid "Leave {group}?"
+msgstr "Poistutaanko ryhmästä {group}?"
+
+msgid ""
+"You stop reaching the group's members through it. To come back, someone has "
+"to invite you again."
+msgstr ""
+"Et enää tavoita ryhmän jäseniä sen kautta. Palataksesi jonkun on kutsuttava "
+"sinut uudelleen."
+
+msgid "Leave"
+msgstr "Poistu"
+
+msgid "You left the group."
+msgstr "Poistuit ryhmästä."
+
+#, rust-format
+msgid "Delete {group}?"
+msgstr "Poistetaanko {group}?"
+
+msgid ""
+"Its members stop reaching each other through this group. People stay on the "
+"network."
+msgstr ""
+"Jäsenet eivät enää tavoita toisiaan tämän ryhmän kautta. Ihmiset pysyvät "
+"verkossa."
+
+msgid "Group deleted."
+msgstr "Ryhmä poistettu."
+
+#, rust-format
+msgid "Join {group}?"
+msgstr "Liitytäänkö ryhmään {group}?"
+
+#, rust-format
+msgid ""
+"{user} invited you. You and the group's members will reach each other's "
+"devices."
+msgstr ""
+"{user} kutsui sinut. Sinä ja ryhmän jäsenet tavoitatte toistenne laitteet."
+
+msgid "You and the group's members will reach each other's devices."
+msgstr "Sinä ja ryhmän jäsenet tavoitatte toistenne laitteet."
+
+#, rust-format
+msgid "Connect with {user}?"
+msgstr "Yhdistetäänkö käyttäjään {user}?"
+
+#, rust-format
+msgid "You and {user} will reach each other's devices."
+msgstr "Sinä ja {user} tavoitatte toistenne laitteet."
+
+msgid "Join"
+msgstr "Liity"
+
+msgid "Done. You can now reach each other's devices."
+msgstr "Valmis. Tavoitatte nyt toistenne laitteet."
+
+#, rust-format
+msgid "Invite to {group}"
+msgstr "Kutsu ryhmään {group}"
+
+msgid ""
+"Choose people on your network. Each one gets the invitation in BigLace and "
+"decides whether to join."
+msgstr ""
+"Valitse ihmisiä verkostasi. Kukin saa kutsun BigLacessa ja päättää, "
+"liittyykö."
+
+msgid "Search people"
+msgstr "Hae ihmisiä"
+
+msgid ""
+"If someone on the network has exactly this name, they get the invitation."
+msgstr "Jos jollakulla verkossa on täsmälleen tämä nimi, hän saa kutsun."
+
+#, rust-format
+msgid "Invite \"{name}\""
+msgstr "Kutsu \"{name}\""
+
+msgid "Send invitations"
+msgstr "Lähetä kutsut"
+
+msgid "Someone not on the network yet? Share an invite link"
+msgstr "Joku, joka ei ole vielä verkossa? Jaa kutsulinkki"
+
+msgid "Invitation sent. You'll see the person in the group once they accept."
+msgstr "Kutsu lähetetty. Näet henkilön ryhmässä, kun hän hyväksyy."
+
+#, rust-format
+msgid "{count} invitations sent. People show up in the group as they accept."
+msgstr "{count} kutsua lähetetty. Ihmiset näkyvät ryhmässä hyväksyessään."
+
+msgid ""
+"Listed are the people you're already connected to. To invite someone else on "
+"the network, type their exact name. Each one gets the invitation in BigLace "
+"and decides whether to join."
+msgstr ""
+"Luettelossa ovat ihmiset, joihin olet jo yhteydessä. Kutsuaksesi jonkun muun "
+"verkossa olevan kirjoita hänen tarkka nimensä. Kukin saa kutsun BigLacessa "
+"ja päättää, liittyykö."
+
+msgid ""
+"Nobody you're connected to yet. Type someone's exact name to invite them."
+msgstr ""
+"Et ole vielä yhteydessä keneenkään. Kirjoita jonkun tarkka nimi kutsuaksesi "
+"hänet."
+
+msgid "Nobody else is on the network yet."
+msgstr "Verkossa ei ole vielä muita."
+
+msgid ""
+"You'll be the group's owner: you invite people into it and can remove them. "
+"Everyone in the group reaches each other's devices."
+msgstr ""
+"Sinusta tulee ryhmän omistaja: kutsut ihmisiä siihen ja voit poistaa heitä. "
+"Kaikki ryhmän jäsenet tavoittavat toistensa laitteet."
+
+msgid "Group name"
+msgstr "Ryhmän nimi"
+
+msgid "Create group"
+msgstr "Luo ryhmä"
+
+msgid "For example: family, work, friends."
+msgstr "Esimerkiksi: perhe, työ, ystävät."
+
+#, rust-format
+msgid "It will be called \"{name}\"."
+msgstr "Sen nimeksi tulee \"{name}\"."
+
+#, rust-format
+msgid "Group {group} created. Now invite people into it."
+msgstr "Ryhmä {group} luotu. Kutsu nyt ihmisiä siihen."
+
+msgid "typed name"
+msgstr "kirjoitettu nimi"
+
+msgid "already in the group"
+msgstr "jo ryhmässä"
+
+msgid "invitation sent, waiting"
+msgstr "kutsu lähetetty, odotetaan"
+
+#, rust-format
+msgid "Invite {user}"
+msgstr "Kutsu {user}"
+
+msgid "The group's conversation, beside the room"
+msgstr "Ryhmän keskustelu huoneen vieressä"
+
+msgid ""
+"Each of your groups has a voice room. Join it and talk with whoever is there "
+"— the sound goes straight between you, through the network."
+msgstr ""
+"Jokaisella ryhmälläsi on puhehuone. Liity siihen ja puhu paikalla olevien "
+"kanssa — ääni kulkee suoraan välillänne verkon kautta."
+
+msgid "You're not in any group yet. Create one in Groups."
+msgstr "Et ole vielä missään ryhmässä. Luo ryhmä kohdassa Ryhmät."
+
+msgid "People in the room"
+msgstr "Huoneessa olevat"
+
+msgid "Everyone"
+msgstr "Kaikki"
+
+msgid "Who's speaking"
+msgstr "Kuka puhuu"
+
+msgid "Mute"
+msgstr "Mykistä"
+
+msgid "Mute your microphone for everyone"
+msgstr "Mykistä mikrofonisi kaikilta"
+
+msgid "Which camera"
+msgstr "Mikä kamera"
+
+msgid "Include the computer's sound when sharing the screen"
+msgstr "Sisällytä tietokoneen ääni näyttöä jaettaessa"
+
+msgid ""
+"Videos and music playing here go to the room too; the room's voices don't "
+"(no echo)"
+msgstr ""
+"Täällä toistuvat videot ja musiikki kuuluvat myös huoneessa; huoneen äänet "
+"eivät (ei kaikua)"
+
+msgid "Rooms unavailable"
+msgstr "Huoneet eivät ole käytettävissä"
+
+#, rust-format
+msgid "Could not turn on the camera: {error}"
+msgstr "Kameran käynnistys epäonnistui: {error}"
+
+#, rust-format
+msgid "Could not share the screen: {error}"
+msgstr "Näytön jakaminen epäonnistui: {error}"
+
+msgid "Nobody here right now"
+msgstr "Täällä ei ole nyt ketään"
+
+#, rust-format
+msgid "In the room: {people}"
+msgstr "Huoneessa: {people}"
+
+#, rust-format
+msgid "Join the room {group}"
+msgstr "Liity huoneeseen {group}"
+
+#, rust-format
+msgid "Could not join {group}: {error}"
+msgstr "Liittyminen kohteeseen {group} epäonnistui: {error}"
+
+msgid "📺 You're showing your screen to the room"
+msgstr "📺 Näytät näyttöäsi huoneelle"
+
+msgid "📺 You're showing your screen · 1 person watching"
+msgstr "📺 Näytät näyttöäsi · 1 henkilö katsoo"
+
+#, rust-format
+msgid "📺 You're showing your screen · {count} people watching"
+msgstr "📺 Näytät näyttöäsi · {count} henkilöä katsoo"
+
+#, rust-format
+msgid "Room {group}"
+msgstr "Huone {group}"
+
+#, rust-format
+msgid "{people} · {talking} talking"
+msgstr "{people} · {talking} puhuu"
+
+msgid "connecting…"
+msgstr "yhdistetään…"
+
+msgid "muted"
+msgstr "mykistetty"
+
+msgid "talking"
+msgstr "puhuu"
+
+msgid "quiet"
+msgstr "hiljaa"
+
+msgid "Sharing screen"
+msgstr "Jakaa näyttöä"
+
+msgid "In control"
+msgstr "Hallitsee"
+
+msgid "Controls your screen now"
+msgstr "Hallitsee nyt näyttöäsi"
+
+msgid "Watching"
+msgstr "Katsoo"
+
+msgid "Watching your screen"
+msgstr "Katsoo näyttöäsi"
+
+#, rust-format
+msgid "{user} is showing their screen"
+msgstr "{user} näyttää näyttöään"
+
+msgid "Watch"
+msgstr "Katso"
+
+#, rust-format
+msgid "{user} asks to control your screen"
+msgstr "{user} pyytää saada hallita näyttöäsi"
+
+msgid ""
+"They'll be able to use your mouse and keyboard. You can take control back at "
+"any time."
+msgstr ""
+"Hän voi käyttää hiirtäsi ja näppäimistöäsi. Voit ottaa hallinnan takaisin "
+"milloin tahansa."
+
+msgid "Deny"
+msgstr "Estä"
+
+msgid "Allow"
+msgstr "Salli"
+
+msgid "Turn off camera"
+msgstr "Sammuta kamera"
+
+msgid "Turn on camera"
+msgstr "Käynnistä kamera"
+
+msgid "No camera found on this computer"
+msgstr "Tästä tietokoneesta ei löytynyt kameraa"
+
+msgid "Stop sharing"
+msgstr "Lopeta jakaminen"
+
+msgid "Share screen"
+msgstr "Jaa näyttö"
+
+msgid "Stop showing your screen to the room"
+msgstr "Lopeta näyttösi näyttäminen huoneelle"
+
+msgid "Show your screen to everyone in the room"
+msgstr "Näytä näyttösi kaikille huoneessa"
+
+msgid "Take back control"
+msgstr "Ota hallinta takaisin"
+
+msgid "Give control"
+msgstr "Anna hallinta"
+
+msgid "Stop them from using your mouse and keyboard"
+msgstr "Estä häntä käyttämästä hiirtäsi ja näppäimistöäsi"
+
+msgid "Let them use your mouse and keyboard"
+msgstr "Anna hänen käyttää hiirtäsi ja näppäimistöäsi"
+
+msgid "Sound level"
+msgstr "Äänitaso"
+
+msgid "Unmute"
+msgstr "Poista mykistys"
+
+msgid "System accent"
+msgstr "Järjestelmän korostusväri"
+
+msgid "Blue"
+msgstr "Sininen"
+
+msgid "Teal"
+msgstr "Sinivihreä"
+
+msgid "Green"
+msgstr "Vihreä"
+
+msgid "Purple"
+msgstr "Violetti"
+
+msgid "Pink"
+msgstr "Vaaleanpunainen"
+
+msgid "Orange"
+msgstr "Oranssi"
+
+msgid "Red"
+msgstr "Punainen"
+
+msgid "Graphite"
+msgstr "Grafiitti"
+
+msgid "Default"
+msgstr "Oletus"
+
+msgid "Plain"
+msgstr "Tavallinen"
+
+msgid "Dots"
+msgstr "Pisteet"
+
+msgid "Ocean"
+msgstr "Valtameri"
+
+msgid "Sunset"
+msgstr "Auringonlasku"
+
+msgid "Forest"
+msgstr "Metsä"
+
+msgid "Lavender"
+msgstr "Laventeli"
+
+msgid "Night"
+msgstr "Yö"
+
+msgid "Hi! How does this look? 😊"
+msgstr "Hei! Miltä tämä näyttää? 😊"
+
+msgid "Looks great!"
+msgstr "Näyttää hienolta!"
+
+msgid "Appearance"
+msgstr "Ulkoasu"
+
+msgid "Light"
+msgstr "Vaalea"
+
+msgid "Dark"
+msgstr "Tumma"
+
+msgid "Your messages"
+msgstr "Omat viestisi"
+
+msgid "Background"
+msgstr "Tausta"
+
+msgid "Picture…"
+msgstr "Kuva…"
+
+msgid "Choose a background picture"
+msgstr "Valitse taustakuva"
+
+msgid "Mesh VPN client for BigScale/Headscale."
+msgstr "Mesh VPN -asiakasohjelma BigScale/Headscale-palvelulle."
+
+msgid "Done. You will no longer need a password to connect or disconnect."
+msgstr ""
+"Valmis. Et enää tarvitse salasanaa yhdistämiseen tai yhteyden katkaisemiseen."
+
+#, rust-format
+msgid "Failed: {error}"
+msgstr "Epäonnistui: {error}"
+
+msgid "Tailscale operator"
+msgstr "Tailscale-operaattori"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Sign out of current account?"
+msgstr "Kirjaudutaanko ulos nykyisestä tilistä?"
+
+msgid ""
+"This will disconnect from the network, sign this device out of the current "
+"control server, and forget the saved password. You'll then be able to sign "
+"in with a different account."
+msgstr ""
+"Tämä katkaisee yhteyden verkkoon, kirjaa tämän laitteen ulos nykyisestä "
+"hallintapalvelimesta ja unohtaa tallennetun salasanan. Tämän jälkeen voit "
+"kirjautua sisään toisella tilillä."
+
+msgid "Leave the network?"
+msgstr "Poistutaanko verkosta?"
+
+#, rust-format
+msgid ""
+"This device leaves the network and its name becomes free. Your account "
+"{user} is kept: you can come back later from this computer, without an "
+"invite.\n"
+"\n"
+"If you won't come back, delete the account and the name {user} becomes free "
+"too."
+msgstr ""
+"Tämä laite poistuu verkosta ja sen nimi vapautuu. Tilisi {user} säilytetään: "
+"voit palata myöhemmin tältä tietokoneelta ilman kutsua.\n"
+"\n"
+"Jos et aio palata, poista tili, jolloin myös nimi {user} vapautuu."
+
+msgid "Leave and delete account"
+msgstr "Poistu ja poista tili"
+
+msgid "Connect first to delete the account."
+msgstr "Yhdistä ensin poistaaksesi tilin."
+
+msgid "Signing out…"
+msgstr "Kirjaudutaan ulos…"
+
+#, rust-format
+msgid ""
+"Signed out. Your account was kept: {count} other device(s) still use it."
+msgstr ""
+"Kirjauduttu ulos. Tilisi säilytettiin: {count} muuta laitetta käyttää sitä "
+"yhä."
+
+msgid ""
+"Couldn't delete the account: the panel can't be reached. Connect and try "
+"again."
+msgstr ""
+"Tiliä ei voitu poistaa: paneelia ei tavoiteta. Yhdistä ja yritä uudelleen."
+
+msgid "Signed out and account deleted."
+msgstr "Kirjauduttu ulos ja tili poistettu."
+
+msgid "Signed out."
+msgstr "Kirjauduttu ulos."
+
+msgid "Couldn't reach the server"
+msgstr "Palvelinta ei tavoitettu"
+
+#, rust-format
+msgid ""
+"The control server didn't confirm the sign-out: {error}\n"
+"\n"
+"You can still sign out on this computer: BigLace forgets the saved key and "
+"account and disconnects. The server keeps listing this device until an "
+"administrator removes it."
+msgstr ""
+"Hallintapalvelin ei vahvistanut uloskirjautumista: {error}\n"
+"\n"
+"Voit silti kirjautua ulos tällä tietokoneella: BigLace unohtaa tallennetun "
+"avaimen ja tilin ja katkaisee yhteyden. Palvelin näyttää tämän laitteen "
+"luettelossa, kunnes ylläpitäjä poistaa sen."
+
+msgid "Sign out on this computer"
+msgstr "Kirjaudu ulos tällä tietokoneella"
+
+msgid "Sign in as administrator"
+msgstr "Kirjaudu ylläpitäjänä"
+
+msgid "Panel administrator"
+msgstr "Paneelin ylläpitäjä"
+
+msgid ""
+"Only for whoever administers the BigScale panel: use the panel's admin "
+"username and password. This device joins the network under the name below. "
+"Everyone else joins with an invite or an access key."
+msgstr ""
+"Vain BigScale-paneelin ylläpitäjälle: käytä paneelin ylläpitäjän "
+"käyttäjätunnusta ja salasanaa. Tämä laite liittyy verkkoon alla olevalla "
+"nimellä. Kaikki muut liittyvät kutsulla tai käyttöavaimella."
+
+msgid "Panel URL"
+msgstr "Paneelin URL-osoite"
+
+msgid ""
+"Address of your BigScale panel (e.g. panel.example.org). The https:// scheme "
+"is added automatically if you omit it."
 msgstr ""
 "BigScale-paneelisi osoite (esim. panel.example.org). https://-etuliite "
 "lisätään automaattisesti, jos jätät sen pois."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:182
+msgid "Panel admin username"
+msgstr "Paneelin ylläpitäjän käyttäjätunnus"
+
 msgid "Your panel username — the one you use to sign in to the web panel."
 msgstr "Paneelin käyttäjätunnuksesi – se, jolla kirjaudut verkkopaneeliin."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:186
+msgid "Password"
+msgstr "Salasana"
+
 msgid ""
 "Your panel password. Stored in the OS keyring (libsecret on Linux, Keychain "
 "on macOS, Credential Manager on Windows)."
 msgstr ""
-"Paneelin salasanasi. Tallennetaan käyttöjärjestelmän avainnippuun (libsecret"
-" Linuxissa, Keychain macOS:ssä, Credential Manager Windowsissa)."
+"Paneelin salasanasi. Tallennetaan käyttöjärjestelmän avainnippuun (libsecret "
+"Linuxissa, Keychain macOS:ssä, Credential Manager Windowsissa)."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:193
 msgid ""
-"The name this device shows to other peers on the VPN — this is the Tailscale"
-" hostname, NOT your computer's name and NOT your user. Lowercase letters, "
+"The name this device shows to other peers on the VPN — this is the Tailscale "
+"hostname, NOT your computer's name and NOT your user. Lowercase letters, "
 "digits and hyphens. Example: 'tales-laptop', 'francois', 'office-pc'. Pick "
 "something other peers will recognise."
 msgstr ""
-"Nimi, jolla tämä laite näkyy muille vertaisille VPN:ssä – tämä on Tailscalen"
-" isäntänimi, EI tietokoneesi nimi eikä käyttäjätunnuksesi. Pienet kirjaimet,"
-" numerot ja yhdysviivat. Esimerkki: 'tales-laptop', 'francois', 'office-pc'."
-" Valitse nimi, jonka muut vertaiset tunnistavat."
+"Nimi, jolla tämä laite näkyy muille vertaisille VPN:ssä – tämä on Tailscalen "
+"isäntänimi, EI tietokoneesi nimi eikä käyttäjätunnuksesi. Pienet kirjaimet, "
+"numerot ja yhdysviivat. Esimerkki: 'tales-laptop', 'francois', 'office-pc'. "
+"Valitse nimi, jonka muut vertaiset tunnistavat."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:442
-msgid "Rename this device"
-msgstr "Nimeä tämä laite uudelleen"
+msgid "Sign in"
+msgstr "Kirjaudu sisään"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:444
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"Nimi, jolla tämä laite näkyy muille vertaisille VPN:ssä. Pienet kirjaimet, "
-"numerot ja yhdysviivat. Esimerkki: tales-laptop."
+msgid "Fill in URL, username and password."
+msgstr "Täytä URL-osoite, käyttäjätunnus ja salasana."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:449
-msgid "Save & apply"
-msgstr "Tallenna ja ota käyttöön"
+msgid "Signed in. Press Connect to join the network."
+msgstr "Kirjautunut sisään. Paina Yhdistä liittyäksesi verkkoon."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:502
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr ""
-"Tallennettu. Uusi nimi tulee voimaan seuraavan kerran, kun muodostat "
-"yhteyden."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:526
-msgid "Device renamed."
-msgstr "Laite nimetty uudelleen."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:536
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "Uudelleennimeäminen epäonnistui: {error}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:553
 msgid "The device name can't be empty."
 msgstr "Laitteen nimi ei voi olla tyhjä."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:556
 msgid "Use 63 characters or fewer."
 msgstr "Käytä enintään 63 merkkiä."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:560
 msgid "The device name can't start or end with a hyphen."
 msgstr "Laitteen nimi ei voi alkaa tai päättyä yhdysviivaan."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:564
 msgid "Only lowercase letters, digits and hyphens are allowed."
 msgstr "Vain pienet kirjaimet, numerot ja yhdysviivat ovat sallittuja."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:306
+#, rust-format
+msgid ""
+"That name already belongs to an account on this network, so we suggested "
+"\"{name}\". If the account is yours, sign in again from the computer where "
+"you used it, or ask the administrator to free the name."
+msgstr ""
+"Nimi kuuluu jo tämän verkon tilille, joten ehdotimme nimeä \"{name}\". Jos "
+"tili on sinun, kirjaudu uudelleen tietokoneelta, jolla käytit sitä, tai "
+"pyydä ylläpitäjää vapauttamaan nimi."
+
+msgid ""
+"That name already belongs to an account on this network. Try another one, or "
+"ask the administrator to free it."
+msgstr ""
+"Nimi kuuluu jo tämän verkon tilille. Kokeile toista tai pyydä ylläpitäjää "
+"vapauttamaan se."
+
+msgid "Type your name using at least two letters or digits."
+msgstr "Kirjoita nimesi käyttäen vähintään kahta kirjainta tai numeroa."
+
+msgid "This invite has expired. Ask for a new one."
+msgstr "Kutsu on vanhentunut. Pyydä uusi."
+
+msgid "This invite was cancelled. Ask for a new one."
+msgstr "Kutsu on peruttu. Pyydä uusi."
+
+msgid ""
+"This invite is waiting for the network administrator's approval. Try again "
+"once the person who invited you says it was approved."
+msgstr ""
+"Kutsu odottaa verkon ylläpitäjän hyväksyntää. Yritä uudelleen, kun kutsujasi "
+"kertoo sen hyväksytyn."
+
+msgid "This invite is not valid. Check the link or ask for a new one."
+msgstr "Kutsu ei ole kelvollinen. Tarkista linkki tai pyydä uusi."
+
+msgid ""
+"This server doesn't support invites yet. Sign in with a panel account "
+"instead."
+msgstr ""
+"Tämä palvelin ei vielä tue kutsuja. Kirjaudu sen sijaan paneelin tilillä."
+
+msgid ""
+"Paste the invite link you received and type your name. Your account is "
+"created and this device joins the network."
+msgstr ""
+"Liitä saamasi kutsulinkki ja kirjoita nimesi. Tilisi luodaan ja tämä laite "
+"liittyy verkkoon."
+
+msgid "Invite link"
+msgstr "Kutsulinkki"
+
+msgid "Your name"
+msgstr "Nimesi"
+
+msgid "How others will see you on the network, e.g. 'Maria' or 'Office PC'."
+msgstr "Miten muut näkevät sinut verkossa, esim. 'Maria' tai 'Toimiston PC'."
+
+msgid ""
+"The name this device shows to other peers. Lowercase letters, digits and "
+"hyphens. Example: 'maria-laptop'."
+msgstr ""
+"Nimi, jonka tämä laite näyttää muille vertaisille. Pieniä kirjaimia, "
+"numeroita ja yhdysmerkkejä. Esimerkki: 'maria-laptop'."
+
+msgid "Network"
+msgstr "Verkko"
+
+msgid "Joining…"
+msgstr "Liitytään…"
+
+msgid ""
+"That doesn't look like an invite link. It starts with https:// and contains /"
+"join#."
+msgstr "Tämä ei näytä kutsulinkiltä. Se alkaa https:// ja sisältää /join#."
+
+msgid "Type your name."
+msgstr "Kirjoita nimesi."
+
+#, rust-format
+msgid "Welcome, {name}! You joined the group {group}. Connecting…"
+msgstr "Tervetuloa, {name}! Liityit ryhmään {group}. Yhdistetään…"
+
+#, rust-format
+msgid "Welcome, {name}! Connecting…"
+msgstr "Tervetuloa, {name}! Yhdistetään…"
+
+msgid "Message"
+msgstr "Viesti"
+
+msgid "Bold"
+msgstr "Lihavointi"
+
+msgid "Italic"
+msgstr "Kursiivi"
+
+msgid "Underline"
+msgstr "Alleviivaus"
+
+msgid "Strikethrough"
+msgstr "Yliviivaus"
+
+msgid "Monospace"
+msgstr "Tasalevyinen"
+
+msgid "Create link"
+msgstr "Luo linkki"
+
+msgid "Plain text"
+msgstr "Pelkkä teksti"
+
+msgid "Formatting"
+msgstr "Muotoilu"
+
+msgid "Create"
+msgstr "Luo"
+
+msgid "End access"
+msgstr "Lopeta käyttö"
+
+#, rust-format
+msgid "{who} is seeing and controlling this screen"
+msgstr "{who} näkee ja hallitsee tätä näyttöä"
+
+msgid "Remote access started"
+msgstr "Etäkäyttö alkoi"
+
+#, rust-format
+msgid ""
+"{user} ({device}) is seeing and controlling this screen. Open BigLace to end "
+"the access."
+msgstr ""
+"{user} ({device}) näkee ja hallitsee tätä näyttöä. Avaa BigLace "
+"lopettaaksesi käytön."
+
+#, rust-format
+msgid "Always allow {user} (no more asking)"
+msgstr "Salli aina {user} (ei enää kysymistä)"
+
+msgid "Allow access"
+msgstr "Salli käyttö"
+
+msgid "Allow remote access?"
+msgstr "Sallitaanko etäkäyttö?"
+
+#, rust-format
+msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
+msgstr "<b>{user}</b> haluaa <b>nähdä ja hallita</b> tätä näyttöä."
+
+msgid "Person"
+msgstr "Henkilö"
+
+msgid "Device"
+msgstr "Laite"
+
+msgid "See everything on your screen"
+msgstr "Nähdä kaiken näytölläsi"
+
+msgid "Move the mouse and type on this computer"
+msgstr "Liikuttaa hiirtä ja kirjoittaa tällä tietokoneella"
+
+msgid "Hear this computer's sound"
+msgstr "Kuulla tämän tietokoneen äänen"
+
+msgid ""
+"<b>Only allow it if you know this person and are expecting it.</b> You can "
+"end the access at any time from BigLace."
+msgstr ""
+"<b>Salli vain, jos tunnet henkilön ja odotat tätä.</b> Voit lopettaa käytön "
+"milloin tahansa BigLacesta."
+
+#, rust-format
+msgid "Denied automatically in {seconds} s"
+msgstr "Estetään automaattisesti {seconds} s kuluttua"
+
+#, rust-format
+msgid "Restart {name}'s computer?"
+msgstr "Käynnistetäänkö käyttäjän {name} tietokone uudelleen?"
+
+msgid ""
+"It restarts, signs in by itself and locks the screen right away; this window "
+"connects again when it's back. Unsaved work there is lost."
+msgstr ""
+"Se käynnistyy uudelleen, kirjautuu itse sisään ja lukitsee näytön heti; tämä "
+"ikkuna yhdistää uudelleen, kun se on takaisin. Tallentamaton työ siellä "
+"menetetään."
+
+msgid "Restart"
+msgstr "Käynnistä uudelleen"
+
+#, rust-format
+msgid "Restart {name}'s session?"
+msgstr "Käynnistetäänkö käyttäjän {name} istunto uudelleen?"
+
+msgid ""
+"The open programs there close, the computer signs out and back in by itself "
+"(without restarting) and locks the screen; this window connects again. "
+"Unsaved work there is lost."
+msgstr ""
+"Siellä avoinna olevat ohjelmat suljetaan, tietokone kirjautuu itse ulos ja "
+"takaisin sisään (ilman uudelleenkäynnistystä) ja lukitsee näytön; tämä "
+"ikkuna yhdistää uudelleen. Tallentamaton työ siellä menetetään."
+
+msgid "Restart the session"
+msgstr "Käynnistä istunto uudelleen"
+
+#, rust-format
+msgid "Shut down {name}'s computer?"
+msgstr "Sammutetaanko käyttäjän {name} tietokone?"
+
+msgid ""
+"You won't be able to reach it again until someone turns it on. Unsaved work "
+"there is lost."
+msgstr ""
+"Et tavoita sitä uudelleen ennen kuin joku käynnistää sen. Tallentamaton työ "
+"siellä menetetään."
+
+msgid "Shut Down"
+msgstr "Sammuta"
+
+#, rust-format
+msgid "Screen of {name}"
+msgstr "Käyttäjän {name} näyttö"
+
+msgid "Full screen (F11)"
+msgstr "Koko näyttö (F11)"
+
+msgid "Mute the remote sound"
+msgstr "Mykistä etä-ääni"
+
+#, rust-format
+msgid "Fit {name}'s resolution to this window"
+msgstr "Sovita käyttäjän {name} tarkkuus tähän ikkunaan"
+
+msgid "LIVE"
+msgstr "LIVE"
+
+msgid "You are watching this screen right now"
+msgstr "Katselet tätä näyttöä parhaillaan"
+
+msgid "You are seeing and controlling this screen right now"
+msgstr "Näet ja hallitset tätä näyttöä parhaillaan"
+
+msgid "Request control"
+msgstr "Pyydä hallintaa"
+
+#, rust-format
+msgid "Ask {name} to let you use the mouse and keyboard"
+msgstr "Pyydä käyttäjää {name} antamaan sinun käyttää hiirtä ja näppäimistöä"
+
+#, rust-format
+msgid "Waiting for {name}…"
+msgstr "Odotetaan käyttäjää {name}…"
+
+msgid "Connecting to the screen shared with the room."
+msgstr "Yhdistetään huoneen kanssa jaettuun näyttöön."
+
+msgid "The person at that computer needs to allow the access."
+msgstr "Tietokoneen äärellä olevan henkilön on sallittava käyttö."
+
+#, rust-format
+msgid "Asked {name} for control…"
+msgstr "Pyydettiin hallintaa käyttäjältä {name}…"
+
+#, rust-format
+msgid "Restart or shut down {name}'s computer"
+msgstr "Käynnistä uudelleen tai sammuta käyttäjän {name} tietokone"
+
+msgid "Restart and reconnect"
+msgstr "Käynnistä uudelleen ja yhdistä"
+
+msgid "Shut down"
+msgstr "Sammuta"
+
+#, rust-format
+msgid "{name} is back."
+msgstr "{name} on takaisin."
+
+#, rust-format
+msgid "{name}'s computer didn't come back after the restart."
+msgstr "Käyttäjän {name} tietokone ei palannut uudelleenkäynnistyksen jälkeen."
+
+#, rust-format
+msgid "{name} didn't allow the access."
+msgstr "{name} ei sallinut käyttöä."
+
+msgid ""
+"That computer couldn't confirm this device. Make sure both run an up-to-date "
+"BigLace."
+msgstr ""
+"Tietokone ei voinut vahvistaa tätä laitetta. Varmista, että molemmissa on "
+"ajantasainen BigLace."
+
+#, rust-format
+msgid ""
+"{name}'s computer can't share its screen (screen sharing isn't available "
+"there)."
+msgstr ""
+"Käyttäjän {name} tietokone ei voi jakaa näyttöään (näytön jakaminen ei ole "
+"siellä käytettävissä)."
+
+#, rust-format
+msgid "Could not connect: {error}"
+msgstr "Yhdistäminen epäonnistui: {error}"
+
+#, rust-format
+msgid "{name}'s computer said: {error}"
+msgstr "Käyttäjän {name} tietokone ilmoitti: {error}"
+
+#, rust-format
+msgid "Restarting {name}'s session…"
+msgstr "Käynnistetään käyttäjän {name} istuntoa uudelleen…"
+
+msgid ""
+"This window connects again by itself when the session is back. It takes a "
+"few seconds."
+msgstr ""
+"Tämä ikkuna yhdistää itsestään uudelleen, kun istunto on takaisin. Se vie "
+"muutaman sekunnin."
+
+#, rust-format
+msgid "Restarting {name}…"
+msgstr "Käynnistetään {name} uudelleen…"
+
+msgid ""
+"This window connects again by itself when the computer is back. It takes a "
+"few minutes."
+msgstr ""
+"Tämä ikkuna yhdistää itsestään uudelleen, kun tietokone on takaisin. Se vie "
+"muutaman minuutin."
+
+#, rust-format
+msgid "{latency} ms · {fps} fps · {mbps} Mbit/s"
+msgstr "{latency} ms · {fps} fps · {mbps} Mbit/s"
+
+#, rust-format
+msgid "You're controlling {name}'s screen now."
+msgstr "Hallitset nyt käyttäjän {name} näyttöä."
+
+#, rust-format
+msgid "{name} didn't give you control."
+msgstr "{name} ei antanut sinulle hallintaa."
+
+#, rust-format
+msgid "{name} took control back."
+msgstr "{name} otti hallinnan takaisin."
+
+#, rust-format
+msgid "{name}'s computer is shutting down."
+msgstr "Käyttäjän {name} tietokone sammuu."
+
+#, rust-format
+msgid "The access to {name}'s screen ended."
+msgstr "Käyttäjän {name} näytön käyttö päättyi."
+
+#, rust-format
+msgid "The access to {name}'s screen ended: {error}"
+msgstr "Käyttäjän {name} näytön käyttö päättyi: {error}"
+
+msgid "Give back control"
+msgstr "Palauta hallinta"
+
+#, rust-format
+msgid "In the room {group} · muted"
+msgstr "Huoneessa {group} · mykistetty"
+
+#, rust-format
+msgid "In the room {group}"
+msgstr "Huoneessa {group}"
+
+msgid "Show BigLace"
+msgstr "Näytä BigLace"
+
+msgid "Unmute (Ctrl+Alt+M)"
+msgstr "Poista mykistys (Ctrl+Alt+M)"
+
+msgid "Mute (Ctrl+Alt+M)"
+msgstr "Mykistä (Ctrl+Alt+M)"
+
+msgid "Leave the room"
+msgstr "Poistu huoneesta"
+
+msgid "Quit"
+msgstr "Lopeta"
+
+msgid "direct"
+msgstr "suora"
+
+msgid "via relay"
+msgstr "välityspalvelimen kautta"
+
+msgid "Turn on over the network (Wake-on-LAN)"
+msgstr "Käynnistä verkon kautta (Wake-on-LAN)"
+
+msgid "Turn on over the network"
+msgstr "Käynnistä verkon kautta"
+
+#, rust-format
+msgid ""
+"Signal sent to {name} (by {via}). If it's set to turn on over the network, "
+"it shows up in a minute or two."
+msgstr ""
+"Signaali lähetetty laitteelle {name} ({via} kautta). Jos se on asetettu "
+"käynnistymään verkon kautta, se ilmestyy minuutin tai kahden kuluttua."
+
+#, rust-format
+msgid "Could not turn on {name}: {error}"
+msgstr "Laitetta {name} ei voitu käynnistää: {error}"
+
+msgid "Unpin from top"
+msgstr "Irrota yläreunasta"
+
+msgid "Pin to top"
+msgstr "Kiinnitä yläreunaan"
+
+msgid "Pinned to top"
+msgstr "Kiinnitetty ylös"
+
+msgid "Unpinned"
+msgstr "Irrotettu"
+
+msgid "Copy IP address"
+msgstr "Kopioi IP-osoite"
+
+msgid "Open files (SFTP)"
+msgstr "Avaa tiedostot (SFTP)"
+
+msgid "Open terminal (SSH)"
+msgstr "Avaa pääte (SSH)"
+
+msgid "See and control the screen"
+msgstr "Näe ja hallitse näyttöä"
+
+msgid "DNS name"
+msgstr "DNS-nimi"
+
+msgid "DNS name copied"
+msgstr "DNS-nimi kopioitu"
+
+msgid "Owner"
+msgstr "Omistaja"
+
 msgid "SSH login (override)"
 msgstr "SSH-kirjautuminen (ohitus)"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:336
 msgid "Saved"
 msgstr "Tallennettu"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1086
-msgid "(no device name)"
-msgstr "(ei laitennimeä)"
+msgid "Tags"
+msgstr "Tunnisteet"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1400
-#, rust-format
-msgid "{count} devices are online"
-msgstr "{count} laitetta on verkossa"
+msgid "Last seen"
+msgstr "Viimeksi nähty"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1401
-#, rust-format
-msgid "{count} devices went offline"
-msgstr "{count} laitetta meni offline-tilaan"
+msgid "Use as exit node"
+msgstr "Käytä poistumissolmuna"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1403
-#, rust-format
-msgid "{on_count} online · {off_count} offline"
-msgstr "{on_count} verkossa · {off_count} offline"
+msgid "Route all traffic through this peer"
+msgstr "Reititä kaikki liikenne tämän vertaisen kautta"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:650
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:814
-msgid "Enter the server URL before connecting."
-msgstr "Syötä palvelimen URL ennen yhdistämistä."
+msgid "Exit node enabled"
+msgstr "Poistumissolmu käytössä"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:682
-msgid "Enter the server URL before saving."
-msgstr "Syötä palvelimen URL ennen tallentamista."
+msgid "Exit node disabled"
+msgstr "Poistumissolmu pois käytöstä"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:691
-msgid "Enter the pre-auth key before saving."
-msgstr "Syötä ennakkovarmenne ennen tallentamista."
+msgid "Failed to update exit node"
+msgstr "Poistumissolmun päivitys epäonnistui"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:178
-msgid "Start BigLace with the session"
-msgstr "Käynnistä BigLace istunnon yhteydessä"
+msgid "Copy"
+msgstr "Kopioi"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:179
-msgid "Open BigLace after you sign in to the desktop"
-msgstr "Avaa BigLace, kun olet kirjautunut työpöydälle"
+msgid "Search devices"
+msgstr "Hae laitteita"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:182
+msgid "Invite someone to your network"
+msgstr "Kutsu joku verkkoosi"
+
 msgid ""
-"Turn this on to add BigLace to your desktop session startup. Turn it off to "
-"remove it."
+"Tailscale cannot write this device's DNS settings, so it can no longer keep "
+"peer names working. They may still resolve for now, from the configuration "
+"left over from before the failure, but that will break the next time the "
+"network changes — and BigLace will fall back to IP addresses. On most "
+"distributions `sudo resolvconf -u` repairs it."
 msgstr ""
-"Ota tämä käyttöön lisätäksesi BigLace työpöytäistunnon käynnistykseen. "
-"Poista se käytöstä poistaaksesi sen."
+"Tailscale ei voi kirjoittaa tämän laitteen DNS-asetuksia, joten se ei enää "
+"pysty pitämään vertaisten nimiä toiminnassa. Ne saattavat vielä toimia "
+"jonkin aikaa vikaa edeltäneiden asetusten ansiosta, mutta se lakkaa "
+"toimimasta seuraavan kerran verkon muuttuessa — ja BigLace siirtyy "
+"käyttämään IP-osoitteita. Useimmissa jakeluissa `sudo resolvconf -u` korjaa "
+"asian."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:190
-msgid "Toggle start with session"
-msgstr "Vaihda käynnistys istunnon yhteydessä"
+msgid "Not connected"
+msgstr "Ei yhteyttä"
+
+msgid "Press Connect on the left to join the network."
+msgstr "Paina vasemmalla olevaa Yhdistä-painiketta liittyäksesi verkkoon."
+
+msgid "The tailscale service is not running"
+msgstr "Tailscale-palvelu ei ole käynnissä"
+
+msgid "BigLace needs the tailscaled background service to manage the network."
+msgstr "BigLace tarvitsee tailscaled-taustapalvelun verkon hallintaan."
+
+msgid "Start service"
+msgstr "Käynnistä palvelu"
+
+msgid "Join the network"
+msgstr "Liity verkkoon"
+
+msgid "Choose how you're going to sign in."
+msgstr "Valitse, miten kirjaudut sisään."
+
+msgid "Ways to sign in"
+msgstr "Kirjautumistavat"
+
+msgid "Your account was kept on this computer. No invite needed."
+msgstr "Tilisi säilytettiin tällä tietokoneella. Kutsua ei tarvita."
+
+msgid "I have an invite"
+msgstr "Minulla on kutsu"
+
+msgid "Someone on the network sent you a link or a QR code."
+msgstr "Joku verkossa lähetti sinulle linkin tai QR-koodin."
+
+msgid "I have an access key"
+msgstr "Minulla on käyttöavain"
+
+msgid "A key the administrator created for you (starts with hskey-auth-)."
+msgstr "Ylläpitäjän sinulle luoma avain (alkaa hskey-auth-)."
+
+msgid "I'm the administrator"
+msgstr "Olen ylläpitäjä"
+
+msgid "Sign in with the BigScale panel's admin username and password."
+msgstr ""
+"Kirjaudu BigScale-paneelin ylläpitäjän käyttäjätunnuksella ja salasanalla."
+
+msgid "This device"
+msgstr "Tämä laite"
+
+msgid "Devices on the network"
+msgstr "Verkon laitteet"
+
+msgid "No other devices on the network yet."
+msgstr "Verkossa ei ole vielä muita laitteita."
+
+msgid "you are not in a room"
+msgstr "et ole huoneessa"
+
+msgid "screen sharing isn't available on this computer"
+msgstr "näytön jakaminen ei ole käytettävissä tällä tietokoneella"
+
+#, rust-format
+msgid "The computer's sound can't be shared: {error}"
+msgstr "Tietokoneen ääntä ei voi jakaa: {error}"
+
+#, rust-format
+msgid "The screen share stopped: {error}"
+msgstr "Näytön jakaminen pysähtyi: {error}"
+
+msgid "This computer"
+msgstr "Tämä tietokone"
+
+msgid "Who may use this computer remotely"
+msgstr "Kuka saa käyttää tätä tietokonetta etänä"
+
+msgid ""
+"Anyone you're connected to can ask to see and control this screen. Choose "
+"who is let in without asking, and who is never let in."
+msgstr ""
+"Kuka tahansa, johon olet yhteydessä, voi pyytää nähdä ja hallita tätä "
+"näyttöä. Valitse, kenet päästetään sisään kysymättä ja ketä ei päästetä "
+"koskaan."
+
+msgid "History of accesses"
+msgstr "Käyttöhistoria"
+
+msgid "Kept on this computer only."
+msgstr "Säilytetään vain tällä tietokoneella."
+
+msgid "Clear"
+msgstr "Tyhjennä"
+
+msgid "Nobody has asked yet."
+msgstr "Kukaan ei ole vielä pyytänyt."
+
+msgid "When someone asks, you can choose to always let them in."
+msgstr "Kun joku pyytää, voit valita päästää hänet aina sisään."
+
+msgid "Ask every time"
+msgstr "Kysy joka kerta"
+
+msgid "Always allow"
+msgstr "Salli aina"
+
+msgid "Never allow"
+msgstr "Älä koskaan salli"
+
+msgid "No accesses yet."
+msgstr "Ei vielä käyttökertoja."
+
+msgid "Remote access"
+msgstr "Etäkäyttö"
+
+msgid "Watched the screen shared with the room"
+msgstr "Katsoi huoneen kanssa jaettua näyttöä"
+
+msgid "Got control of the shared screen"
+msgstr "Sai jaetun näytön hallinnan"
+
+msgid "Restarted the computer"
+msgstr "Käynnisti tietokoneen uudelleen"
+
+msgid "Restarted the session"
+msgstr "Käynnisti istunnon uudelleen"
+
+msgid "Shut down the computer"
+msgstr "Sammutti tietokoneen"
+
+msgid "allowed"
+msgstr "sallittu"
+
+msgid "allowed (always)"
+msgstr "sallittu (aina)"
+
+msgid "came back after a restart"
+msgstr "palasi uudelleenkäynnistyksen jälkeen"
+
+msgid "denied"
+msgstr "estetty"
+
+msgid "blocked (never allowed)"
+msgstr "estetty (ei koskaan sallittu)"
+
+msgid "ended"
+msgstr "päättynyt"
+
+#, rust-format
+msgid "{user} ({device})"
+msgstr "{user} ({device})"
+
+#, rust-format
+msgid "{done} of {total}"
+msgstr "{done}/{total}"
+
+msgid "Play"
+msgstr "Toista"
+
+msgid "Download"
+msgstr "Lataa"
+
+msgid "Open"
+msgstr "Avaa"
+
+msgid "Show in folder"
+msgstr "Näytä kansiossa"
+
+msgid "Pause"
+msgstr "Tauko"
+
+msgid "Photo"
+msgstr "Kuva"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Voice message"
+msgstr "Ääniviesti"
+
+msgid "Open with another app"
+msgstr "Avaa toisella sovelluksella"
+
+msgid "Close"
+msgstr "Sulje"
+
+msgid "Smileys & people"
+msgstr "Hymiöt ja ihmiset"
+
+msgid "Animals & nature"
+msgstr "Eläimet ja luonto"
+
+msgid "Food & drink"
+msgstr "Ruoka ja juoma"
+
+msgid "Travel & places"
+msgstr "Matkailu ja paikat"
+
+msgid "Activities"
+msgstr "Aktiviteetit"
+
+msgid "Objects"
+msgstr "Esineet"
+
+msgid "Symbols"
+msgstr "Symbolit"
+
+msgid "Flags"
+msgstr "Liput"
+
+msgid "Search emoji"
+msgstr "Hae emojia"
+
+msgid "Recently used"
+msgstr "Viimeksi käytetyt"
+
+msgid "Search results"
+msgstr "Hakutulokset"
+
+msgid "Failed to disable start at login"
+msgstr ""
+"Kirjautumisen yhteydessä käynnistyksen poistaminen käytöstä epäonnistui"
+
+msgid "Failed to create the autostart folder"
+msgstr "Automaattikäynnistyskansion luominen epäonnistui"
+
+msgid "Failed to enable start at login"
+msgstr "Kirjautumisen yhteydessä käynnistyksen ottaminen käyttöön epäonnistui"
+
+msgid "only files can be sent"
+msgstr "vain tiedostoja voi lähettää"
+
+msgid "the file is too big (4 GB at most)"
+msgstr "tiedosto on liian suuri (enintään 4 Gt)"
+
+msgid "that file name can't be sent"
+msgstr "tätä tiedostonimeä ei voi lähettää"
+
+#, rust-format
+msgid "{user}'s computer is off or offline — try again when it's back"
+msgstr ""
+"käyttäjän {user} tietokone on sammutettu tai offline-tilassa — yritä "
+"uudelleen, kun se palaa"
+
+msgid ""
+"the file arrived different from the original (damaged on the way) — download "
+"it again"
+msgstr ""
+"tiedosto saapui alkuperäisestä poikkeavana (vioittui matkalla) — lataa se "
+"uudelleen"
+
+msgid "the file is no longer on their computer (moved or changed)"
+msgstr "tiedosto ei ole enää hänen tietokoneellaan (siirretty tai muutettu)"
+
+msgid "the file isn't available"
+msgstr "tiedosto ei ole saatavilla"
+
+msgid "the transfer was interrupted — try again to resume it"
+msgstr "siirto keskeytyi — yritä uudelleen jatkaaksesi sitä"
+
+msgid "message too long"
+msgstr "viesti on liian pitkä"
+
+msgid "not signed in to a BigScale network"
+msgstr "ei kirjautunut BigScale-verkkoon"
+
+msgid "you are not in that group"
+msgstr "et ole kyseisessä ryhmässä"
+
+#, rust-format
+msgid "{emoji} (reaction to: {text})"
+msgstr "{emoji} (reaktio viestiin: {text})"
+
+#, rust-format
+msgid "✏️ (edited) {text}"
+msgstr "✏️ (muokattu) {text}"
+
+msgid "🗑 (deleted a message)"
+msgstr "🗑 (poisti viestin)"
+
+#, rust-format
+msgid "📌 (pinned: {text})"
+msgstr "📌 (kiinnitetty: {text})"
+
+msgid "📌 (unpinned the message)"
+msgstr "📌 (irrotti viestin kiinnityksen)"
+
+msgid "nothing was recorded — is a microphone connected?"
+msgstr "mitään ei tallentunut — onko mikrofoni liitetty?"
+
+msgid "this computer can't restart remotely (BigLace's helper isn't installed)"
+msgstr ""
+"tätä tietokonetta ei voi käynnistää uudelleen etänä (BigLacen apuohjelmaa ei "
+"ole asennettu)"
+
+#, rust-format
+msgid "could not prepare the automatic sign-in: {error}"
+msgstr "automaattisen kirjautumisen valmistelu epäonnistui: {error}"
+
+#, rust-format
+msgid "could not restart: {error}"
+msgstr "uudelleenkäynnistys epäonnistui: {error}"
+
+#, rust-format
+msgid "could not restart the session: {error}"
+msgstr "istunnon uudelleenkäynnistys epäonnistui: {error}"
+
+#, rust-format
+msgid "could not shut down: {error}"
+msgstr "sammutus epäonnistui: {error}"
+
+msgid "the connection was lost"
+msgstr "yhteys katkesi"
+
+msgid ""
+"the screen there is locked, and GNOME doesn't allow remote access to a "
+"locked screen — ask the person to unlock it"
+msgstr ""
+"näyttö on siellä lukittu, eikä GNOME salli etäkäyttöä lukittuun näyttöön — "
+"pyydä henkilöä avaamaan lukitus"
+
+msgid "Mute or unmute the microphone in a BigLace room"
+msgstr "Mykistä mikrofoni tai poista mykistys BigLace-huoneessa"
+
+msgid "BigLace doesn't know that computer's network card yet"
+msgstr "BigLace ei vielä tunne kyseisen tietokoneen verkkokorttia"
+
+msgid "this computer"
+msgstr "tämä tietokone"
+
+msgid "no computer on its network is on to send the signal"
+msgstr "mikään sen verkon tietokone ei ole päällä signaalin lähettämiseksi"
+
+msgid "sharing was stopped on that computer"
+msgstr "jakaminen lopetettiin toisella tietokoneella"
+
+#, rust-format
+msgid "Couldn't read the saved pre-auth key: {error}"
+msgstr "Tallennettua esivaltuutusavainta ei voitu lukea: {error}"
+
+msgid "the screen capture ended"
+msgstr "näytön kaappaus päättyi"
+
+msgid "Username"
+msgstr "Käyttäjätunnus"
+
+msgid "Change the group's photo"
+msgstr "Vaihda ryhmän kuva"
+
+msgid "Remove the group's photo"
+msgstr "Poista ryhmän kuva"
+
+msgid "Choose the group's photo"
+msgstr "Valitse ryhmän kuva"
+
+msgid "Group photo removed."
+msgstr "Ryhmän kuva poistettu."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "Ryhmän kuva päivitetty. Kaikki ryhmässä näkevät sen."
+
+msgid "battery {level}%"
+msgstr "akku {level} %"
+
+msgid "battery {level}%, charging"
+msgstr "akku {level} %, latautuu"
+
+msgid "{device} is connected to your account."
+msgstr "{device} on yhdistetty tiliisi."
+
+msgid "{free} free of {total}"
+msgstr "{free} vapaana / {total}"
+
+msgid "Opened a link from {device}"
+msgstr "Avattiin linkki laitteelta {device}"
+
+msgid "Reply to {who}"
+msgstr "Vastaa: {who}"
+
+msgid "Send"
+msgstr "Lähetä"
+
+msgid "{text} (on {device})"
+msgstr "{text} (laitteella {device})"
+
+msgid "Sign in with my phone"
+msgstr "Kirjaudu puhelimellani"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr "Puhelimesi on jo verkossa BigLacella: lue sillä koodi."
+
+msgid "Rename group"
+msgstr "Nimeä ryhmä uudelleen"
+
+msgid "Rename {group}"
+msgstr "Nimeä {group} uudelleen"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "Jäsenet, keskustelu, huone ja kuva jatkuvat uudella nimellä."
+
+msgid "Rename"
+msgstr "Nimeä uudelleen"
+
+msgid "The group is called {group} now."
+msgstr "Ryhmän nimi on nyt {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"Puhelimesi täytyy olla jo verkossa BigLacen kanssa. Tämä tietokone liittyy "
+"samaan tiliin."
+
+msgid "Network address"
+msgstr "Verkon osoite"
+
+msgid "Show the code"
+msgstr "Näytä koodi"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"Avaa puhelimessa BigLace, napauta ”Skannaa QR-koodi” ja osoita tätä koodia. "
+"Vahvista sitten puhelimessa."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Kirjoita verkon osoite, esim. vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Odotetaan puhelinta · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "Tämä tietokone liittyi tiliin {user}."
+
+msgid "Answer"
+msgstr "Vastaa"
+
+msgid "busy"
+msgstr "varattu"
+
+msgid "Call"
+msgstr "Soita"
+
+msgid "Calling…"
+msgstr "Soitetaan…"
+
+msgid "Call {user}"
+msgstr "Soita käyttäjälle {user}"
+
+msgid "Call with {user}"
+msgstr "Puhelu: {user}"
+
+msgid "declined"
+msgstr "hylätty"
+
+msgid "Declined video call"
+msgstr "Hylätty videopuhelu"
+
+msgid "Declined voice call"
+msgstr "Hylätty äänipuhelu"
+
+msgid "Hang up"
+msgstr "Lopeta puhelu"
+
+msgid "In a call · {time}"
+msgstr "Puhelussa · {time}"
+
+msgid "Incoming video call"
+msgstr "Saapuva videopuhelu"
+
+msgid "Incoming voice call"
+msgstr "Saapuva äänipuhelu"
+
+msgid "Leave the room you're in first."
+msgstr "Poistu ensin huoneesta, jossa olet."
+
+msgid "Missed video call"
+msgstr "Vastaamaton videopuhelu"
+
+msgid "Missed voice call"
+msgstr "Vastaamaton äänipuhelu"
+
+msgid "no answer"
+msgstr "ei vastausta"
+
+msgid "Outgoing video call"
+msgstr "Lähtevä videopuhelu"
+
+msgid "Outgoing voice call"
+msgstr "Lähtevä äänipuhelu"
+
+msgid "The call has ended."
+msgstr "Puhelu päättyi."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} ei voi ottaa puheluita vastaan nyt."
+
+msgid "{user} is calling you"
+msgstr "{user} soittaa sinulle"
+
+msgid "{user} is video calling you"
+msgstr "{user} soittaa sinulle videopuhelun"
+
+msgid "Video call"
+msgstr "Videopuhelu"
+
+msgid "Video calling…"
+msgstr "Videopuhelu käynnissä…"
+
+msgid "Voice call"
+msgstr "Äänipuhelu"
+
+msgid "You're already in a call."
+msgstr "Olet jo puhelussa."
+
+msgid "Preparing the files for {name}…"
+msgstr "Valmistellaan tiedostoja kohteelle {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "Odotetaan, että {name} hyväksyy…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} haluaa lähettää sinulle tiedoston"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} haluaa lähettää sinulle tiedostoja ({count})"
+
+msgid "Save to…"
+msgstr "Tallenna kohteeseen…"
+
+msgid "Receiving files from {user}"
+msgstr "Vastaanotetaan tiedostoja käyttäjältä {user}"
+
+msgid "File received from {user}"
+msgstr "Tiedosto vastaanotettu käyttäjältä {user}"
+
+msgid "{count} files received from {user}"
+msgstr "Tiedostoja vastaanotettu käyttäjältä {user} ({count})"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "Tiedostoja ei voitu vastaanottaa käyttäjältä {user}"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} hyväksyi: lähetetään…"
+
+msgid "{user} declined the files"
+msgstr "{user} hylkäsi tiedostot"
+
+msgid "{user} received the file"
+msgstr "{user} vastaanotti tiedoston"
+
+msgid "{user} received the {count} files"
+msgstr "{user} vastaanotti tiedostot ({count})"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} ei voinut vastaanottaa tiedostoja"
+
+msgid "Pick between 1 and {count} files."
+msgstr "Valitse 1–{count} tiedostoa."
+
+msgid "{name} isn't a file."
+msgstr "{name} ei ole tiedosto."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} on liian suuri (enintään 4 Gt)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "Kohteen {name} nimeä ei voi lähettää."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} saapui erilaisena kuin alkuperäinen (vahingoittui matkalla)."
+
+msgid "Send files to {name}"
+msgstr "Lähetä tiedostoja kohteelle {name}"
+
+msgid "Save the files in"
+msgstr "Tallenna tiedostot kansioon"
+
+msgid "Open folder"
+msgstr "Avaa kansio"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Jaa leikepöytä puhelimeni kanssa"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Kopioi yhdellä, liitä toisella: tekstit ja kuvat"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Ota jaettu leikepöytä käyttöön tai pois"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "BigLace-laajennus GNOMEen"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr "Tarvitaan, jotta puhelin saa kopioimasi, kun BigLace on taustalla"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Ota käyttöön"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Lähiverkko ilman palvelinta"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr ""
+"Muodosta laitepari tämän verkon laitteiden kanssa ja puhu niille suoraan"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Lähiverkko päälle tai pois"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Lähellä olevat laitteet"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "Laitepari muodostettu: {name}"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "Laiteparia ei muodostettu: {name}"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "Lähiverkkoa ei voitu ottaa käyttöön: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Lähellä ei ole BigLacea. Toisessa laitteessa lähiverkon on oltava päällä "
+"samassa verkossa. Vierasverkot ja jotkin reitittimet pitävät laitteet "
+"erillään: käytä pääverkkoa."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Muodosta pari"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Odotetaan…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "Muodostetaanko laitepari: {name}?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "Tarkista, että {name} näyttää saman koodin:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Sinä"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "Tässä lähiverkossa"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Unohda"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Laitepari, ei lähellä"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "lähiverkko on pois päältä"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+"{name} ei ole tavoitettavissa lähiverkossa — yritä uudelleen, kun se on "
+"lähellä"
+
+msgid "End remote access"
+msgstr "Lopeta etäkäyttö"
+
+msgid "How everyone sees you in conversations."
+msgstr "Miten kaikki näkevät sinut keskusteluissa."
+
+msgid "How this computer appears in the device list."
+msgstr "Miten tämä tietokone näkyy laiteluettelossa."
+
+msgid "Your names"
+msgstr "Nimesi"
+
+msgid "Checking…"
+msgstr "Tarkistetaan…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} on vapaana."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} on jo varattu. Valitse toinen nimi."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr "Nimeä ei voitu tarkistaa paneelista. Yritä hetken kuluttua uudelleen."
+
+msgid "Names saved."
+msgstr "Nimet tallennettu."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Joku otti juuri tuon nimen. Valitse toinen nimi."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr "Vaihdoit nimesi hetki sitten. Odota minuutti ja yritä uudelleen."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Nimien vaihtaminen vaatii uudemman BigScale-palvelimen. Pyydä ylläpitäjääsi "
+"päivittämään se."
+
+msgid "Opened a terminal"
+msgstr "Avasi päätteen"
+
+msgid "Browsed the files"
+msgstr "Selasi tiedostoja"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} avasi päätteen tällä tietokoneella"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} selaa tämän tietokoneen tiedostoja"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "Se jatkuu, kunnes hän sulkee sen tai kunnes sinä lopetat sen."
+
+msgid "Couldn't end the access"
+msgstr "Käyttöä ei voitu lopettaa"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · pääte"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · tiedostot"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "Verkkoon ei voitu yhdistää uudelleen. Yritä hetken kuluttua uudelleen."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Lähiverkko"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Omat laitteet"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "Muille laitteillesi"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Muodosta pari puhelimen kanssa"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr "Tai skannaa tämä koodi puhelimen BigLacella (Asetukset, Lähiverkko)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Muodosta laitepari tämän verkon laitteen kanssa"
+
+#~ msgid "Rename this device"
+#~ msgstr "Nimeä tämä laite uudelleen"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "Nimi, jolla tämä laite näkyy muille vertaisille VPN:ssä. Pienet "
+#~ "kirjaimet, numerot ja yhdysviivat. Esimerkki: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Tallenna ja ota käyttöön"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr ""
+#~ "Tallennettu. Uusi nimi tulee voimaan seuraavan kerran, kun muodostat "
+#~ "yhteyden."
+
+#~ msgid "Device renamed."
+#~ msgstr "Laite nimetty uudelleen."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "pääsy kameraan evättiin"
+
+#~ msgid "Panel credentials"
+#~ msgstr "Paneelin tunnistetiedot"
+
+#~ msgid "Sign in to connect"
+#~ msgstr "Kirjaudu sisään yhdistääksesi"
+
+#~ msgid "Use the panel on the left to sign in or paste a pre-auth key."
+#~ msgstr ""
+#~ "Käytä vasemmanpuoleista paneelia kirjautuaksesi sisään tai liittääksesi "
+#~ "ennakkoon todennusavaimen."
+
+#~ msgid "Connect via panel account"
+#~ msgstr "Yhdistä paneelin tilillä"
+
+#~ msgid ""
+#~ "Sign in with your BigScale panel username and password. A device identity "
+#~ "will be created on the network automatically — no manual key needed."
+#~ msgstr ""
+#~ "Kirjaudu sisään BigScale-paneelin käyttäjätunnuksella ja salasanalla. "
+#~ "Laitetunniste luodaan automaattisesti verkkoon – manuaalista avainta ei "
+#~ "tarvita."
+
+#~ msgid "Connected ·"
+#~ msgstr "Yhdistetty ·"
 
 #~ msgid "Device name"
 #~ msgstr "Laitteen nimi"
@@ -768,9 +3059,6 @@ msgstr "Vaihda käynnistys istunnon yhteydessä"
 #~ msgid "Terminal"
 #~ msgstr "Pääte"
 
-#~ msgid "Copied!"
-#~ msgstr "Kopioitu!"
-
 #~ msgid "Key generated successfully."
 #~ msgstr "Avain luotu onnistuneesti."
 
@@ -794,8 +3082,8 @@ msgstr "Vaihda käynnistys istunnon yhteydessä"
 #~ msgstr "Henkilöllisyytesi verkossa"
 
 #~ msgid ""
-#~ "Personal key generated for you in the BigScale panel (\"New key\" in Users)."
-#~ " Each person uses their own — this is not the server's key."
+#~ "Personal key generated for you in the BigScale panel (\"New key\" in "
+#~ "Users). Each person uses their own — this is not the server's key."
 #~ msgstr ""
 #~ "BigScale-paneelissa sinulle luotu henkilökohtainen avain (\"Uusi avain\" "
 #~ "kohdassa Käyttäjät). Jokainen käyttää omaansa – tämä ei ole palvelimen "
@@ -824,3 +3112,610 @@ msgstr "Vaihda käynnistys istunnon yhteydessä"
 
 #~ msgid "No other devices found."
 #~ msgstr "Muita laitteita ei löytynyt."
+
+#~ msgid "Paired"
+#~ msgstr "Laitepari"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} sulki päätteen tällä tietokoneella"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} lopetti tämän tietokoneen tiedostojen selaamisen"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · näyttö"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Etäkäyttö päättyi"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) ei enää näe tätä näyttöä."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "Huoneet ovat BigScale-ryhmiä varten. Paikallisverkossa soita pariliitetylle laitteelle sen keskustelusta."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Oma puhelin"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Jaa ilmoitukset, akku ja leikepöytä tämän puhelimen kanssa"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Vain minä tavoitan hänen laitteensa, auttaakseni"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "Tämä tietokone tavoittaa hänen laitteensa hetken ajan. Hän ei näe eikä tavoita sinun laitteitasi ja voi lopettaa milloin tahansa"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "Kuinka pitkäksi aikaa"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 tunti"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 päivä"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 viikko"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Tukipääsy"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} tavoittaa hänen laitteensa {time} asti"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Lopeta"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Lopeta tämä käyttö nyt"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "auttamaan, 1 tunniksi"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "auttamaan, 1 päiväksi"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "auttamaan, 1 viikoksi"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Lopeta nyt"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "Käyttö päättyi."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} voi tavoittaa laitteesi {time} asti auttaakseen sinua"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "Annatko käyttäjän {user} auttaa sinua?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 tunnin ajan käyttäjä {user} tavoittaa laitteesi. Sinä et näe etkä tavoita hänen laitteitaan, ja voit lopettaa milloin tahansa."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 päivän ajan käyttäjä {user} tavoittaa laitteesi. Sinä et näe etkä tavoita hänen laitteitaan, ja voit lopettaa milloin tahansa."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "1 viikon ajan käyttäjä {user} tavoittaa laitteesi. Sinä et näe etkä tavoita hänen laitteitaan, ja voit lopettaa milloin tahansa."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Valmis. Yläreunan palkki näyttää käytön, ja siitä voit lopettaa sen."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Poista keskustelu"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "Poistetaanko keskustelu: {name}?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Sen viestit poistetaan tästä laitteesta. Jos uusi viesti saapuu, keskustelu palaa."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "Puhelinta ei tavoiteta lähiverkossa."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (kamera)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (mikrofoni)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Käytä verkkokamerana"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "Käytetäänkö laitetta {name} verkkokamerana?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Valitse, mitä tämä tietokone saa käyttää. Puhelin kysyy ennen aloitusta, ja kumpi tahansa osapuoli voi lopettaa sen."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Mikrofoni"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Aloita"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Aloita vahvistamalla puhelimessa."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Verkkokamera ei käynnistynyt: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Verkkokamera yhdistetty. Valitse se sovelluksessa, joka käyttää kameraa tai mikrofonia."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Verkkokamera pysähtyi: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Verkkokamera pysähtyi."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "Puhelin ei voinut vahvistaa tätä tietokonetta. Varmista, että molemmissa on ajantasainen BigLace."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Etukamera"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Takakamera"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Lopeta verkkokamera"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Vaihda kameraa"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Kameraa ei vaihdettu: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "{name} ei käynnistänyt sitä."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "Internetin kautta"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Laitteesi missä tahansa, verkkosi palvelimen kautta"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Vain saman verkon laitteet, ei palvelinta"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "Yhdistetty internetin kautta"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Vaihdetaanko lähiverkkoon?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Kun olet lähiverkossa, yhteys internetin kautta on pois päältä. Se palaa, kun vaihdat takaisin kohtaan ”Internetin kautta”."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Vaihda"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "Internetin kautta · 1 vertaislaite"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "Internetin kautta · {n} vertaislaitetta"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "Valitse puhelimessa ”Lähiverkko” ja napauta sitten ”Skannaa tietokoneen koodi”."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Yhdistetään palvelimeen"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Valmistellaan järjestelmää"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Asennetaan Dockeria"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Avataan portteja"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Tarkistetaan portteja internetistä"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Käynnistetään BigScalea"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Haetaan HTTPS-varmennetta"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Määritetään päivityksiä ja varmuuskopioita"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Liitetään tämä tietokone verkkoon"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"”{address}” ei ole julkinen IPv4-osoite. Käytä IP-osoitetta, jonka "
+"palveluntarjoajasi näyttää palvelimelle."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Kirjoita käyttäjä, jolla kirjaudut palvelimelle, esim. root tai ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (ssh-komento) ei ole asennettuna tähän tietokoneeseen."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Palvelin hylkäsi kirjautumisen. Tarkista käyttäjä ja salasana tai jätä "
+"salasana tyhjäksi, jolloin käytetään tämän tietokoneen SSH-avainta."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Palvelinta ei tavoitettu SSH:n kautta (portti 22). Tarkista osoite ja että "
+"palvelin on käynnissä."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Tämän palvelimen identiteetti on muuttunut edellisen yhteyden jälkeen. Jos "
+"asensit sen uudelleen, poista sen rivi BigLacen known_hosts-tiedostosta ja "
+"yritä uudelleen."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Tämä käyttäjä tarvitsee salasanan toimiakseen ylläpitäjänä. Kirjaudu rootina"
+" tai käyttäjänä, jolla on sudo ilman salasanaa."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale vaatii Ubuntu 22.04:n tai uudemman tai Debian 12:n tai uudemman. "
+"Palvelin vastasi: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Palvelimen automaattinen osoite ei vielä selviä. Odota minuutti ja yritä "
+"uudelleen."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Tämä tietokone ei tavoita palvelinta porteissa TCP {ports}. Avaa TCP 80 ja "
+"443 sekä UDP 3478 palveluntarjoajasi palomuurissa liikenteelle mistä tahansa"
+" (Oracle Cloudissa: aliverkon Security List, saapuva liikenne osoitteesta "
+"0.0.0.0/0) ja yritä sitten uudelleen."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale on käynnissä, mutta internetistä ei saada siihen yhteyttä. Avaa TCP"
+" 80 ja 443 sekä UDP 3478 palveluntarjoajasi palomuurissa (Oracle Cloudissa: "
+"aliverkon Security List) ja yritä sitten uudelleen: asennus jatkuu siitä, "
+"mihin se jäi."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Tällä palvelimella on jo BigScale-verkko. Käytä kohtaa ”Olen ylläpitäjä” sen"
+" paneelin salasanalla."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Verkko on käynnissä, mutta tämä tietokone ei voinut liittyä siihen: "
+"{detail}. Kokeile kohtaa ”Olen ylläpitäjä” aloitusnäkymässä; paneelin "
+"salasana on avainnipussasi."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Asennus pysähtyi: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Oma BigScale-verkkosi"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace asentaa kaiken palvelimellesi ja liittää tämän tietokoneen uuteen "
+"verkkoon sen ylläpitäjänä. Kutsu sitten kenet haluat."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Mitä tarvitset"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Palvelin (VPS), jolla on julkinen IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 tai uudempi tai Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Ylläpitäjän pääsy SSH:n kautta"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Käyttäjä root tai käyttäjä, jolla on sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Avoimet portit palveluntarjoajan paneelissa"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 ja 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Ei vielä palvelinta? Näin saat ilmaisen"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Pääsy palvelimelle"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Julkinen IP-osoite"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Käyttäjä"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Salasana (tyhjä: käytä SSH-avaintasi)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Tämän tietokoneen nimi verkossa"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Verkkosi osoite"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Kirjoita palvelimen IP yllä"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Muodostetaan IP-osoitteesta, automaattisella HTTPS:llä. Se tulee kutsuihin; "
+"kenenkään ei tarvitse kirjoittaa sitä."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Salasanaa käytetään vain nyt palvelimelle kirjautumiseen; sitä ei "
+"tallenneta."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Luodaan verkkoasi"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "Tämä kestää muutaman minuutin. Pidä tämä ikkuna auki."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Verkkosi on käynnissä!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Tämä tietokone liittyi siihen ylläpitäjänä."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+"Palvelimen palomuuri on päällä: se päästää läpi vain SSH:n ja BigScalen "
+"portit."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Verkon ja paneelin osoite"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Avaa paneeli selaimessa"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Luo oma verkkoni"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Takaisin"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Jatka"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Luo verkko"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Vaihe {n}/4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Osoite kopioitu"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "Asenna BigScale omalle palvelimellesi ja ole sen ylläpitäjä."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Luo oma verkkoni…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Asennus peruttiin. Kun ajat sen uudelleen, se jatkaa siitä, mihin jäi."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Palvelimen SSH-avain. Sen pitäisi vastata sitä, jonka palveluntarjoajasi konsoli näyttää."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Käytä tämän tietokoneen verkkoa"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Tailscale on jo kirjautunut tällä tietokoneella. BigLace käyttää verkkoa sellaisenaan."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Tailscale ei ole enää kirjautunut tällä tietokoneella."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Lopetetaanko tämän verkon käyttö?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace unohtaa tämän verkon. Tailscale pysyy kirjautuneena ja yhdistettynä tällä tietokoneella: jos haluat kirjautua siitä ulos, käytä suoraan Tailscalea."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Lopeta käyttö"

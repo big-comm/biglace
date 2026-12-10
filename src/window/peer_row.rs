@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 use crate::config::{self, Config};
 use crate::tailscale::{self, Peer};
 use crate::tr;
+use crate::trf;
 
 /// Per-row dependencies that don't fit cleanly as plain args. The pin button
 /// mutates config and the exit-node button kicks off `tailscale set` in a
@@ -55,7 +56,32 @@ pub fn compose_subtitle(
     {
         bits.push(format!("{ms:.0} ms"));
     }
+    if peer.online {
+        match &peer.link {
+            tailscale::Link::Direct => bits.push(tr!("direct")),
+            tailscale::Link::Relay(_) => bits.push(tr!("via relay")),
+            tailscale::Link::Idle => {}
+        }
+    }
+    bits.extend(phone_status(&peer.ip));
     bits.join("  ·  ")
+}
+
+/// One of our phones, linked at `ip`: its battery and free storage.
+pub(super) fn phone_status(ip: &str) -> Vec<String> {
+    let Some(s) = crate::link::status(ip) else { return Vec::new() };
+    let level = s.battery.to_string();
+    let battery = if s.charging {
+        trf!("battery {level}%, charging", "level" => level)
+    } else {
+        trf!("battery {level}%", "level" => level)
+    };
+    let storage = trf!(
+        "{free} free of {total}",
+        "free" => glib::format_size(s.storage_free).to_string(),
+        "total" => glib::format_size(s.storage_total).to_string()
+    );
+    vec![battery, storage]
 }
 
 pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
@@ -116,6 +142,38 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
     prefix.append(&os_icon);
 
     row.add_prefix(&prefix);
+
+    // Off, but we know its network card: "Turn on" (Wake-on-LAN).
+    if !peer.online && !peer.ipv4.is_empty() && crate::wake::can_wake(&peer.ipv4) {
+        let btn_wake = gtk4::Button::builder()
+            .icon_name("system-shutdown-symbolic")
+            .css_classes(["flat", "wake-button"])
+            .valign(gtk4::Align::Center)
+            .tooltip_text(tr!("Turn on over the network (Wake-on-LAN)"))
+            .build();
+        btn_wake.update_property(&[gtk4::accessible::Property::Label(&tr!("Turn on over the network"))]);
+        let (ip, name, toast) = (peer.ipv4.clone(), peer.display_name(), ctx.toast.clone());
+        btn_wake.connect_clicked(move |b| {
+            b.set_sensitive(false);
+            let (ip, name, toast, b) = (ip.clone(), name.clone(), toast.clone(), b.clone());
+            super::run_in_background(
+                move || crate::wake::wake(&ip),
+                move |r| {
+                    b.set_sensitive(true);
+                    let msg = match r {
+                        Ok(via) => trf!(
+                            "Signal sent to {name} (by {via}). If it's set to turn on over the network, it shows up in a minute or two.",
+                            "name" => name,
+                            "via" => via
+                        ),
+                        Err(e) => trf!("Could not turn on {name}: {error}", "name" => name, "error" => e),
+                    };
+                    super::show_toast(&toast, &msg, 8);
+                },
+            );
+        });
+        row.add_suffix(&btn_wake);
+    }
 
     // ── Suffix buttons: pin, copy IP, files, terminal ──
     // Pin button — always visible, regardless of online state, so the user
@@ -202,6 +260,33 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
         row.add_suffix(&btn_copy);
     }
 
+    // The row shows its suffixes in the reverse order they're added: added
+    // screen, terminal, files, send, they read send, files, terminal, screen.
+    // One of our phones as this computer's webcam.
+    if peer.online
+        && peer.agent.as_ref().is_some_and(|a| a.supports(crate::webcam::CAPABILITY))
+        && crate::chat::my_user().is_some_and(|me| me == peer.user)
+    {
+        row.add_suffix(&super::webcam_ui::button(&peer.ipv4, &peer.display_name(), &ctx.toast));
+    }
+    // Remote desktop, when the peer's BigLace can share its screen.
+    if peer.online && peer.agent.as_ref().is_some_and(|a| a.supports(crate::remote::CAPABILITY)) {
+        let btn_screen = gtk4::Button::builder()
+            .icon_name("video-display-symbolic")
+            .css_classes(["flat"])
+            .valign(gtk4::Align::Center)
+            .tooltip_text(tr!("See and control the screen"))
+            .build();
+        btn_screen.update_property(&[gtk4::accessible::Property::Label(&tr!("See and control the screen"))]);
+        let (ip, name, toast) = (peer.ipv4.clone(), peer.display_name(), ctx.toast.clone());
+        let caps = super::remote_ui::HostCaps {
+            power: peer.agent.as_ref().is_some_and(|a| a.supports(crate::power::CAPABILITY)),
+            resize: peer.agent.as_ref().is_some_and(|a| a.supports(crate::remote::RESIZE_CAPABILITY)),
+        };
+        btn_screen.connect_clicked(move |_| super::remote_ui::open_viewer(&ip, &name, &toast, caps));
+        row.add_suffix(&btn_screen);
+    }
+
     if peer.online && !host.is_empty() {
         // Login precedence:
         //   1. Per-peer override set by the user — wins for multi-user
@@ -232,28 +317,6 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
             })
             .unwrap_or_else(|| peer.hostname.clone());
 
-        let host_files = host.clone();
-        let ip_files = ip_fallback.clone();
-        let ssh_user_files = ssh_user.clone();
-        let btn_files = gtk4::Button::builder()
-            .icon_name("folder-symbolic")
-            .css_classes(["flat"])
-            .valign(gtk4::Align::Center)
-            .tooltip_text(tr!("Open files (SFTP)"))
-            .build();
-        let toast_files = ctx.toast.clone();
-        btn_files.connect_clicked(move |_| {
-            let host = host_files.clone();
-            let ip = ip_files.clone();
-            let user = ssh_user_files.clone();
-            let toast = toast_files.clone();
-            spawn_launcher(toast, move || {
-                let target = tailscale::pick_target(&host, &ip);
-                tailscale::open_files(&target, &user)
-            });
-        });
-        row.add_suffix(&btn_files);
-
         let host_term = host.clone();
         let ip_term = ip_fallback.clone();
         let ssh_user_term = ssh_user.clone();
@@ -271,10 +334,51 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
             let toast = toast_term.clone();
             spawn_launcher(toast, move || {
                 let target = tailscale::pick_target(&host, &ip);
-                tailscale::open_terminal(&target, &user)
+                crate::launchers::open_terminal(&target, &user)
             });
         });
         row.add_suffix(&btn_term);
+
+        let host_files = host.clone();
+        let ip_files = ip_fallback.clone();
+        let ssh_user_files = ssh_user.clone();
+        let btn_files = gtk4::Button::builder()
+            .icon_name("folder-symbolic")
+            .css_classes(["flat"])
+            .valign(gtk4::Align::Center)
+            .tooltip_text(tr!("Open files (SFTP)"))
+            .build();
+        let toast_files = ctx.toast.clone();
+        btn_files.connect_clicked(move |_| {
+            let host = host_files.clone();
+            let ip = ip_files.clone();
+            let user = ssh_user_files.clone();
+            let toast = toast_files.clone();
+            spawn_launcher(toast, move || {
+                let target = tailscale::pick_target(&host, &ip);
+                crate::launchers::open_files(&target, &user)
+            });
+        });
+        row.add_suffix(&btn_files);
+
+
+        // Send files: the device accepts or declines them (BigLace on both ends).
+        if peer.agent.as_ref().is_some_and(|a| a.supports(crate::transfer::CAPABILITY)) {
+            let btn_send = gtk4::Button::builder()
+                .icon_name("document-send-symbolic")
+                .css_classes(["flat"])
+                .valign(gtk4::Align::Center)
+                .tooltip_text(tr!("Send files"))
+                .build();
+            let (ip, user, name, toast) = (peer.ipv4.clone(), peer.user.clone(), peer.display_name(), ctx.toast.clone());
+            btn_send.connect_clicked(move |b| {
+                if let Some(win) = b.root().and_downcast::<libadwaita::ApplicationWindow>() {
+                    let (ip, user) = (ip.clone(), user.clone());
+                    super::transfer_ui::send_files(&win, &toast, &name, move |paths| crate::transfer::send(&ip, &user, paths));
+                }
+            });
+            row.add_suffix(&btn_send);
+        }
     }
 
     // ── Detail rows (visible when expanded) ──
@@ -310,6 +414,13 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
             "avatar-default-symbolic",
             &tr!("Owner"),
             &peer.user,
+        ));
+    }
+    if let Some(agent) = &peer.agent {
+        row.add_row(&detail_row(
+            "org.communitybig.biglace-tray-symbolic",
+            "BigLace",
+            &agent.version,
         ));
     }
 

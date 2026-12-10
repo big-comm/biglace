@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-01 15:42\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:42\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Polish <pl@li.org>\n"
@@ -12,145 +12,41 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:76
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:136
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1114
-msgid "Disconnect"
-msgstr "Rozłącz"
+msgid "Invalid device address."
+msgstr "Nieprawidłowy adres urządzenia."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:47
-msgid "Main menu"
-msgstr "Menu główne"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:590
-msgid "Sign in with panel account"
-msgstr "Zaloguj się przez konto panelu"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:592
-msgid "Make this user the tailscale operator"
-msgstr "Ustaw tego użytkownika jako operatora Tailscale"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:594
-msgid "About BigLace"
-msgstr "O aplikacji BigLace"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:42
-msgid "Tailscale operator"
-msgstr "Operator Tailscale"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:37
-msgid "Done. You will no longer need a password to connect or disconnect."
+msgid ""
+"No file manager could open the SFTP location. Install one (Dolphin, "
+"Nautilus, Nemo, Thunar…) and try again."
 msgstr ""
-"Gotowe. Nie będziesz już potrzebować hasła do łączenia lub rozłączania."
+"Żaden menedżer plików nie mógł otworzyć lokalizacji SFTP. Zainstaluj jakiś "
+"(Dolphin, Nautilus, Nemo, Thunar…) i spróbuj ponownie."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:38
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Niepowodzenie: {error}"
+msgid ""
+"No file manager could open the SFTP location. Install WinSCP and try again."
+msgstr ""
+"Żaden menedżer plików nie mógł otworzyć lokalizacji SFTP. Zainstaluj WinSCP "
+"i spróbuj ponownie."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:45
-msgid "OK"
-msgstr "OK"
+msgid ""
+"No terminal emulator found. Install one (Konsole, GNOME Terminal, xterm…) "
+"and try again."
+msgstr ""
+"Nie znaleziono emulatora terminala. Zainstaluj jakiś (Konsole, GNOME "
+"Terminal, xterm…) i spróbuj ponownie."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:387
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:729
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:962
-#, rust-format
-msgid "Error: {error}"
-msgstr "Błąd: {error}"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:29
-msgid "Mesh VPN client for BigScale/Headscale."
-msgstr "Klient VPN typu mesh dla BigScale/Headscale."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:164
-msgid "Panel credentials"
-msgstr "Dane logowania do panelu"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:173
-msgid "Panel URL"
-msgstr "Adres URL panelu"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:180
-msgid "Username"
-msgstr "Nazwa użytkownika"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:184
-msgid "Password"
-msgstr "Hasło"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:75
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:247
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:448
-msgid "Cancel"
-msgstr "Anuluj"
-
-#. The OK button needs to flip between "Sign in" and "spinner + Connecting…"
-#. while the HTTP call is in flight. Build both children up front and just
-#. swap the button's child — simpler than juggling visibility flags.
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:252
-msgid "Sign in"
-msgstr "Zaloguj się"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:309
-msgid "Fill in URL, username and password."
-msgstr "Wprowadź adres URL, nazwę użytkownika i hasło."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:159
-msgid "Start service"
-msgstr "Uruchom usługę"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:95
-msgid "Server URL"
-msgstr "Adres serwera"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:206
-msgid "This device"
-msgstr "To urządzenie"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:83
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:81
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:136
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1124
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1129
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:240
-msgid "Connect"
-msgstr "Połącz"
-
-#. ── Devices on the network ──
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:223
-msgid "Devices on the network"
-msgstr "Urządzenia w sieci"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:557
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:630
 msgid "Failed to run tailscale"
 msgstr "Nie udało się uruchomić tailscale"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:577
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:610
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:642
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:714
 msgid "Failed to connect — check the server URL and key."
 msgstr "Nie udało się połączyć — sprawdź adres URL serwera i klucz."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:598
 msgid "Failed to run pkexec tailscale"
 msgstr "Nie udało się uruchomić pkexec tailscale"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:781
-msgid "Could not determine the current user."
-msgstr "Nie można określić bieżącego użytkownika."
+msgid "Enter the server URL before connecting."
+msgstr "Wprowadź adres URL serwera przed połączeniem."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:787
-msgid "Failed to run pkexec tailscale set"
-msgstr "Nie udało się uruchomić pkexec tailscale set"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:789
-msgid "Failed to set tailscale operator."
-msgstr "Nie udało się ustawić operatora tailscale."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:707
 msgid ""
 "The pre-auth key was rejected by the server. Generate a new key in the "
 "BigScale panel and try again."
@@ -158,323 +54,491 @@ msgstr ""
 "Klucz wstępnej autoryzacji został odrzucony przez serwer. Wygeneruj nowy "
 "klucz w panelu BigScale i spróbuj ponownie."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:710
+msgid "Sign in or paste a pre-auth key first."
+msgstr "Najpierw zaloguj się lub wklej klucz wstępnej autoryzacji."
+
 #, rust-format
 msgid "Login rejected by server: {detail}"
 msgstr "Logowanie odrzucone przez serwer: {detail}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:138
-msgid "Apply manual setup"
-msgstr "Zastosuj konfigurację ręczną"
+msgid "Could not determine the current user."
+msgstr "Nie można określić bieżącego użytkownika."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:140
-msgid "Save"
-msgstr "Zapisz"
+msgid "Failed to run pkexec tailscale set"
+msgstr "Nie udało się uruchomić pkexec tailscale set"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:159
-msgid "Connect automatically"
-msgstr "Połącz automatycznie"
+msgid "Failed to set tailscale operator."
+msgstr "Nie udało się ustawić operatora tailscale."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:160
-msgid "Join the network when BigLace starts"
-msgstr "Dołącz do sieci po uruchomieniu BigLace"
+msgid "Invite someone"
+msgstr "Zaproś kogoś"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1079
-msgid "Sign in or paste a pre-auth key"
-msgstr "Zaloguj się lub wklej klucz wstępnej autoryzacji"
+msgid "Open admin panel"
+msgstr "Otwórz panel administracyjny"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1091
-msgid "Server not set"
-msgstr "Serwer nie ustawiony"
+msgid "Devices"
+msgstr "Urządzenia"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:711
-msgid "Setup saved"
-msgstr "Konfiguracja zapisana"
+msgid "Chat"
+msgstr "Czat"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:653
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:805
-msgid "Sign in or paste a pre-auth key first."
-msgstr "Najpierw zaloguj się lub wklej klucz wstępnej autoryzacji."
+msgid "Invites"
+msgstr "Zaproszenia"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:96
-msgid "Sign in to connect"
-msgstr "Zaloguj się, aby się połączyć"
+msgid "Groups"
+msgstr "Grupy"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:97
-msgid "Use the panel on the left to sign in or paste a pre-auth key."
-msgstr ""
-"Użyj panelu po lewej stronie, aby się zalogować lub wkleić klucz wstępnej "
-"autoryzacji."
+msgid "Rooms"
+msgstr "Pokoje"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:105
-msgid "Not connected"
-msgstr "Nie połączono"
+msgid "Pictures"
+msgstr "Obrazy"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:106
-msgid "Press Connect on the left to join the network."
-msgstr "Naciśnij przycisk Połącz po lewej stronie, aby dołączyć do sieci."
+msgid "Choose your photo"
+msgstr "Wybierz swoje zdjęcie"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:183
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:259
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1026
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1119
-msgid "Connecting…"
-msgstr "Łączenie…"
+msgid "Photo updated. Everyone you're connected to will see it."
+msgstr "Zaktualizowano zdjęcie. Zobaczą je wszyscy, z którymi masz połączenie."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:232
-msgid "No other devices on the network yet."
-msgstr "Na razie nie ma innych urządzeń w sieci."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:216
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:178
-msgid "Copy IP address"
-msgstr "Kopiuj adres IP"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:888
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:186
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:271
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:280
-msgid "IP address copied"
-msgstr "Adres IP skopiowany"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:231
-msgid "Open files (SFTP)"
-msgstr "Otwórz pliki (SFTP)"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:246
-msgid "Open terminal (SSH)"
-msgstr "Otwórz terminal (SSH)"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:50
-msgid "offline"
-msgstr "offline"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1023
-msgid "Service stopped"
-msgstr "Usługa zatrzymana"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:58
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:172
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:40
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1025
-msgid "Disconnected"
-msgstr "Rozłączono"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:53
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:167
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:953
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1027
-msgid "Connected"
-msgstr "Połączono"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:59
-msgid "Refresh"
-msgstr "Odśwież"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:373
-msgid "Signed in. Press Connect to join the network."
-msgstr "Zalogowano. Naciśnij przycisk Połącz, aby dołączyć do sieci."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1240
-msgid "no other devices"
-msgstr "brak innych urządzeń"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1242
 #, rust-format
-msgid "{online} online"
-msgstr "{online} online"
+msgid "Could not change the photo: {error}"
+msgstr "Nie można zmienić zdjęcia: {error}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1244
-#, rust-format
-msgid "{online} online · {offline} offline"
-msgstr "{online} online · {offline} offline"
+msgid "Sign in with an access key"
+msgstr "Zaloguj się kluczem dostępu"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:153
-msgid "The tailscale service is not running"
-msgstr "Usługa tailscale nie jest uruchomiona"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:155
-msgid "BigLace needs the tailscaled background service to manage the network."
-msgstr ""
-"BigLace wymaga działania usługi tailscaled w tle, aby zarządzać siecią."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:108
-msgid "Pre-auth key"
-msgstr "Klucz wstępnej autoryzacji"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1024
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1078
-msgid "Not signed in"
-msgstr "Nie zalogowano"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:81
-msgid "Advanced: use a pre-auth key"
-msgstr "Zaawansowane: użyj klucza wstępnej autoryzacji"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:82
-msgid "Already have a key from your administrator? Paste it here."
-msgstr "Masz już klucz od administratora? Wklej go tutaj."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:68
-msgid "Sign out of current account?"
-msgstr "Wylogować się z bieżącego konta?"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:70
 msgid ""
-"This will disconnect from the network, sign this device out of the current "
-"control server, and forget the saved password. You'll then be able to sign "
-"in with a different account."
+"Paste the key the administrator gave you. It's used once, to register this "
+"device."
 msgstr ""
-"Spowoduje to rozłączenie z siecią, wylogowanie tego urządzenia z bieżącego "
-"serwera kontroli oraz zapomnienie zapisanego hasła. Będziesz mógł/mogła "
-"zalogować się na inne konto."
+"Wklej klucz otrzymany od administratora. Zostanie użyty jednorazowo do "
+"zarejestrowania tego urządzenia."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:76
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:591
+msgid "Server URL"
+msgstr "Adres serwera"
+
+msgid "Access key"
+msgstr "Klucz dostępu"
+
+msgid "Device name on the network"
+msgstr "Nazwa urządzenia w sieci"
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Connect"
+msgstr "Połącz"
+
+msgid ""
+"The key to this account is no longer on this computer. Join with a new "
+"invite."
+msgstr ""
+"Klucza do tego konta nie ma już na tym komputerze. Dołącz z nowym "
+"zaproszeniem."
+
+#, rust-format
+msgid "Welcome back, {name}! Connecting…"
+msgstr "Witaj ponownie, {name}! Łączenie…"
+
+#, rust-format
+msgid "Error: {error}"
+msgstr "Błąd: {error}"
+
+#, rust-format
+msgid ""
+"The account {user} no longer exists on this network. Join with a new invite."
+msgstr ""
+"Konto {user} już nie istnieje w tej sieci. Dołącz z nowym zaproszeniem."
+
+msgid "Preferences"
+msgstr "Preferencje"
+
+msgid "General"
+msgstr "Ogólne"
+
+msgid "Behaviour"
+msgstr "Zachowanie"
+
+msgid "System"
+msgstr "Systemowy"
+
+msgid "Make this user the tailscale operator"
+msgstr "Ustaw tego użytkownika jako operatora Tailscale"
+
+msgid ""
+"Lets BigLace manage the connection without asking for a password each time"
+msgstr ""
+"Pozwala BigLace zarządzać połączeniem bez każdorazowego pytania o hasło"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid ""
+"Signing out removes this device's identity from BigLace. You will need a new "
+"invite or key to join again."
+msgstr ""
+"Wylogowanie usuwa tożsamość tego urządzenia z BigLace. Aby dołączyć "
+"ponownie, potrzebne będzie nowe zaproszenie lub klucz."
+
 msgid "Sign out"
 msgstr "Wyloguj się"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:134
-msgid "Signed out."
-msgstr "Wylogowano."
+msgid "Connect a phone"
+msgstr "Połącz telefon"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:153
-msgid "Connect via panel account"
-msgstr "Połącz przez konto panelu"
+msgid "Invites you sent"
+msgstr "Wysłane zaproszenia"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:166
-msgid ""
-"Sign in with your BigScale panel username and password. A device identity "
-"will be created on the network automatically — no manual key needed."
-msgstr ""
-"Zaloguj się przy użyciu nazwy użytkownika i hasła z panelu BigScale. "
-"Tożsamość urządzenia zostanie utworzona automatycznie w sieci – nie jest "
-"wymagany ręczny klucz."
+msgid "Change profile photo…"
+msgstr "Zmień zdjęcie profilowe…"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:446
-msgid "Copy"
-msgstr "Kopiuj"
+msgid "Join with an invite"
+msgstr "Dołącz z zaproszeniem"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:197
-msgid "Reconnect on drop"
-msgstr "Ponowne połączenie po rozłączeniu"
+msgid "Sign in with panel account"
+msgstr "Zaloguj się przez konto panelu"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:198
-msgid "Retry with backoff when the connection is lost"
-msgstr "Ponawiaj próby z opóźnieniem po utracie połączenia"
+msgid "Leave the network…"
+msgstr "Opuść sieć…"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:217
-msgid "Notify on peer changes"
-msgstr "Powiadom o zmianach w peerach"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:218
-msgid "Show a desktop notification when peers go online/offline"
-msgstr "Pokaż powiadomienie pulpitu, gdy peer przechodzi online/offline"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:593
 msgid "View tailscaled logs"
 msgstr "Wyświetl logi tailscaled"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1044
+msgid "About BigLace"
+msgstr "O aplikacji BigLace"
+
+msgid "Connect to the network first, then open the invite link again."
+msgstr ""
+"Najpierw połącz się z siecią, a następnie ponownie otwórz link z "
+"zaproszeniem."
+
+#, rust-format
+msgid "This invite is for another network ({host}). Sign out first to join it."
+msgstr ""
+"To zaproszenie dotyczy innej sieci ({host}). Najpierw się wyloguj, aby do "
+"niej dołączyć."
+
+msgid ""
+"This device is already signed in. Sign out first to join with an invite."
+msgstr ""
+"To urządzenie jest już zalogowane. Najpierw się wyloguj, aby dołączyć z "
+"zaproszeniem."
+
+msgid "Photo removed."
+msgstr "Usunięto zdjęcie."
+
+#, rust-format
+msgid "Could not remove the photo: {error}"
+msgstr "Nie można usunąć zdjęcia: {error}"
+
+#, rust-format
+msgid "Could not open the browser: {error}"
+msgstr "Nie można otworzyć przeglądarki: {error}"
+
+msgid ""
+"You can't open the admin panel: you're not an administrator of this network, "
+"or the panel can't be reached."
+msgstr ""
+"Nie możesz otworzyć panelu administracyjnego: nie jesteś administratorem tej "
+"sieci lub panel jest nieosiągalny."
+
+msgid "Enter the server URL before saving."
+msgstr "Wprowadź adres URL serwera przed zapisaniem."
+
+msgid "Enter the pre-auth key before saving."
+msgstr "Wprowadź klucz wstępnej autoryzacji przed zapisaniem."
+
+msgid "Setup saved"
+msgstr "Konfiguracja zapisana"
+
+msgid "Could not start the Tailscale service."
+msgstr "Nie można uruchomić usługi Tailscale."
+
+msgid "IP address copied"
+msgstr "Adres IP skopiowany"
+
+#, rust-format
+msgid ""
+"Saved, but the pre-auth key could not be stored in the system keyring "
+"({error}). This device can still reconnect; the key is only needed again to "
+"register it anew."
+msgstr ""
+"Zapisano, ale nie udało się zapisać klucza wstępnej autoryzacji w systemowym "
+"magazynie kluczy ({error}). To urządzenie nadal może się ponownie łączyć; "
+"klucz jest potrzebny tylko do ponownej rejestracji."
+
+msgid "Connected"
+msgstr "Połączono"
+
+msgid "Service stopped"
+msgstr "Usługa zatrzymana"
+
+msgid "Not signed in"
+msgstr "Nie zalogowano"
+
+msgid "Disconnected"
+msgstr "Rozłączono"
+
+msgid "Connecting…"
+msgstr "Łączenie…"
+
 msgid "Server unreachable"
 msgstr "Serwer nieosiągalny"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1054
+msgid "Tailscale can't set DNS"
+msgstr "Tailscale nie może ustawić DNS"
+
 #, rust-format
 msgid "Update available: v{version}"
 msgstr "Aktualizacja dostępna: v{version}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1398
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1461
+#, rust-format
+msgid "Sign in again as {user}"
+msgstr "Zaloguj się ponownie jako {user}"
+
+msgid "(no device name)"
+msgstr "(brak nazwy urządzenia)"
+
+msgid "Sign in or paste a pre-auth key"
+msgstr "Zaloguj się lub wklej klucz wstępnej autoryzacji"
+
+msgid "Server not set"
+msgstr "Serwer nie ustawiony"
+
+msgid "Disconnect"
+msgstr "Rozłącz"
+
+msgid "no other devices"
+msgstr "brak innych urządzeń"
+
+#, rust-format
+msgid "{online} online"
+msgstr "{online} online"
+
+#, rust-format
+msgid "{online} online · {offline} offline"
+msgstr "{online} online · {offline} offline"
+
 msgid "is online"
 msgstr "jest online"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1399
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1463
 msgid "went offline"
 msgstr "przeszedł w tryb offline"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:124
-msgid "Unpin from top"
-msgstr "Odepnij od góry"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:124
-msgid "Pin to top"
-msgstr "Przypnij na górze"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:259
-msgid "DNS name"
-msgstr "Nazwa DNS"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:262
-msgid "DNS name copied"
-msgstr "Nazwa DNS skopiowana"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:284
-msgid "Owner"
-msgstr "Właściciel"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:346
-msgid "Tags"
-msgstr "Tagi"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:351
-msgid "Last seen"
-msgstr "Ostatnio widziany"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:358
-msgid "Use as exit node"
-msgstr "Użyj jako węzła wyjściowego"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:359
-msgid "Route all traffic through this peer"
-msgstr "Kieruj cały ruch przez tego peera"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:401
-msgid "Exit node enabled"
-msgstr "Węzeł wyjściowy włączony"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:401
-msgid "Exit node disabled"
-msgstr "Węzeł wyjściowy wyłączony"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:403
-msgid "Failed to update exit node"
-msgstr "Nie udało się zaktualizować węzła wyjściowego"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:146
-msgid "Pinned to top"
-msgstr "Przypięte na górze"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:148
-msgid "Unpinned"
-msgstr "Odpięte"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:54
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:168
-msgid "Connected · 1 peer"
-msgstr "Połączono · 1 peer"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:55
 #, rust-format
-msgid "Connected · {n} peers"
-msgstr "Połączono · {n} peerów"
+msgid "{count} devices are online"
+msgstr "{count} urządzeń jest online"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:92
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:80
-msgid "Show BigLace"
-msgstr "Pokaż BigLace"
+#, rust-format
+msgid "{count} devices went offline"
+msgstr "{count} urządzeń przeszło w tryb offline"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:101
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:82
-msgid "Quit"
-msgstr "Zakończ"
+#, rust-format
+msgid "{on_count} online · {off_count} offline"
+msgstr "{on_count} online · {off_count} offline"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:169
-msgid "Connected ·"
-msgstr "Połączono ·"
+msgid ""
+"On the phone, open BigLace and tap “Scan QR code”, then point it at this "
+"code. The phone joins as one of your devices."
+msgstr ""
+"Na telefonie otwórz BigLace i dotknij „Skanuj kod QR”, a następnie skieruj "
+"go na ten kod. Telefon dołączy jako jedno z twoich urządzeń."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:54
+msgid "Asking the panel for a code…"
+msgstr "Pobieranie kodu z panelu…"
+
+msgid "New code"
+msgstr "Nowy kod"
+
+msgid "This code is no longer valid."
+msgstr "Ten kod nie jest już ważny."
+
+#, rust-format
+msgid "Valid for {time} · works once"
+msgstr "Ważny przez {time} · działa jednorazowo"
+
+msgid ""
+"This network's server doesn't pair phones yet. Ask your administrator to "
+"update the panel, or invite the phone instead."
+msgstr ""
+"Serwer tej sieci nie obsługuje jeszcze parowania telefonów. Poproś "
+"administratora o aktualizację panelu albo zamiast tego zaproś telefon."
+
+msgid ""
+"Invites from BigLace need a BigScale server that supports them. Ask your "
+"administrator to update the server, or to create the invite in the panel."
+msgstr ""
+"Zaproszenia z BigLace wymagają serwera BigScale, który je obsługuje. Poproś "
+"administratora o aktualizację serwera lub o utworzenie zaproszenia w panelu."
+
+msgid "This device can't send invites (it isn't linked to a person's account)."
+msgstr ""
+"To urządzenie nie może wysyłać zaproszeń (nie jest powiązane z kontem osoby)."
+
+msgid ""
+"The panel knows this device by a different key (BigLace was reinstalled?). "
+"Leave the network and join again to fix it."
+msgstr ""
+"Panel zna to urządzenie pod innym kluczem (BigLace został zainstalowany "
+"ponownie?). Opuść sieć i dołącz ponownie, aby to naprawić."
+
+msgid ""
+"The panel couldn't confirm this device. Make sure BigLace is up to date and "
+"stays open while connected, then try again."
+msgstr ""
+"Panel nie mógł potwierdzić tego urządzenia. Upewnij się, że BigLace jest "
+"aktualny i pozostaje otwarty podczas połączenia, a następnie spróbuj "
+"ponownie."
+
+msgid "You are no longer in that group."
+msgstr "Nie należysz już do tej grupy."
+
+msgid ""
+"On this network everyone can reach everyone, so only the administrator can "
+"invite people."
+msgstr ""
+"W tej sieci wszyscy mają dostęp do wszystkich, więc tylko administrator może "
+"zapraszać osoby."
+
+msgid "You have too many pending invites. Cancel some or try again tomorrow."
+msgstr ""
+"Masz zbyt wiele oczekujących zaproszeń. Anuluj niektóre lub spróbuj jutro."
+
+msgid ""
+"On this network only administrators invite new people. You can still invite "
+"people already on the network into your groups."
+msgstr ""
+"W tej sieci tylko administratorzy zapraszają nowe osoby. Nadal możesz "
+"zapraszać do swoich grup osoby, które już są w sieci."
+
+#, rust-format
+msgid "Could not reach the panel: {error}"
+msgstr "Nie można połączyć się z panelem: {error}"
+
+msgid "Waiting to be used"
+msgstr "Oczekuje na użycie"
+
+msgid "Used"
+msgstr "Użyte"
+
+msgid "Expired"
+msgstr "Wygasłe"
+
+msgid "Cancelled"
+msgstr "Anulowane"
+
+msgid "Waiting for an administrator's approval"
+msgstr "Oczekuje na zatwierdzenie przez administratora"
+
+msgid "Refresh"
+msgstr "Odśwież"
+
+msgid "Main menu"
+msgstr "Menu główne"
+
+msgid "Bring someone to your network"
+msgstr "Sprowadź kogoś do swojej sieci"
+
+msgid ""
+"Create a link or QR code and send it to the person. When they join, you two "
+"can reach each other's devices — no administrator needed. The link works "
+"once and stays valid until it's used or you cancel it."
+msgstr ""
+"Utwórz link lub kod QR i wyślij go tej osobie. Gdy dołączy, będziecie mieć "
+"dostęp do swoich urządzeń nawzajem — bez udziału administratora. Link działa "
+"jednorazowo i pozostaje ważny, dopóki nie zostanie użyty lub go nie "
+"anulujesz."
+
+msgid "No invites yet"
+msgstr "Brak zaproszeń"
+
+msgid "Invites unavailable"
+msgstr "Zaproszenia niedostępne"
+
+#, rust-format
+msgid "{user} joined"
+msgstr "{user} dołączył(a)"
+
+msgid "Invite"
+msgstr "Zaproś"
+
+#, rust-format
+msgid "group {group}"
+msgstr "grupa {group}"
+
+msgid "Cancel this invite: the link stops working"
+msgstr "Anuluj to zaproszenie: link przestanie działać"
+
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "Zaproszona osoba będzie mieć dostęp do Twoich urządzeń, a Ty do jej."
+
+msgid "Who is it for? (optional)"
+msgstr "Dla kogo? (opcjonalnie)"
+
+msgid "Access"
+msgstr "Dostęp"
+
+msgid "Just the two of us"
+msgstr "Tylko my dwoje"
+
+msgid "You see each other's devices, nobody else"
+msgstr "Widzicie nawzajem swoje urządzenia, nikt inny"
+
+#, rust-format
+msgid "Also the group {group}"
+msgstr "Także grupa {group}"
+
+msgid "They join the group and see everyone in it"
+msgstr "Dołączy do grupy i będzie widzieć wszystkich jej członków"
+
+msgid "A network of their own"
+msgstr "Własna sieć"
+
+msgid ""
+"No link to you: they see only their own devices and whoever they invite "
+"(you're the administrator)"
+msgstr ""
+"Bez połączenia z Tobą: widzi tylko własne urządzenia i osoby, które zaprosi "
+"(Ty jesteś administratorem)"
+
+msgid "Create invite"
+msgstr "Utwórz zaproszenie"
+
+msgid "QR code of the invite link"
+msgstr "Kod QR linku z zaproszeniem"
+
+msgid ""
+"Send the link or let the person scan the code with their phone. It works "
+"once and stays valid until used or cancelled."
+msgstr ""
+"Wyślij link lub pozwól tej osobie zeskanować kod telefonem. Działa "
+"jednorazowo i pozostaje ważny do użycia lub anulowania."
+
+msgid "Copy link"
+msgstr "Kopiuj link"
+
+msgid "Done"
+msgstr "Gotowe"
+
+msgid "Copied!"
+msgstr "Skopiowano!"
+
+msgid ""
+"This network asks an administrator to approve each invite: the link starts "
+"working once they do. Its status shows in Invites."
+msgstr ""
+"Ta sieć wymaga zatwierdzenia każdego zaproszenia przez administratora: link "
+"zacznie działać po zatwierdzeniu. Jego stan widać w sekcji Zaproszenia."
+
+msgid "Show the full sidebar"
+msgstr "Pokaż cały panel boczny"
+
+msgid "Show only icons in the sidebar"
+msgstr "Tylko ikony w panelu bocznym"
+
+msgid "Sections"
+msgstr "Sekcje"
+
 msgid ""
 "Your identity on this mesh — the device name shown to other peers and the "
 "network you're connected to."
@@ -482,11 +546,24 @@ msgstr ""
 "Twoja tożsamość w tej sieci mesh — nazwa urządzenia widoczna dla innych "
 "węzłów oraz sieć, z którą jesteś połączony."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:71
+msgid "Change photo…"
+msgstr "Zmień zdjęcie…"
+
+msgid "Remove photo"
+msgstr "Usuń zdjęcie"
+
+msgid "Change your photo"
+msgstr "Zmień swoje zdjęcie"
+
 msgid "Rename this device on the network"
 msgstr "Zmień nazwę tego urządzenia w sieci"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:86
+msgid "Advanced: use a pre-auth key"
+msgstr "Zaawansowane: użyj klucza wstępnej autoryzacji"
+
+msgid "Already have a key from your administrator? Paste it here."
+msgstr "Masz już klucz od administratora? Wklej go tutaj."
+
 msgid ""
 "Manual setup — expand to paste a server URL and pre-auth key when you "
 "already received them from your administrator. Most users should sign in "
@@ -496,7 +573,6 @@ msgstr ""
 "autoryzacji, jeśli otrzymałeś je już od administratora. Większość "
 "użytkowników powinna zalogować się przez przycisk panelu powyżej."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:99
 msgid ""
 "Address of the coordination server (e.g. vpn.example.org). The https:// "
 "scheme is added automatically if you omit it."
@@ -504,7 +580,9 @@ msgstr ""
 "Adres serwera koordynacyjnego (np. vpn.example.org). Schemat https:// jest "
 "dodawany automatycznie, jeśli go pominiesz."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:111
+msgid "Pre-auth key"
+msgstr "Klucz wstępnej autoryzacji"
+
 msgid ""
 "One-time or reusable key created on the server (starts with 'hskey-auth-'). "
 "Used to register this device automatically without opening a browser."
@@ -513,16 +591,9 @@ msgstr ""
 "się od 'hskey-auth-'). Służy do automatycznej rejestracji tego urządzenia "
 "bez otwierania przeglądarki."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:190
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:418
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:124
-msgid "Device name on the network"
-msgstr "Nazwa urządzenia w sieci"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:127
 msgid ""
-"The name this device shows to other peers on the VPN — this is the Tailscale"
-" hostname, NOT your computer's name and NOT your user. Lowercase letters, "
+"The name this device shows to other peers on the VPN — this is the Tailscale "
+"hostname, NOT your computer's name and NOT your user. Lowercase letters, "
 "digits and hyphens. Example: 'tales-laptop', 'francois', 'office-pc'."
 msgstr ""
 "Nazwa, pod którą to urządzenie jest widoczne dla innych węzłów w VPN — to "
@@ -530,192 +601,42 @@ msgstr ""
 "użytkownika. Małe litery, cyfry i łączniki. Przykład: 'tales-laptop', "
 "'francois', 'office-pc'."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:144
-msgid ""
-"Persist the server, key and device name above. Won't connect — press Connect"
-" afterwards."
-msgstr ""
-"Zachowaj powyższy serwer, klucz i nazwę urządzenia. Nie nawiąże połączenia —"
-" naciśnij przycisk Połącz później."
+msgid "Apply manual setup"
+msgstr "Zastosuj konfigurację ręczną"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:163
+msgid "Save"
+msgstr "Zapisz"
+
 msgid ""
-"When on, BigLace runs 'tailscale up' as soon as it launches, so you join the"
-" mesh without clicking Connect every time."
+"Persist the server, key and device name above. Won't connect — press Connect "
+"afterwards."
+msgstr ""
+"Zachowaj powyższy serwer, klucz i nazwę urządzenia. Nie nawiąże połączenia — "
+"naciśnij przycisk Połącz później."
+
+msgid "Connect automatically"
+msgstr "Połącz automatycznie"
+
+msgid "Join the network when BigLace starts"
+msgstr "Dołącz do sieci po uruchomieniu BigLace"
+
+msgid ""
+"When on, BigLace runs 'tailscale up' as soon as it launches, so you join the "
+"mesh without clicking Connect every time."
 msgstr ""
 "Gdy włączone, BigLace uruchamia 'tailscale up' zaraz po starcie, więc "
-"dołączasz do sieci mesh bez konieczności klikania przycisku Połącz za każdym"
-" razem."
+"dołączasz do sieci mesh bez konieczności klikania przycisku Połącz za każdym "
+"razem."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:171
 msgid "Toggle auto-connect on startup"
 msgstr "Przełącz automatyczne łączenie przy starcie"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:201
-msgid ""
-"If the tunnel drops (network change, sleep, server hiccup), BigLace silently"
-" retries with growing delays instead of leaving you offline until you "
-"notice."
-msgstr ""
-"Jeśli tunel zostanie przerwany (zmiana sieci, uśpienie, problem z serwerem),"
-" BigLace cicho ponawia próby z rosnącymi opóźnieniami, zamiast pozostawiać "
-"Cię offline, dopóki tego nie zauważysz."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:210
-msgid "Toggle auto-reconnect"
-msgstr "Przełącz automatyczne ponowne łączenie"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:221
-msgid ""
-"Send a desktop toast when another device on your network goes online or "
-"offline. Rapid bursts are coalesced into a single notification so you don't "
-"get spammed during reconnects."
-msgstr ""
-"Wyślij powiadomienie systemowe, gdy inne urządzenie w Twojej sieci przejdzie"
-" online lub offline. Szybkie serie są łączone w jedno powiadomienie, aby nie"
-" być spamowanym podczas ponownych połączeń."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:230
-msgid "Toggle peer-change notifications"
-msgstr "Przełącz powiadomienia o zmianach węzłów"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:245
-msgid ""
-"Join or leave the mesh network. When connected, this device becomes "
-"reachable by the other peers in your account."
-msgstr ""
-"Dołącz lub opuść sieć mesh. Po połączeniu to urządzenie staje się osiągalne "
-"dla innych uczestników sieci na Twoim koncie."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:177
-msgid ""
-"Address of your BigScale panel (e.g. panel.example.org). The https:// scheme"
-" is added automatically if you omit it."
-msgstr ""
-"Adres Twojego panelu BigScale (np. panel.example.org). Schemat https:// jest"
-" dodawany automatycznie, jeśli go pominiesz."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:182
-msgid "Your panel username — the one you use to sign in to the web panel."
-msgstr ""
-"Twoja nazwa użytkownika panelu — ta, której używasz do logowania się w "
-"panelu internetowym."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:186
-msgid ""
-"Your panel password. Stored in the OS keyring (libsecret on Linux, Keychain "
-"on macOS, Credential Manager on Windows)."
-msgstr ""
-"Twoje hasło do panelu. Przechowywane w magazynie kluczy systemu operacyjnego"
-" (libsecret w systemie Linux, Keychain w systemie macOS, Menedżer "
-"poświadczeń w systemie Windows)."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:193
-msgid ""
-"The name this device shows to other peers on the VPN — this is the Tailscale"
-" hostname, NOT your computer's name and NOT your user. Lowercase letters, "
-"digits and hyphens. Example: 'tales-laptop', 'francois', 'office-pc'. Pick "
-"something other peers will recognise."
-msgstr ""
-"Nazwa, pod jaką to urządzenie widzą inni uczestnicy sieci VPN — to nazwa "
-"hosta Tailscale, NIE nazwa Twojego komputera ani NIE Twój użytkownik. Małe "
-"litery, cyfry i myślniki. Przykład: 'tales-laptop', 'francois', 'office-pc'."
-" Wybierz coś, co inni uczestnicy rozpoznają."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:442
-msgid "Rename this device"
-msgstr "Zmień nazwę tego urządzenia"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:444
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"Nazwa, pod jaką to urządzenie widzą inni uczestnicy sieci VPN. Małe litery, "
-"cyfry i myślniki. Przykład: tales-laptop."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:449
-msgid "Save & apply"
-msgstr "Zapisz i zastosuj"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:502
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "Zapisałem. Nowa nazwa zacznie obowiązywać przy następnym połączeniu."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:526
-msgid "Device renamed."
-msgstr "Nazwa urządzenia zmieniona."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:536
-#, rust-format
-msgid "Rename failed: {error}"
-msgstr "Zmiana nazwy nie powiodła się: {error}"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:553
-msgid "The device name can't be empty."
-msgstr "Nazwa urządzenia nie może być pusta."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:556
-msgid "Use 63 characters or fewer."
-msgstr "Użyj 63 znaków lub mniej."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:560
-msgid "The device name can't start or end with a hyphen."
-msgstr "Nazwa urządzenia nie może zaczynać się ani kończyć myślnikiem."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:564
-msgid "Only lowercase letters, digits and hyphens are allowed."
-msgstr "Dozwolone są tylko małe litery, cyfry i myślniki."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:306
-msgid "SSH login (override)"
-msgstr "Logowanie SSH (nadpisz)"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:336
-msgid "Saved"
-msgstr "Zapisano"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1086
-msgid "(no device name)"
-msgstr "(brak nazwy urządzenia)"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1400
-#, rust-format
-msgid "{count} devices are online"
-msgstr "{count} urządzeń jest online"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1401
-#, rust-format
-msgid "{count} devices went offline"
-msgstr "{count} urządzeń przeszło w tryb offline"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1403
-#, rust-format
-msgid "{on_count} online · {off_count} offline"
-msgstr "{on_count} online · {off_count} offline"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:650
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:814
-msgid "Enter the server URL before connecting."
-msgstr "Wprowadź adres URL serwera przed połączeniem."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:682
-msgid "Enter the server URL before saving."
-msgstr "Wprowadź adres URL serwera przed zapisaniem."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:691
-msgid "Enter the pre-auth key before saving."
-msgstr "Wprowadź klucz wstępnej autoryzacji przed zapisaniem."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:178
 msgid "Start BigLace with the session"
 msgstr "Uruchom BigLace z sesją"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:179
 msgid "Open BigLace after you sign in to the desktop"
 msgstr "Otwórz BigLace po zalogowaniu do pulpitu"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:182
 msgid ""
 "Turn this on to add BigLace to your desktop session startup. Turn it off to "
 "remove it."
@@ -723,9 +644,2400 @@ msgstr ""
 "Włącz tę opcję, aby dodać BigLace do uruchamiania sesji pulpitu. Wyłącz ją, "
 "aby usunąć."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:190
 msgid "Toggle start with session"
 msgstr "Przełącz uruchamianie z sesją"
+
+msgid "Reconnect on drop"
+msgstr "Ponowne połączenie po rozłączeniu"
+
+msgid "Retry with backoff when the connection is lost"
+msgstr "Ponawiaj próby z opóźnieniem po utracie połączenia"
+
+msgid ""
+"If the tunnel drops (network change, sleep, server hiccup), BigLace silently "
+"retries with growing delays instead of leaving you offline until you notice."
+msgstr ""
+"Jeśli tunel zostanie przerwany (zmiana sieci, uśpienie, problem z serwerem), "
+"BigLace cicho ponawia próby z rosnącymi opóźnieniami, zamiast pozostawiać "
+"Cię offline, dopóki tego nie zauważysz."
+
+msgid "Toggle auto-reconnect"
+msgstr "Przełącz automatyczne ponowne łączenie"
+
+msgid "Notify on peer changes"
+msgstr "Powiadom o zmianach w peerach"
+
+msgid "Show a desktop notification when peers go online/offline"
+msgstr "Pokaż powiadomienie pulpitu, gdy peer przechodzi online/offline"
+
+msgid ""
+"Send a desktop toast when another device on your network goes online or "
+"offline. Rapid bursts are coalesced into a single notification so you don't "
+"get spammed during reconnects."
+msgstr ""
+"Wyślij powiadomienie systemowe, gdy inne urządzenie w Twojej sieci przejdzie "
+"online lub offline. Szybkie serie są łączone w jedno powiadomienie, aby nie "
+"być spamowanym podczas ponownych połączeń."
+
+msgid "Toggle peer-change notifications"
+msgstr "Przełącz powiadomienia o zmianach węzłów"
+
+msgid ""
+"Join or leave the mesh network. When connected, this device becomes "
+"reachable by the other peers in your account."
+msgstr ""
+"Dołącz lub opuść sieć mesh. Po połączeniu to urządzenie staje się osiągalne "
+"dla innych uczestników sieci na Twoim koncie."
+
+msgid "Your photo"
+msgstr "Twoje zdjęcie"
+
+msgid "New chat"
+msgstr "Nowy czat"
+
+msgid "Start a conversation with someone on the network"
+msgstr "Rozpocznij rozmowę z kimś w sieci"
+
+msgid "Chat theme"
+msgstr "Motyw czatu"
+
+msgid "Conversations"
+msgstr "Rozmowy"
+
+msgid "No conversations yet."
+msgstr "Brak rozmów."
+
+msgid "Search in this conversation (Ctrl+F)"
+msgstr "Szukaj w tej rozmowie (Ctrl+F)"
+
+msgid "Pinned message"
+msgstr "Przypięta wiadomość"
+
+msgid "Unpin"
+msgstr "Odepnij"
+
+msgid "Search messages"
+msgstr "Szukaj wiadomości"
+
+msgid "Older"
+msgstr "Starsze"
+
+msgid "Newer"
+msgstr "Nowsze"
+
+msgid "Emoji"
+msgstr "Emoji"
+
+msgid "Send files, pictures or videos"
+msgstr "Wyślij pliki, zdjęcia lub filmy"
+
+msgid "Send (Enter) — Shift+Enter for a new line"
+msgstr "Wyślij (Enter) — Shift+Enter, aby przejść do nowej linii"
+
+msgid "Record a voice message"
+msgstr "Nagraj wiadomość głosową"
+
+msgid "Discard"
+msgstr "Odrzuć"
+
+msgid "Send voice message"
+msgstr "Wyślij wiadomość głosową"
+
+msgid "Copy text"
+msgstr "Kopiuj tekst"
+
+msgid "Forward"
+msgstr "Przekaż dalej"
+
+msgid "Delete"
+msgstr "Usuń"
+
+msgid "Talk with your network"
+msgstr "Rozmawiaj ze swoją siecią"
+
+msgid ""
+"Pick a conversation, or start one. Messages go straight between your "
+"computers — the server never sees them."
+msgstr ""
+"Wybierz rozmowę lub rozpocznij nową. Wiadomości trafiają bezpośrednio między "
+"Twoimi komputerami — serwer nigdy ich nie widzi."
+
+msgid "People on the network"
+msgstr "Osoby w sieci"
+
+msgid "Group"
+msgstr "Grupa"
+
+msgid "Direct conversation"
+msgstr "Rozmowa bezpośrednia"
+
+msgid "That message is too long."
+msgstr "Ta wiadomość jest za długa."
+
+#, rust-format
+msgid "Could not send: {error}"
+msgstr "Nie można wysłać: {error}"
+
+#, rust-format
+msgid "Could not download: {error}"
+msgstr "Nie można pobrać: {error}"
+
+#, rust-format
+msgid "{user} in {group}"
+msgstr "{user} w {group}"
+
+msgid "Send files"
+msgstr "Wyślij pliki"
+
+msgid "Drop to send"
+msgstr "Upuść, aby wysłać"
+
+#, rust-format
+msgid "Could not record: {error}"
+msgstr "Nie można nagrać: {error}"
+
+msgid "Too short — record for at least a second."
+msgstr "Za krótko — nagrywaj co najmniej sekundę."
+
+msgid "Search people and groups"
+msgstr "Szukaj osób i grup"
+
+msgid "Loading…"
+msgstr "Wczytywanie…"
+
+msgid "Nobody you can reach yet."
+msgstr "Nie ma jeszcze nikogo, z kim możesz się połączyć."
+
+msgid "online"
+msgstr "online"
+
+msgid "offline"
+msgstr "offline"
+
+#, rust-format
+msgid "You: {text}"
+msgstr "Ty: {text}"
+
+msgid "Group conversation"
+msgstr "Rozmowa grupowa"
+
+#, rust-format
+msgid "Delivered to {people}"
+msgstr "Dostarczono do {people}"
+
+msgid "Waiting to be delivered"
+msgstr "Oczekuje na dostarczenie"
+
+msgid "Today"
+msgstr "Dzisiaj"
+
+msgid "Yesterday"
+msgstr "Wczoraj"
+
+msgid "🗑 Message deleted"
+msgstr "🗑 Wiadomość usunięta"
+
+#, rust-format
+msgid "Forwarded from {name}"
+msgstr "Przekazano od {name}"
+
+msgid "edited"
+msgstr "edytowano"
+
+msgid "More reactions"
+msgstr "Więcej reakcji"
+
+msgid "Reply"
+msgstr "Odpowiedz"
+
+msgid "Edit"
+msgstr "Edytuj"
+
+msgid "Pin"
+msgstr "Przypnij"
+
+msgid "Select"
+msgstr "Zaznacz"
+
+#, rust-format
+msgid "Could not react: {error}"
+msgstr "Nie można zareagować: {error}"
+
+#, rust-format
+msgid "Reply to {name}"
+msgstr "Odpowiedź do {name}"
+
+msgid "Editing message"
+msgstr "Edycja wiadomości"
+
+msgid "Copied."
+msgstr "Skopiowano."
+
+msgid "Forward to…"
+msgstr "Przekaż do…"
+
+msgid "Forwarded."
+msgstr "Przekazano."
+
+#, rust-format
+msgid "Could not forward: {error}"
+msgstr "Nie można przekazać: {error}"
+
+msgid "Delete the message?"
+msgstr "Usunąć wiadomość?"
+
+#, rust-format
+msgid "Delete {count} messages?"
+msgstr "Usunąć wiadomości ({count})?"
+
+msgid "“For everyone” removes it from the other computers too."
+msgstr "„Dla wszystkich” usuwa ją także z pozostałych komputerów."
+
+msgid "It's removed from this computer only."
+msgstr "Zostanie usunięta tylko z tego komputera."
+
+msgid "Delete for me"
+msgstr "Usuń u mnie"
+
+msgid "Delete for everyone"
+msgstr "Usuń dla wszystkich"
+
+#, rust-format
+msgid "Could not delete: {error}"
+msgstr "Nie można usunąć: {error}"
+
+msgid "1 selected"
+msgstr "Zaznaczono 1"
+
+#, rust-format
+msgid "{count} selected"
+msgstr "Zaznaczono: {count}"
+
+msgid "That message isn't here anymore."
+msgstr "Tej wiadomości już tu nie ma."
+
+msgid "No results"
+msgstr "Brak wyników"
+
+#, rust-format
+msgid "{n} of {total}"
+msgstr "{n} z {total}"
+
+#, rust-format
+msgid "{user} is typing…"
+msgstr "{user} pisze…"
+
+msgid "typing…"
+msgstr "pisze…"
+
+msgid ""
+"Groups from BigLace need a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Grupy z BigLace wymagają nowszego serwera BigScale. Poproś administratora o "
+"aktualizację."
+
+msgid "This device isn't linked to a person's account, so it has no groups."
+msgstr "To urządzenie nie jest powiązane z kontem osoby, więc nie ma grup."
+
+msgid ""
+"On this network everyone already reaches everyone, so groups aren't needed. "
+"The administrator can set access rules first."
+msgstr ""
+"W tej sieci wszyscy już mają dostęp do wszystkich, więc grupy nie są "
+"potrzebne. Administrator może najpierw ustawić reguły dostępu."
+
+msgid "You already created the maximum number of groups."
+msgstr "Utworzono już maksymalną liczbę grup."
+
+msgid "A group with that name already exists. Choose another name."
+msgstr "Grupa o tej nazwie już istnieje. Wybierz inną nazwę."
+
+msgid ""
+"Use lowercase letters, digits and hyphens, starting with a letter or digit."
+msgstr "Użyj małych liter, cyfr i łączników, zaczynając od litery lub cyfry."
+
+msgid ""
+"The administrator uses this group in the network's rules, so it can't be "
+"deleted. Ask the administrator."
+msgstr ""
+"Administrator używa tej grupy w regułach sieci, więc nie można jej usunąć. "
+"Poproś administratora."
+
+msgid "Only the person who created the group can do that."
+msgstr "Tylko osoba, która utworzyła grupę, może to zrobić."
+
+msgid "You created this group: delete it instead of leaving."
+msgstr "To Ty utworzyłeś(-aś) tę grupę: usuń ją zamiast jej opuszczać."
+
+msgid "This group belongs to the administrator; only they can change it."
+msgstr "Ta grupa należy do administratora; tylko on może ją zmienić."
+
+msgid "That person is no longer in the group."
+msgstr "Tej osoby nie ma już w grupie."
+
+msgid "That group no longer exists, or whoever invited you left it."
+msgstr "Ta grupa już nie istnieje lub osoba, która Cię zaprosiła, ją opuściła."
+
+msgid "That person is no longer on the network."
+msgstr "Tej osoby nie ma już w sieci."
+
+msgid "You're already in that group."
+msgstr "Już należysz do tej grupy."
+
+msgid ""
+"This invite only brings new people into the network, and you're already in "
+"it."
+msgstr ""
+"To zaproszenie służy tylko do wprowadzania nowych osób do sieci, a Ty już w "
+"niej jesteś."
+
+msgid "This invite was already used. Ask for a new one."
+msgstr "To zaproszenie zostało już użyte. Poproś o nowe."
+
+msgid "This invite expired. Ask for a new one."
+msgstr "To zaproszenie wygasło. Poproś o nowe."
+
+msgid "This invite is no longer valid. Ask for a new one."
+msgstr "To zaproszenie nie jest już ważne. Poproś o nowe."
+
+msgid "This invite is still waiting for an administrator's approval."
+msgstr "To zaproszenie nadal czeka na zatwierdzenie przez administratora."
+
+msgid "Too many attempts. Wait a minute and try again."
+msgstr "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie."
+
+msgid "New group"
+msgstr "Nowa grupa"
+
+msgid "Create a group"
+msgstr "Utwórz grupę"
+
+msgid ""
+"People in the same group reach each other's devices. Create groups for "
+"family, work or friends, and invite people into them."
+msgstr ""
+"Osoby w tej samej grupie mają dostęp do swoich urządzeń nawzajem. Twórz "
+"grupy dla rodziny, pracy lub znajomych i zapraszaj do nich ludzi."
+
+msgid "Invitations for you"
+msgstr "Zaproszenia dla Ciebie"
+
+msgid "Your groups"
+msgstr "Twoje grupy"
+
+msgid "No groups yet"
+msgstr "Brak grup"
+
+msgid ""
+"A group lets several people reach each other at once — the family, the "
+"office, a class."
+msgstr ""
+"Grupa pozwala kilku osobom naraz mieć dostęp do siebie nawzajem — rodzinie, "
+"biuru, klasie."
+
+msgid "Groups unavailable"
+msgstr "Grupy niedostępne"
+
+msgid "Invitation to a group"
+msgstr "Zaproszenie do grupy"
+
+#, rust-format
+msgid ""
+"{user} invites you to the group {group}. Open BigLace to accept or decline."
+msgstr ""
+"{user} zaprasza Cię do grupy {group}. Otwórz BigLace, aby przyjąć lub "
+"odrzucić."
+
+#, rust-format
+msgid "{user} invites you to {group}"
+msgstr "{user} zaprasza Cię do {group}"
+
+msgid "Joining lets you and the group's members reach each other's devices."
+msgstr ""
+"Po dołączeniu Ty i członkowie grupy będziecie mieć dostęp do swoich urządzeń "
+"nawzajem."
+
+msgid "Decline"
+msgstr "Odrzuć"
+
+msgid "Accept"
+msgstr "Przyjmij"
+
+#, rust-format
+msgid "You joined {group}."
+msgstr "Dołączono do {group}."
+
+msgid "Invitation declined."
+msgstr "Odrzucono zaproszenie."
+
+msgid "1 person"
+msgstr "1 osoba"
+
+#, rust-format
+msgid "{count} people"
+msgstr "Osoby: {count}"
+
+msgid "Created by you"
+msgstr "Utworzona przez Ciebie"
+
+#, rust-format
+msgid "Created by {user}"
+msgstr "Utworzona przez {user}"
+
+msgid "Network group (administrator)"
+msgstr "Grupa sieciowa (administrator)"
+
+msgid "you"
+msgstr "Ty"
+
+msgid "owner"
+msgstr "właściciel"
+
+#, rust-format
+msgid "Remove {user} from the group"
+msgstr "Usuń {user} z grupy"
+
+msgid "Invite to this group"
+msgstr "Zaproś do tej grupy"
+
+msgid "Delete group"
+msgstr "Usuń grupę"
+
+msgid "Leave group"
+msgstr "Opuść grupę"
+
+#, rust-format
+msgid "Remove {user}?"
+msgstr "Usunąć {user}?"
+
+#, rust-format
+msgid ""
+"{user} leaves the group {group} and no longer reaches its members through it."
+msgstr ""
+"{user} opuści grupę {group} i nie będzie już mieć przez nią dostępu do jej "
+"członków."
+
+msgid "Remove"
+msgstr "Usuń"
+
+#, rust-format
+msgid "{user} was removed from the group."
+msgstr "Usunięto {user} z grupy."
+
+#, rust-format
+msgid "Leave {group}?"
+msgstr "Opuścić {group}?"
+
+msgid ""
+"You stop reaching the group's members through it. To come back, someone has "
+"to invite you again."
+msgstr ""
+"Stracisz dostęp do członków grupy przez nią. Aby wrócić, ktoś musi Cię "
+"ponownie zaprosić."
+
+msgid "Leave"
+msgstr "Opuść"
+
+msgid "You left the group."
+msgstr "Opuszczono grupę."
+
+#, rust-format
+msgid "Delete {group}?"
+msgstr "Usunąć {group}?"
+
+msgid ""
+"Its members stop reaching each other through this group. People stay on the "
+"network."
+msgstr ""
+"Jej członkowie stracą dostęp do siebie nawzajem przez tę grupę. Osoby "
+"pozostaną w sieci."
+
+msgid "Group deleted."
+msgstr "Usunięto grupę."
+
+#, rust-format
+msgid "Join {group}?"
+msgstr "Dołączyć do {group}?"
+
+#, rust-format
+msgid ""
+"{user} invited you. You and the group's members will reach each other's "
+"devices."
+msgstr ""
+"{user} Cię zaprosił(a). Ty i członkowie grupy będziecie mieć dostęp do "
+"swoich urządzeń nawzajem."
+
+msgid "You and the group's members will reach each other's devices."
+msgstr ""
+"Ty i członkowie grupy będziecie mieć dostęp do swoich urządzeń nawzajem."
+
+#, rust-format
+msgid "Connect with {user}?"
+msgstr "Połączyć się z {user}?"
+
+#, rust-format
+msgid "You and {user} will reach each other's devices."
+msgstr "Ty i {user} będziecie mieć dostęp do swoich urządzeń nawzajem."
+
+msgid "Join"
+msgstr "Dołącz"
+
+msgid "Done. You can now reach each other's devices."
+msgstr "Gotowe. Macie teraz dostęp do swoich urządzeń nawzajem."
+
+#, rust-format
+msgid "Invite to {group}"
+msgstr "Zaproś do {group}"
+
+msgid ""
+"Choose people on your network. Each one gets the invitation in BigLace and "
+"decides whether to join."
+msgstr ""
+"Wybierz osoby w swojej sieci. Każda otrzyma zaproszenie w BigLace i "
+"zdecyduje, czy dołączyć."
+
+msgid "Search people"
+msgstr "Szukaj osób"
+
+msgid ""
+"If someone on the network has exactly this name, they get the invitation."
+msgstr "Jeśli ktoś w sieci ma dokładnie tę nazwę, otrzyma zaproszenie."
+
+#, rust-format
+msgid "Invite \"{name}\""
+msgstr "Zaproś „{name}”"
+
+msgid "Send invitations"
+msgstr "Wyślij zaproszenia"
+
+msgid "Someone not on the network yet? Share an invite link"
+msgstr "Ktoś spoza sieci? Udostępnij link z zaproszeniem"
+
+msgid "Invitation sent. You'll see the person in the group once they accept."
+msgstr "Wysłano zaproszenie. Osoba pojawi się w grupie, gdy je przyjmie."
+
+#, rust-format
+msgid "{count} invitations sent. People show up in the group as they accept."
+msgstr ""
+"Wysłano zaproszenia: {count}. Osoby pojawią się w grupie, gdy je przyjmą."
+
+msgid ""
+"Listed are the people you're already connected to. To invite someone else on "
+"the network, type their exact name. Each one gets the invitation in BigLace "
+"and decides whether to join."
+msgstr ""
+"Na liście są osoby, z którymi masz już połączenie. Aby zaprosić kogoś innego "
+"z sieci, wpisz jego dokładną nazwę. Każda osoba otrzyma zaproszenie w "
+"BigLace i zdecyduje, czy dołączyć."
+
+msgid ""
+"Nobody you're connected to yet. Type someone's exact name to invite them."
+msgstr ""
+"Nie masz jeszcze z nikim połączenia. Wpisz dokładną nazwę osoby, aby ją "
+"zaprosić."
+
+msgid "Nobody else is on the network yet."
+msgstr "W sieci nie ma jeszcze nikogo innego."
+
+msgid ""
+"You'll be the group's owner: you invite people into it and can remove them. "
+"Everyone in the group reaches each other's devices."
+msgstr ""
+"Będziesz właścicielem grupy: zapraszasz do niej osoby i możesz je usuwać. "
+"Wszyscy w grupie mają dostęp do swoich urządzeń nawzajem."
+
+msgid "Group name"
+msgstr "Nazwa grupy"
+
+msgid "Create group"
+msgstr "Utwórz grupę"
+
+msgid "For example: family, work, friends."
+msgstr "Na przykład: rodzina, praca, znajomi."
+
+#, rust-format
+msgid "It will be called \"{name}\"."
+msgstr "Będzie się nazywać „{name}”."
+
+#, rust-format
+msgid "Group {group} created. Now invite people into it."
+msgstr "Utworzono grupę {group}. Teraz zaproś do niej osoby."
+
+msgid "typed name"
+msgstr "wpisana nazwa"
+
+msgid "already in the group"
+msgstr "już w grupie"
+
+msgid "invitation sent, waiting"
+msgstr "wysłano zaproszenie, oczekuje"
+
+#, rust-format
+msgid "Invite {user}"
+msgstr "Zaproś {user}"
+
+msgid "The group's conversation, beside the room"
+msgstr "Rozmowa grupy obok pokoju"
+
+msgid ""
+"Each of your groups has a voice room. Join it and talk with whoever is there "
+"— the sound goes straight between you, through the network."
+msgstr ""
+"Każda z Twoich grup ma pokój głosowy. Dołącz do niego i rozmawiaj z obecnymi "
+"— dźwięk płynie bezpośrednio między wami, przez sieć."
+
+msgid "You're not in any group yet. Create one in Groups."
+msgstr "Nie należysz jeszcze do żadnej grupy. Utwórz ją w sekcji Grupy."
+
+msgid "People in the room"
+msgstr "Osoby w pokoju"
+
+msgid "Everyone"
+msgstr "Wszyscy"
+
+msgid "Who's speaking"
+msgstr "Kto mówi"
+
+msgid "Mute"
+msgstr "Wycisz"
+
+msgid "Mute your microphone for everyone"
+msgstr "Wycisz swój mikrofon dla wszystkich"
+
+msgid "Which camera"
+msgstr "Która kamera"
+
+msgid "Include the computer's sound when sharing the screen"
+msgstr "Uwzględniaj dźwięk komputera podczas udostępniania ekranu"
+
+msgid ""
+"Videos and music playing here go to the room too; the room's voices don't "
+"(no echo)"
+msgstr ""
+"Filmy i muzyka odtwarzane tutaj też trafią do pokoju; głosy z pokoju nie "
+"(bez echa)"
+
+msgid "Rooms unavailable"
+msgstr "Pokoje niedostępne"
+
+#, rust-format
+msgid "Could not turn on the camera: {error}"
+msgstr "Nie można włączyć kamery: {error}"
+
+#, rust-format
+msgid "Could not share the screen: {error}"
+msgstr "Nie można udostępnić ekranu: {error}"
+
+msgid "Nobody here right now"
+msgstr "Nikogo tu teraz nie ma"
+
+#, rust-format
+msgid "In the room: {people}"
+msgstr "W pokoju: {people}"
+
+#, rust-format
+msgid "Join the room {group}"
+msgstr "Dołącz do pokoju {group}"
+
+#, rust-format
+msgid "Could not join {group}: {error}"
+msgstr "Nie można dołączyć do {group}: {error}"
+
+msgid "📺 You're showing your screen to the room"
+msgstr "📺 Pokazujesz swój ekran w pokoju"
+
+msgid "📺 You're showing your screen · 1 person watching"
+msgstr "📺 Pokazujesz swój ekran · ogląda 1 osoba"
+
+#, rust-format
+msgid "📺 You're showing your screen · {count} people watching"
+msgstr "📺 Pokazujesz swój ekran · oglądający: {count}"
+
+#, rust-format
+msgid "Room {group}"
+msgstr "Pokój {group}"
+
+#, rust-format
+msgid "{people} · {talking} talking"
+msgstr "{people} · mówi: {talking}"
+
+msgid "connecting…"
+msgstr "łączenie…"
+
+msgid "muted"
+msgstr "wyciszony"
+
+msgid "talking"
+msgstr "mówi"
+
+msgid "quiet"
+msgstr "cicho"
+
+msgid "Sharing screen"
+msgstr "Udostępnia ekran"
+
+msgid "In control"
+msgstr "Steruje"
+
+msgid "Controls your screen now"
+msgstr "Steruje teraz Twoim ekranem"
+
+msgid "Watching"
+msgstr "Ogląda"
+
+msgid "Watching your screen"
+msgstr "Ogląda Twój ekran"
+
+#, rust-format
+msgid "{user} is showing their screen"
+msgstr "{user} pokazuje swój ekran"
+
+msgid "Watch"
+msgstr "Oglądaj"
+
+#, rust-format
+msgid "{user} asks to control your screen"
+msgstr "{user} prosi o sterowanie Twoim ekranem"
+
+msgid ""
+"They'll be able to use your mouse and keyboard. You can take control back at "
+"any time."
+msgstr ""
+"Będzie mógł(a) używać Twojej myszy i klawiatury. Możesz w każdej chwili "
+"odebrać sterowanie."
+
+msgid "Deny"
+msgstr "Odmów"
+
+msgid "Allow"
+msgstr "Zezwól"
+
+msgid "Turn off camera"
+msgstr "Wyłącz kamerę"
+
+msgid "Turn on camera"
+msgstr "Włącz kamerę"
+
+msgid "No camera found on this computer"
+msgstr "Nie znaleziono kamery na tym komputerze"
+
+msgid "Stop sharing"
+msgstr "Zatrzymaj udostępnianie"
+
+msgid "Share screen"
+msgstr "Udostępnij ekran"
+
+msgid "Stop showing your screen to the room"
+msgstr "Przestań pokazywać swój ekran w pokoju"
+
+msgid "Show your screen to everyone in the room"
+msgstr "Pokaż swój ekran wszystkim w pokoju"
+
+msgid "Take back control"
+msgstr "Odbierz sterowanie"
+
+msgid "Give control"
+msgstr "Przekaż sterowanie"
+
+msgid "Stop them from using your mouse and keyboard"
+msgstr "Nie pozwalaj im używać Twojej myszy i klawiatury"
+
+msgid "Let them use your mouse and keyboard"
+msgstr "Pozwól im używać Twojej myszy i klawiatury"
+
+msgid "Sound level"
+msgstr "Poziom dźwięku"
+
+msgid "Unmute"
+msgstr "Wyłącz wyciszenie"
+
+msgid "System accent"
+msgstr "Akcent systemowy"
+
+msgid "Blue"
+msgstr "Niebieski"
+
+msgid "Teal"
+msgstr "Morski"
+
+msgid "Green"
+msgstr "Zielony"
+
+msgid "Purple"
+msgstr "Fioletowy"
+
+msgid "Pink"
+msgstr "Różowy"
+
+msgid "Orange"
+msgstr "Pomarańczowy"
+
+msgid "Red"
+msgstr "Czerwony"
+
+msgid "Graphite"
+msgstr "Grafitowy"
+
+msgid "Default"
+msgstr "Domyślny"
+
+msgid "Plain"
+msgstr "Gładki"
+
+msgid "Dots"
+msgstr "Kropki"
+
+msgid "Ocean"
+msgstr "Ocean"
+
+msgid "Sunset"
+msgstr "Zachód słońca"
+
+msgid "Forest"
+msgstr "Las"
+
+msgid "Lavender"
+msgstr "Lawenda"
+
+msgid "Night"
+msgstr "Noc"
+
+msgid "Hi! How does this look? 😊"
+msgstr "Cześć! Jak to wygląda? 😊"
+
+msgid "Looks great!"
+msgstr "Wygląda świetnie!"
+
+msgid "Appearance"
+msgstr "Wygląd"
+
+msgid "Light"
+msgstr "Jasny"
+
+msgid "Dark"
+msgstr "Ciemny"
+
+msgid "Your messages"
+msgstr "Twoje wiadomości"
+
+msgid "Background"
+msgstr "Tło"
+
+msgid "Picture…"
+msgstr "Obraz…"
+
+msgid "Choose a background picture"
+msgstr "Wybierz obraz tła"
+
+msgid "Mesh VPN client for BigScale/Headscale."
+msgstr "Klient VPN typu mesh dla BigScale/Headscale."
+
+msgid "Done. You will no longer need a password to connect or disconnect."
+msgstr ""
+"Gotowe. Nie będziesz już potrzebować hasła do łączenia lub rozłączania."
+
+#, rust-format
+msgid "Failed: {error}"
+msgstr "Niepowodzenie: {error}"
+
+msgid "Tailscale operator"
+msgstr "Operator Tailscale"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Sign out of current account?"
+msgstr "Wylogować się z bieżącego konta?"
+
+msgid ""
+"This will disconnect from the network, sign this device out of the current "
+"control server, and forget the saved password. You'll then be able to sign "
+"in with a different account."
+msgstr ""
+"Spowoduje to rozłączenie z siecią, wylogowanie tego urządzenia z bieżącego "
+"serwera kontroli oraz zapomnienie zapisanego hasła. Będziesz mógł/mogła "
+"zalogować się na inne konto."
+
+msgid "Leave the network?"
+msgstr "Opuścić sieć?"
+
+#, rust-format
+msgid ""
+"This device leaves the network and its name becomes free. Your account "
+"{user} is kept: you can come back later from this computer, without an "
+"invite.\n"
+"\n"
+"If you won't come back, delete the account and the name {user} becomes free "
+"too."
+msgstr ""
+"To urządzenie opuści sieć, a jego nazwa zostanie zwolniona. Twoje konto "
+"{user} zostanie zachowane: możesz wrócić później z tego komputera, bez "
+"zaproszenia.\n"
+"\n"
+"Jeśli nie zamierzasz wracać, usuń konto, a nazwa {user} również zostanie "
+"zwolniona."
+
+msgid "Leave and delete account"
+msgstr "Opuść i usuń konto"
+
+msgid "Connect first to delete the account."
+msgstr "Najpierw połącz się, aby usunąć konto."
+
+msgid "Signing out…"
+msgstr "Wylogowywanie…"
+
+#, rust-format
+msgid ""
+"Signed out. Your account was kept: {count} other device(s) still use it."
+msgstr ""
+"Wylogowano. Twoje konto zostało zachowane: korzysta z niego jeszcze {count} "
+"innych urządzeń."
+
+msgid ""
+"Couldn't delete the account: the panel can't be reached. Connect and try "
+"again."
+msgstr ""
+"Nie można usunąć konta: panel jest nieosiągalny. Połącz się i spróbuj "
+"ponownie."
+
+msgid "Signed out and account deleted."
+msgstr "Wylogowano i usunięto konto."
+
+msgid "Signed out."
+msgstr "Wylogowano."
+
+msgid "Couldn't reach the server"
+msgstr "Nie można połączyć się z serwerem"
+
+#, rust-format
+msgid ""
+"The control server didn't confirm the sign-out: {error}\n"
+"\n"
+"You can still sign out on this computer: BigLace forgets the saved key and "
+"account and disconnects. The server keeps listing this device until an "
+"administrator removes it."
+msgstr ""
+"Serwer sterujący nie potwierdził wylogowania: {error}\n"
+"\n"
+"Nadal możesz wylogować się na tym komputerze: BigLace zapomni zapisany klucz "
+"i konto, a następnie się rozłączy. Serwer będzie wyświetlał to urządzenie, "
+"dopóki administrator go nie usunie."
+
+msgid "Sign out on this computer"
+msgstr "Wyloguj się na tym komputerze"
+
+msgid "Sign in as administrator"
+msgstr "Zaloguj się jako administrator"
+
+msgid "Panel administrator"
+msgstr "Administrator panelu"
+
+msgid ""
+"Only for whoever administers the BigScale panel: use the panel's admin "
+"username and password. This device joins the network under the name below. "
+"Everyone else joins with an invite or an access key."
+msgstr ""
+"Tylko dla osoby administrującej panelem BigScale: użyj nazwy użytkownika i "
+"hasła administratora panelu. To urządzenie dołączy do sieci pod nazwą podaną "
+"poniżej. Wszyscy inni dołączają za pomocą zaproszenia lub klucza dostępu."
+
+msgid "Panel URL"
+msgstr "Adres URL panelu"
+
+msgid ""
+"Address of your BigScale panel (e.g. panel.example.org). The https:// scheme "
+"is added automatically if you omit it."
+msgstr ""
+"Adres Twojego panelu BigScale (np. panel.example.org). Schemat https:// jest "
+"dodawany automatycznie, jeśli go pominiesz."
+
+msgid "Panel admin username"
+msgstr "Nazwa administratora panelu"
+
+msgid "Your panel username — the one you use to sign in to the web panel."
+msgstr ""
+"Twoja nazwa użytkownika panelu — ta, której używasz do logowania się w "
+"panelu internetowym."
+
+msgid "Password"
+msgstr "Hasło"
+
+msgid ""
+"Your panel password. Stored in the OS keyring (libsecret on Linux, Keychain "
+"on macOS, Credential Manager on Windows)."
+msgstr ""
+"Twoje hasło do panelu. Przechowywane w magazynie kluczy systemu operacyjnego "
+"(libsecret w systemie Linux, Keychain w systemie macOS, Menedżer poświadczeń "
+"w systemie Windows)."
+
+msgid ""
+"The name this device shows to other peers on the VPN — this is the Tailscale "
+"hostname, NOT your computer's name and NOT your user. Lowercase letters, "
+"digits and hyphens. Example: 'tales-laptop', 'francois', 'office-pc'. Pick "
+"something other peers will recognise."
+msgstr ""
+"Nazwa, pod jaką to urządzenie widzą inni uczestnicy sieci VPN — to nazwa "
+"hosta Tailscale, NIE nazwa Twojego komputera ani NIE Twój użytkownik. Małe "
+"litery, cyfry i myślniki. Przykład: 'tales-laptop', 'francois', 'office-pc'. "
+"Wybierz coś, co inni uczestnicy rozpoznają."
+
+msgid "Sign in"
+msgstr "Zaloguj się"
+
+msgid "Fill in URL, username and password."
+msgstr "Wprowadź adres URL, nazwę użytkownika i hasło."
+
+msgid "Signed in. Press Connect to join the network."
+msgstr "Zalogowano. Naciśnij przycisk Połącz, aby dołączyć do sieci."
+
+#, rust-format
+msgid "Rename failed: {error}"
+msgstr "Zmiana nazwy nie powiodła się: {error}"
+
+msgid "The device name can't be empty."
+msgstr "Nazwa urządzenia nie może być pusta."
+
+msgid "Use 63 characters or fewer."
+msgstr "Użyj 63 znaków lub mniej."
+
+msgid "The device name can't start or end with a hyphen."
+msgstr "Nazwa urządzenia nie może zaczynać się ani kończyć myślnikiem."
+
+msgid "Only lowercase letters, digits and hyphens are allowed."
+msgstr "Dozwolone są tylko małe litery, cyfry i myślniki."
+
+#, rust-format
+msgid ""
+"That name already belongs to an account on this network, so we suggested "
+"\"{name}\". If the account is yours, sign in again from the computer where "
+"you used it, or ask the administrator to free the name."
+msgstr ""
+"Ta nazwa należy już do konta w tej sieci, więc zaproponowaliśmy „{name}”. "
+"Jeśli to Twoje konto, zaloguj się ponownie z komputera, na którym go "
+"używałeś(-aś), lub poproś administratora o zwolnienie nazwy."
+
+msgid ""
+"That name already belongs to an account on this network. Try another one, or "
+"ask the administrator to free it."
+msgstr ""
+"Ta nazwa należy już do konta w tej sieci. Wypróbuj inną lub poproś "
+"administratora o jej zwolnienie."
+
+msgid "Type your name using at least two letters or digits."
+msgstr "Wpisz swoją nazwę, używając co najmniej dwóch liter lub cyfr."
+
+msgid "This invite has expired. Ask for a new one."
+msgstr "To zaproszenie wygasło. Poproś o nowe."
+
+msgid "This invite was cancelled. Ask for a new one."
+msgstr "To zaproszenie zostało anulowane. Poproś o nowe."
+
+msgid ""
+"This invite is waiting for the network administrator's approval. Try again "
+"once the person who invited you says it was approved."
+msgstr ""
+"To zaproszenie czeka na zatwierdzenie przez administratora sieci. Spróbuj "
+"ponownie, gdy osoba, która Cię zaprosiła, potwierdzi, że zostało "
+"zatwierdzone."
+
+msgid "This invite is not valid. Check the link or ask for a new one."
+msgstr "To zaproszenie jest nieprawidłowe. Sprawdź link lub poproś o nowe."
+
+msgid ""
+"This server doesn't support invites yet. Sign in with a panel account "
+"instead."
+msgstr ""
+"Ten serwer nie obsługuje jeszcze zaproszeń. Zaloguj się zamiast tego kontem "
+"panelu."
+
+msgid ""
+"Paste the invite link you received and type your name. Your account is "
+"created and this device joins the network."
+msgstr ""
+"Wklej otrzymany link z zaproszeniem i wpisz swoją nazwę. Zostanie utworzone "
+"Twoje konto, a to urządzenie dołączy do sieci."
+
+msgid "Invite link"
+msgstr "Link z zaproszeniem"
+
+msgid "Your name"
+msgstr "Twoja nazwa"
+
+msgid "How others will see you on the network, e.g. 'Maria' or 'Office PC'."
+msgstr "Jak inni będą Cię widzieć w sieci, np. „Maria” lub „Komputer biurowy”."
+
+msgid ""
+"The name this device shows to other peers. Lowercase letters, digits and "
+"hyphens. Example: 'maria-laptop'."
+msgstr ""
+"Nazwa, którą to urządzenie pokazuje innym urządzeniom. Małe litery, cyfry i "
+"łączniki. Przykład: „maria-laptop”."
+
+msgid "Network"
+msgstr "Sieć"
+
+msgid "Joining…"
+msgstr "Dołączanie…"
+
+msgid ""
+"That doesn't look like an invite link. It starts with https:// and contains /"
+"join#."
+msgstr ""
+"To nie wygląda na link z zaproszeniem. Zaczyna się od https:// i zawiera /"
+"join#."
+
+msgid "Type your name."
+msgstr "Wpisz swoją nazwę."
+
+#, rust-format
+msgid "Welcome, {name}! You joined the group {group}. Connecting…"
+msgstr "Witaj, {name}! Dołączono do grupy {group}. Łączenie…"
+
+#, rust-format
+msgid "Welcome, {name}! Connecting…"
+msgstr "Witaj, {name}! Łączenie…"
+
+msgid "Message"
+msgstr "Wiadomość"
+
+msgid "Bold"
+msgstr "Pogrubienie"
+
+msgid "Italic"
+msgstr "Kursywa"
+
+msgid "Underline"
+msgstr "Podkreślenie"
+
+msgid "Strikethrough"
+msgstr "Przekreślenie"
+
+msgid "Monospace"
+msgstr "Czcionka o stałej szerokości"
+
+msgid "Create link"
+msgstr "Utwórz odnośnik"
+
+msgid "Plain text"
+msgstr "Zwykły tekst"
+
+msgid "Formatting"
+msgstr "Formatowanie"
+
+msgid "Create"
+msgstr "Utwórz"
+
+msgid "End access"
+msgstr "Zakończ dostęp"
+
+#, rust-format
+msgid "{who} is seeing and controlling this screen"
+msgstr "{who} widzi i steruje tym ekranem"
+
+msgid "Remote access started"
+msgstr "Rozpoczęto dostęp zdalny"
+
+#, rust-format
+msgid ""
+"{user} ({device}) is seeing and controlling this screen. Open BigLace to end "
+"the access."
+msgstr ""
+"{user} ({device}) widzi i steruje tym ekranem. Otwórz BigLace, aby zakończyć "
+"dostęp."
+
+#, rust-format
+msgid "Always allow {user} (no more asking)"
+msgstr "Zawsze zezwalaj {user} (bez pytania)"
+
+msgid "Allow access"
+msgstr "Zezwól na dostęp"
+
+msgid "Allow remote access?"
+msgstr "Zezwolić na dostęp zdalny?"
+
+#, rust-format
+msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
+msgstr "<b>{user}</b> chce <b>widzieć i sterować</b> tym ekranem."
+
+msgid "Person"
+msgstr "Osoba"
+
+msgid "Device"
+msgstr "Urządzenie"
+
+msgid "See everything on your screen"
+msgstr "Widzieć wszystko na Twoim ekranie"
+
+msgid "Move the mouse and type on this computer"
+msgstr "Poruszać myszą i pisać na tym komputerze"
+
+msgid "Hear this computer's sound"
+msgstr "Słyszeć dźwięk tego komputera"
+
+msgid ""
+"<b>Only allow it if you know this person and are expecting it.</b> You can "
+"end the access at any time from BigLace."
+msgstr ""
+"<b>Zezwalaj tylko wtedy, gdy znasz tę osobę i się tego spodziewasz.</b> "
+"Dostęp możesz zakończyć w dowolnej chwili z BigLace."
+
+#, rust-format
+msgid "Denied automatically in {seconds} s"
+msgstr "Automatyczna odmowa za {seconds} s"
+
+#, rust-format
+msgid "Restart {name}'s computer?"
+msgstr "Uruchomić ponownie komputer {name}?"
+
+msgid ""
+"It restarts, signs in by itself and locks the screen right away; this window "
+"connects again when it's back. Unsaved work there is lost."
+msgstr ""
+"Uruchomi się ponownie, sam się zaloguje i od razu zablokuje ekran; to okno "
+"połączy się ponownie, gdy komputer wróci. Niezapisana praca na nim zostanie "
+"utracona."
+
+msgid "Restart"
+msgstr "Uruchom ponownie"
+
+#, rust-format
+msgid "Restart {name}'s session?"
+msgstr "Uruchomić ponownie sesję {name}?"
+
+msgid ""
+"The open programs there close, the computer signs out and back in by itself "
+"(without restarting) and locks the screen; this window connects again. "
+"Unsaved work there is lost."
+msgstr ""
+"Otwarte tam programy zostaną zamknięte, komputer sam się wyloguje i zaloguje "
+"ponownie (bez restartu) i zablokuje ekran; to okno połączy się ponownie. "
+"Niezapisana praca na nim zostanie utracona."
+
+msgid "Restart the session"
+msgstr "Uruchom ponownie sesję"
+
+#, rust-format
+msgid "Shut down {name}'s computer?"
+msgstr "Wyłączyć komputer {name}?"
+
+msgid ""
+"You won't be able to reach it again until someone turns it on. Unsaved work "
+"there is lost."
+msgstr ""
+"Nie będzie można się z nim połączyć, dopóki ktoś go nie włączy. Niezapisana "
+"praca na nim zostanie utracona."
+
+msgid "Shut Down"
+msgstr "Wyłącz"
+
+#, rust-format
+msgid "Screen of {name}"
+msgstr "Ekran {name}"
+
+msgid "Full screen (F11)"
+msgstr "Pełny ekran (F11)"
+
+msgid "Mute the remote sound"
+msgstr "Wycisz zdalny dźwięk"
+
+#, rust-format
+msgid "Fit {name}'s resolution to this window"
+msgstr "Dopasuj rozdzielczość {name} do tego okna"
+
+msgid "LIVE"
+msgstr "NA ŻYWO"
+
+msgid "You are watching this screen right now"
+msgstr "Oglądasz teraz ten ekran"
+
+msgid "You are seeing and controlling this screen right now"
+msgstr "Widzisz i sterujesz teraz tym ekranem"
+
+msgid "Request control"
+msgstr "Poproś o sterowanie"
+
+#, rust-format
+msgid "Ask {name} to let you use the mouse and keyboard"
+msgstr "Poproś {name} o pozwolenie na używanie myszy i klawiatury"
+
+#, rust-format
+msgid "Waiting for {name}…"
+msgstr "Oczekiwanie na {name}…"
+
+msgid "Connecting to the screen shared with the room."
+msgstr "Łączenie z ekranem udostępnionym w pokoju."
+
+msgid "The person at that computer needs to allow the access."
+msgstr "Osoba przy tym komputerze musi zezwolić na dostęp."
+
+#, rust-format
+msgid "Asked {name} for control…"
+msgstr "Poproszono {name} o sterowanie…"
+
+#, rust-format
+msgid "Restart or shut down {name}'s computer"
+msgstr "Uruchom ponownie lub wyłącz komputer {name}"
+
+msgid "Restart and reconnect"
+msgstr "Uruchom ponownie i połącz"
+
+msgid "Shut down"
+msgstr "Wyłącz"
+
+#, rust-format
+msgid "{name} is back."
+msgstr "{name} jest z powrotem."
+
+#, rust-format
+msgid "{name}'s computer didn't come back after the restart."
+msgstr "Komputer {name} nie wrócił po ponownym uruchomieniu."
+
+#, rust-format
+msgid "{name} didn't allow the access."
+msgstr "{name} nie zezwolił(a) na dostęp."
+
+msgid ""
+"That computer couldn't confirm this device. Make sure both run an up-to-date "
+"BigLace."
+msgstr ""
+"Ten komputer nie mógł potwierdzić tego urządzenia. Upewnij się, że na obu "
+"działa aktualny BigLace."
+
+#, rust-format
+msgid ""
+"{name}'s computer can't share its screen (screen sharing isn't available "
+"there)."
+msgstr ""
+"Komputer {name} nie może udostępnić ekranu (udostępnianie ekranu nie jest "
+"tam dostępne)."
+
+#, rust-format
+msgid "Could not connect: {error}"
+msgstr "Nie można połączyć: {error}"
+
+#, rust-format
+msgid "{name}'s computer said: {error}"
+msgstr "Komputer {name} zgłosił: {error}"
+
+#, rust-format
+msgid "Restarting {name}'s session…"
+msgstr "Ponowne uruchamianie sesji {name}…"
+
+msgid ""
+"This window connects again by itself when the session is back. It takes a "
+"few seconds."
+msgstr ""
+"To okno połączy się ponownie samo, gdy sesja wróci. Zajmie to kilka sekund."
+
+#, rust-format
+msgid "Restarting {name}…"
+msgstr "Ponowne uruchamianie {name}…"
+
+msgid ""
+"This window connects again by itself when the computer is back. It takes a "
+"few minutes."
+msgstr ""
+"To okno połączy się ponownie samo, gdy komputer wróci. Zajmie to kilka minut."
+
+#, rust-format
+msgid "{latency} ms · {fps} fps · {mbps} Mbit/s"
+msgstr "{latency} ms · {fps} fps · {mbps} Mbit/s"
+
+#, rust-format
+msgid "You're controlling {name}'s screen now."
+msgstr "Sterujesz teraz ekranem {name}."
+
+#, rust-format
+msgid "{name} didn't give you control."
+msgstr "{name} nie przekazał(a) Ci sterowania."
+
+#, rust-format
+msgid "{name} took control back."
+msgstr "{name} odebrał(a) sterowanie."
+
+#, rust-format
+msgid "{name}'s computer is shutting down."
+msgstr "Komputer {name} się wyłącza."
+
+#, rust-format
+msgid "The access to {name}'s screen ended."
+msgstr "Dostęp do ekranu {name} zakończył się."
+
+#, rust-format
+msgid "The access to {name}'s screen ended: {error}"
+msgstr "Dostęp do ekranu {name} zakończył się: {error}"
+
+msgid "Give back control"
+msgstr "Oddaj sterowanie"
+
+#, rust-format
+msgid "In the room {group} · muted"
+msgstr "W pokoju {group} · wyciszony"
+
+#, rust-format
+msgid "In the room {group}"
+msgstr "W pokoju {group}"
+
+msgid "Show BigLace"
+msgstr "Pokaż BigLace"
+
+msgid "Unmute (Ctrl+Alt+M)"
+msgstr "Wyłącz wyciszenie (Ctrl+Alt+M)"
+
+msgid "Mute (Ctrl+Alt+M)"
+msgstr "Wycisz (Ctrl+Alt+M)"
+
+msgid "Leave the room"
+msgstr "Opuść pokój"
+
+msgid "Quit"
+msgstr "Zakończ"
+
+msgid "direct"
+msgstr "bezpośrednio"
+
+msgid "via relay"
+msgstr "przez przekaźnik"
+
+msgid "Turn on over the network (Wake-on-LAN)"
+msgstr "Włącz przez sieć (Wake-on-LAN)"
+
+msgid "Turn on over the network"
+msgstr "Włącz przez sieć"
+
+#, rust-format
+msgid ""
+"Signal sent to {name} (by {via}). If it's set to turn on over the network, "
+"it shows up in a minute or two."
+msgstr ""
+"Wysłano sygnał do {name} (przez {via}). Jeśli jest skonfigurowany do "
+"włączania przez sieć, pojawi się za minutę lub dwie."
+
+#, rust-format
+msgid "Could not turn on {name}: {error}"
+msgstr "Nie można włączyć {name}: {error}"
+
+msgid "Unpin from top"
+msgstr "Odepnij od góry"
+
+msgid "Pin to top"
+msgstr "Przypnij na górze"
+
+msgid "Pinned to top"
+msgstr "Przypięte na górze"
+
+msgid "Unpinned"
+msgstr "Odpięte"
+
+msgid "Copy IP address"
+msgstr "Kopiuj adres IP"
+
+msgid "Open files (SFTP)"
+msgstr "Otwórz pliki (SFTP)"
+
+msgid "Open terminal (SSH)"
+msgstr "Otwórz terminal (SSH)"
+
+msgid "See and control the screen"
+msgstr "Podgląd i sterowanie ekranem"
+
+msgid "DNS name"
+msgstr "Nazwa DNS"
+
+msgid "DNS name copied"
+msgstr "Nazwa DNS skopiowana"
+
+msgid "Owner"
+msgstr "Właściciel"
+
+msgid "SSH login (override)"
+msgstr "Logowanie SSH (nadpisz)"
+
+msgid "Saved"
+msgstr "Zapisano"
+
+msgid "Tags"
+msgstr "Tagi"
+
+msgid "Last seen"
+msgstr "Ostatnio widziany"
+
+msgid "Use as exit node"
+msgstr "Użyj jako węzła wyjściowego"
+
+msgid "Route all traffic through this peer"
+msgstr "Kieruj cały ruch przez tego peera"
+
+msgid "Exit node enabled"
+msgstr "Węzeł wyjściowy włączony"
+
+msgid "Exit node disabled"
+msgstr "Węzeł wyjściowy wyłączony"
+
+msgid "Failed to update exit node"
+msgstr "Nie udało się zaktualizować węzła wyjściowego"
+
+msgid "Copy"
+msgstr "Kopiuj"
+
+msgid "Search devices"
+msgstr "Szukaj urządzeń"
+
+msgid "Invite someone to your network"
+msgstr "Zaproś kogoś do swojej sieci"
+
+msgid ""
+"Tailscale cannot write this device's DNS settings, so it can no longer keep "
+"peer names working. They may still resolve for now, from the configuration "
+"left over from before the failure, but that will break the next time the "
+"network changes — and BigLace will fall back to IP addresses. On most "
+"distributions `sudo resolvconf -u` repairs it."
+msgstr ""
+"Tailscale nie może zapisać ustawień DNS tego urządzenia, więc nie może "
+"dłużej utrzymywać działania nazw urządzeń. Na razie mogą one nadal działać "
+"dzięki konfiguracji pozostałej sprzed awarii, ale przestaną przy następnej "
+"zmianie sieci — a BigLace przełączy się na adresy IP. W większości "
+"dystrybucji naprawia to `sudo resolvconf -u`."
+
+msgid "Not connected"
+msgstr "Nie połączono"
+
+msgid "Press Connect on the left to join the network."
+msgstr "Naciśnij przycisk Połącz po lewej stronie, aby dołączyć do sieci."
+
+msgid "The tailscale service is not running"
+msgstr "Usługa tailscale nie jest uruchomiona"
+
+msgid "BigLace needs the tailscaled background service to manage the network."
+msgstr ""
+"BigLace wymaga działania usługi tailscaled w tle, aby zarządzać siecią."
+
+msgid "Start service"
+msgstr "Uruchom usługę"
+
+msgid "Join the network"
+msgstr "Dołącz do sieci"
+
+msgid "Choose how you're going to sign in."
+msgstr "Wybierz sposób logowania."
+
+msgid "Ways to sign in"
+msgstr "Sposoby logowania"
+
+msgid "Your account was kept on this computer. No invite needed."
+msgstr ""
+"Twoje konto zostało zachowane na tym komputerze. Zaproszenie nie jest "
+"potrzebne."
+
+msgid "I have an invite"
+msgstr "Mam zaproszenie"
+
+msgid "Someone on the network sent you a link or a QR code."
+msgstr "Ktoś z sieci wysłał Ci link lub kod QR."
+
+msgid "I have an access key"
+msgstr "Mam klucz dostępu"
+
+msgid "A key the administrator created for you (starts with hskey-auth-)."
+msgstr ""
+"Klucz utworzony dla Ciebie przez administratora (zaczyna się od hskey-auth-)."
+
+msgid "I'm the administrator"
+msgstr "Jestem administratorem"
+
+msgid "Sign in with the BigScale panel's admin username and password."
+msgstr "Zaloguj się nazwą użytkownika i hasłem administratora panelu BigScale."
+
+msgid "This device"
+msgstr "To urządzenie"
+
+msgid "Devices on the network"
+msgstr "Urządzenia w sieci"
+
+msgid "No other devices on the network yet."
+msgstr "Na razie nie ma innych urządzeń w sieci."
+
+msgid "you are not in a room"
+msgstr "nie jesteś w pokoju"
+
+msgid "screen sharing isn't available on this computer"
+msgstr "udostępnianie ekranu nie jest dostępne na tym komputerze"
+
+#, rust-format
+msgid "The computer's sound can't be shared: {error}"
+msgstr "Nie można udostępnić dźwięku komputera: {error}"
+
+#, rust-format
+msgid "The screen share stopped: {error}"
+msgstr "Udostępnianie ekranu zostało zatrzymane: {error}"
+
+msgid "This computer"
+msgstr "Ten komputer"
+
+msgid "Who may use this computer remotely"
+msgstr "Kto może zdalnie korzystać z tego komputera"
+
+msgid ""
+"Anyone you're connected to can ask to see and control this screen. Choose "
+"who is let in without asking, and who is never let in."
+msgstr ""
+"Każdy, z kim masz połączenie, może poprosić o podgląd i sterowanie tym "
+"ekranem. Wybierz, kto jest wpuszczany bez pytania, a kto nigdy."
+
+msgid "History of accesses"
+msgstr "Historia dostępów"
+
+msgid "Kept on this computer only."
+msgstr "Przechowywana tylko na tym komputerze."
+
+msgid "Clear"
+msgstr "Wyczyść"
+
+msgid "Nobody has asked yet."
+msgstr "Nikt jeszcze nie prosił."
+
+msgid "When someone asks, you can choose to always let them in."
+msgstr "Gdy ktoś poprosi, możesz zdecydować, aby zawsze go wpuszczać."
+
+msgid "Ask every time"
+msgstr "Pytaj za każdym razem"
+
+msgid "Always allow"
+msgstr "Zawsze zezwalaj"
+
+msgid "Never allow"
+msgstr "Nigdy nie zezwalaj"
+
+msgid "No accesses yet."
+msgstr "Brak dostępów."
+
+msgid "Remote access"
+msgstr "Dostęp zdalny"
+
+msgid "Watched the screen shared with the room"
+msgstr "Oglądał(a) ekran udostępniony w pokoju"
+
+msgid "Got control of the shared screen"
+msgstr "Przejął(a) sterowanie udostępnionym ekranem"
+
+msgid "Restarted the computer"
+msgstr "Uruchomił(a) ponownie komputer"
+
+msgid "Restarted the session"
+msgstr "Uruchomił(a) ponownie sesję"
+
+msgid "Shut down the computer"
+msgstr "Wyłączył(a) komputer"
+
+msgid "allowed"
+msgstr "zezwolono"
+
+msgid "allowed (always)"
+msgstr "zezwolono (zawsze)"
+
+msgid "came back after a restart"
+msgstr "wrócił po ponownym uruchomieniu"
+
+msgid "denied"
+msgstr "odmówiono"
+
+msgid "blocked (never allowed)"
+msgstr "zablokowano (nigdy nie zezwalaj)"
+
+msgid "ended"
+msgstr "zakończono"
+
+#, rust-format
+msgid "{user} ({device})"
+msgstr "{user} ({device})"
+
+#, rust-format
+msgid "{done} of {total}"
+msgstr "{done} z {total}"
+
+msgid "Play"
+msgstr "Odtwórz"
+
+msgid "Download"
+msgstr "Pobierz"
+
+msgid "Open"
+msgstr "Otwórz"
+
+msgid "Show in folder"
+msgstr "Pokaż w folderze"
+
+msgid "Pause"
+msgstr "Wstrzymaj"
+
+msgid "Photo"
+msgstr "Zdjęcie"
+
+msgid "Video"
+msgstr "Wideo"
+
+msgid "Voice message"
+msgstr "Wiadomość głosowa"
+
+msgid "Open with another app"
+msgstr "Otwórz w innej aplikacji"
+
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "Smileys & people"
+msgstr "Buźki i ludzie"
+
+msgid "Animals & nature"
+msgstr "Zwierzęta i natura"
+
+msgid "Food & drink"
+msgstr "Jedzenie i napoje"
+
+msgid "Travel & places"
+msgstr "Podróże i miejsca"
+
+msgid "Activities"
+msgstr "Aktywności"
+
+msgid "Objects"
+msgstr "Przedmioty"
+
+msgid "Symbols"
+msgstr "Symbole"
+
+msgid "Flags"
+msgstr "Flagi"
+
+msgid "Search emoji"
+msgstr "Szukaj emoji"
+
+msgid "Recently used"
+msgstr "Ostatnio używane"
+
+msgid "Search results"
+msgstr "Wyniki wyszukiwania"
+
+msgid "Failed to disable start at login"
+msgstr "Nie można wyłączyć uruchamiania po zalogowaniu"
+
+msgid "Failed to create the autostart folder"
+msgstr "Nie można utworzyć folderu autostartu"
+
+msgid "Failed to enable start at login"
+msgstr "Nie można włączyć uruchamiania po zalogowaniu"
+
+msgid "only files can be sent"
+msgstr "można wysyłać tylko pliki"
+
+msgid "the file is too big (4 GB at most)"
+msgstr "plik jest za duży (maksymalnie 4 GB)"
+
+msgid "that file name can't be sent"
+msgstr "nie można wysłać pliku o tej nazwie"
+
+#, rust-format
+msgid "{user}'s computer is off or offline — try again when it's back"
+msgstr ""
+"komputer użytkownika {user} jest wyłączony lub offline — spróbuj ponownie, "
+"gdy wróci"
+
+msgid ""
+"the file arrived different from the original (damaged on the way) — download "
+"it again"
+msgstr ""
+"plik dotarł inny niż oryginał (uszkodzony po drodze) — pobierz go ponownie"
+
+msgid "the file is no longer on their computer (moved or changed)"
+msgstr "pliku nie ma już na ich komputerze (przeniesiony lub zmieniony)"
+
+msgid "the file isn't available"
+msgstr "plik jest niedostępny"
+
+msgid "the transfer was interrupted — try again to resume it"
+msgstr "przesyłanie zostało przerwane — spróbuj ponownie, aby je wznowić"
+
+msgid "message too long"
+msgstr "wiadomość jest za długa"
+
+msgid "not signed in to a BigScale network"
+msgstr "nie zalogowano do sieci BigScale"
+
+msgid "you are not in that group"
+msgstr "nie należysz do tej grupy"
+
+#, rust-format
+msgid "{emoji} (reaction to: {text})"
+msgstr "{emoji} (reakcja na: {text})"
+
+#, rust-format
+msgid "✏️ (edited) {text}"
+msgstr "✏️ (edytowano) {text}"
+
+msgid "🗑 (deleted a message)"
+msgstr "🗑 (usunięto wiadomość)"
+
+#, rust-format
+msgid "📌 (pinned: {text})"
+msgstr "📌 (przypięto: {text})"
+
+msgid "📌 (unpinned the message)"
+msgstr "📌 (odpięto wiadomość)"
+
+msgid "nothing was recorded — is a microphone connected?"
+msgstr "nic nie zostało nagrane — czy mikrofon jest podłączony?"
+
+msgid "this computer can't restart remotely (BigLace's helper isn't installed)"
+msgstr ""
+"tego komputera nie można zdalnie uruchomić ponownie (pomocnik BigLace nie "
+"jest zainstalowany)"
+
+#, rust-format
+msgid "could not prepare the automatic sign-in: {error}"
+msgstr "nie można przygotować automatycznego logowania: {error}"
+
+#, rust-format
+msgid "could not restart: {error}"
+msgstr "nie można uruchomić ponownie: {error}"
+
+#, rust-format
+msgid "could not restart the session: {error}"
+msgstr "nie można ponownie uruchomić sesji: {error}"
+
+#, rust-format
+msgid "could not shut down: {error}"
+msgstr "nie można wyłączyć: {error}"
+
+msgid "the connection was lost"
+msgstr "połączenie zostało utracone"
+
+msgid ""
+"the screen there is locked, and GNOME doesn't allow remote access to a "
+"locked screen — ask the person to unlock it"
+msgstr ""
+"ekran po drugiej stronie jest zablokowany, a GNOME nie pozwala na zdalny "
+"dostęp do zablokowanego ekranu — poproś tę osobę o odblokowanie"
+
+msgid "Mute or unmute the microphone in a BigLace room"
+msgstr "Wycisz lub włącz mikrofon w pokoju BigLace"
+
+msgid "BigLace doesn't know that computer's network card yet"
+msgstr "BigLace nie zna jeszcze karty sieciowej tego komputera"
+
+msgid "this computer"
+msgstr "ten komputer"
+
+msgid "no computer on its network is on to send the signal"
+msgstr "żaden komputer w tej sieci nie jest włączony, aby wysłać sygnał"
+
+msgid "sharing was stopped on that computer"
+msgstr "udostępnianie zostało zatrzymane na tamtym komputerze"
+
+#, rust-format
+msgid "Couldn't read the saved pre-auth key: {error}"
+msgstr "Nie można odczytać zapisanego klucza wstępnej autoryzacji: {error}"
+
+msgid "the screen capture ended"
+msgstr "przechwytywanie ekranu zostało zakończone"
+
+msgid "Username"
+msgstr "Nazwa użytkownika"
+
+msgid "Change the group's photo"
+msgstr "Zmień zdjęcie grupy"
+
+msgid "Remove the group's photo"
+msgstr "Usuń zdjęcie grupy"
+
+msgid "Choose the group's photo"
+msgstr "Wybierz zdjęcie grupy"
+
+msgid "Group photo removed."
+msgstr "Zdjęcie grupy usunięte."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "Zdjęcie grupy zaktualizowane. Wszyscy w grupie je zobaczą."
+
+msgid "battery {level}%"
+msgstr "bateria {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "bateria {level}%, ładowanie"
+
+msgid "{device} is connected to your account."
+msgstr "{device} jest połączone z Twoim kontem."
+
+msgid "{free} free of {total}"
+msgstr "wolne {free} z {total}"
+
+msgid "Opened a link from {device}"
+msgstr "Otwarto link z {device}"
+
+msgid "Reply to {who}"
+msgstr "Odpowiedz: {who}"
+
+msgid "Send"
+msgstr "Wyślij"
+
+msgid "{text} (on {device})"
+msgstr "{text} (na {device})"
+
+msgid "Sign in with my phone"
+msgstr "Zaloguj się telefonem"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr "Twój telefon jest już w sieci z BigLace: zeskanuj nim kod."
+
+msgid "Rename group"
+msgstr "Zmień nazwę grupy"
+
+msgid "Rename {group}"
+msgstr "Zmień nazwę {group}"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "Członkowie, rozmowa, pokój i zdjęcie pozostają pod nową nazwą."
+
+msgid "Rename"
+msgstr "Zmień nazwę"
+
+msgid "The group is called {group} now."
+msgstr "Grupa nazywa się teraz {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"Twój telefon musi już być w sieci z BigLace. Ten komputer dołączy do tego "
+"samego konta."
+
+msgid "Network address"
+msgstr "Adres sieci"
+
+msgid "Show the code"
+msgstr "Pokaż kod"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"Na telefonie otwórz BigLace, stuknij „Zeskanuj kod QR” i skieruj na ten kod. "
+"Potem potwierdź na telefonie."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "Wpisz adres sieci, np. vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "Czekam na telefon · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "Ten komputer dołączył do konta {user}."
+
+msgid "Answer"
+msgstr "Odbierz"
+
+msgid "busy"
+msgstr "zajęte"
+
+msgid "Call"
+msgstr "Zadzwoń"
+
+msgid "Calling…"
+msgstr "Dzwonienie…"
+
+msgid "Call {user}"
+msgstr "Zadzwoń do {user}"
+
+msgid "Call with {user}"
+msgstr "Rozmowa z {user}"
+
+msgid "declined"
+msgstr "odrzucone"
+
+msgid "Declined video call"
+msgstr "Odrzucone połączenie wideo"
+
+msgid "Declined voice call"
+msgstr "Odrzucone połączenie głosowe"
+
+msgid "Hang up"
+msgstr "Rozłącz"
+
+msgid "In a call · {time}"
+msgstr "W rozmowie · {time}"
+
+msgid "Incoming video call"
+msgstr "Przychodzące połączenie wideo"
+
+msgid "Incoming voice call"
+msgstr "Przychodzące połączenie głosowe"
+
+msgid "Leave the room you're in first."
+msgstr "Najpierw opuść pokój, w którym jesteś."
+
+msgid "Missed video call"
+msgstr "Nieodebrane połączenie wideo"
+
+msgid "Missed voice call"
+msgstr "Nieodebrane połączenie głosowe"
+
+msgid "no answer"
+msgstr "brak odpowiedzi"
+
+msgid "Outgoing video call"
+msgstr "Wychodzące połączenie wideo"
+
+msgid "Outgoing voice call"
+msgstr "Wychodzące połączenie głosowe"
+
+msgid "The call has ended."
+msgstr "Połączenie zakończone."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} nie może teraz odbierać połączeń."
+
+msgid "{user} is calling you"
+msgstr "{user} dzwoni do ciebie"
+
+msgid "{user} is video calling you"
+msgstr "{user} dzwoni do ciebie z wideo"
+
+msgid "Video call"
+msgstr "Połączenie wideo"
+
+msgid "Video calling…"
+msgstr "Połączenie wideo…"
+
+msgid "Voice call"
+msgstr "Połączenie głosowe"
+
+msgid "You're already in a call."
+msgstr "Już prowadzisz rozmowę."
+
+msgid "Preparing the files for {name}…"
+msgstr "Przygotowywanie plików dla {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "Czekam, aż {name} zaakceptuje…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} chce wysłać ci plik"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} chce wysłać ci pliki ({count})"
+
+msgid "Save to…"
+msgstr "Zapisz w…"
+
+msgid "Receiving files from {user}"
+msgstr "Odbieranie plików od {user}"
+
+msgid "File received from {user}"
+msgstr "Odebrano plik od {user}"
+
+msgid "{count} files received from {user}"
+msgstr "Odebrano pliki od {user} ({count})"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "Nie udało się odebrać plików od {user}"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} zaakceptował: wysyłanie…"
+
+msgid "{user} declined the files"
+msgstr "{user} odrzucił pliki"
+
+msgid "{user} received the file"
+msgstr "{user} odebrał plik"
+
+msgid "{user} received the {count} files"
+msgstr "{user} odebrał pliki ({count})"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} nie mógł odebrać plików"
+
+msgid "Pick between 1 and {count} files."
+msgstr "Wybierz od 1 do {count} plików."
+
+msgid "{name} isn't a file."
+msgstr "{name} nie jest plikiem."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} jest za duży (maksymalnie 4 GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "{name} ma nazwę, której nie można wysłać."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} dotarł inny niż oryginał (uszkodzony po drodze)."
+
+msgid "Send files to {name}"
+msgstr "Wyślij pliki do {name}"
+
+msgid "Save the files in"
+msgstr "Zapisz pliki w"
+
+msgid "Open folder"
+msgstr "Otwórz folder"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "Udostępniaj schowek mojemu telefonowi"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "Kopiuj na jednym, wklejaj na drugim: tekst i obrazy"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "Włącz lub wyłącz wspólny schowek"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "Rozszerzenie BigLace dla GNOME"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+"Potrzebne, aby telefon dostawał to, co kopiujesz, gdy BigLace działa w tle"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "Włącz"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "Sieć lokalna bez serwera"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "Paruj urządzenia w tej sieci i rozmawiaj z nimi bezpośrednio"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "Włącz lub wyłącz sieć lokalną"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "Urządzenia w pobliżu"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "Sparowano z {name}"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "Nie sparowano z {name}"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "Nie można włączyć sieci lokalnej: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"Brak BigLace w pobliżu. Drugie urządzenie musi mieć włączoną sieć lokalną, w "
+"tej samej sieci. Sieci Wi-Fi dla gości i niektóre routery oddzielają "
+"urządzenia od siebie: użyj sieci głównej."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "Sparuj"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "Oczekiwanie…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "Sparować z {name}?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "Sprawdź, czy {name} pokazuje ten sam kod:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "Ty"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "W tej sieci lokalnej"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "Zapomnij"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "Sparowano, nie w pobliżu"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "sieć lokalna jest wyłączona"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+"nie można połączyć się z {name} w sieci lokalnej — spróbuj ponownie, gdy "
+"urządzenie będzie w pobliżu"
+
+msgid "End remote access"
+msgstr "Zakończ dostęp zdalny"
+
+msgid "How everyone sees you in conversations."
+msgstr "Jak wszyscy widzą cię w rozmowach."
+
+msgid "How this computer appears in the device list."
+msgstr "Jak ten komputer wyświetla się na liście urządzeń."
+
+msgid "Your names"
+msgstr "Twoje nazwy"
+
+msgid "Checking…"
+msgstr "Sprawdzanie…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} jest wolna."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} jest już zajęta. Wybierz inną nazwę."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr "Nie udało się sprawdzić nazwy w panelu. Spróbuj ponownie za chwilę."
+
+msgid "Names saved."
+msgstr "Nazwy zapisane."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "Ktoś właśnie zajął tę nazwę. Wybierz inną nazwę."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr "Zmieniłeś(-aś) nazwę przed chwilą. Odczekaj minutę i spróbuj ponownie."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"Zmiana nazw wymaga nowszego serwera BigScale. Poproś administratora o jego "
+"aktualizację."
+
+msgid "Opened a terminal"
+msgstr "Otworzył(a) terminal"
+
+msgid "Browsed the files"
+msgstr "Przeglądał(a) pliki"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} otworzył(a) terminal na tym komputerze"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} przegląda pliki na tym komputerze"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "Trwa, dopóki ta osoba go nie zamknie albo dopóki ty go nie zakończysz."
+
+msgid "Couldn't end the access"
+msgstr "Nie udało się zakończyć dostępu"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · terminal"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · pliki"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "Nie udało się ponownie połączyć z siecią. Spróbuj ponownie za chwilę."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "Sieć lokalna"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "Moje urządzenia"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "Na Twoje pozostałe urządzenia"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "Sparuj telefon"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr ""
+#~ "Albo zeskanuj ten kod aplikacją BigLace w telefonie (Ustawienia, Sieć "
+#~ "lokalna)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "Sparuj urządzenie w tej sieci"
+
+#~ msgid "Rename this device"
+#~ msgstr "Zmień nazwę tego urządzenia"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "Nazwa, pod jaką to urządzenie widzą inni uczestnicy sieci VPN. Małe "
+#~ "litery, cyfry i myślniki. Przykład: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "Zapisz i zastosuj"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr ""
+#~ "Zapisałem. Nowa nazwa zacznie obowiązywać przy następnym połączeniu."
+
+#~ msgid "Device renamed."
+#~ msgstr "Nazwa urządzenia zmieniona."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "odmówiono dostępu do kamery"
+
+#~ msgid "Panel credentials"
+#~ msgstr "Dane logowania do panelu"
+
+#~ msgid "Sign in to connect"
+#~ msgstr "Zaloguj się, aby się połączyć"
+
+#~ msgid "Use the panel on the left to sign in or paste a pre-auth key."
+#~ msgstr ""
+#~ "Użyj panelu po lewej stronie, aby się zalogować lub wkleić klucz wstępnej "
+#~ "autoryzacji."
+
+#~ msgid "Connect via panel account"
+#~ msgstr "Połącz przez konto panelu"
+
+#~ msgid ""
+#~ "Sign in with your BigScale panel username and password. A device identity "
+#~ "will be created on the network automatically — no manual key needed."
+#~ msgstr ""
+#~ "Zaloguj się przy użyciu nazwy użytkownika i hasła z panelu BigScale. "
+#~ "Tożsamość urządzenia zostanie utworzona automatycznie w sieci – nie jest "
+#~ "wymagany ręczny klucz."
+
+#~ msgid "Connected ·"
+#~ msgstr "Połączono ·"
 
 #~ msgid "Device name"
 #~ msgstr "Nazwa urządzenia"
@@ -767,9 +3079,6 @@ msgstr "Przełącz uruchamianie z sesją"
 #~ msgid "Terminal"
 #~ msgstr "Terminal"
 
-#~ msgid "Copied!"
-#~ msgstr "Skopiowano!"
-
 #~ msgid "Key generated successfully."
 #~ msgstr "Klucz został pomyślnie wygenerowany."
 
@@ -793,11 +3102,12 @@ msgstr "Przełącz uruchamianie z sesją"
 #~ msgstr "Twoja tożsamość w sieci"
 
 #~ msgid ""
-#~ "Personal key generated for you in the BigScale panel (\"New key\" in Users)."
-#~ " Each person uses their own — this is not the server's key."
+#~ "Personal key generated for you in the BigScale panel (\"New key\" in "
+#~ "Users). Each person uses their own — this is not the server's key."
 #~ msgstr ""
-#~ "Osobisty klucz wygenerowany dla Ciebie w panelu BigScale (\"Nowy klucz\" w "
-#~ "sekcji Użytkownicy). Każda osoba używa własnego – nie jest to klucz serwera."
+#~ "Osobisty klucz wygenerowany dla Ciebie w panelu BigScale (\"Nowy klucz\" "
+#~ "w sekcji Użytkownicy). Każda osoba używa własnego – nie jest to klucz "
+#~ "serwera."
 
 #~ msgid "Pre-auth key (yours)"
 #~ msgstr "Klucz wstępnej autoryzacji (Twój)"
@@ -822,3 +3132,610 @@ msgstr "Przełącz uruchamianie z sesją"
 
 #~ msgid "No other devices found."
 #~ msgstr "Nie znaleziono innych urządzeń."
+
+#~ msgid "Paired"
+#~ msgstr "Sparowano"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} zamknął(-ęła) terminal na tym komputerze"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} przestał(a) przeglądać pliki na tym komputerze"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · ekran"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "Zakończono dostęp zdalny"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) nie widzi już tego ekranu."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "Pokoje są dla grup BigScale. W sieci lokalnej zadzwoń do sparowanego urządzenia z rozmowy z nim."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "Mój telefon"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "Udostępniaj powiadomienia, baterię i schowek temu telefonowi"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "Tylko ja mam dostęp do urządzeń tej osoby, aby pomóc"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "Ten komputer ma przez pewien czas dostęp do urządzeń tej osoby. Ona nie widzi Twoich ani nie ma do nich dostępu i może to zakończyć w każdej chwili"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "Na jak długo"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "1 godzina"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "1 dzień"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "1 tydzień"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "Dostęp pomocy technicznej"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} ma dostęp do urządzeń tej osoby do {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "Zakończ"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "Zakończ ten dostęp teraz"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "aby pomóc, na 1 godzinę"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "aby pomóc, na 1 dzień"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "aby pomóc, na 1 tydzień"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "Zakończ teraz"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "Dostęp zakończony."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "{user} ma dostęp do Twoich urządzeń do {time}, aby Ci pomóc"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "Przyjąć pomoc od {user}?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Przez 1 godzinę {user} będzie mieć dostęp do Twoich urządzeń. Ty nie zobaczysz urządzeń tej osoby ani nie uzyskasz do nich dostępu i możesz to zakończyć w każdej chwili."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Przez 1 dzień {user} będzie mieć dostęp do Twoich urządzeń. Ty nie zobaczysz urządzeń tej osoby ani nie uzyskasz do nich dostępu i możesz to zakończyć w każdej chwili."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "Przez 1 tydzień {user} będzie mieć dostęp do Twoich urządzeń. Ty nie zobaczysz urządzeń tej osoby ani nie uzyskasz do nich dostępu i możesz to zakończyć w każdej chwili."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "Gotowe. Pasek u góry pokazuje dostęp i pozwala go zakończyć."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "Usuń rozmowę"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "Usunąć rozmowę z {name}?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "Jej wiadomości zostaną usunięte z tego urządzenia. Jeśli przyjdzie nowa wiadomość, rozmowa wróci."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "Telefon jest nieosiągalny w sieci lokalnej."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (kamera)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (mikrofon)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "Użyj jako kamery internetowej"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "Użyć {name} jako kamery internetowej?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "Wybierz, czego może używać ten komputer. Telefon zapyta przed rozpoczęciem, a każda ze stron może to zatrzymać."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "Mikrofon"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "Rozpocznij"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "Potwierdź na telefonie, aby rozpocząć."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "Kamera internetowa nie uruchomiła się: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "Kamera internetowa połączona. Wybierz ją w aplikacji, która używa kamery lub mikrofonu."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "Kamera internetowa wyłączyła się: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "Kamera internetowa wyłączona."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "Telefon nie mógł potwierdzić tego komputera. Upewnij się, że na obu działa aktualny BigLace."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "Przednia kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "Tylna kamera"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "Zatrzymaj kamerę internetową"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "Przełącz kamerę"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "Nie przełączono kamery: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "Urządzenie {name} jej nie uruchomiło."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "Przez internet"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "Twoje urządzenia w dowolnym miejscu, przez serwer Twojej sieci"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "Tylko urządzenia w tej samej sieci, bez serwera"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "Połączono przez internet"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "Przełączyć na sieć lokalną?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "Gdy korzystasz z sieci lokalnej, połączenie przez internet pozostaje wyłączone. Wróci, gdy przełączysz na „Przez internet”."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "Przełącz"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "Przez internet · 1 peer"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "Przez internet · {n} peerów"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "Na telefonie wybierz „Sieć lokalna”, a następnie stuknij „Zeskanuj kod komputera”."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "Łączenie z serwerem"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "Przygotowywanie systemu"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "Instalowanie Dockera"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "Otwieranie portów"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "Sprawdzanie portów z internetu"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "Uruchamianie BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "Uzyskiwanie certyfikatu HTTPS"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "Konfigurowanie aktualizacji i kopii zapasowych"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "Dołączanie tego komputera do sieci"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}” nie jest publicznym adresem IPv4. Użyj adresu IP, który Twój "
+"dostawca pokazuje dla serwera."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+"Wpisz użytkownika, którym logujesz się na serwer, np. root lub ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (polecenie ssh) nie jest zainstalowany na tym komputerze."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"Serwer odrzucił logowanie. Sprawdź użytkownika i hasło albo zostaw hasło "
+"puste, aby użyć klucza SSH tego komputera."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+"Nie udało się połączyć z serwerem przez SSH (port 22). Sprawdź adres i czy "
+"serwer działa."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"Tożsamość tego serwera zmieniła się od ostatniego połączenia. Jeśli został "
+"przeinstalowany, usuń jego wiersz z pliku known_hosts BigLace i spróbuj "
+"ponownie."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"Ten użytkownik potrzebuje hasła, aby działać jako administrator. Zaloguj się"
+" jako root lub jako użytkownik z sudo bez hasła."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale wymaga systemu Ubuntu 22.04 lub nowszego albo Debian 12 lub "
+"nowszego. Serwer odpowiedział: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+"Automatyczny adres serwera jeszcze się nie rozwiązuje. Poczekaj minutę i "
+"spróbuj ponownie."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"Ten komputer nie może połączyć się z serwerem przez TCP {ports}. Otwórz TCP "
+"80 i 443 oraz UDP 3478 w zaporze swojego dostawcy dla ruchu z dowolnego "
+"miejsca (w Oracle Cloud: Security List podsieci, ruch przychodzący z "
+"0.0.0.0/0), a następnie spróbuj ponownie."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale działa, ale internet nie może się z nim połączyć. Otwórz TCP 80 i "
+"443 oraz UDP 3478 w zaporze swojego dostawcy (w Oracle Cloud: Security List "
+"podsieci), a następnie spróbuj ponownie: instalacja wznowi się tam, gdzie "
+"się zatrzymała."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"Na tym serwerze jest już sieć BigScale. Użyj opcji „Jestem administratorem” "
+"z hasłem jej panelu."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"Sieć działa, ale ten komputer nie mógł do niej dołączyć: {detail}. Spróbuj "
+"„Jestem administratorem” na ekranie startowym; hasło do panelu jest w Twoim "
+"magazynie kluczy."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "Instalacja zatrzymała się: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "Twoja własna sieć BigScale"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace instaluje wszystko na Twoim serwerze i dołącza ten komputer do nowej"
+" sieci jako jej administratora. Potem zaproś, kogo chcesz."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "Czego potrzebujesz"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "Serwer (VPS) z publicznym IP"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 lub nowszy albo Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "Dostęp administratora przez SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "Użytkownik root lub użytkownik z sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "Porty otwarte w panelu dostawcy"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 i 443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "Nie masz jeszcze serwera? Jak zdobyć darmowy"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "Dostęp do serwera"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "Publiczny adres IP"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "Użytkownik"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "Hasło (puste: użyj klucza SSH)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "Nazwa tego komputera w sieci"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "Adres Twojej sieci"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "Wpisz powyżej IP serwera"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"Utworzony z adresu IP, z automatycznym HTTPS. Trafia do zaproszeń; nikt nie "
+"musi go wpisywać."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+"Hasło jest używane tylko teraz, do zalogowania się na serwer; nie jest "
+"zapisywane."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "Tworzenie Twojej sieci"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "To potrwa kilka minut. Nie zamykaj tego okna."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "Twoja sieć działa!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "Ten komputer dołączył do niej jako administrator."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr "Zapora serwera jest włączona: przepuszcza tylko SSH i porty BigScale."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "Adres sieci i panelu"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "Otwórz panel w przeglądarce"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "Utwórz moją sieć"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "Wstecz"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "Kontynuuj"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "Utwórz sieć"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "Krok {n} z 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "Skopiowano adres"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+"Zainstaluj BigScale na własnym serwerze i zostań jego administratorem."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "Utwórz moją sieć…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+"Instalacja anulowana. Po ponownym uruchomieniu będzie kontynuowana od "
+"miejsca, w którym się zatrzymała."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "Klucz SSH serwera. Powinien zgadzać się z tym, który pokazuje konsola Twojego dostawcy."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "Użyj sieci tego komputera"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Tailscale jest już zalogowany na tym komputerze. BigLace używa tej sieci bez zmian."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Tailscale nie jest już zalogowany na tym komputerze."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "Przestać używać tej sieci?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace zapomni tę sieć. Tailscale pozostanie zalogowany i połączony na tym komputerze: aby się z niego wylogować, użyj bezpośrednio Tailscale."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "Przestań używać"

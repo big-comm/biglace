@@ -1,11 +1,18 @@
 use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, fs, path::PathBuf};
+use std::{
+    collections::{BTreeMap, HashMap},
+    fs,
+    path::PathBuf,
+};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Config {
     pub server_url: String,
-    /// Loaded from the OS keyring; never serialized to TOML.
+    /// A key entered in this session, or a legacy plaintext key being migrated;
+    /// stored in the OS keyring and never serialized. [`load`] does not read the
+    /// keyring: [`crate::tailscale::connect`] does, only when the device has to
+    /// register.
     #[serde(default, skip_serializing)]
     pub authkey: String,
     pub auto_connect: bool,
@@ -14,6 +21,18 @@ pub struct Config {
     /// durable reconnect marker even when no enrollment key is available.
     #[serde(default)]
     pub enrolled: bool,
+
+    /// A key was saved and has not registered this device yet: the next
+    /// connect registers with it instead of resuming the registration
+    /// tailscaled may still hold for another account or server.
+    #[serde(default)]
+    pub pending_key: bool,
+
+    /// The network is the one tailscaled was already signed in to (Tailscale,
+    /// or another client): BigLace brings it up without changing a setting and
+    /// never registers it again or logs it out.
+    #[serde(default)]
+    pub external_login: bool,
 
     /// Tailscale hostname for this device — the BigScale account identifier
     /// (e.g. `tales`), which becomes the device's DNS name (`tales.bigscale.net`).
@@ -29,6 +48,17 @@ pub struct Config {
     // doesn't retype it each time. Password is intentionally NOT persisted.
     #[serde(default)]
     pub panel_username: String,
+
+    /// Account an invite created for this installation on `panel_url`. Its
+    /// reclaim secret (OS keyring) lets the person sign in again under the
+    /// same name after signing out. Empty when signed in any other way.
+    #[serde(default)]
+    pub account_user: String,
+
+    /// The network the favorites, logins and the rest kept here belong to
+    /// (see crate::network); empty before the first one was known.
+    #[serde(default)]
+    pub network: String,
 
     /// Pinned peers, identified by hostname. Pinned peers sort to the top
     /// of the list regardless of online/offline state — handy when you have
@@ -47,6 +77,23 @@ pub struct Config {
     #[serde(default)]
     pub notify_peer_changes: bool,
 
+    /// The clipboard stays on this computer instead of going to and from our
+    /// phones (shared unless the person turned it off).
+    #[serde(default)]
+    pub no_clipboard_sharing: bool,
+    /// We turned the GNOME extension on once, when we first found it; since
+    /// then it is on or off as the person leaves it.
+    #[serde(default)]
+    pub gnome_extension_turned_on: bool,
+    /// Announce us and talk to paired devices on the local network, with
+    /// no server (off until the person turns it on: it shows us to the network).
+    #[serde(default)]
+    pub lan_enabled: bool,
+    /// We left BigScale when the local network was turned on: turning it
+    /// off connects again. The two never run together.
+    #[serde(default)]
+    pub left_for_lan: bool,
+
     /// Per-peer SSH login overrides, keyed by hostname. Takes precedence over
     /// the `os_user` propagated by the panel (Option D), which itself falls
     /// back to the peer's hostname. Lets the user override the login on a
@@ -55,13 +102,38 @@ pub struct Config {
     #[serde(default)]
     pub peer_overrides: HashMap<String, String>,
 
+    /// Favorites and logins of the networks we're not in, by network.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub parked: BTreeMap<String, Parked>,
+
     /// Prevents a later UI save from overwriting a config that could not be
     /// read or backed up safely during startup.
     #[serde(skip)]
     pub recovery_blocked: bool,
 }
 
+/// What a network kept in the config while we're in another one.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Parked {
+    #[serde(default)]
+    pub favorites: Vec<String>,
+    #[serde(default)]
+    pub peer_overrides: HashMap<String, String>,
+}
+
 impl Config {
+    /// Keep this network's favorites and logins under `old`, and take up the ones `new` kept.
+    pub fn park_network(&mut self, old: &str, new: &str) {
+        let back = self.parked.remove(new).unwrap_or_default();
+        let leaving = Parked {
+            favorites: std::mem::replace(&mut self.favorites, back.favorites),
+            peer_overrides: std::mem::replace(&mut self.peer_overrides, back.peer_overrides),
+        };
+        if leaving != Parked::default() {
+            self.parked.insert(old.to_string(), leaving);
+        }
+    }
+
     pub fn is_favorite(&self, hostname: &str) -> bool {
         self.favorites.iter().any(|h| h == hostname)
     }
@@ -125,6 +197,20 @@ fn path() -> PathBuf {
     PathBuf::from(home).join("Library/Application Support/biglace/config.toml")
 }
 
+/// A private (0600) file next to the config, for small secrets when the OS
+/// keyring is unavailable (e.g. a desktop without a Secret Service).
+pub fn private_file(name: &str) -> PathBuf {
+    path().with_file_name(name)
+}
+
+pub fn write_private_file(name: &str, data: &[u8]) -> std::io::Result<()> {
+    let p = private_file(name);
+    if let Some(dir) = p.parent() {
+        fs::create_dir_all(dir)?;
+    }
+    write_private(&p, data)
+}
+
 pub fn load() -> Config {
     let p = path();
     let s = match fs::read_to_string(&p) {
@@ -158,8 +244,6 @@ pub fn load() -> Config {
                         Err(e) => eprintln!("[biglace] secrets: authkey migration failed: {e}"),
                     }
                 }
-            } else {
-                cfg.authkey = crate::secrets::load_authkey(&cfg.server_url).unwrap_or_default();
             }
             cfg
         }
@@ -331,6 +415,96 @@ mod tests {
         assert!(warning.is_some(), "the unstored key must be reported");
         assert!(dir.join("biglace/config.toml").exists());
 
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn network_settings_come_back() {
+        let (_guard, dir) = isolated_env("parked");
+        let mut cfg = Config {
+            network: "aaaa".into(),
+            favorites: vec!["box".into()],
+            peer_overrides: HashMap::from([("box".into(), "root".into())]),
+            ..Config::default()
+        };
+        cfg.park_network("aaaa", "bbbb");
+        assert!(cfg.favorites.is_empty() && cfg.peer_overrides.is_empty(), "bbbb kept nothing");
+        cfg.favorites.push("other".into());
+        save(&cfg).expect("config saved");
+        let mut back = load();
+        assert_eq!(back.parked, cfg.parked, "parked settings survive the file");
+        back.park_network("bbbb", "aaaa");
+        assert_eq!(back.favorites, ["box"]);
+        assert_eq!(back.peer_overrides.get("box").map(String::as_str), Some("root"));
+        assert_eq!(back.parked.get("bbbb").map(|p| p.favorites.clone()), Some(vec!["other".to_string()]));
+        assert!(!back.parked.contains_key("aaaa"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// The load runs at login, while the keyring may still be locked, so it
+    /// must not touch it; a child process keeps other tests off the fake bus.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn loading_leaves_the_keyring_alone() {
+        use std::io::Read;
+        use std::os::unix::net::UnixListener;
+        use std::process::{Command, Stdio};
+
+        const CHILD: &str = "BIGLACE_TEST_LOAD_CHILD";
+        if let Some(expected) = std::env::var_os(CHILD) {
+            let loaded = load();
+            assert_eq!(loaded.enrolled, expected == "enrolled");
+            assert!(loaded.authkey.is_empty());
+            return;
+        }
+
+        let (_guard, dir) = isolated_env("lazykey");
+        for enrolled in [true, false] {
+            let cfg = Config {
+                server_url: "https://vpn.example.org".into(),
+                enrolled,
+                ..Config::default()
+            };
+            save(&cfg).expect("config saved");
+            // A bus that never answers: a keyring lookup would connect to it and
+            // wait, so the test watches the socket while the child loads.
+            let bus = dir.join("session-bus");
+            let _ = fs::remove_file(&bus);
+            let listener = UnixListener::bind(&bus).expect("fake session bus");
+            listener.set_nonblocking(true).unwrap();
+            let mut child = Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "config::tests::loading_leaves_the_keyring_alone", "--test-threads=1"])
+                .env(CHILD, if enrolled { "enrolled" } else { "not enrolled" })
+                .env("DBUS_SESSION_BUS_ADDRESS", format!("unix:path={}", bus.display()))
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .spawn()
+                .expect("test child started");
+
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+            let mut connected = false;
+            let status = loop {
+                if listener.accept().is_ok() {
+                    connected = true;
+                }
+                if let Some(status) = child.try_wait().unwrap() {
+                    break status;
+                }
+                if std::time::Instant::now() > deadline {
+                    let _ = child.kill();
+                    break child.wait().unwrap();
+                }
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            };
+            connected |= listener.accept().is_ok();
+            let mut report = String::new();
+            child.stdout.take().unwrap().read_to_string(&mut report).unwrap();
+            assert!(!connected, "loading the config (enrolled: {enrolled}) connected to the session bus");
+            assert!(status.success(), "the load failed in the child (enrolled: {enrolled}): {status}");
+            // An `--exact` name that matches nothing also exits 0.
+            assert!(report.contains("test result: ok. 1 passed"), "the child ran no test: {report}");
+        }
         let _ = fs::remove_dir_all(&dir);
     }
 

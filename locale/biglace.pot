@@ -1,0 +1,4143 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/autostart.rs
+msgid "Failed to disable start at login"
+msgstr ""
+
+#: src/autostart.rs
+msgid "Failed to create the autostart folder"
+msgstr ""
+
+#: src/autostart.rs
+msgid "Failed to enable start at login"
+msgstr ""
+
+#: src/launchers.rs
+msgid "Invalid device address."
+msgstr ""
+
+#: src/launchers.rs
+msgid ""
+"No file manager could open the SFTP location. Install one (Dolphin, "
+"Nautilus, Nemo, Thunar…) and try again."
+msgstr ""
+
+#: src/launchers.rs
+msgid ""
+"No file manager could open the SFTP location. Install WinSCP and try again."
+msgstr ""
+
+#: src/launchers.rs
+msgid ""
+"No terminal emulator found. Install one (Konsole, GNOME Terminal, xterm…) "
+"and try again."
+msgstr ""
+
+#: src/tailscale.rs
+msgid "Failed to run tailscale"
+msgstr ""
+
+#: src/tailscale.rs
+msgid "Failed to connect — check the server URL and key."
+msgstr ""
+
+#: src/tailscale.rs
+msgid "Failed to run pkexec tailscale"
+msgstr ""
+
+#: src/tailscale.rs
+#, rust-format
+msgid "Couldn't read the saved pre-auth key: {error}"
+msgstr ""
+
+#: src/tailscale.rs
+msgid ""
+"The pre-auth key was rejected by the server. Generate a new key in the "
+"BigScale panel and try again."
+msgstr ""
+
+#: src/tailscale.rs src/window/mod.rs
+msgid "Sign in or paste a pre-auth key first."
+msgstr ""
+
+#: src/tailscale.rs src/window/mod.rs
+msgid "Enter the server URL before connecting."
+msgstr ""
+
+#: src/tailscale.rs
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr ""
+
+#: src/tailscale.rs
+#, rust-format
+msgid "Login rejected by server: {detail}"
+msgstr ""
+
+#: src/tailscale.rs
+msgid "Could not determine the current user."
+msgstr ""
+
+#: src/tailscale.rs
+msgid "Failed to run pkexec tailscale set"
+msgstr ""
+
+#: src/tailscale.rs
+msgid "Failed to set tailscale operator."
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Connected"
+msgstr ""
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+#: src/window/content.rs
+msgid "Disconnected"
+msgstr ""
+
+#: src/tray/linux.rs
+#, rust-format
+msgid "In the room {group} · muted"
+msgstr ""
+
+#: src/tray/linux.rs
+#, rust-format
+msgid "In the room {group}"
+msgstr ""
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Disconnect"
+msgstr ""
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+#: src/window/sidebar.rs
+msgid "Connect"
+msgstr ""
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Show BigLace"
+msgstr ""
+
+#: src/tray/linux.rs
+msgid "End remote access"
+msgstr ""
+
+#: src/tray/linux.rs
+msgid "Unmute (Ctrl+Alt+M)"
+msgstr ""
+
+#: src/tray/linux.rs
+msgid "Mute (Ctrl+Alt+M)"
+msgstr ""
+
+#: src/tray/linux.rs
+msgid "Leave the room"
+msgstr ""
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Quit"
+msgstr ""
+
+#: src/window/mod.rs src/window/invites.rs
+msgid "Invite someone"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Open admin panel"
+msgstr ""
+
+#: src/window/mod.rs src/window/sidebar.rs
+msgid "Devices"
+msgstr ""
+
+#: src/window/mod.rs src/window/sidebar.rs src/window/rooms.rs
+#: src/window/chat.rs
+msgid "Chat"
+msgstr ""
+
+#: src/window/mod.rs src/window/sidebar.rs src/window/invites.rs
+msgid "Invites"
+msgstr ""
+
+#: src/window/mod.rs src/window/sidebar.rs src/window/groups.rs
+msgid "Groups"
+msgstr ""
+
+#: src/window/mod.rs src/window/sidebar.rs src/window/rooms.rs
+msgid "Rooms"
+msgstr ""
+
+#: src/window/mod.rs src/window/chat_theme.rs
+msgid "Pictures"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Choose your photo"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Photo updated. Everyone you're connected to will see it."
+msgstr ""
+
+#: src/window/mod.rs src/window/groups.rs
+#, rust-format
+msgid "Could not change the photo: {error}"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Sign in with an access key"
+msgstr ""
+
+#: src/window/mod.rs
+msgid ""
+"Paste the key the administrator gave you. It's used once, to register this "
+"device."
+msgstr ""
+
+#: src/window/mod.rs src/window/sidebar.rs
+msgid "Server URL"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Access key"
+msgstr ""
+
+#: src/window/mod.rs src/window/sidebar.rs src/window/dialogs.rs
+#: src/window/join_dialog.rs src/window/phone_signin.rs
+msgid "Device name on the network"
+msgstr ""
+
+#: src/window/mod.rs src/window/dialogs.rs src/window/join_dialog.rs
+#: src/window/invites.rs src/window/groups.rs src/window/remote_ui.rs
+#: src/window/chat.rs src/window/composer.rs src/window/phone_link.rs
+#: src/window/lan_ui.rs
+msgid "Cancel"
+msgstr ""
+
+#: src/window/mod.rs
+msgid ""
+"The key to this account is no longer on this computer. Join with a new "
+"invite."
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "Welcome back, {name}! Connecting…"
+msgstr ""
+
+#: src/window/mod.rs src/window/dialogs.rs src/window/join_dialog.rs
+#: src/window/phone_signin.rs
+#, rust-format
+msgid "Error: {error}"
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid ""
+"The account {user} no longer exists on this network. Join with a new invite."
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Preferences"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "General"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Behaviour"
+msgstr ""
+
+#: src/window/mod.rs src/window/chat_theme.rs
+msgid "System"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Make this user the tailscale operator"
+msgstr ""
+
+#: src/window/mod.rs
+msgid ""
+"Lets BigLace manage the connection without asking for a password each time"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Account"
+msgstr ""
+
+#: src/window/mod.rs
+msgid ""
+"Signing out removes this device's identity from BigLace. You will need a new "
+"invite or key to join again."
+msgstr ""
+
+#: src/window/mod.rs src/window/dialogs.rs
+msgid "Sign out"
+msgstr ""
+
+#: src/window/mod.rs src/window/invites.rs
+msgid "Connect a phone"
+msgstr ""
+
+#: src/window/mod.rs src/window/invites.rs
+msgid "Invites you sent"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Change profile photo…"
+msgstr ""
+
+#: src/window/mod.rs src/window/join_dialog.rs
+msgid "Join with an invite"
+msgstr ""
+
+#: src/window/mod.rs src/window/content.rs src/window/phone_signin.rs
+msgid "Sign in with my phone"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Sign in with panel account"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Leave the network…"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "View tailscaled logs"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "About BigLace"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Connect to the network first, then open the invite link again."
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "This invite is for another network ({host}). Sign out first to join it."
+msgstr ""
+
+#: src/window/mod.rs
+msgid ""
+"This device is already signed in. Sign out first to join with an invite."
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Photo removed."
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "Could not remove the photo: {error}"
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "Could not open the browser: {error}"
+msgstr ""
+
+#: src/window/mod.rs
+msgid ""
+"You can't open the admin panel: you're not an administrator of this network, "
+"or the panel can't be reached."
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Enter the server URL before saving."
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Enter the pre-auth key before saving."
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Setup saved"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Could not start the Tailscale service."
+msgstr ""
+
+#: src/window/mod.rs src/window/peer_row.rs
+msgid "IP address copied"
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid ""
+"Saved, but the pre-auth key could not be stored in the system keyring "
+"({error}). This device can still reconnect; the key is only needed again to "
+"register it anew."
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Service stopped"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Not signed in"
+msgstr ""
+
+#: src/window/mod.rs src/window/content.rs src/window/dialogs.rs
+msgid "Connecting…"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Server unreachable"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Tailscale can't set DNS"
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "Update available: v{version}"
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "Sign in again as {user}"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "(no device name)"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Sign in or paste a pre-auth key"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Server not set"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "no other devices"
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "{online} online"
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "{online} online · {offline} offline"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "is online"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "went offline"
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "{count} devices are online"
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "{count} devices went offline"
+msgstr ""
+
+#: src/window/mod.rs
+#, rust-format
+msgid "{on_count} online · {off_count} offline"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Show the full sidebar"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Show only icons in the sidebar"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Sections"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"Your identity on this mesh — the device name shown to other peers and the "
+"network you're connected to."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Change photo…"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Remove photo"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Change your photo"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Rename this device on the network"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Advanced: use a pre-auth key"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Already have a key from your administrator? Paste it here."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"Manual setup — expand to paste a server URL and pre-auth key when you "
+"already received them from your administrator. Most users should sign in "
+"through the panel button above instead."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"Address of the coordination server (e.g. vpn.example.org). The https:// "
+"scheme is added automatically if you omit it."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Pre-auth key"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"One-time or reusable key created on the server (starts with 'hskey-auth-'). "
+"Used to register this device automatically without opening a browser."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"The name this device shows to other peers on the VPN — this is the Tailscale "
+"hostname, NOT your computer's name and NOT your user. Lowercase letters, "
+"digits and hyphens. Example: 'tales-laptop', 'francois', 'office-pc'."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Apply manual setup"
+msgstr ""
+
+#: src/window/sidebar.rs src/window/dialogs.rs
+msgid "Save"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"Persist the server, key and device name above. Won't connect — press Connect "
+"afterwards."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Connect automatically"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Join the network when BigLace starts"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"When on, BigLace runs 'tailscale up' as soon as it launches, so you join the "
+"mesh without clicking Connect every time."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Toggle auto-connect on startup"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Start BigLace with the session"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Open BigLace after you sign in to the desktop"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"Turn this on to add BigLace to your desktop session startup. Turn it off to "
+"remove it."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Toggle start with session"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Reconnect on drop"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Retry with backoff when the connection is lost"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"If the tunnel drops (network change, sleep, server hiccup), BigLace silently "
+"retries with growing delays instead of leaving you offline until you notice."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Toggle auto-reconnect"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Notify on peer changes"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Show a desktop notification when peers go online/offline"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"Send a desktop toast when another device on your network goes online or "
+"offline. Rapid bursts are coalesced into a single notification so you don't "
+"get spammed during reconnects."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Toggle peer-change notifications"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Share the clipboard with my phone"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Toggle clipboard sharing"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "BigLace extension for GNOME"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Turn on"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Local network without a server"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Pair with devices on this network and talk to them directly"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Toggle the local network"
+msgstr ""
+
+#: src/window/sidebar.rs src/window/lan_ui.rs
+msgid "Devices nearby"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid ""
+"Join or leave the mesh network. When connected, this device becomes "
+"reachable by the other peers in your account."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Your photo"
+msgstr ""
+
+#: src/window/content.rs src/window/invites.rs src/window/groups.rs
+#: src/window/rooms.rs src/window/chat.rs
+msgid "Main menu"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Search devices"
+msgstr ""
+
+#: src/window/content.rs src/window/invites.rs src/window/groups.rs
+#: src/window/rooms.rs
+msgid "Refresh"
+msgstr ""
+
+#: src/window/content.rs src/window/invites.rs
+msgid "Invite"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Invite someone to your network"
+msgstr ""
+
+#: src/window/content.rs
+msgid ""
+"Tailscale cannot write this device's DNS settings, so it can no longer keep "
+"peer names working. They may still resolve for now, from the configuration "
+"left over from before the failure, but that will break the next time the "
+"network changes — and BigLace will fall back to IP addresses. On most "
+"distributions `sudo resolvconf -u` repairs it."
+msgstr ""
+
+#: src/window/content.rs
+msgid "Not connected"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Press Connect on the left to join the network."
+msgstr ""
+
+#: src/window/content.rs
+msgid "The tailscale service is not running"
+msgstr ""
+
+#: src/window/content.rs
+msgid "BigLace needs the tailscaled background service to manage the network."
+msgstr ""
+
+#: src/window/content.rs
+msgid "Start service"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Join the network"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Choose how you're going to sign in."
+msgstr ""
+
+#: src/window/content.rs
+msgid "Ways to sign in"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Your account was kept on this computer. No invite needed."
+msgstr ""
+
+#: src/window/content.rs
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr ""
+
+#: src/window/content.rs
+msgid "I have an invite"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Someone on the network sent you a link or a QR code."
+msgstr ""
+
+#: src/window/content.rs
+msgid "I have an access key"
+msgstr ""
+
+#: src/window/content.rs
+msgid "A key the administrator created for you (starts with hskey-auth-)."
+msgstr ""
+
+#: src/window/content.rs
+msgid "I'm the administrator"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Sign in with the BigScale panel's admin username and password."
+msgstr ""
+
+#: src/window/content.rs
+msgid "This device"
+msgstr ""
+
+#: src/window/content.rs src/window/peer_row.rs
+msgid "Copy IP address"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Devices on the network"
+msgstr ""
+
+#: src/window/content.rs
+msgid "No other devices on the network yet."
+msgstr ""
+
+#: src/window/peer_row.rs src/window/groups.rs src/window/chat.rs
+msgid "offline"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "direct"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "via relay"
+msgstr ""
+
+#: src/window/peer_row.rs
+#, rust-format
+msgid "battery {level}%, charging"
+msgstr ""
+
+#: src/window/peer_row.rs
+#, rust-format
+msgid "battery {level}%"
+msgstr ""
+
+#: src/window/peer_row.rs
+#, rust-format
+msgid "{free} free of {total}"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Turn on over the network (Wake-on-LAN)"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Turn on over the network"
+msgstr ""
+
+#: src/window/peer_row.rs
+#, rust-format
+msgid ""
+"Signal sent to {name} (by {via}). If it's set to turn on over the network, "
+"it shows up in a minute or two."
+msgstr ""
+
+#: src/window/peer_row.rs
+#, rust-format
+msgid "Could not turn on {name}: {error}"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Unpin from top"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Pin to top"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Pinned to top"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Unpinned"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "See and control the screen"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Open terminal (SSH)"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Open files (SFTP)"
+msgstr ""
+
+#: src/window/peer_row.rs src/window/chat.rs
+msgid "Send files"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "DNS name"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "DNS name copied"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Owner"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "SSH login (override)"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Saved"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Tags"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Last seen"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Use as exit node"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Route all traffic through this peer"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Exit node enabled"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Exit node disabled"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Failed to update exit node"
+msgstr ""
+
+#: src/window/peer_row.rs
+msgid "Copy"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Mesh VPN client for BigScale/Headscale."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Done. You will no longer need a password to connect or disconnect."
+msgstr ""
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Failed: {error}"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Tailscale operator"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "OK"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Sign out of current account?"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid ""
+"This will disconnect from the network, sign this device out of the current "
+"control server, and forget the saved password. You'll then be able to sign "
+"in with a different account."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Leave the network?"
+msgstr ""
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid ""
+"This device leaves the network and its name becomes free. Your account "
+"{user} is kept: you can come back later from this computer, without an "
+"invite.\n"
+"\n"
+"If you won't come back, delete the account and the name {user} becomes free "
+"too."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Leave and delete account"
+msgstr ""
+
+#: src/window/dialogs.rs src/window/groups.rs src/window/rooms.rs
+msgid "Leave"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Connect first to delete the account."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Signing out…"
+msgstr ""
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid ""
+"Signed out. Your account was kept: {count} other device(s) still use it."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid ""
+"Couldn't delete the account: the panel can't be reached. Connect and try "
+"again."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Signed out and account deleted."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Signed out."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Couldn't reach the server"
+msgstr ""
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid ""
+"The control server didn't confirm the sign-out: {error}\n"
+"\n"
+"You can still sign out on this computer: BigLace forgets the saved key and "
+"account and disconnects. The server keeps listing this device until an "
+"administrator removes it."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Sign out on this computer"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Sign in as administrator"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Panel administrator"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid ""
+"Only for whoever administers the BigScale panel: use the panel's admin "
+"username and password. This device joins the network under the name below. "
+"Everyone else joins with an invite or an access key."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Panel URL"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid ""
+"Address of your BigScale panel (e.g. panel.example.org). The https:// scheme "
+"is added automatically if you omit it."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Panel admin username"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Your panel username — the one you use to sign in to the web panel."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Password"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid ""
+"Your panel password. Stored in the OS keyring (libsecret on Linux, Keychain "
+"on macOS, Credential Manager on Windows)."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid ""
+"The name this device shows to other peers on the VPN — this is the Tailscale "
+"hostname, NOT your computer's name and NOT your user. Lowercase letters, "
+"digits and hyphens. Example: 'tales-laptop', 'francois', 'office-pc'. Pick "
+"something other peers will recognise."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Sign in"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Fill in URL, username and password."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Signed in. Press Connect to join the network."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Username"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "How everyone sees you in conversations."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "How this computer appears in the device list."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Your names"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Checking…"
+msgstr ""
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "{name} is free."
+msgstr ""
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr ""
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Rename failed: {error}"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Names saved."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Someone just took that name. Choose another name."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+
+#: src/window/dialogs.rs src/window/join_dialog.rs src/window/invites.rs
+#: src/window/groups.rs src/window/rooms.rs
+#, rust-format
+msgid "Could not reach the panel: {error}"
+msgstr ""
+
+#: src/window/dialogs.rs src/window/invites.rs src/window/groups.rs
+msgid ""
+"The panel couldn't confirm this device. Make sure BigLace is up to date and "
+"stays open while connected, then try again."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "The device name can't be empty."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Use 63 characters or fewer."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "The device name can't start or end with a hyphen."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Only lowercase letters, digits and hyphens are allowed."
+msgstr ""
+
+#: src/window/join_dialog.rs
+#, rust-format
+msgid ""
+"That name already belongs to an account on this network, so we suggested "
+"\"{name}\". If the account is yours, sign in again from the computer where "
+"you used it, or ask the administrator to free the name."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid ""
+"That name already belongs to an account on this network. Try another one, or "
+"ask the administrator to free it."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid "Type your name using at least two letters or digits."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid "This invite has expired. Ask for a new one."
+msgstr ""
+
+#: src/window/join_dialog.rs src/window/groups.rs
+msgid "This invite was already used. Ask for a new one."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid "This invite was cancelled. Ask for a new one."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid ""
+"This invite is waiting for the network administrator's approval. Try again "
+"once the person who invited you says it was approved."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid "This invite is not valid. Check the link or ask for a new one."
+msgstr ""
+
+#: src/window/join_dialog.rs src/window/groups.rs
+msgid "Too many attempts. Wait a minute and try again."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid ""
+"This server doesn't support invites yet. Sign in with a panel account "
+"instead."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid ""
+"Paste the invite link you received and type your name. Your account is "
+"created and this device joins the network."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid "Invite link"
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid "Your name"
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid "How others will see you on the network, e.g. 'Maria' or 'Office PC'."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid ""
+"The name this device shows to other peers. Lowercase letters, digits and "
+"hyphens. Example: 'maria-laptop'."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid "Network"
+msgstr ""
+
+#: src/window/join_dialog.rs src/window/groups.rs src/window/rooms.rs
+msgid "Join"
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid "Joining…"
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid ""
+"That doesn't look like an invite link. It starts with https:// and contains /"
+"join#."
+msgstr ""
+
+#: src/window/join_dialog.rs
+msgid "Type your name."
+msgstr ""
+
+#: src/window/join_dialog.rs
+#, rust-format
+msgid "Welcome, {name}! You joined the group {group}. Connecting…"
+msgstr ""
+
+#: src/window/join_dialog.rs
+#, rust-format
+msgid "Welcome, {name}! Connecting…"
+msgstr ""
+
+#: src/window/invites.rs
+msgid ""
+"On the phone, open BigLace and tap “Scan QR code”, then point it at this "
+"code. The phone joins as one of your devices."
+msgstr ""
+
+#: src/window/invites.rs src/window/phone_signin.rs
+msgid "Asking the panel for a code…"
+msgstr ""
+
+#: src/window/invites.rs src/window/phone_signin.rs
+msgid "New code"
+msgstr ""
+
+#: src/window/invites.rs src/window/phone_signin.rs
+msgid "This code is no longer valid."
+msgstr ""
+
+#: src/window/invites.rs
+#, rust-format
+msgid "Valid for {time} · works once"
+msgstr ""
+
+#: src/window/invites.rs
+msgid ""
+"This network's server doesn't pair phones yet. Ask your administrator to "
+"update the panel, or invite the phone instead."
+msgstr ""
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} is connected to your account."
+msgstr ""
+
+#: src/window/invites.rs
+msgid ""
+"Invites from BigLace need a BigScale server that supports them. Ask your "
+"administrator to update the server, or to create the invite in the panel."
+msgstr ""
+
+#: src/window/invites.rs
+msgid "This device can't send invites (it isn't linked to a person's account)."
+msgstr ""
+
+#: src/window/invites.rs src/window/groups.rs
+msgid ""
+"The panel knows this device by a different key (BigLace was reinstalled?). "
+"Leave the network and join again to fix it."
+msgstr ""
+
+#: src/window/invites.rs src/window/groups.rs
+msgid "You are no longer in that group."
+msgstr ""
+
+#: src/window/invites.rs
+msgid ""
+"On this network everyone can reach everyone, so only the administrator can "
+"invite people."
+msgstr ""
+
+#: src/window/invites.rs
+msgid "You have too many pending invites. Cancel some or try again tomorrow."
+msgstr ""
+
+#: src/window/invites.rs
+msgid ""
+"On this network only administrators invite new people. You can still invite "
+"people already on the network into your groups."
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Waiting to be used"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Used"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Expired"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Cancelled"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Waiting for an administrator's approval"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Bring someone to your network"
+msgstr ""
+
+#: src/window/invites.rs
+msgid ""
+"Create a link or QR code and send it to the person. When they join, you two "
+"can reach each other's devices — no administrator needed. The link works "
+"once and stays valid until it's used or you cancel it."
+msgstr ""
+
+#: src/window/invites.rs
+msgid "No invites yet"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Invites unavailable"
+msgstr ""
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{user} joined"
+msgstr ""
+
+#: src/window/invites.rs
+#, rust-format
+msgid "group {group}"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Cancel this invite: the link stops working"
+msgstr ""
+
+
+#: src/window/invites.rs
+msgid "Who is it for? (optional)"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Access"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Just the two of us"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "You see each other's devices, nobody else"
+msgstr ""
+
+#: src/window/invites.rs
+#, rust-format
+msgid "Also the group {group}"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "They join the group and see everyone in it"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "A network of their own"
+msgstr ""
+
+#: src/window/invites.rs
+msgid ""
+"No link to you: they see only their own devices and whoever they invite "
+"(you're the administrator)"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Create invite"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "QR code of the invite link"
+msgstr ""
+
+#: src/window/invites.rs
+msgid ""
+"Send the link or let the person scan the code with their phone. It works "
+"once and stays valid until used or cancelled."
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Copy link"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Done"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Copied!"
+msgstr ""
+
+#: src/window/invites.rs
+msgid ""
+"This network asks an administrator to approve each invite: the link starts "
+"working once they do. Its status shows in Invites."
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"Groups from BigLace need a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "This device isn't linked to a person's account, so it has no groups."
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"On this network everyone already reaches everyone, so groups aren't needed. "
+"The administrator can set access rules first."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "You already created the maximum number of groups."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "A group with that name already exists. Choose another name."
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"Use lowercase letters, digits and hyphens, starting with a letter or digit."
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"The administrator uses this group in the network's rules, so it can't be "
+"deleted. Ask the administrator."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Only the person who created the group can do that."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "You created this group: delete it instead of leaving."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "This group belongs to the administrator; only they can change it."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "That person is no longer in the group."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "That group no longer exists, or whoever invited you left it."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "That person is no longer on the network."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "You're already in that group."
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"This invite only brings new people into the network, and you're already in "
+"it."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "This invite expired. Ask for a new one."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "This invite is no longer valid. Ask for a new one."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "This invite is still waiting for an administrator's approval."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "New group"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Create a group"
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"People in the same group reach each other's devices. Create groups for "
+"family, work or friends, and invite people into them."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Invitations for you"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Your groups"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "No groups yet"
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"A group lets several people reach each other at once — the family, the "
+"office, a class."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Groups unavailable"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Invitation to a group"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid ""
+"{user} invites you to the group {group}. Open BigLace to accept or decline."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "{user} invites you to {group}"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Joining lets you and the group's members reach each other's devices."
+msgstr ""
+
+#: src/window/groups.rs src/window/call_ui.rs src/window/transfer_ui.rs
+msgid "Decline"
+msgstr ""
+
+#: src/window/groups.rs src/window/transfer_ui.rs
+msgid "Accept"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "You joined {group}."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Invitation declined."
+msgstr ""
+
+#: src/window/groups.rs src/window/rooms.rs
+msgid "1 person"
+msgstr ""
+
+#: src/window/groups.rs src/window/rooms.rs
+#, rust-format
+msgid "{count} people"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Created by you"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Created by {user}"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Network group (administrator)"
+msgstr ""
+
+#: src/window/groups.rs src/window/rooms.rs src/window/room_stage.rs
+msgid "you"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "owner"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Remove {user} from the group"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Invite to this group"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Change the group's photo"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Remove the group's photo"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Rename group"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Delete group"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Leave group"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Choose the group's photo"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Group photo removed."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Remove {user}?"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid ""
+"{user} leaves the group {group} and no longer reaches its members through it."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Remove"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "{user} was removed from the group."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Leave {group}?"
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"You stop reaching the group's members through it. To come back, someone has "
+"to invite you again."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "You left the group."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Delete {group}?"
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"Its members stop reaching each other through this group. People stay on the "
+"network."
+msgstr ""
+
+#: src/window/groups.rs src/window/chat.rs
+msgid "Delete"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Group deleted."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Join {group}?"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid ""
+"{user} invited you. You and the group's members will reach each other's "
+"devices."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "You and the group's members will reach each other's devices."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Connect with {user}?"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "You and {user} will reach each other's devices."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Done. You can now reach each other's devices."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Invite to {group}"
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"Choose people on your network. Each one gets the invitation in BigLace and "
+"decides whether to join."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Search people"
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"If someone on the network has exactly this name, they get the invitation."
+msgstr ""
+
+#: src/window/groups.rs src/window/chat.rs
+msgid "People on the network"
+msgstr ""
+
+#: src/window/groups.rs src/window/chat.rs
+msgid "Loading…"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Invite \"{name}\""
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Send invitations"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Someone not on the network yet? Share an invite link"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Invitation sent. You'll see the person in the group once they accept."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "{count} invitations sent. People show up in the group as they accept."
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"Listed are the people you're already connected to. To invite someone else on "
+"the network, type their exact name. Each one gets the invitation in BigLace "
+"and decides whether to join."
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"Nobody you're connected to yet. Type someone's exact name to invite them."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Nobody else is on the network yet."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Rename {group}"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Rename"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Create group"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Group {group} created. Now invite people into it."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "The group is called {group} now."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "For example: family, work, friends."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "It will be called \"{name}\"."
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr ""
+
+#: src/window/groups.rs
+msgid ""
+"You'll be the group's owner: you invite people into it and can remove them. "
+"Everyone in the group reaches each other's devices."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Group name"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "typed name"
+msgstr ""
+
+#: src/window/groups.rs src/window/chat.rs
+msgid "online"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "already in the group"
+msgstr ""
+
+#: src/window/groups.rs
+msgid "invitation sent, waiting"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Invite {user}"
+msgstr ""
+
+#: src/window/remote_ui.rs src/window/visits_ui.rs
+msgid "End access"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{who} is seeing and controlling this screen"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Remote access started"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid ""
+"{user} ({device}) is seeing and controlling this screen. Open BigLace to end "
+"the access."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Always allow {user} (no more asking)"
+msgstr ""
+
+#: src/window/remote_ui.rs src/window/rooms.rs
+msgid "Deny"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Allow access"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Allow remote access?"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Person"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Device"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "See everything on your screen"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Move the mouse and type on this computer"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Hear this computer's sound"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid ""
+"<b>Only allow it if you know this person and are expecting it.</b> You can "
+"end the access at any time from BigLace."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Denied automatically in {seconds} s"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Restart {name}'s computer?"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid ""
+"It restarts, signs in by itself and locks the screen right away; this window "
+"connects again when it's back. Unsaved work there is lost."
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Restart"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Restart {name}'s session?"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid ""
+"The open programs there close, the computer signs out and back in by itself "
+"(without restarting) and locks the screen; this window connects again. "
+"Unsaved work there is lost."
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Restart the session"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Shut down {name}'s computer?"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid ""
+"You won't be able to reach it again until someone turns it on. Unsaved work "
+"there is lost."
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Shut Down"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Screen of {name}"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Full screen (F11)"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Mute the remote sound"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Fit {name}'s resolution to this window"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "LIVE"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "You are watching this screen right now"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "You are seeing and controlling this screen right now"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Request control"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Ask {name} to let you use the mouse and keyboard"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Waiting for {name}…"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Connecting to the screen shared with the room."
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "The person at that computer needs to allow the access."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Asked {name} for control…"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Restart or shut down {name}'s computer"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Restart and reconnect"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Shut down"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{name} is back."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{name}'s computer didn't come back after the restart."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{name} didn't allow the access."
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid ""
+"That computer couldn't confirm this device. Make sure both run an up-to-date "
+"BigLace."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid ""
+"{name}'s computer can't share its screen (screen sharing isn't available "
+"there)."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Could not connect: {error}"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{name}'s computer said: {error}"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Restarting {name}'s session…"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid ""
+"This window connects again by itself when the session is back. It takes a "
+"few seconds."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "Restarting {name}…"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid ""
+"This window connects again by itself when the computer is back. It takes a "
+"few minutes."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{latency} ms · {fps} fps · {mbps} Mbit/s"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "You're controlling {name}'s screen now."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{name} didn't give you control."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{name} took control back."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{name}'s computer is shutting down."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "The access to {name}'s screen ended."
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "The access to {name}'s screen ended: {error}"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Give back control"
+msgstr ""
+
+#: src/remote/client.rs
+msgid "the connection was lost"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "The group's conversation, beside the room"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid ""
+"Each of your groups has a voice room. Join it and talk with whoever is there "
+"— the sound goes straight between you, through the network."
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "You're not in any group yet. Create one in Groups."
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "People in the room"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Everyone"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Who's speaking"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Mute"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Mute your microphone for everyone"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Which camera"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Include the computer's sound when sharing the screen"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid ""
+"Videos and music playing here go to the room too; the room's voices don't "
+"(no echo)"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Rooms unavailable"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "Could not turn on the camera: {error}"
+msgstr ""
+
+#: src/window/rooms.rs src/room/stage.rs
+#, rust-format
+msgid "Could not share the screen: {error}"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Nobody here right now"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "In the room: {people}"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "Join the room {group}"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "Could not join {group}: {error}"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "📺 You're showing your screen to the room"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "📺 You're showing your screen · 1 person watching"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "📺 You're showing your screen · {count} people watching"
+msgstr ""
+
+#: src/window/rooms.rs src/window/call_ui.rs
+msgid "Hang up"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "{people} · {talking} talking"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "connecting…"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "muted"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "talking"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "quiet"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Sharing screen"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "In control"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Controls your screen now"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Watching"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Watching your screen"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "{user} is showing their screen"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Watch"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "{user} asks to control your screen"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid ""
+"They'll be able to use your mouse and keyboard. You can take control back at "
+"any time."
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Allow"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "Call with {user}"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "Room {group}"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Turn off camera"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Turn on camera"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "No camera found on this computer"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Stop sharing"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Share screen"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Stop showing your screen to the room"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Show your screen to everyone in the room"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Take back control"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Give control"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Stop them from using your mouse and keyboard"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Let them use your mouse and keyboard"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Sound level"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Unmute"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "New chat"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Start a conversation with someone on the network"
+msgstr ""
+
+#: src/window/chat.rs src/window/chat_theme.rs
+msgid "Chat theme"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Conversations"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "No conversations yet."
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Search in this conversation (Ctrl+F)"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Call"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Pinned message"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Unpin"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Search messages"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Older"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Newer"
+msgstr ""
+
+#: src/window/chat.rs src/window/composer.rs
+msgid "Emoji"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Send files, pictures or videos"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Send (Enter) — Shift+Enter for a new line"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Record a voice message"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Discard"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Send voice message"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Copy text"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Forward"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Talk with your network"
+msgstr ""
+
+#: src/window/chat.rs
+msgid ""
+"Pick a conversation, or start one. Messages go straight between your "
+"computers — the server never sees them."
+msgstr ""
+
+#: src/window/chat.rs
+msgid "That message is too long."
+msgstr ""
+
+#: src/window/chat.rs src/window/phone_link.rs
+#, rust-format
+msgid "Could not send: {error}"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Could not download: {error}"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "{user} in {group}"
+msgstr ""
+
+#: src/window/chat.rs src/window/phone_link.rs
+msgid "Reply"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Drop to send"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Could not record: {error}"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Too short — record for at least a second."
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Search people and groups"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Nobody you can reach yet."
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Group"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "On this local network"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "You: {text}"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Group conversation"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Delivered to {people}"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Waiting to be delivered"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Today"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Yesterday"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "🗑 Message deleted"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Forwarded from {name}"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "edited"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "More reactions"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Edit"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Pin"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Select"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Could not react: {error}"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Reply to {name}"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Editing message"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Copied."
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Forward to…"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Forwarded."
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Could not forward: {error}"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Delete the message?"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Delete {count} messages?"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "“For everyone” removes it from the other computers too."
+msgstr ""
+
+#: src/window/chat.rs
+msgid "It's removed from this computer only."
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Delete for me"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Delete for everyone"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Could not delete: {error}"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "1 selected"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "{count} selected"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "That message isn't here anymore."
+msgstr ""
+
+#: src/window/chat.rs
+msgid "No results"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "{n} of {total}"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "{user} is typing…"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "typing…"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Direct conversation"
+msgstr ""
+
+#: src/window/composer.rs src/window/phone_link.rs
+msgid "Message"
+msgstr ""
+
+#: src/window/composer.rs
+msgid "Bold"
+msgstr ""
+
+#: src/window/composer.rs
+msgid "Italic"
+msgstr ""
+
+#: src/window/composer.rs
+msgid "Underline"
+msgstr ""
+
+#: src/window/composer.rs
+msgid "Strikethrough"
+msgstr ""
+
+#: src/window/composer.rs
+msgid "Monospace"
+msgstr ""
+
+#: src/window/composer.rs
+msgid "Create link"
+msgstr ""
+
+#: src/window/composer.rs
+msgid "Plain text"
+msgstr ""
+
+#: src/window/composer.rs
+msgid "Formatting"
+msgstr ""
+
+#: src/window/composer.rs
+msgid "Create"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Smileys & people"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Animals & nature"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Food & drink"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Travel & places"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Activities"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Objects"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Symbols"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Flags"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Search emoji"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Recently used"
+msgstr ""
+
+#: src/window/emoji_picker.rs
+msgid "Search results"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "Missed voice call"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "Missed video call"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "Declined voice call"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "Declined video call"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "Outgoing voice call"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "Outgoing video call"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "Incoming voice call"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "Incoming video call"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "declined"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "busy"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "no answer"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "message too long"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "not signed in to a BigScale network"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "you are not in that group"
+msgstr ""
+
+#: src/chat/mod.rs src/window/lan_ui.rs
+#, rust-format
+msgid "Not paired with {name}"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "You"
+msgstr ""
+
+#: src/chat/mod.rs
+#, rust-format
+msgid "{emoji} (reaction to: {text})"
+msgstr ""
+
+#: src/chat/mod.rs
+#, rust-format
+msgid "✏️ (edited) {text}"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "🗑 (deleted a message)"
+msgstr ""
+
+#: src/chat/mod.rs
+#, rust-format
+msgid "📌 (pinned: {text})"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "📌 (unpinned the message)"
+msgstr ""
+
+#: src/chat/files.rs
+msgid "only files can be sent"
+msgstr ""
+
+#: src/chat/files.rs
+msgid "the file is too big (4 GB at most)"
+msgstr ""
+
+#: src/chat/files.rs
+msgid "that file name can't be sent"
+msgstr ""
+
+#: src/chat/files.rs
+msgid "the file is no longer on their computer (moved or changed)"
+msgstr ""
+
+#: src/chat/files.rs
+msgid "the file isn't available"
+msgstr ""
+
+#: src/chat/files.rs
+msgid ""
+"the file arrived different from the original (damaged on the way) — download "
+"it again"
+msgstr ""
+
+#: src/chat/files.rs
+#, rust-format
+msgid "{user}'s computer is off or offline — try again when it's back"
+msgstr ""
+
+#: src/chat/files.rs
+msgid "the transfer was interrupted — try again to resume it"
+msgstr ""
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr ""
+
+#: src/chat/files.rs
+#, rust-format
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr ""
+
+#: src/chat/voice.rs
+msgid "nothing was recorded — is a microphone connected?"
+msgstr ""
+
+#: src/window/chat_media.rs
+#, rust-format
+msgid "{done} of {total}"
+msgstr ""
+
+#: src/window/chat_media.rs
+msgid "Play"
+msgstr ""
+
+#: src/window/chat_media.rs
+msgid "Download"
+msgstr ""
+
+#: src/window/chat_media.rs
+msgid "Video"
+msgstr ""
+
+#: src/window/chat_media.rs
+msgid "Open"
+msgstr ""
+
+#: src/window/chat_media.rs src/window/media_viewer.rs
+msgid "Show in folder"
+msgstr ""
+
+#: src/window/chat_media.rs
+msgid "Pause"
+msgstr ""
+
+#: src/window/chat_media.rs
+msgid "Photo"
+msgstr ""
+
+#: src/window/chat_media.rs
+msgid "Voice message"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "System accent"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Blue"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Teal"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Green"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Purple"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Pink"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Orange"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Red"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Graphite"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Default"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Plain"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Dots"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Ocean"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Sunset"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Forest"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Lavender"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Night"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Hi! How does this look? 😊"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Looks great!"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Appearance"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Light"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Dark"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Your messages"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Background"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Picture…"
+msgstr ""
+
+#: src/window/chat_theme.rs
+msgid "Choose a background picture"
+msgstr ""
+
+#: src/room/stage.rs src/room/mod.rs
+msgid "you are not in a room"
+msgstr ""
+
+#: src/room/stage.rs
+msgid "screen sharing isn't available on this computer"
+msgstr ""
+
+#: src/room/stage.rs
+#, rust-format
+msgid "The computer's sound can't be shared: {error}"
+msgstr ""
+
+#: src/room/stage.rs
+#, rust-format
+msgid "The screen share stopped: {error}"
+msgstr ""
+
+#: src/power.rs
+msgid "this computer can't restart remotely (BigLace's helper isn't installed)"
+msgstr ""
+
+#: src/power.rs
+#, rust-format
+msgid "could not prepare the automatic sign-in: {error}"
+msgstr ""
+
+#: src/power.rs
+#, rust-format
+msgid "could not restart: {error}"
+msgstr ""
+
+#: src/power.rs
+#, rust-format
+msgid "could not restart the session: {error}"
+msgstr ""
+
+#: src/power.rs
+#, rust-format
+msgid "could not shut down: {error}"
+msgstr ""
+
+#: src/wake.rs
+msgid "BigLace doesn't know that computer's network card yet"
+msgstr ""
+
+#: src/wake.rs
+msgid "this computer"
+msgstr ""
+
+#: src/wake.rs
+msgid "no computer on its network is on to send the signal"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "This computer"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Who may use this computer remotely"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid ""
+"Anyone you're connected to can ask to see and control this screen. Choose "
+"who is let in without asking, and who is never let in."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "History of accesses"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Kept on this computer only."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Clear"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Nobody has asked yet."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "When someone asks, you can choose to always let them in."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Ask every time"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Always allow"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Never allow"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "No accesses yet."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Remote access"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Watched the screen shared with the room"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Got control of the shared screen"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Opened a terminal"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Browsed the files"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Restarted the computer"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Restarted the session"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Shut down the computer"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "allowed"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "allowed (always)"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "came back after a restart"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "denied"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "blocked (never allowed)"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "ended"
+msgstr ""
+
+#: src/window/access_page.rs src/window/visits_ui.rs
+#, rust-format
+msgid "{user} ({device})"
+msgstr ""
+
+#: src/room/shortcut.rs
+msgid "Mute or unmute the microphone in a BigLace room"
+msgstr ""
+
+#: src/window/phone_link.rs
+#, rust-format
+msgid "Opened a link from {device}"
+msgstr ""
+
+#: src/window/phone_link.rs
+#, rust-format
+msgid "{text} (on {device})"
+msgstr ""
+
+#: src/window/phone_link.rs
+#, rust-format
+msgid "Reply to {who}"
+msgstr ""
+
+#: src/window/phone_link.rs
+msgid "Send"
+msgstr ""
+
+#: src/remote/host.rs
+msgid ""
+"the screen there is locked, and GNOME doesn't allow remote access to a "
+"locked screen — ask the person to unlock it"
+msgstr ""
+
+#: src/remote/host.rs
+msgid "sharing was stopped on that computer"
+msgstr ""
+
+#: src/remote/host.rs
+msgid "the screen capture ended"
+msgstr ""
+
+#: src/window/media_viewer.rs
+msgid "Open with another app"
+msgstr ""
+
+#: src/window/media_viewer.rs
+msgid "Close"
+msgstr ""
+
+#: src/window/phone_signin.rs
+msgid "Show the code"
+msgstr ""
+
+#: src/window/phone_signin.rs
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+
+#: src/window/phone_signin.rs
+msgid "Network address"
+msgstr ""
+
+#: src/window/phone_signin.rs
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr ""
+
+#: src/window/phone_signin.rs
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+
+#: src/window/phone_signin.rs
+#, rust-format
+msgid "Waiting for the phone · {time}"
+msgstr ""
+
+#: src/window/phone_signin.rs
+#, rust-format
+msgid "This computer joined the account {user}."
+msgstr ""
+
+#: src/call.rs
+msgid "You're already in a call."
+msgstr ""
+
+#: src/call.rs
+msgid "Leave the room you're in first."
+msgstr ""
+
+#: src/call.rs
+#, rust-format
+msgid "{user} can't take calls right now."
+msgstr ""
+
+#: src/call.rs
+msgid "The call has ended."
+msgstr ""
+
+#: src/window/call_ui.rs
+msgid "Voice call"
+msgstr ""
+
+#: src/window/call_ui.rs
+msgid "Video call"
+msgstr ""
+
+#: src/window/call_ui.rs
+#, rust-format
+msgid "Call {user}"
+msgstr ""
+
+#: src/window/call_ui.rs
+#, rust-format
+msgid "{user} is video calling you"
+msgstr ""
+
+#: src/window/call_ui.rs
+#, rust-format
+msgid "{user} is calling you"
+msgstr ""
+
+#: src/window/call_ui.rs
+msgid "Answer"
+msgstr ""
+
+#: src/window/call_ui.rs
+msgid "Video calling…"
+msgstr ""
+
+#: src/window/call_ui.rs
+msgid "Calling…"
+msgstr ""
+
+#: src/window/call_ui.rs
+#, rust-format
+msgid "In a call · {time}"
+msgstr ""
+
+#: src/transfer.rs
+#, rust-format
+msgid "Pick between 1 and {count} files."
+msgstr ""
+
+#: src/transfer.rs
+#, rust-format
+msgid "{name} isn't a file."
+msgstr ""
+
+#: src/transfer.rs
+#, rust-format
+msgid "{name} is too big (4 GB at most)."
+msgstr ""
+
+#: src/transfer.rs
+#, rust-format
+msgid "{name} has a name that can't be sent."
+msgstr ""
+
+#: src/transfer.rs
+#, rust-format
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Send files to {name}"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Preparing the files for {name}…"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Waiting for {name} to accept…"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+msgid "Save the files in"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Receiving files from {user}"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "File received from {user}"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files received from {user}"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+msgid "Open folder"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Couldn't receive the files from {user}"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} wants to send you a file"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} wants to send you {count} files"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+msgid "Save to…"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} accepted: sending…"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} declined the files"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} received the file"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} received the {count} files"
+msgstr ""
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} couldn't receive the files"
+msgstr ""
+
+#: src/window/lan_ui.rs
+#, rust-format
+msgid "Paired with {name}"
+msgstr ""
+
+#: src/window/lan_ui.rs
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "Forget"
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "Pair"
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "Waiting…"
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "Paired, not nearby"
+msgstr ""
+
+#: src/window/lan_ui.rs
+#, rust-format
+msgid "Pair with {name}?"
+msgstr ""
+
+#: src/window/lan_ui.rs
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr ""
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr ""
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr ""
+
+#: src/window/visits_ui.rs
+msgid "It goes on until they close it, or until you end it."
+msgstr ""
+
+#: src/window/visits_ui.rs
+msgid "Couldn't end the access"
+msgstr ""
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · terminal"
+msgstr ""
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · files"
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr ""
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr ""
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr ""
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr ""
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr ""
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr ""
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "End"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr ""
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr ""
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr ""
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr ""
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr ""
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr ""
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr ""
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr ""
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr ""
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr ""
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr ""
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr ""
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr ""
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr ""
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr ""
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr ""
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr ""
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr ""
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr ""
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr ""
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr ""
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr ""
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr ""
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr ""
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr ""
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr ""
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr ""

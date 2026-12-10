@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglace\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-01 15:35\n"
+"POT-Creation-Date: 2026-11-23 01:32-0300\n"
 "PO-Revision-Date: 2026-05-01 15:35\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Hebrew <he@li.org>\n"
@@ -12,462 +12,508 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:76
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:136
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1114
-msgid "Disconnect"
-msgstr "ניתוק"
+msgid "Invalid device address."
+msgstr "כתובת מכשיר לא תקינה."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:47
-msgid "Main menu"
-msgstr "תפריט ראשי"
+msgid ""
+"No file manager could open the SFTP location. Install one (Dolphin, "
+"Nautilus, Nemo, Thunar…) and try again."
+msgstr ""
+"אין מנהל קבצים שיכול לפתוח את מיקום ה־SFTP. יש להתקין אחד (Dolphin, "
+"Nautilus, Nemo, Thunar…) ולנסות שוב."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:590
-msgid "Sign in with panel account"
-msgstr "התחבר עם חשבון פאנל"
+msgid ""
+"No file manager could open the SFTP location. Install WinSCP and try again."
+msgstr ""
+"אין מנהל קבצים שיכול לפתוח את מיקום ה־SFTP. יש להתקין את WinSCP ולנסות שוב."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:592
-msgid "Make this user the tailscale operator"
-msgstr "הפוך משתמש זה למפעיל tailscale"
+msgid ""
+"No terminal emulator found. Install one (Konsole, GNOME Terminal, xterm…) "
+"and try again."
+msgstr ""
+"לא נמצא מסוף. יש להתקין אחד (Konsole, GNOME Terminal, xterm…) ולנסות שוב."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:594
-msgid "About BigLace"
-msgstr "אודות BigLace"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:42
-msgid "Tailscale operator"
-msgstr "מפעיל Tailscale"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:37
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "בוצע. לא תזדקק עוד לסיסמה כדי להתחבר או להתנתק."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:38
-#, rust-format
-msgid "Failed: {error}"
-msgstr "נכשל: {error}"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:45
-msgid "OK"
-msgstr "אישור"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:387
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:729
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:962
-#, rust-format
-msgid "Error: {error}"
-msgstr "שגיאה: {error}"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:29
-msgid "Mesh VPN client for BigScale/Headscale."
-msgstr "לקוח רשת VPN מבוזרת עבור BigScale/Headscale."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:164
-msgid "Panel credentials"
-msgstr "פרטי כניסה לפאנל"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:173
-msgid "Panel URL"
-msgstr "כתובת הפאנל"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:180
-msgid "Username"
-msgstr "שם משתמש"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:184
-msgid "Password"
-msgstr "סיסמה"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:75
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:247
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:448
-msgid "Cancel"
-msgstr "ביטול"
-
-#. The OK button needs to flip between "Sign in" and "spinner + Connecting…"
-#. while the HTTP call is in flight. Build both children up front and just
-#. swap the button's child — simpler than juggling visibility flags.
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:252
-msgid "Sign in"
-msgstr "כניסה"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:309
-msgid "Fill in URL, username and password."
-msgstr "מלא כתובת URL, שם משתמש וסיסמה."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:159
-msgid "Start service"
-msgstr "הפעל שירות"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:95
-msgid "Server URL"
-msgstr "כתובת השרת"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:206
-msgid "This device"
-msgstr "מכשיר זה"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:83
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:81
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:136
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1124
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1129
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:240
-msgid "Connect"
-msgstr "התחבר"
-
-#. ── Devices on the network ──
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:223
-msgid "Devices on the network"
-msgstr "מכשירים ברשת"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:557
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:630
 msgid "Failed to run tailscale"
 msgstr "הפעלת tailscale נכשלה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:577
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:610
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:642
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:714
 msgid "Failed to connect — check the server URL and key."
 msgstr "ההתחברות נכשלה — בדוק את כתובת השרת והמפתח."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:598
 msgid "Failed to run pkexec tailscale"
 msgstr "הפעלת pkexec tailscale נכשלה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:781
-msgid "Could not determine the current user."
-msgstr "לא ניתן לקבוע את המשתמש הנוכחי."
+msgid "Enter the server URL before connecting."
+msgstr "הזן את כתובת ה-URL של השרת לפני ההתחברות."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:787
-msgid "Failed to run pkexec tailscale set"
-msgstr "הפעלת pkexec tailscale set נכשלה"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:789
-msgid "Failed to set tailscale operator."
-msgstr "הגדרת מפעיל tailscale נכשלה."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:707
 msgid ""
 "The pre-auth key was rejected by the server. Generate a new key in the "
 "BigScale panel and try again."
 msgstr ""
 "מפתח האימות המקדים נדחה על ידי השרת. צור מפתח חדש בלוח BigScale ונסה שוב."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:710
+msgid "Sign in or paste a pre-auth key first."
+msgstr "היכנס או הדבק מפתח הרשאה מוקדמת תחילה."
+
 #, rust-format
 msgid "Login rejected by server: {detail}"
 msgstr "ההתחברות נדחתה על ידי השרת: {detail}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:138
-msgid "Apply manual setup"
-msgstr "החל הגדרה ידנית"
+msgid "Could not determine the current user."
+msgstr "לא ניתן לקבוע את המשתמש הנוכחי."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:140
-msgid "Save"
-msgstr "שמור"
+msgid "Failed to run pkexec tailscale set"
+msgstr "הפעלת pkexec tailscale set נכשלה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:159
-msgid "Connect automatically"
-msgstr "התחבר אוטומטית"
+msgid "Failed to set tailscale operator."
+msgstr "הגדרת מפעיל tailscale נכשלה."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:160
-msgid "Join the network when BigLace starts"
-msgstr "הצטרף לרשת כאשר BigLace מתחיל"
+msgid "Invite someone"
+msgstr "הזמנת מישהו"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1079
-msgid "Sign in or paste a pre-auth key"
-msgstr "היכנס או הדבק מפתח הרשאה מוקדמת"
+msgid "Open admin panel"
+msgstr "פתיחת לוח הניהול"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1091
-msgid "Server not set"
-msgstr "שרת לא מוגדר"
+msgid "Devices"
+msgstr "מכשירים"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:711
-msgid "Setup saved"
-msgstr "ההגדרה נשמרה"
+msgid "Chat"
+msgstr "צ׳אט"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:653
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:805
-msgid "Sign in or paste a pre-auth key first."
-msgstr "היכנס או הדבק מפתח הרשאה מוקדמת תחילה."
+msgid "Invites"
+msgstr "הזמנות"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:96
-msgid "Sign in to connect"
-msgstr "היכנס כדי להתחבר"
+msgid "Groups"
+msgstr "קבוצות"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:97
-msgid "Use the panel on the left to sign in or paste a pre-auth key."
-msgstr "השתמש בלוח בצד שמאל כדי להיכנס או להדביק מפתח הרשאה מוקדמת."
+msgid "Rooms"
+msgstr "חדרים"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:105
-msgid "Not connected"
-msgstr "לא מחובר"
+msgid "Pictures"
+msgstr "תמונות"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:106
-msgid "Press Connect on the left to join the network."
-msgstr "לחץ על \"התחבר\" בצד שמאל כדי להצטרף לרשת."
+msgid "Choose your photo"
+msgstr "בחר את התמונה שלך"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:183
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:259
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1026
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1119
-msgid "Connecting…"
-msgstr "מתחבר…"
+msgid "Photo updated. Everyone you're connected to will see it."
+msgstr "התמונה עודכנה. כל מי שאתה מחובר אליו יראה אותה."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:232
-msgid "No other devices on the network yet."
-msgstr "עדיין אין מכשירים אחרים ברשת."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:216
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:178
-msgid "Copy IP address"
-msgstr "העתק כתובת IP"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:888
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:186
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:271
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:280
-msgid "IP address copied"
-msgstr "כתובת IP הועתקה"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:231
-msgid "Open files (SFTP)"
-msgstr "פתח קבצים (SFTP)"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:246
-msgid "Open terminal (SSH)"
-msgstr "פתח מסוף (SSH)"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:50
-msgid "offline"
-msgstr "לא מקוון"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1023
-msgid "Service stopped"
-msgstr "השירות הופסק"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:58
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:172
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:40
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1025
-msgid "Disconnected"
-msgstr "מנותק"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:53
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:167
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:953
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1027
-msgid "Connected"
-msgstr "מחובר"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:59
-msgid "Refresh"
-msgstr "רענן"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:373
-msgid "Signed in. Press Connect to join the network."
-msgstr "התחברת. לחץ על \"התחבר\" כדי להצטרף לרשת."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1240
-msgid "no other devices"
-msgstr "אין מכשירים אחרים"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1242
 #, rust-format
-msgid "{online} online"
-msgstr "{online} מחובר לרשת"
+msgid "Could not change the photo: {error}"
+msgstr "לא ניתן לשנות את התמונה: {error}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1244
-#, rust-format
-msgid "{online} online · {offline} offline"
-msgstr "{online} מחובר לרשת · {offline} לא מחובר"
+msgid "Sign in with an access key"
+msgstr "התחברות עם מפתח גישה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:153
-msgid "The tailscale service is not running"
-msgstr "שירות tailscale אינו פועל"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/content.rs:155
-msgid "BigLace needs the tailscaled background service to manage the network."
-msgstr "BigLace זקוק לשירות הרקע tailscaled כדי לנהל את הרשת."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:108
-msgid "Pre-auth key"
-msgstr "מפתח הרשאה מוקדמת"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1024
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1078
-msgid "Not signed in"
-msgstr "לא מחובר"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:81
-msgid "Advanced: use a pre-auth key"
-msgstr "מתקדם: השתמש במפתח הרשאה מוקדמת"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:82
-msgid "Already have a key from your administrator? Paste it here."
-msgstr "כבר יש לך מפתח מהמנהל? הדבק אותו כאן."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:68
-msgid "Sign out of current account?"
-msgstr "להתנתק מהחשבון הנוכחי?"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:70
 msgid ""
-"This will disconnect from the network, sign this device out of the current "
-"control server, and forget the saved password. You'll then be able to sign "
-"in with a different account."
-msgstr ""
-"פעולה זו תנתק מהרשת, תחתום את ההתקן הזה משרת הבקרה הנוכחי, ותשכח את הסיסמה "
-"השמורה. לאחר מכן תוכל להתחבר עם חשבון אחר."
+"Paste the key the administrator gave you. It's used once, to register this "
+"device."
+msgstr "הדבק את המפתח שהמנהל נתן לך. הוא משמש פעם אחת, לרישום מכשיר זה."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:76
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:591
+msgid "Server URL"
+msgstr "כתובת השרת"
+
+msgid "Access key"
+msgstr "מפתח גישה"
+
+msgid "Device name on the network"
+msgstr "שם המכשיר ברשת"
+
+msgid "Cancel"
+msgstr "ביטול"
+
+msgid "Connect"
+msgstr "התחבר"
+
+msgid ""
+"The key to this account is no longer on this computer. Join with a new "
+"invite."
+msgstr "המפתח לחשבון זה כבר אינו במחשב זה. הצטרף עם הזמנה חדשה."
+
+#, rust-format
+msgid "Welcome back, {name}! Connecting…"
+msgstr "ברוך שובך, {name}! מתחבר…"
+
+#, rust-format
+msgid "Error: {error}"
+msgstr "שגיאה: {error}"
+
+#, rust-format
+msgid ""
+"The account {user} no longer exists on this network. Join with a new invite."
+msgstr "החשבון {user} כבר אינו קיים ברשת זו. הצטרף עם הזמנה חדשה."
+
+msgid "Preferences"
+msgstr "העדפות"
+
+msgid "General"
+msgstr "כללי"
+
+msgid "Behaviour"
+msgstr "התנהגות"
+
+msgid "System"
+msgstr "מערכת"
+
+msgid "Make this user the tailscale operator"
+msgstr "הפוך משתמש זה למפעיל tailscale"
+
+msgid ""
+"Lets BigLace manage the connection without asking for a password each time"
+msgstr "מאפשר ל־BigLace לנהל את החיבור בלי לבקש סיסמה בכל פעם"
+
+msgid "Account"
+msgstr "חשבון"
+
+msgid ""
+"Signing out removes this device's identity from BigLace. You will need a new "
+"invite or key to join again."
+msgstr ""
+"התנתקות מסירה את זהות המכשיר הזה מ־BigLace. תצטרך הזמנה או מפתח חדשים כדי "
+"להצטרף שוב."
+
 msgid "Sign out"
 msgstr "התנתק"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:134
-msgid "Signed out."
-msgstr "התנתקת."
+msgid "Connect a phone"
+msgstr "חיבור טלפון"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:153
-msgid "Connect via panel account"
-msgstr "התחבר דרך חשבון הפאנל"
+msgid "Invites you sent"
+msgstr "הזמנות ששלחת"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:166
-msgid ""
-"Sign in with your BigScale panel username and password. A device identity "
-"will be created on the network automatically — no manual key needed."
-msgstr ""
-"התחבר עם שם המשתמש והסיסמה שלך מפאנל BigScale. זהות התקן תיווצר ברשת באופן "
-"אוטומטי — אין צורך במפתח ידני."
+msgid "Change profile photo…"
+msgstr "שינוי תמונת פרופיל…"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:446
-msgid "Copy"
-msgstr "העתק"
+msgid "Join with an invite"
+msgstr "הצטרפות עם הזמנה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:197
-msgid "Reconnect on drop"
-msgstr "התחבר מחדש בעת ניתוק"
+msgid "Sign in with panel account"
+msgstr "התחבר עם חשבון פאנל"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:198
-msgid "Retry with backoff when the connection is lost"
-msgstr "נסה שוב עם השהייה כאשר החיבור אבד"
+msgid "Leave the network…"
+msgstr "עזיבת הרשת…"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:217
-msgid "Notify on peer changes"
-msgstr "התראה על שינויים בעמיתים"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:218
-msgid "Show a desktop notification when peers go online/offline"
-msgstr "הצג התראה שולחנית כאשר עמיתים מתחברים/מתנתקים"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:593
 msgid "View tailscaled logs"
 msgstr "הצג יומני tailscaled"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1044
+msgid "About BigLace"
+msgstr "אודות BigLace"
+
+msgid "Connect to the network first, then open the invite link again."
+msgstr "התחבר תחילה לרשת, ואז פתח שוב את קישור ההזמנה."
+
+#, rust-format
+msgid "This invite is for another network ({host}). Sign out first to join it."
+msgstr "הזמנה זו מיועדת לרשת אחרת ({host}). התנתק תחילה כדי להצטרף אליה."
+
+msgid ""
+"This device is already signed in. Sign out first to join with an invite."
+msgstr "מכשיר זה כבר מחובר. התנתק תחילה כדי להצטרף עם הזמנה."
+
+msgid "Photo removed."
+msgstr "התמונה הוסרה."
+
+#, rust-format
+msgid "Could not remove the photo: {error}"
+msgstr "לא ניתן להסיר את התמונה: {error}"
+
+#, rust-format
+msgid "Could not open the browser: {error}"
+msgstr "לא ניתן לפתוח את הדפדפן: {error}"
+
+msgid ""
+"You can't open the admin panel: you're not an administrator of this network, "
+"or the panel can't be reached."
+msgstr "לא ניתן לפתוח את לוח הניהול: אינך מנהל של רשת זו, או שאין גישה ללוח."
+
+msgid "Enter the server URL before saving."
+msgstr "הזן את כתובת ה-URL של השרת לפני השמירה."
+
+msgid "Enter the pre-auth key before saving."
+msgstr "הזן את מפתח האימות המקדים לפני השמירה."
+
+msgid "Setup saved"
+msgstr "ההגדרה נשמרה"
+
+msgid "Could not start the Tailscale service."
+msgstr "לא ניתן להפעיל את שירות Tailscale."
+
+msgid "IP address copied"
+msgstr "כתובת IP הועתקה"
+
+#, rust-format
+msgid ""
+"Saved, but the pre-auth key could not be stored in the system keyring "
+"({error}). This device can still reconnect; the key is only needed again to "
+"register it anew."
+msgstr ""
+"נשמר, אך לא ניתן היה לאחסן את מפתח האימות המוקדם במחזיק המפתחות של המערכת "
+"({error}). מכשיר זה עדיין יכול להתחבר מחדש; המפתח נדרש שוב רק כדי לרשום אותו "
+"מחדש."
+
+msgid "Connected"
+msgstr "מחובר"
+
+msgid "Service stopped"
+msgstr "השירות הופסק"
+
+msgid "Not signed in"
+msgstr "לא מחובר"
+
+msgid "Disconnected"
+msgstr "מנותק"
+
+msgid "Connecting…"
+msgstr "מתחבר…"
+
 msgid "Server unreachable"
 msgstr "השרת אינו זמין"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1054
+msgid "Tailscale can't set DNS"
+msgstr "Tailscale לא יכול להגדיר DNS"
+
 #, rust-format
 msgid "Update available: v{version}"
 msgstr "עדכון זמין: v{version}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1398
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1461
+#, rust-format
+msgid "Sign in again as {user}"
+msgstr "התחבר שוב בתור {user}"
+
+msgid "(no device name)"
+msgstr "(ללא שם התקן)"
+
+msgid "Sign in or paste a pre-auth key"
+msgstr "היכנס או הדבק מפתח הרשאה מוקדמת"
+
+msgid "Server not set"
+msgstr "שרת לא מוגדר"
+
+msgid "Disconnect"
+msgstr "ניתוק"
+
+msgid "no other devices"
+msgstr "אין מכשירים אחרים"
+
+#, rust-format
+msgid "{online} online"
+msgstr "{online} מחובר לרשת"
+
+#, rust-format
+msgid "{online} online · {offline} offline"
+msgstr "{online} מחובר לרשת · {offline} לא מחובר"
+
 msgid "is online"
 msgstr "מחובר/ת"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1399
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1463
 msgid "went offline"
 msgstr "התנתק/ה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:124
-msgid "Unpin from top"
-msgstr "בטל הצמדה לראש"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:124
-msgid "Pin to top"
-msgstr "הצמד לראש"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:259
-msgid "DNS name"
-msgstr "שם DNS"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:262
-msgid "DNS name copied"
-msgstr "שם DNS הועתק"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:284
-msgid "Owner"
-msgstr "בעלים"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:346
-msgid "Tags"
-msgstr "תגיות"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:351
-msgid "Last seen"
-msgstr "נראה לאחרונה"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:358
-msgid "Use as exit node"
-msgstr "השתמש כצומת יציאה"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:359
-msgid "Route all traffic through this peer"
-msgstr "נתב את כל התעבורה דרך עמית זה"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:401
-msgid "Exit node enabled"
-msgstr "צומת יציאה מופעל"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:401
-msgid "Exit node disabled"
-msgstr "צומת יציאה מושבת"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:403
-msgid "Failed to update exit node"
-msgstr "עדכון צומת היציאה נכשל"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:146
-msgid "Pinned to top"
-msgstr "מוצמד לראש"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:148
-msgid "Unpinned"
-msgstr "ביטול הצמדה"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:54
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:168
-msgid "Connected · 1 peer"
-msgstr "מחובר · 1 עמית"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:55
 #, rust-format
-msgid "Connected · {n} peers"
-msgstr "מחובר · {n} עמיתים"
+msgid "{count} devices are online"
+msgstr "{count} התקנים מחוברים"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:92
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:80
-msgid "Show BigLace"
-msgstr "הצג את BigLace"
+#, rust-format
+msgid "{count} devices went offline"
+msgstr "{count} התקנים התנתקו"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/linux.rs:101
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:82
-msgid "Quit"
-msgstr "צא"
+#, rust-format
+msgid "{on_count} online · {off_count} offline"
+msgstr "{on_count} מחוברים · {off_count} מנותקים"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tray/windows.rs:169
-msgid "Connected ·"
-msgstr "מחובר ·"
+msgid ""
+"On the phone, open BigLace and tap “Scan QR code”, then point it at this "
+"code. The phone joins as one of your devices."
+msgstr ""
+"בטלפון, פתח את BigLace והקש על ״סריקת קוד QR״, ואז כוון אותו אל הקוד הזה. "
+"הטלפון יצטרף כאחד מהמכשירים שלך."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:54
+msgid "Asking the panel for a code…"
+msgstr "מבקש קוד מהפאנל…"
+
+msgid "New code"
+msgstr "קוד חדש"
+
+msgid "This code is no longer valid."
+msgstr "קוד זה כבר אינו תקף."
+
+#, rust-format
+msgid "Valid for {time} · works once"
+msgstr "תקף למשך {time} · פועל פעם אחת"
+
+msgid ""
+"This network's server doesn't pair phones yet. Ask your administrator to "
+"update the panel, or invite the phone instead."
+msgstr ""
+"השרת של רשת זו עדיין לא מצמד טלפונים. בקש מהמנהל שלך לעדכן את הפאנל, או הזמן "
+"את הטלפון במקום זאת."
+
+msgid ""
+"Invites from BigLace need a BigScale server that supports them. Ask your "
+"administrator to update the server, or to create the invite in the panel."
+msgstr ""
+"הזמנות מ־BigLace דורשות שרת BigScale שתומך בהן. בקש מהמנהל לעדכן את השרת, או "
+"ליצור את ההזמנה בלוח הבקרה."
+
+msgid "This device can't send invites (it isn't linked to a person's account)."
+msgstr "מכשיר זה אינו יכול לשלוח הזמנות (הוא אינו מקושר לחשבון של אדם)."
+
+msgid ""
+"The panel knows this device by a different key (BigLace was reinstalled?). "
+"Leave the network and join again to fix it."
+msgstr ""
+"לוח הבקרה מכיר את המכשיר הזה במפתח אחר (BigLace הותקן מחדש?). עזוב את הרשת "
+"והצטרף שוב כדי לתקן זאת."
+
+msgid ""
+"The panel couldn't confirm this device. Make sure BigLace is up to date and "
+"stays open while connected, then try again."
+msgstr ""
+"לוח הבקרה לא הצליח לאמת את המכשיר הזה. ודא ש־BigLace מעודכן ונשאר פתוח בזמן "
+"החיבור, ונסה שוב."
+
+msgid "You are no longer in that group."
+msgstr "אינך עוד בקבוצה הזו."
+
+msgid ""
+"On this network everyone can reach everyone, so only the administrator can "
+"invite people."
+msgstr "ברשת זו כולם יכולים להגיע לכולם, ולכן רק המנהל יכול להזמין אנשים."
+
+msgid "You have too many pending invites. Cancel some or try again tomorrow."
+msgstr "יש לך יותר מדי הזמנות ממתינות. בטל חלק מהן או נסה שוב מחר."
+
+msgid ""
+"On this network only administrators invite new people. You can still invite "
+"people already on the network into your groups."
+msgstr ""
+"ברשת זו רק מנהלים מזמינים אנשים חדשים. עדיין ניתן להזמין לקבוצות שלך אנשים "
+"שכבר ברשת."
+
+#, rust-format
+msgid "Could not reach the panel: {error}"
+msgstr "לא ניתן היה להגיע ללוח הבקרה: {error}"
+
+msgid "Waiting to be used"
+msgstr "ממתינה לשימוש"
+
+msgid "Used"
+msgstr "נוצלה"
+
+msgid "Expired"
+msgstr "פג תוקף"
+
+msgid "Cancelled"
+msgstr "בוטלה"
+
+msgid "Waiting for an administrator's approval"
+msgstr "ממתינה לאישור מנהל"
+
+msgid "Refresh"
+msgstr "רענן"
+
+msgid "Main menu"
+msgstr "תפריט ראשי"
+
+msgid "Bring someone to your network"
+msgstr "הבא מישהו לרשת שלך"
+
+msgid ""
+"Create a link or QR code and send it to the person. When they join, you two "
+"can reach each other's devices — no administrator needed. The link works "
+"once and stays valid until it's used or you cancel it."
+msgstr ""
+"צור קישור או קוד QR ושלח אותו לאדם. כשהוא יצטרף, תוכלו להגיע זה למכשירים של "
+"זה — ללא צורך במנהל. הקישור עובד פעם אחת ונשאר בתוקף עד שינוצל או שתבטל אותו."
+
+msgid "No invites yet"
+msgstr "אין הזמנות עדיין"
+
+msgid "Invites unavailable"
+msgstr "הזמנות אינן זמינות"
+
+#, rust-format
+msgid "{user} joined"
+msgstr "{user} הצטרף"
+
+msgid "Invite"
+msgstr "הזמנה"
+
+#, rust-format
+msgid "group {group}"
+msgstr "קבוצה {group}"
+
+msgid "Cancel this invite: the link stops working"
+msgstr "ביטול הזמנה זו: הקישור יפסיק לעבוד"
+
+#~ msgid "The person you invite will reach your devices, and you theirs."
+#~ msgstr "האדם שתזמין יגיע למכשירים שלך, ואתה לשלו."
+
+msgid "Who is it for? (optional)"
+msgstr "למי היא מיועדת? (אופציונלי)"
+
+msgid "Access"
+msgstr "גישה"
+
+msgid "Just the two of us"
+msgstr "רק שנינו"
+
+msgid "You see each other's devices, nobody else"
+msgstr "אתם רואים את המכשירים זה של זה, אף אחד אחר לא"
+
+#, rust-format
+msgid "Also the group {group}"
+msgstr "גם הקבוצה {group}"
+
+msgid "They join the group and see everyone in it"
+msgstr "הוא מצטרף לקבוצה ורואה את כל מי שבה"
+
+msgid "A network of their own"
+msgstr "רשת משלו"
+
+msgid ""
+"No link to you: they see only their own devices and whoever they invite "
+"(you're the administrator)"
+msgstr ""
+"ללא קשר אליך: הוא רואה רק את המכשירים שלו ואת מי שהוא מזמין (אתה המנהל)"
+
+msgid "Create invite"
+msgstr "יצירת הזמנה"
+
+msgid "QR code of the invite link"
+msgstr "קוד QR של קישור ההזמנה"
+
+msgid ""
+"Send the link or let the person scan the code with their phone. It works "
+"once and stays valid until used or cancelled."
+msgstr ""
+"שלח את הקישור או תן לאדם לסרוק את הקוד בטלפון. הוא עובד פעם אחת ונשאר בתוקף "
+"עד שינוצל או יבוטל."
+
+msgid "Copy link"
+msgstr "העתקת קישור"
+
+msgid "Done"
+msgstr "סיום"
+
+msgid "Copied!"
+msgstr "הועתק!"
+
+msgid ""
+"This network asks an administrator to approve each invite: the link starts "
+"working once they do. Its status shows in Invites."
+msgstr ""
+"רשת זו דורשת שמנהל יאשר כל הזמנה: הקישור יתחיל לעבוד לאחר האישור. מצבה מוצג "
+"בהזמנות."
+
+msgid "Show the full sidebar"
+msgstr "הצגת סרגל הצד המלא"
+
+msgid "Show only icons in the sidebar"
+msgstr "רק סמלים בסרגל הצד"
+
+msgid "Sections"
+msgstr "מקטעים"
+
 msgid ""
 "Your identity on this mesh — the device name shown to other peers and the "
 "network you're connected to."
@@ -475,11 +521,24 @@ msgstr ""
 "הזהות שלך ברשת המשולבת הזו — שם המכשיר כפי שהוא מוצג לעמיתים אחרים והרשת "
 "שאליה אתה מחובר."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:71
+msgid "Change photo…"
+msgstr "שינוי תמונה…"
+
+msgid "Remove photo"
+msgstr "הסרת תמונה"
+
+msgid "Change your photo"
+msgstr "שינוי התמונה שלך"
+
 msgid "Rename this device on the network"
 msgstr "שנה שם למכשיר זה ברשת"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:86
+msgid "Advanced: use a pre-auth key"
+msgstr "מתקדם: השתמש במפתח הרשאה מוקדמת"
+
+msgid "Already have a key from your administrator? Paste it here."
+msgstr "כבר יש לך מפתח מהמנהל? הדבק אותו כאן."
+
 msgid ""
 "Manual setup — expand to paste a server URL and pre-auth key when you "
 "already received them from your administrator. Most users should sign in "
@@ -488,7 +547,6 @@ msgstr ""
 "הגדרה ידנית — הרחב כדי להדביק כתובת שרת ומפתח הרשאה מראש שכבר קיבלת מהמנהל "
 "שלך. רוב המשתמשים צריכים להתחבר דרך כפתור הפאנל למעלה במקום."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:99
 msgid ""
 "Address of the coordination server (e.g. vpn.example.org). The https:// "
 "scheme is added automatically if you omit it."
@@ -496,7 +554,9 @@ msgstr ""
 "כתובת שרת התיאום (לדוגמה vpn.example.org). הסיומת https:// מתווספת אוטומטית "
 "אם תשמיט אותה."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:111
+msgid "Pre-auth key"
+msgstr "מפתח הרשאה מוקדמת"
+
 msgid ""
 "One-time or reusable key created on the server (starts with 'hskey-auth-'). "
 "Used to register this device automatically without opening a browser."
@@ -504,55 +564,81 @@ msgstr ""
 "מפתח חד-פעמי או לשימוש חוזר שנוצר בשרת (מתחיל ב-'hskey-auth-'). משמש לרישום "
 "אוטומטי של מכשיר זה ללא פתיחת דפדפן."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:190
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:418
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:124
-msgid "Device name on the network"
-msgstr "שם המכשיר ברשת"
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:127
 msgid ""
-"The name this device shows to other peers on the VPN — this is the Tailscale"
-" hostname, NOT your computer's name and NOT your user. Lowercase letters, "
+"The name this device shows to other peers on the VPN — this is the Tailscale "
+"hostname, NOT your computer's name and NOT your user. Lowercase letters, "
 "digits and hyphens. Example: 'tales-laptop', 'francois', 'office-pc'."
 msgstr ""
 "השם שמכשיר זה מציג לעמיתים אחרים ב-VPN — זהו שם המארח של Tailscale, לא שם "
 "המחשב שלך ולא שם המשתמש שלך. אותיות קטנות, ספרות ומקפים. דוגמה: 'tales-"
 "laptop', 'francois', 'office-pc'."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:144
+msgid "Apply manual setup"
+msgstr "החל הגדרה ידנית"
+
+msgid "Save"
+msgstr "שמור"
+
 msgid ""
-"Persist the server, key and device name above. Won't connect — press Connect"
-" afterwards."
+"Persist the server, key and device name above. Won't connect — press Connect "
+"afterwards."
 msgstr ""
 "שמור את השרת, המפתח ושם המכשיר שלמעלה. לא יתחבר — לחץ על 'התחבר' לאחר מכן."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:163
+msgid "Connect automatically"
+msgstr "התחבר אוטומטית"
+
+msgid "Join the network when BigLace starts"
+msgstr "הצטרף לרשת כאשר BigLace מתחיל"
+
 msgid ""
-"When on, BigLace runs 'tailscale up' as soon as it launches, so you join the"
-" mesh without clicking Connect every time."
+"When on, BigLace runs 'tailscale up' as soon as it launches, so you join the "
+"mesh without clicking Connect every time."
 msgstr ""
 "כשמופעל, BigLace מריץ את 'tailscale up' מיד עם ההפעלה, כך שאתה מצטרף לרשת "
 "המשולבת מבלי ללחוץ על 'התחבר' בכל פעם."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:171
 msgid "Toggle auto-connect on startup"
 msgstr "הפעל/כבה חיבור אוטומטי בעת ההפעלה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:201
+msgid "Start BigLace with the session"
+msgstr "הפעל את BigLace עם ההפעלה"
+
+msgid "Open BigLace after you sign in to the desktop"
+msgstr "פתח את BigLace לאחר הכניסה לשולחן העבודה"
+
 msgid ""
-"If the tunnel drops (network change, sleep, server hiccup), BigLace silently"
-" retries with growing delays instead of leaving you offline until you "
-"notice."
+"Turn this on to add BigLace to your desktop session startup. Turn it off to "
+"remove it."
+msgstr ""
+"הפעל אפשרות זו כדי להוסיף את BigLace להפעלת שולחן העבודה שלך. כבה אותה כדי "
+"להסיר אותה."
+
+msgid "Toggle start with session"
+msgstr "החלף מצב הפעלה עם ההפעלה"
+
+msgid "Reconnect on drop"
+msgstr "התחבר מחדש בעת ניתוק"
+
+msgid "Retry with backoff when the connection is lost"
+msgstr "נסה שוב עם השהייה כאשר החיבור אבד"
+
+msgid ""
+"If the tunnel drops (network change, sleep, server hiccup), BigLace silently "
+"retries with growing delays instead of leaving you offline until you notice."
 msgstr ""
 "אם המנהרה נופלת (שינוי רשת, שינה, תקלה בשרת), BigLace מנסה שוב בשקט עם "
 "השהיות הולכות וגדלות במקום להשאיר אותך מנותק עד שתשים לב."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:210
 msgid "Toggle auto-reconnect"
 msgstr "הפעל/כבה חיבור מחדש אוטומטי"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:221
+msgid "Notify on peer changes"
+msgstr "התראה על שינויים בעמיתים"
+
+msgid "Show a desktop notification when peers go online/offline"
+msgstr "הצג התראה שולחנית כאשר עמיתים מתחברים/מתנתקים"
+
 msgid ""
 "Send a desktop toast when another device on your network goes online or "
 "offline. Rapid bursts are coalesced into a single notification so you don't "
@@ -561,11 +647,9 @@ msgstr ""
 "שלח התראה שולחנית כאשר מכשיר אחר ברשת שלך מתחבר או מתנתק. התפרצויות מהירות "
 "מאוחדות להתראה אחת כדי שלא תוצף בהודעות במהלך חיבורים מחדש."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:230
 msgid "Toggle peer-change notifications"
 msgstr "הפעל/כבה התראות על שינויי עמיתים"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:245
 msgid ""
 "Join or leave the mesh network. When connected, this device becomes "
 "reachable by the other peers in your account."
@@ -573,141 +657,2271 @@ msgstr ""
 "הצטרף או עזוב את רשת ה-mesh. כאשר המכשיר מחובר, הוא הופך לנגיש עבור עמיתים "
 "אחרים בחשבונך."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:177
+msgid "Your photo"
+msgstr "התמונה שלך"
+
+msgid "New chat"
+msgstr "צ׳אט חדש"
+
+msgid "Start a conversation with someone on the network"
+msgstr "התחל שיחה עם מישהו ברשת"
+
+msgid "Chat theme"
+msgstr "ערכת נושא לצ׳אט"
+
+msgid "Conversations"
+msgstr "שיחות"
+
+msgid "No conversations yet."
+msgstr "אין שיחות עדיין."
+
+msgid "Search in this conversation (Ctrl+F)"
+msgstr "חיפוש בשיחה זו (Ctrl+F)"
+
+msgid "Pinned message"
+msgstr "הודעה מוצמדת"
+
+msgid "Unpin"
+msgstr "ביטול הצמדה"
+
+msgid "Search messages"
+msgstr "חיפוש הודעות"
+
+msgid "Older"
+msgstr "ישנות יותר"
+
+msgid "Newer"
+msgstr "חדשות יותר"
+
+msgid "Emoji"
+msgstr "אימוג׳י"
+
+msgid "Send files, pictures or videos"
+msgstr "שליחת קבצים, תמונות או סרטונים"
+
+msgid "Send (Enter) — Shift+Enter for a new line"
+msgstr "שליחה (Enter) — Shift+Enter לשורה חדשה"
+
+msgid "Record a voice message"
+msgstr "הקלטת הודעה קולית"
+
+msgid "Discard"
+msgstr "ביטול"
+
+msgid "Send voice message"
+msgstr "שליחת הודעה קולית"
+
+msgid "Copy text"
+msgstr "העתקת טקסט"
+
+msgid "Forward"
+msgstr "העברה"
+
+msgid "Delete"
+msgstr "מחיקה"
+
+msgid "Talk with your network"
+msgstr "שוחח עם הרשת שלך"
+
 msgid ""
-"Address of your BigScale panel (e.g. panel.example.org). The https:// scheme"
-" is added automatically if you omit it."
+"Pick a conversation, or start one. Messages go straight between your "
+"computers — the server never sees them."
+msgstr ""
+"בחר שיחה, או התחל אחת. ההודעות עוברות ישירות בין המחשבים שלכם — השרת לעולם "
+"לא רואה אותן."
+
+msgid "People on the network"
+msgstr "אנשים ברשת"
+
+msgid "Group"
+msgstr "קבוצה"
+
+msgid "Direct conversation"
+msgstr "שיחה ישירה"
+
+msgid "That message is too long."
+msgstr "ההודעה ארוכה מדי."
+
+#, rust-format
+msgid "Could not send: {error}"
+msgstr "לא ניתן לשלוח: {error}"
+
+#, rust-format
+msgid "Could not download: {error}"
+msgstr "לא ניתן להוריד: {error}"
+
+#, rust-format
+msgid "{user} in {group}"
+msgstr "{user} ב־{group}"
+
+msgid "Send files"
+msgstr "שליחת קבצים"
+
+msgid "Drop to send"
+msgstr "שחרר כדי לשלוח"
+
+#, rust-format
+msgid "Could not record: {error}"
+msgstr "לא ניתן להקליט: {error}"
+
+msgid "Too short — record for at least a second."
+msgstr "קצר מדי — יש להקליט לפחות שנייה."
+
+msgid "Search people and groups"
+msgstr "חיפוש אנשים וקבוצות"
+
+msgid "Loading…"
+msgstr "טוען…"
+
+msgid "Nobody you can reach yet."
+msgstr "אין עדיין אף אחד שאפשר להגיע אליו."
+
+msgid "online"
+msgstr "מחובר"
+
+msgid "offline"
+msgstr "לא מקוון"
+
+#, rust-format
+msgid "You: {text}"
+msgstr "אתה: {text}"
+
+msgid "Group conversation"
+msgstr "שיחה קבוצתית"
+
+#, rust-format
+msgid "Delivered to {people}"
+msgstr "נמסר ל־{people}"
+
+msgid "Waiting to be delivered"
+msgstr "ממתין למסירה"
+
+msgid "Today"
+msgstr "היום"
+
+msgid "Yesterday"
+msgstr "אתמול"
+
+msgid "🗑 Message deleted"
+msgstr "🗑 ההודעה נמחקה"
+
+#, rust-format
+msgid "Forwarded from {name}"
+msgstr "הועבר מאת {name}"
+
+msgid "edited"
+msgstr "נערך"
+
+msgid "More reactions"
+msgstr "תגובות נוספות"
+
+msgid "Reply"
+msgstr "תשובה"
+
+msgid "Edit"
+msgstr "עריכה"
+
+msgid "Pin"
+msgstr "הצמדה"
+
+msgid "Select"
+msgstr "בחירה"
+
+#, rust-format
+msgid "Could not react: {error}"
+msgstr "לא ניתן להגיב: {error}"
+
+#, rust-format
+msgid "Reply to {name}"
+msgstr "תשובה ל־{name}"
+
+msgid "Editing message"
+msgstr "עריכת הודעה"
+
+msgid "Copied."
+msgstr "הועתק."
+
+msgid "Forward to…"
+msgstr "העברה אל…"
+
+msgid "Forwarded."
+msgstr "הועבר."
+
+#, rust-format
+msgid "Could not forward: {error}"
+msgstr "לא ניתן להעביר: {error}"
+
+msgid "Delete the message?"
+msgstr "למחוק את ההודעה?"
+
+#, rust-format
+msgid "Delete {count} messages?"
+msgstr "למחוק {count} הודעות?"
+
+msgid "“For everyone” removes it from the other computers too."
+msgstr "„עבור כולם” מסיר אותה גם מהמחשבים האחרים."
+
+msgid "It's removed from this computer only."
+msgstr "היא תוסר ממחשב זה בלבד."
+
+msgid "Delete for me"
+msgstr "מחיקה עבורי"
+
+msgid "Delete for everyone"
+msgstr "מחיקה עבור כולם"
+
+#, rust-format
+msgid "Could not delete: {error}"
+msgstr "לא ניתן למחוק: {error}"
+
+msgid "1 selected"
+msgstr "1 נבחרה"
+
+#, rust-format
+msgid "{count} selected"
+msgstr "{count} נבחרו"
+
+msgid "That message isn't here anymore."
+msgstr "ההודעה הזו כבר לא כאן."
+
+msgid "No results"
+msgstr "אין תוצאות"
+
+#, rust-format
+msgid "{n} of {total}"
+msgstr "{n} מתוך {total}"
+
+#, rust-format
+msgid "{user} is typing…"
+msgstr "{user} מקליד…"
+
+msgid "typing…"
+msgstr "מקליד…"
+
+msgid ""
+"Groups from BigLace need a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr "קבוצות מ־BigLace דורשות שרת BigScale חדש יותר. בקש מהמנהל לעדכן אותו."
+
+msgid "This device isn't linked to a person's account, so it has no groups."
+msgstr "מכשיר זה אינו מקושר לחשבון של אדם, ולכן אין לו קבוצות."
+
+msgid ""
+"On this network everyone already reaches everyone, so groups aren't needed. "
+"The administrator can set access rules first."
+msgstr ""
+"ברשת זו כולם כבר מגיעים לכולם, כך שאין צורך בקבוצות. המנהל יכול להגדיר תחילה "
+"כללי גישה."
+
+msgid "You already created the maximum number of groups."
+msgstr "כבר יצרת את המספר המרבי של קבוצות."
+
+msgid "A group with that name already exists. Choose another name."
+msgstr "כבר קיימת קבוצה בשם זה. בחר שם אחר."
+
+msgid ""
+"Use lowercase letters, digits and hyphens, starting with a letter or digit."
+msgstr "יש להשתמש באותיות קטנות, ספרות ומקפים, ולהתחיל באות או ספרה."
+
+msgid ""
+"The administrator uses this group in the network's rules, so it can't be "
+"deleted. Ask the administrator."
+msgstr "המנהל משתמש בקבוצה זו בכללי הרשת, ולכן לא ניתן למחוק אותה. פנה למנהל."
+
+msgid "Only the person who created the group can do that."
+msgstr "רק מי שיצר את הקבוצה יכול לעשות זאת."
+
+msgid "You created this group: delete it instead of leaving."
+msgstr "יצרת את הקבוצה הזו: מחק אותה במקום לעזוב."
+
+msgid "This group belongs to the administrator; only they can change it."
+msgstr "קבוצה זו שייכת למנהל; רק הוא יכול לשנות אותה."
+
+msgid "That person is no longer in the group."
+msgstr "האדם הזה כבר אינו בקבוצה."
+
+msgid "That group no longer exists, or whoever invited you left it."
+msgstr "הקבוצה הזו כבר לא קיימת, או שמי שהזמין אותך עזב אותה."
+
+msgid "That person is no longer on the network."
+msgstr "האדם הזה כבר אינו ברשת."
+
+msgid "You're already in that group."
+msgstr "אתה כבר בקבוצה הזו."
+
+msgid ""
+"This invite only brings new people into the network, and you're already in "
+"it."
+msgstr "הזמנה זו מכניסה לרשת רק אנשים חדשים, ואתה כבר בה."
+
+msgid "This invite was already used. Ask for a new one."
+msgstr "ההזמנה הזו כבר נוצלה. בקש הזמנה חדשה."
+
+msgid "This invite expired. Ask for a new one."
+msgstr "תוקף ההזמנה הזו פג. בקש הזמנה חדשה."
+
+msgid "This invite is no longer valid. Ask for a new one."
+msgstr "ההזמנה הזו כבר אינה תקפה. בקש הזמנה חדשה."
+
+msgid "This invite is still waiting for an administrator's approval."
+msgstr "ההזמנה הזו עדיין ממתינה לאישור מנהל."
+
+msgid "Too many attempts. Wait a minute and try again."
+msgstr "יותר מדי ניסיונות. המתן דקה ונסה שוב."
+
+msgid "New group"
+msgstr "קבוצה חדשה"
+
+msgid "Create a group"
+msgstr "יצירת קבוצה"
+
+msgid ""
+"People in the same group reach each other's devices. Create groups for "
+"family, work or friends, and invite people into them."
+msgstr ""
+"אנשים באותה קבוצה מגיעים זה למכשירים של זה. צור קבוצות למשפחה, לעבודה או "
+"לחברים, והזמן אליהן אנשים."
+
+msgid "Invitations for you"
+msgstr "הזמנות עבורך"
+
+msgid "Your groups"
+msgstr "הקבוצות שלך"
+
+msgid "No groups yet"
+msgstr "אין קבוצות עדיין"
+
+msgid ""
+"A group lets several people reach each other at once — the family, the "
+"office, a class."
+msgstr "קבוצה מאפשרת לכמה אנשים להגיע זה לזה בבת אחת — המשפחה, המשרד, כיתה."
+
+msgid "Groups unavailable"
+msgstr "קבוצות אינן זמינות"
+
+msgid "Invitation to a group"
+msgstr "הזמנה לקבוצה"
+
+#, rust-format
+msgid ""
+"{user} invites you to the group {group}. Open BigLace to accept or decline."
+msgstr "{user} מזמין אותך לקבוצה {group}. פתח את BigLace כדי לקבל או לדחות."
+
+#, rust-format
+msgid "{user} invites you to {group}"
+msgstr "{user} מזמין אותך ל־{group}"
+
+msgid "Joining lets you and the group's members reach each other's devices."
+msgstr "הצטרפות מאפשרת לך ולחברי הקבוצה להגיע זה למכשירים של זה."
+
+msgid "Decline"
+msgstr "דחייה"
+
+msgid "Accept"
+msgstr "קבלה"
+
+#, rust-format
+msgid "You joined {group}."
+msgstr "הצטרפת ל־{group}."
+
+msgid "Invitation declined."
+msgstr "ההזמנה נדחתה."
+
+msgid "1 person"
+msgstr "אדם אחד"
+
+#, rust-format
+msgid "{count} people"
+msgstr "{count} אנשים"
+
+msgid "Created by you"
+msgstr "נוצרה על ידך"
+
+#, rust-format
+msgid "Created by {user}"
+msgstr "נוצרה על ידי {user}"
+
+msgid "Network group (administrator)"
+msgstr "קבוצת רשת (מנהל)"
+
+msgid "you"
+msgstr "אתה"
+
+msgid "owner"
+msgstr "בעלים"
+
+#, rust-format
+msgid "Remove {user} from the group"
+msgstr "הסרת {user} מהקבוצה"
+
+msgid "Invite to this group"
+msgstr "הזמנה לקבוצה זו"
+
+msgid "Delete group"
+msgstr "מחיקת הקבוצה"
+
+msgid "Leave group"
+msgstr "עזיבת הקבוצה"
+
+#, rust-format
+msgid "Remove {user}?"
+msgstr "להסיר את {user}?"
+
+#, rust-format
+msgid ""
+"{user} leaves the group {group} and no longer reaches its members through it."
+msgstr "{user} יעזוב את הקבוצה {group} ולא יגיע עוד לחבריה דרכה."
+
+msgid "Remove"
+msgstr "הסרה"
+
+#, rust-format
+msgid "{user} was removed from the group."
+msgstr "{user} הוסר מהקבוצה."
+
+#, rust-format
+msgid "Leave {group}?"
+msgstr "לעזוב את {group}?"
+
+msgid ""
+"You stop reaching the group's members through it. To come back, someone has "
+"to invite you again."
+msgstr "לא תגיע עוד לחברי הקבוצה דרכה. כדי לחזור, מישהו יצטרך להזמין אותך שוב."
+
+msgid "Leave"
+msgstr "עזיבה"
+
+msgid "You left the group."
+msgstr "עזבת את הקבוצה."
+
+#, rust-format
+msgid "Delete {group}?"
+msgstr "למחוק את {group}?"
+
+msgid ""
+"Its members stop reaching each other through this group. People stay on the "
+"network."
+msgstr "חבריה לא יגיעו עוד זה לזה דרך קבוצה זו. האנשים יישארו ברשת."
+
+msgid "Group deleted."
+msgstr "הקבוצה נמחקה."
+
+#, rust-format
+msgid "Join {group}?"
+msgstr "להצטרף ל־{group}?"
+
+#, rust-format
+msgid ""
+"{user} invited you. You and the group's members will reach each other's "
+"devices."
+msgstr "{user} הזמין אותך. אתה וחברי הקבוצה תגיעו זה למכשירים של זה."
+
+msgid "You and the group's members will reach each other's devices."
+msgstr "אתה וחברי הקבוצה תגיעו זה למכשירים של זה."
+
+#, rust-format
+msgid "Connect with {user}?"
+msgstr "להתחבר עם {user}?"
+
+#, rust-format
+msgid "You and {user} will reach each other's devices."
+msgstr "אתה ו־{user} תגיעו זה למכשירים של זה."
+
+msgid "Join"
+msgstr "הצטרפות"
+
+msgid "Done. You can now reach each other's devices."
+msgstr "בוצע. כעת תוכלו להגיע זה למכשירים של זה."
+
+#, rust-format
+msgid "Invite to {group}"
+msgstr "הזמנה ל־{group}"
+
+msgid ""
+"Choose people on your network. Each one gets the invitation in BigLace and "
+"decides whether to join."
+msgstr "בחר אנשים ברשת שלך. כל אחד יקבל את ההזמנה ב־BigLace ויחליט אם להצטרף."
+
+msgid "Search people"
+msgstr "חיפוש אנשים"
+
+msgid ""
+"If someone on the network has exactly this name, they get the invitation."
+msgstr "אם יש ברשת מישהו עם השם הזה בדיוק, הוא יקבל את ההזמנה."
+
+#, rust-format
+msgid "Invite \"{name}\""
+msgstr "הזמנת \"{name}\""
+
+msgid "Send invitations"
+msgstr "שליחת הזמנות"
+
+msgid "Someone not on the network yet? Share an invite link"
+msgstr "מישהו שעדיין אינו ברשת? שתף קישור הזמנה"
+
+msgid "Invitation sent. You'll see the person in the group once they accept."
+msgstr "ההזמנה נשלחה. האדם יופיע בקבוצה לאחר שיקבל אותה."
+
+#, rust-format
+msgid "{count} invitations sent. People show up in the group as they accept."
+msgstr "{count} הזמנות נשלחו. האנשים יופיעו בקבוצה כשיקבלו."
+
+msgid ""
+"Listed are the people you're already connected to. To invite someone else on "
+"the network, type their exact name. Each one gets the invitation in BigLace "
+"and decides whether to join."
+msgstr ""
+"ברשימה מופיעים האנשים שאתה כבר מחובר אליהם. כדי להזמין מישהו אחר ברשת, הקלד "
+"את שמו המדויק. כל אחד יקבל את ההזמנה ב־BigLace ויחליט אם להצטרף."
+
+msgid ""
+"Nobody you're connected to yet. Type someone's exact name to invite them."
+msgstr "אינך מחובר עדיין לאף אחד. הקלד שם מדויק של מישהו כדי להזמין אותו."
+
+msgid "Nobody else is on the network yet."
+msgstr "אין עדיין אף אחד אחר ברשת."
+
+msgid ""
+"You'll be the group's owner: you invite people into it and can remove them. "
+"Everyone in the group reaches each other's devices."
+msgstr ""
+"אתה תהיה הבעלים של הקבוצה: אתה מזמין אליה אנשים ויכול להסיר אותם. כל מי "
+"שבקבוצה מגיע למכשירים של כולם."
+
+msgid "Group name"
+msgstr "שם הקבוצה"
+
+msgid "Create group"
+msgstr "יצירת קבוצה"
+
+msgid "For example: family, work, friends."
+msgstr "לדוגמה: family, work, friends."
+
+#, rust-format
+msgid "It will be called \"{name}\"."
+msgstr "היא תיקרא \"{name}\"."
+
+#, rust-format
+msgid "Group {group} created. Now invite people into it."
+msgstr "הקבוצה {group} נוצרה. כעת הזמן אליה אנשים."
+
+msgid "typed name"
+msgstr "שם שהוקלד"
+
+msgid "already in the group"
+msgstr "כבר בקבוצה"
+
+msgid "invitation sent, waiting"
+msgstr "ההזמנה נשלחה, ממתין"
+
+#, rust-format
+msgid "Invite {user}"
+msgstr "הזמנת {user}"
+
+msgid "The group's conversation, beside the room"
+msgstr "שיחת הקבוצה, לצד החדר"
+
+msgid ""
+"Each of your groups has a voice room. Join it and talk with whoever is there "
+"— the sound goes straight between you, through the network."
+msgstr ""
+"לכל אחת מהקבוצות שלך יש חדר קולי. הצטרף אליו ודבר עם מי שנמצא שם — הצליל "
+"עובר ישירות ביניכם, דרך הרשת."
+
+msgid "You're not in any group yet. Create one in Groups."
+msgstr "אינך עדיין באף קבוצה. צור אחת בקבוצות."
+
+msgid "People in the room"
+msgstr "אנשים בחדר"
+
+msgid "Everyone"
+msgstr "כולם"
+
+msgid "Who's speaking"
+msgstr "מי מדבר"
+
+msgid "Mute"
+msgstr "השתקה"
+
+msgid "Mute your microphone for everyone"
+msgstr "השתק את המיקרופון שלך עבור כולם"
+
+msgid "Which camera"
+msgstr "איזו מצלמה"
+
+msgid "Include the computer's sound when sharing the screen"
+msgstr "לכלול את הצליל של המחשב בעת שיתוף המסך"
+
+msgid ""
+"Videos and music playing here go to the room too; the room's voices don't "
+"(no echo)"
+msgstr "סרטונים ומוזיקה שמתנגנים כאן יגיעו גם לחדר; הקולות של החדר לא (ללא הד)"
+
+msgid "Rooms unavailable"
+msgstr "חדרים אינם זמינים"
+
+#, rust-format
+msgid "Could not turn on the camera: {error}"
+msgstr "לא ניתן להפעיל את המצלמה: {error}"
+
+#, rust-format
+msgid "Could not share the screen: {error}"
+msgstr "לא ניתן לשתף את המסך: {error}"
+
+msgid "Nobody here right now"
+msgstr "אין כאן אף אחד כרגע"
+
+#, rust-format
+msgid "In the room: {people}"
+msgstr "בחדר: {people}"
+
+#, rust-format
+msgid "Join the room {group}"
+msgstr "הצטרפות לחדר {group}"
+
+#, rust-format
+msgid "Could not join {group}: {error}"
+msgstr "לא ניתן להצטרף ל־{group}: {error}"
+
+msgid "📺 You're showing your screen to the room"
+msgstr "📺 אתה מציג את המסך שלך לחדר"
+
+msgid "📺 You're showing your screen · 1 person watching"
+msgstr "📺 אתה מציג את המסך שלך · אדם אחד צופה"
+
+#, rust-format
+msgid "📺 You're showing your screen · {count} people watching"
+msgstr "📺 אתה מציג את המסך שלך · {count} אנשים צופים"
+
+#, rust-format
+msgid "Room {group}"
+msgstr "חדר {group}"
+
+#, rust-format
+msgid "{people} · {talking} talking"
+msgstr "{people} · {talking} מדברים"
+
+msgid "connecting…"
+msgstr "מתחבר…"
+
+msgid "muted"
+msgstr "מושתק"
+
+msgid "talking"
+msgstr "מדבר"
+
+msgid "quiet"
+msgstr "שקט"
+
+msgid "Sharing screen"
+msgstr "משתף מסך"
+
+msgid "In control"
+msgstr "בשליטה"
+
+msgid "Controls your screen now"
+msgstr "שולט במסך שלך כעת"
+
+msgid "Watching"
+msgstr "צופה"
+
+msgid "Watching your screen"
+msgstr "צופה במסך שלך"
+
+#, rust-format
+msgid "{user} is showing their screen"
+msgstr "{user} מציג את המסך שלו"
+
+msgid "Watch"
+msgstr "צפייה"
+
+#, rust-format
+msgid "{user} asks to control your screen"
+msgstr "{user} מבקש לשלוט במסך שלך"
+
+msgid ""
+"They'll be able to use your mouse and keyboard. You can take control back at "
+"any time."
+msgstr "הוא יוכל להשתמש בעכבר ובמקלדת שלך. ניתן לקחת בחזרה את השליטה בכל עת."
+
+msgid "Deny"
+msgstr "דחייה"
+
+msgid "Allow"
+msgstr "אישור"
+
+msgid "Turn off camera"
+msgstr "כיבוי מצלמה"
+
+msgid "Turn on camera"
+msgstr "הפעלת מצלמה"
+
+msgid "No camera found on this computer"
+msgstr "לא נמצאה מצלמה במחשב זה"
+
+msgid "Stop sharing"
+msgstr "הפסקת שיתוף"
+
+msgid "Share screen"
+msgstr "שיתוף מסך"
+
+msgid "Stop showing your screen to the room"
+msgstr "הפסק להציג את המסך שלך לחדר"
+
+msgid "Show your screen to everyone in the room"
+msgstr "הצג את המסך שלך לכל מי שבחדר"
+
+msgid "Take back control"
+msgstr "לקיחת השליטה בחזרה"
+
+msgid "Give control"
+msgstr "מתן שליטה"
+
+msgid "Stop them from using your mouse and keyboard"
+msgstr "מנע מהם להשתמש בעכבר ובמקלדת שלך"
+
+msgid "Let them use your mouse and keyboard"
+msgstr "אפשר להם להשתמש בעכבר ובמקלדת שלך"
+
+msgid "Sound level"
+msgstr "עוצמת צליל"
+
+msgid "Unmute"
+msgstr "ביטול השתקה"
+
+msgid "System accent"
+msgstr "צבע הדגשה של המערכת"
+
+msgid "Blue"
+msgstr "כחול"
+
+msgid "Teal"
+msgstr "טורקיז"
+
+msgid "Green"
+msgstr "ירוק"
+
+msgid "Purple"
+msgstr "סגול"
+
+msgid "Pink"
+msgstr "ורוד"
+
+msgid "Orange"
+msgstr "כתום"
+
+msgid "Red"
+msgstr "אדום"
+
+msgid "Graphite"
+msgstr "גרפיט"
+
+msgid "Default"
+msgstr "ברירת מחדל"
+
+msgid "Plain"
+msgstr "פשוט"
+
+msgid "Dots"
+msgstr "נקודות"
+
+msgid "Ocean"
+msgstr "אוקיינוס"
+
+msgid "Sunset"
+msgstr "שקיעה"
+
+msgid "Forest"
+msgstr "יער"
+
+msgid "Lavender"
+msgstr "לבנדר"
+
+msgid "Night"
+msgstr "לילה"
+
+msgid "Hi! How does this look? 😊"
+msgstr "היי! איך זה נראה? 😊"
+
+msgid "Looks great!"
+msgstr "נראה מעולה!"
+
+msgid "Appearance"
+msgstr "מראה"
+
+msgid "Light"
+msgstr "בהיר"
+
+msgid "Dark"
+msgstr "כהה"
+
+msgid "Your messages"
+msgstr "ההודעות שלך"
+
+msgid "Background"
+msgstr "רקע"
+
+msgid "Picture…"
+msgstr "תמונה…"
+
+msgid "Choose a background picture"
+msgstr "בחירת תמונת רקע"
+
+msgid "Mesh VPN client for BigScale/Headscale."
+msgstr "לקוח רשת VPN מבוזרת עבור BigScale/Headscale."
+
+msgid "Done. You will no longer need a password to connect or disconnect."
+msgstr "בוצע. לא תזדקק עוד לסיסמה כדי להתחבר או להתנתק."
+
+#, rust-format
+msgid "Failed: {error}"
+msgstr "נכשל: {error}"
+
+msgid "Tailscale operator"
+msgstr "מפעיל Tailscale"
+
+msgid "OK"
+msgstr "אישור"
+
+msgid "Sign out of current account?"
+msgstr "להתנתק מהחשבון הנוכחי?"
+
+msgid ""
+"This will disconnect from the network, sign this device out of the current "
+"control server, and forget the saved password. You'll then be able to sign "
+"in with a different account."
+msgstr ""
+"פעולה זו תנתק מהרשת, תחתום את ההתקן הזה משרת הבקרה הנוכחי, ותשכח את הסיסמה "
+"השמורה. לאחר מכן תוכל להתחבר עם חשבון אחר."
+
+msgid "Leave the network?"
+msgstr "לעזוב את הרשת?"
+
+#, rust-format
+msgid ""
+"This device leaves the network and its name becomes free. Your account "
+"{user} is kept: you can come back later from this computer, without an "
+"invite.\n"
+"\n"
+"If you won't come back, delete the account and the name {user} becomes free "
+"too."
+msgstr ""
+"מכשיר זה יעזוב את הרשת ושמו יתפנה. החשבון שלך {user} נשמר: תוכל לחזור מאוחר "
+"יותר ממחשב זה, ללא הזמנה.\n"
+"\n"
+"אם לא תחזור, מחק את החשבון וגם השם {user} יתפנה."
+
+msgid "Leave and delete account"
+msgstr "עזיבה ומחיקת החשבון"
+
+msgid "Connect first to delete the account."
+msgstr "יש להתחבר תחילה כדי למחוק את החשבון."
+
+msgid "Signing out…"
+msgstr "מתנתק…"
+
+#, rust-format
+msgid ""
+"Signed out. Your account was kept: {count} other device(s) still use it."
+msgstr "התנתקת. החשבון שלך נשמר: {count} מכשירים אחרים עדיין משתמשים בו."
+
+msgid ""
+"Couldn't delete the account: the panel can't be reached. Connect and try "
+"again."
+msgstr ""
+"לא ניתן היה למחוק את החשבון: אין גישה ללוח הבקרה. יש להתחבר ולנסות שוב."
+
+msgid "Signed out and account deleted."
+msgstr "התנתקת והחשבון נמחק."
+
+msgid "Signed out."
+msgstr "התנתקת."
+
+msgid "Couldn't reach the server"
+msgstr "לא ניתן היה להגיע לשרת"
+
+#, rust-format
+msgid ""
+"The control server didn't confirm the sign-out: {error}\n"
+"\n"
+"You can still sign out on this computer: BigLace forgets the saved key and "
+"account and disconnects. The server keeps listing this device until an "
+"administrator removes it."
+msgstr ""
+"שרת הבקרה לא אישר את ההתנתקות: {error}\n"
+"\n"
+"עדיין ניתן להתנתק במחשב זה: BigLace ישכח את המפתח והחשבון השמורים ויתנתק. "
+"השרת ימשיך להציג מכשיר זה עד שמנהל יסיר אותו."
+
+msgid "Sign out on this computer"
+msgstr "התנתקות במחשב זה"
+
+msgid "Sign in as administrator"
+msgstr "התחברות כמנהל"
+
+msgid "Panel administrator"
+msgstr "מנהל לוח הבקרה"
+
+msgid ""
+"Only for whoever administers the BigScale panel: use the panel's admin "
+"username and password. This device joins the network under the name below. "
+"Everyone else joins with an invite or an access key."
+msgstr ""
+"רק עבור מי שמנהל את לוח הבקרה של BigScale: השתמש בשם המשתמש והסיסמה של מנהל "
+"הלוח. מכשיר זה יצטרף לרשת בשם שלהלן. כל השאר מצטרפים עם הזמנה או מפתח גישה."
+
+msgid "Panel URL"
+msgstr "כתובת הפאנל"
+
+msgid ""
+"Address of your BigScale panel (e.g. panel.example.org). The https:// scheme "
+"is added automatically if you omit it."
 msgstr ""
 "כתובת הפאנל של BigScale שלך (לדוגמה panel.example.org). הסכמה https:// "
 "תתווסף אוטומטית אם תשמיט אותה."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:182
+msgid "Panel admin username"
+msgstr "שם המשתמש של מנהל הלוח"
+
 msgid "Your panel username — the one you use to sign in to the web panel."
 msgstr "שם המשתמש שלך בפאנל — זה שבו אתה משתמש כדי להתחבר לפאנל האינטרנטי."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:186
+msgid "Password"
+msgstr "סיסמה"
+
 msgid ""
 "Your panel password. Stored in the OS keyring (libsecret on Linux, Keychain "
 "on macOS, Credential Manager on Windows)."
 msgstr ""
-"הסיסמה שלך לפאנל. מאוחסנת במנהל הסיסמאות של מערכת ההפעלה (libsecret בלינוקס,"
-" Keychain ב-macOS, Credential Manager ב-Windows)."
+"הסיסמה שלך לפאנל. מאוחסנת במנהל הסיסמאות של מערכת ההפעלה (libsecret בלינוקס, "
+"Keychain ב-macOS, Credential Manager ב-Windows)."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:193
 msgid ""
-"The name this device shows to other peers on the VPN — this is the Tailscale"
-" hostname, NOT your computer's name and NOT your user. Lowercase letters, "
+"The name this device shows to other peers on the VPN — this is the Tailscale "
+"hostname, NOT your computer's name and NOT your user. Lowercase letters, "
 "digits and hyphens. Example: 'tales-laptop', 'francois', 'office-pc'. Pick "
 "something other peers will recognise."
 msgstr ""
-"השם שבו מכשיר זה מוצג לעמיתים אחרים ב-VPN — זהו שם המארח של Tailscale, לא שם"
-" המחשב שלך ולא שם המשתמש שלך. אותיות קטנות, ספרות ומקפים. דוגמה: 'tales-"
+"השם שבו מכשיר זה מוצג לעמיתים אחרים ב-VPN — זהו שם המארח של Tailscale, לא שם "
+"המחשב שלך ולא שם המשתמש שלך. אותיות קטנות, ספרות ומקפים. דוגמה: 'tales-"
 "laptop', 'francois', 'office-pc'. בחר שם שעמיתים אחרים יוכלו לזהות."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:442
-msgid "Rename this device"
-msgstr "שנה שם למכשיר זה"
+msgid "Sign in"
+msgstr "כניסה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:444
-msgid ""
-"The name this device shows to other peers on the VPN. Lowercase letters, "
-"digits and hyphens. Example: tales-laptop."
-msgstr ""
-"השם שבו מכשיר זה מוצג לעמיתים אחרים ב-VPN. אותיות קטנות, ספרות ומקפים. "
-"דוגמה: tales-laptop."
+msgid "Fill in URL, username and password."
+msgstr "מלא כתובת URL, שם משתמש וסיסמה."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:449
-msgid "Save & apply"
-msgstr "שמור והחל"
+msgid "Signed in. Press Connect to join the network."
+msgstr "התחברת. לחץ על \"התחבר\" כדי להצטרף לרשת."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:502
-msgid "Saved. The new name will take effect the next time you connect."
-msgstr "נשמר. השם החדש ייכנס לתוקף בפעם הבאה שתתחבר."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:526
-msgid "Device renamed."
-msgstr "שם המכשיר שונה."
-
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:536
 #, rust-format
 msgid "Rename failed: {error}"
 msgstr "שינוי השם נכשל: {error}"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:553
 msgid "The device name can't be empty."
 msgstr "שם המכשיר לא יכול להיות ריק."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:556
 msgid "Use 63 characters or fewer."
 msgstr "השתמש ב-63 תווים או פחות."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:560
 msgid "The device name can't start or end with a hyphen."
 msgstr "שם המכשיר לא יכול להתחיל או להסתיים במקף."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/dialogs.rs:564
 msgid "Only lowercase letters, digits and hyphens are allowed."
 msgstr "מותרות רק אותיות קטנות, ספרות ומקפים."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:306
+#, rust-format
+msgid ""
+"That name already belongs to an account on this network, so we suggested "
+"\"{name}\". If the account is yours, sign in again from the computer where "
+"you used it, or ask the administrator to free the name."
+msgstr ""
+"השם הזה כבר שייך לחשבון ברשת זו, ולכן הצענו \"{name}\". אם החשבון שלך, התחבר "
+"שוב מהמחשב שבו השתמשת בו, או בקש מהמנהל לפנות את השם."
+
+msgid ""
+"That name already belongs to an account on this network. Try another one, or "
+"ask the administrator to free it."
+msgstr "השם הזה כבר שייך לחשבון ברשת זו. נסה שם אחר, או בקש מהמנהל לפנות אותו."
+
+msgid "Type your name using at least two letters or digits."
+msgstr "הקלד את שמך עם שתי אותיות או ספרות לפחות."
+
+msgid "This invite has expired. Ask for a new one."
+msgstr "תוקף ההזמנה הזו פג. בקש הזמנה חדשה."
+
+msgid "This invite was cancelled. Ask for a new one."
+msgstr "ההזמנה הזו בוטלה. בקש הזמנה חדשה."
+
+msgid ""
+"This invite is waiting for the network administrator's approval. Try again "
+"once the person who invited you says it was approved."
+msgstr ""
+"ההזמנה הזו ממתינה לאישור מנהל הרשת. נסה שוב כשמי שהזמין אותך יאמר שהיא אושרה."
+
+msgid "This invite is not valid. Check the link or ask for a new one."
+msgstr "ההזמנה הזו אינה תקפה. בדוק את הקישור או בקש הזמנה חדשה."
+
+msgid ""
+"This server doesn't support invites yet. Sign in with a panel account "
+"instead."
+msgstr "שרת זה עדיין אינו תומך בהזמנות. התחבר במקום זאת עם חשבון לוח בקרה."
+
+msgid ""
+"Paste the invite link you received and type your name. Your account is "
+"created and this device joins the network."
+msgstr ""
+"הדבק את קישור ההזמנה שקיבלת והקלד את שמך. החשבון שלך ייווצר ומכשיר זה יצטרף "
+"לרשת."
+
+msgid "Invite link"
+msgstr "קישור הזמנה"
+
+msgid "Your name"
+msgstr "השם שלך"
+
+msgid "How others will see you on the network, e.g. 'Maria' or 'Office PC'."
+msgstr "כך אחרים יראו אותך ברשת, למשל 'Maria' או 'Office PC'."
+
+msgid ""
+"The name this device shows to other peers. Lowercase letters, digits and "
+"hyphens. Example: 'maria-laptop'."
+msgstr ""
+"השם שמכשיר זה מציג לעמיתים אחרים. אותיות קטנות, ספרות ומקפים. לדוגמה: 'maria-"
+"laptop'."
+
+msgid "Network"
+msgstr "רשת"
+
+msgid "Joining…"
+msgstr "מצטרף…"
+
+msgid ""
+"That doesn't look like an invite link. It starts with https:// and contains /"
+"join#."
+msgstr "זה לא נראה כמו קישור הזמנה. הוא מתחיל ב־https:// ומכיל /join#."
+
+msgid "Type your name."
+msgstr "הקלד את שמך."
+
+#, rust-format
+msgid "Welcome, {name}! You joined the group {group}. Connecting…"
+msgstr "ברוך הבא, {name}! הצטרפת לקבוצה {group}. מתחבר…"
+
+#, rust-format
+msgid "Welcome, {name}! Connecting…"
+msgstr "ברוך הבא, {name}! מתחבר…"
+
+msgid "Message"
+msgstr "הודעה"
+
+msgid "Bold"
+msgstr "מודגש"
+
+msgid "Italic"
+msgstr "נטוי"
+
+msgid "Underline"
+msgstr "קו תחתון"
+
+msgid "Strikethrough"
+msgstr "קו חוצה"
+
+msgid "Monospace"
+msgstr "רוחב קבוע"
+
+msgid "Create link"
+msgstr "יצירת קישור"
+
+msgid "Plain text"
+msgstr "טקסט פשוט"
+
+msgid "Formatting"
+msgstr "עיצוב"
+
+msgid "Create"
+msgstr "יצירה"
+
+msgid "End access"
+msgstr "סיום הגישה"
+
+#, rust-format
+msgid "{who} is seeing and controlling this screen"
+msgstr "{who} צופה ושולט במסך זה"
+
+msgid "Remote access started"
+msgstr "הגישה מרחוק החלה"
+
+#, rust-format
+msgid ""
+"{user} ({device}) is seeing and controlling this screen. Open BigLace to end "
+"the access."
+msgstr ""
+"{user} ({device}) צופה ושולט במסך זה. פתח את BigLace כדי לסיים את הגישה."
+
+#, rust-format
+msgid "Always allow {user} (no more asking)"
+msgstr "לאפשר תמיד ל־{user} (בלי לשאול עוד)"
+
+msgid "Allow access"
+msgstr "אישור גישה"
+
+msgid "Allow remote access?"
+msgstr "לאפשר גישה מרחוק?"
+
+#, rust-format
+msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
+msgstr "<b>{user}</b> רוצה <b>לראות ולשלוט</b> במסך זה."
+
+msgid "Person"
+msgstr "אדם"
+
+msgid "Device"
+msgstr "מכשיר"
+
+msgid "See everything on your screen"
+msgstr "לראות כל מה שעל המסך שלך"
+
+msgid "Move the mouse and type on this computer"
+msgstr "להזיז את העכבר ולהקליד במחשב זה"
+
+msgid "Hear this computer's sound"
+msgstr "לשמוע את הצליל של מחשב זה"
+
+msgid ""
+"<b>Only allow it if you know this person and are expecting it.</b> You can "
+"end the access at any time from BigLace."
+msgstr ""
+"<b>אפשר זאת רק אם אתה מכיר את האדם ומצפה לכך.</b> ניתן לסיים את הגישה בכל עת "
+"מ־BigLace."
+
+#, rust-format
+msgid "Denied automatically in {seconds} s"
+msgstr "יידחה אוטומטית בעוד {seconds} שנ׳"
+
+#, rust-format
+msgid "Restart {name}'s computer?"
+msgstr "להפעיל מחדש את המחשב של {name}?"
+
+msgid ""
+"It restarts, signs in by itself and locks the screen right away; this window "
+"connects again when it's back. Unsaved work there is lost."
+msgstr ""
+"הוא יופעל מחדש, יתחבר בעצמו וינעל את המסך מיד; חלון זה יתחבר שוב כשהמחשב "
+"יחזור. עבודה שלא נשמרה שם תאבד."
+
+msgid "Restart"
+msgstr "הפעלה מחדש"
+
+#, rust-format
+msgid "Restart {name}'s session?"
+msgstr "להפעיל מחדש את ההפעלה של {name}?"
+
+msgid ""
+"The open programs there close, the computer signs out and back in by itself "
+"(without restarting) and locks the screen; this window connects again. "
+"Unsaved work there is lost."
+msgstr ""
+"התוכנות הפתוחות שם ייסגרו, המחשב יתנתק ויתחבר שוב בעצמו (ללא הפעלה מחדש) "
+"וינעל את המסך; חלון זה יתחבר שוב. עבודה שלא נשמרה שם תאבד."
+
+msgid "Restart the session"
+msgstr "הפעלה מחדש של ההפעלה"
+
+#, rust-format
+msgid "Shut down {name}'s computer?"
+msgstr "לכבות את המחשב של {name}?"
+
+msgid ""
+"You won't be able to reach it again until someone turns it on. Unsaved work "
+"there is lost."
+msgstr "לא תוכל להגיע אליו שוב עד שמישהו ידליק אותו. עבודה שלא נשמרה שם תאבד."
+
+msgid "Shut Down"
+msgstr "כיבוי"
+
+#, rust-format
+msgid "Screen of {name}"
+msgstr "המסך של {name}"
+
+msgid "Full screen (F11)"
+msgstr "מסך מלא (F11)"
+
+msgid "Mute the remote sound"
+msgstr "השתקת הצליל המרוחק"
+
+#, rust-format
+msgid "Fit {name}'s resolution to this window"
+msgstr "התאמת הרזולוציה של {name} לחלון זה"
+
+msgid "LIVE"
+msgstr "שידור חי"
+
+msgid "You are watching this screen right now"
+msgstr "אתה צופה במסך זה כעת"
+
+msgid "You are seeing and controlling this screen right now"
+msgstr "אתה צופה ושולט במסך זה כעת"
+
+msgid "Request control"
+msgstr "בקשת שליטה"
+
+#, rust-format
+msgid "Ask {name} to let you use the mouse and keyboard"
+msgstr "בקש מ־{name} לאפשר לך להשתמש בעכבר ובמקלדת"
+
+#, rust-format
+msgid "Waiting for {name}…"
+msgstr "ממתין ל־{name}…"
+
+msgid "Connecting to the screen shared with the room."
+msgstr "מתחבר למסך ששותף עם החדר."
+
+msgid "The person at that computer needs to allow the access."
+msgstr "האדם שליד המחשב צריך לאשר את הגישה."
+
+#, rust-format
+msgid "Asked {name} for control…"
+msgstr "נשלחה בקשת שליטה ל־{name}…"
+
+#, rust-format
+msgid "Restart or shut down {name}'s computer"
+msgstr "הפעלה מחדש או כיבוי של המחשב של {name}"
+
+msgid "Restart and reconnect"
+msgstr "הפעלה מחדש והתחברות שוב"
+
+msgid "Shut down"
+msgstr "כיבוי"
+
+#, rust-format
+msgid "{name} is back."
+msgstr "{name} חזר."
+
+#, rust-format
+msgid "{name}'s computer didn't come back after the restart."
+msgstr "המחשב של {name} לא חזר לאחר ההפעלה מחדש."
+
+#, rust-format
+msgid "{name} didn't allow the access."
+msgstr "{name} לא אישר את הגישה."
+
+msgid ""
+"That computer couldn't confirm this device. Make sure both run an up-to-date "
+"BigLace."
+msgstr "המחשב הזה לא הצליח לאמת את מכשיר זה. ודא ששניהם מריצים BigLace מעודכן."
+
+#, rust-format
+msgid ""
+"{name}'s computer can't share its screen (screen sharing isn't available "
+"there)."
+msgstr "המחשב של {name} אינו יכול לשתף את המסך שלו (שיתוף מסך אינו זמין שם)."
+
+#, rust-format
+msgid "Could not connect: {error}"
+msgstr "לא ניתן להתחבר: {error}"
+
+#, rust-format
+msgid "{name}'s computer said: {error}"
+msgstr "המחשב של {name} אמר: {error}"
+
+#, rust-format
+msgid "Restarting {name}'s session…"
+msgstr "מפעיל מחדש את ההפעלה של {name}…"
+
+msgid ""
+"This window connects again by itself when the session is back. It takes a "
+"few seconds."
+msgstr "חלון זה יתחבר שוב בעצמו כשההפעלה תחזור. זה לוקח כמה שניות."
+
+#, rust-format
+msgid "Restarting {name}…"
+msgstr "מפעיל מחדש את {name}…"
+
+msgid ""
+"This window connects again by itself when the computer is back. It takes a "
+"few minutes."
+msgstr "חלון זה יתחבר שוב בעצמו כשהמחשב יחזור. זה לוקח כמה דקות."
+
+#, rust-format
+msgid "{latency} ms · {fps} fps · {mbps} Mbit/s"
+msgstr "{latency} ms · {fps} fps · {mbps} Mbit/s"
+
+#, rust-format
+msgid "You're controlling {name}'s screen now."
+msgstr "אתה שולט כעת במסך של {name}."
+
+#, rust-format
+msgid "{name} didn't give you control."
+msgstr "{name} לא נתן לך שליטה."
+
+#, rust-format
+msgid "{name} took control back."
+msgstr "{name} לקח בחזרה את השליטה."
+
+#, rust-format
+msgid "{name}'s computer is shutting down."
+msgstr "המחשב של {name} נכבה."
+
+#, rust-format
+msgid "The access to {name}'s screen ended."
+msgstr "הגישה למסך של {name} הסתיימה."
+
+#, rust-format
+msgid "The access to {name}'s screen ended: {error}"
+msgstr "הגישה למסך של {name} הסתיימה: {error}"
+
+msgid "Give back control"
+msgstr "החזרת השליטה"
+
+#, rust-format
+msgid "In the room {group} · muted"
+msgstr "בחדר {group} · מושתק"
+
+#, rust-format
+msgid "In the room {group}"
+msgstr "בחדר {group}"
+
+msgid "Show BigLace"
+msgstr "הצג את BigLace"
+
+msgid "Unmute (Ctrl+Alt+M)"
+msgstr "ביטול השתקה (Ctrl+Alt+M)"
+
+msgid "Mute (Ctrl+Alt+M)"
+msgstr "השתקה (Ctrl+Alt+M)"
+
+msgid "Leave the room"
+msgstr "יציאה מהחדר"
+
+msgid "Quit"
+msgstr "צא"
+
+msgid "direct"
+msgstr "ישיר"
+
+msgid "via relay"
+msgstr "דרך ממסר"
+
+msgid "Turn on over the network (Wake-on-LAN)"
+msgstr "הפעלה דרך הרשת (Wake-on-LAN)"
+
+msgid "Turn on over the network"
+msgstr "הפעלה דרך הרשת"
+
+#, rust-format
+msgid ""
+"Signal sent to {name} (by {via}). If it's set to turn on over the network, "
+"it shows up in a minute or two."
+msgstr ""
+"האות נשלח אל {name} (דרך {via}). אם הוא מוגדר להידלק דרך הרשת, הוא יופיע תוך "
+"דקה או שתיים."
+
+#, rust-format
+msgid "Could not turn on {name}: {error}"
+msgstr "לא ניתן להפעיל את {name}: {error}"
+
+msgid "Unpin from top"
+msgstr "בטל הצמדה לראש"
+
+msgid "Pin to top"
+msgstr "הצמד לראש"
+
+msgid "Pinned to top"
+msgstr "מוצמד לראש"
+
+msgid "Unpinned"
+msgstr "ביטול הצמדה"
+
+msgid "Copy IP address"
+msgstr "העתק כתובת IP"
+
+msgid "Open files (SFTP)"
+msgstr "פתח קבצים (SFTP)"
+
+msgid "Open terminal (SSH)"
+msgstr "פתח מסוף (SSH)"
+
+msgid "See and control the screen"
+msgstr "צפייה ושליטה במסך"
+
+msgid "DNS name"
+msgstr "שם DNS"
+
+msgid "DNS name copied"
+msgstr "שם DNS הועתק"
+
+msgid "Owner"
+msgstr "בעלים"
+
 msgid "SSH login (override)"
 msgstr "התחברות SSH (עקיפה)"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/peer_row.rs:336
 msgid "Saved"
 msgstr "נשמר"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1086
-msgid "(no device name)"
-msgstr "(ללא שם התקן)"
+msgid "Tags"
+msgstr "תגיות"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1400
-#, rust-format
-msgid "{count} devices are online"
-msgstr "{count} התקנים מחוברים"
+msgid "Last seen"
+msgstr "נראה לאחרונה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1401
-#, rust-format
-msgid "{count} devices went offline"
-msgstr "{count} התקנים התנתקו"
+msgid "Use as exit node"
+msgstr "השתמש כצומת יציאה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:1403
-#, rust-format
-msgid "{on_count} online · {off_count} offline"
-msgstr "{on_count} מחוברים · {off_count} מנותקים"
+msgid "Route all traffic through this peer"
+msgstr "נתב את כל התעבורה דרך עמית זה"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/tailscale.rs:650
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:814
-msgid "Enter the server URL before connecting."
-msgstr "הזן את כתובת ה-URL של השרת לפני ההתחברות."
+msgid "Exit node enabled"
+msgstr "צומת יציאה מופעל"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:682
-msgid "Enter the server URL before saving."
-msgstr "הזן את כתובת ה-URL של השרת לפני השמירה."
+msgid "Exit node disabled"
+msgstr "צומת יציאה מושבת"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/mod.rs:691
-msgid "Enter the pre-auth key before saving."
-msgstr "הזן את מפתח האימות המקדים לפני השמירה."
+msgid "Failed to update exit node"
+msgstr "עדכון צומת היציאה נכשל"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:178
-msgid "Start BigLace with the session"
-msgstr "הפעל את BigLace עם ההפעלה"
+msgid "Copy"
+msgstr "העתק"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:179
-msgid "Open BigLace after you sign in to the desktop"
-msgstr "פתח את BigLace לאחר הכניסה לשולחן העבודה"
+msgid "Search devices"
+msgstr "חיפוש מכשירים"
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:182
+msgid "Invite someone to your network"
+msgstr "הזמן מישהו לרשת שלך"
+
 msgid ""
-"Turn this on to add BigLace to your desktop session startup. Turn it off to "
-"remove it."
+"Tailscale cannot write this device's DNS settings, so it can no longer keep "
+"peer names working. They may still resolve for now, from the configuration "
+"left over from before the failure, but that will break the next time the "
+"network changes — and BigLace will fall back to IP addresses. On most "
+"distributions `sudo resolvconf -u` repairs it."
 msgstr ""
-"הפעל אפשרות זו כדי להוסיף את BigLace להפעלת שולחן העבודה שלך. כבה אותה כדי "
-"להסיר אותה."
+"Tailscale לא יכול לכתוב את הגדרות ה־DNS של מכשיר זה, ולכן לא יוכל עוד לשמור "
+"על פעולת שמות העמיתים. ייתכן שהם עדיין ייפתרו כרגע, מההגדרות שנותרו מלפני "
+"התקלה, אבל זה יישבר בפעם הבאה שהרשת תשתנה — ו־BigLace יחזור לכתובות IP. ברוב "
+"ההפצות `sudo resolvconf -u` מתקן זאת."
 
-#: /home/talesam/Servidor/GitHub/BigCommunity/biglace/src/window/sidebar.rs:190
-msgid "Toggle start with session"
-msgstr "החלף מצב הפעלה עם ההפעלה"
+msgid "Not connected"
+msgstr "לא מחובר"
+
+msgid "Press Connect on the left to join the network."
+msgstr "לחץ על \"התחבר\" בצד שמאל כדי להצטרף לרשת."
+
+msgid "The tailscale service is not running"
+msgstr "שירות tailscale אינו פועל"
+
+msgid "BigLace needs the tailscaled background service to manage the network."
+msgstr "BigLace זקוק לשירות הרקע tailscaled כדי לנהל את הרשת."
+
+msgid "Start service"
+msgstr "הפעל שירות"
+
+msgid "Join the network"
+msgstr "הצטרפות לרשת"
+
+msgid "Choose how you're going to sign in."
+msgstr "בחר כיצד להתחבר."
+
+msgid "Ways to sign in"
+msgstr "דרכי התחברות"
+
+msgid "Your account was kept on this computer. No invite needed."
+msgstr "החשבון שלך נשמר במחשב זה. אין צורך בהזמנה."
+
+msgid "I have an invite"
+msgstr "יש לי הזמנה"
+
+msgid "Someone on the network sent you a link or a QR code."
+msgstr "מישהו ברשת שלח לך קישור או קוד QR."
+
+msgid "I have an access key"
+msgstr "יש לי מפתח גישה"
+
+msgid "A key the administrator created for you (starts with hskey-auth-)."
+msgstr "מפתח שהמנהל יצר עבורך (מתחיל ב־hskey-auth-)."
+
+msgid "I'm the administrator"
+msgstr "אני המנהל"
+
+msgid "Sign in with the BigScale panel's admin username and password."
+msgstr "התחבר עם שם המשתמש והסיסמה של מנהל לוח הבקרה של BigScale."
+
+msgid "This device"
+msgstr "מכשיר זה"
+
+msgid "Devices on the network"
+msgstr "מכשירים ברשת"
+
+msgid "No other devices on the network yet."
+msgstr "עדיין אין מכשירים אחרים ברשת."
+
+msgid "you are not in a room"
+msgstr "אינך בחדר"
+
+msgid "screen sharing isn't available on this computer"
+msgstr "שיתוף מסך אינו זמין במחשב זה"
+
+#, rust-format
+msgid "The computer's sound can't be shared: {error}"
+msgstr "לא ניתן לשתף את הצליל של המחשב: {error}"
+
+#, rust-format
+msgid "The screen share stopped: {error}"
+msgstr "שיתוף המסך נעצר: {error}"
+
+msgid "This computer"
+msgstr "מחשב זה"
+
+msgid "Who may use this computer remotely"
+msgstr "מי רשאי להשתמש במחשב זה מרחוק"
+
+msgid ""
+"Anyone you're connected to can ask to see and control this screen. Choose "
+"who is let in without asking, and who is never let in."
+msgstr ""
+"כל מי שאתה מחובר אליו יכול לבקש לראות ולשלוט במסך זה. בחר את מי להכניס בלי "
+"לשאול, ואת מי לעולם לא להכניס."
+
+msgid "History of accesses"
+msgstr "היסטוריית גישות"
+
+msgid "Kept on this computer only."
+msgstr "נשמרת במחשב זה בלבד."
+
+msgid "Clear"
+msgstr "ניקוי"
+
+msgid "Nobody has asked yet."
+msgstr "איש עדיין לא ביקש."
+
+msgid "When someone asks, you can choose to always let them in."
+msgstr "כשמישהו מבקש, ניתן לבחור לאפשר לו תמיד."
+
+msgid "Ask every time"
+msgstr "לשאול בכל פעם"
+
+msgid "Always allow"
+msgstr "לאפשר תמיד"
+
+msgid "Never allow"
+msgstr "לעולם לא לאפשר"
+
+msgid "No accesses yet."
+msgstr "אין גישות עדיין."
+
+msgid "Remote access"
+msgstr "גישה מרחוק"
+
+msgid "Watched the screen shared with the room"
+msgstr "צפה במסך ששותף עם החדר"
+
+msgid "Got control of the shared screen"
+msgstr "קיבל שליטה על המסך המשותף"
+
+msgid "Restarted the computer"
+msgstr "הפעיל מחדש את המחשב"
+
+msgid "Restarted the session"
+msgstr "הפעיל מחדש את ההפעלה"
+
+msgid "Shut down the computer"
+msgstr "כיבה את המחשב"
+
+msgid "allowed"
+msgstr "אושר"
+
+msgid "allowed (always)"
+msgstr "אושר (תמיד)"
+
+msgid "came back after a restart"
+msgstr "חזר לאחר הפעלה מחדש"
+
+msgid "denied"
+msgstr "נדחה"
+
+msgid "blocked (never allowed)"
+msgstr "נחסם (לעולם לא מאושר)"
+
+msgid "ended"
+msgstr "הסתיים"
+
+#, rust-format
+msgid "{user} ({device})"
+msgstr "{user} ({device})"
+
+#, rust-format
+msgid "{done} of {total}"
+msgstr "{done} מתוך {total}"
+
+msgid "Play"
+msgstr "נגן"
+
+msgid "Download"
+msgstr "הורדה"
+
+msgid "Open"
+msgstr "פתיחה"
+
+msgid "Show in folder"
+msgstr "הצגה בתיקייה"
+
+msgid "Pause"
+msgstr "השהיה"
+
+msgid "Photo"
+msgstr "תמונה"
+
+msgid "Video"
+msgstr "וידאו"
+
+msgid "Voice message"
+msgstr "הודעה קולית"
+
+msgid "Open with another app"
+msgstr "פתיחה ביישום אחר"
+
+msgid "Close"
+msgstr "סגירה"
+
+msgid "Smileys & people"
+msgstr "סמיילים ואנשים"
+
+msgid "Animals & nature"
+msgstr "בעלי חיים וטבע"
+
+msgid "Food & drink"
+msgstr "אוכל ושתייה"
+
+msgid "Travel & places"
+msgstr "טיולים ומקומות"
+
+msgid "Activities"
+msgstr "פעילויות"
+
+msgid "Objects"
+msgstr "חפצים"
+
+msgid "Symbols"
+msgstr "סמלים"
+
+msgid "Flags"
+msgstr "דגלים"
+
+msgid "Search emoji"
+msgstr "חיפוש אימוג׳י"
+
+msgid "Recently used"
+msgstr "בשימוש לאחרונה"
+
+msgid "Search results"
+msgstr "תוצאות חיפוש"
+
+msgid "Failed to disable start at login"
+msgstr "השבתת ההפעלה בעת הכניסה נכשלה"
+
+msgid "Failed to create the autostart folder"
+msgstr "יצירת תיקיית ההפעלה האוטומטית נכשלה"
+
+msgid "Failed to enable start at login"
+msgstr "הפעלת ההפעלה בעת הכניסה נכשלה"
+
+msgid "only files can be sent"
+msgstr "ניתן לשלוח רק קבצים"
+
+msgid "the file is too big (4 GB at most)"
+msgstr "הקובץ גדול מדי (4 GB לכל היותר)"
+
+msgid "that file name can't be sent"
+msgstr "לא ניתן לשלוח את שם הקובץ הזה"
+
+#, rust-format
+msgid "{user}'s computer is off or offline — try again when it's back"
+msgstr "המחשב של {user} כבוי או לא מקוון — נסו שוב כשיחזור"
+
+msgid ""
+"the file arrived different from the original (damaged on the way) — download "
+"it again"
+msgstr "הקובץ הגיע שונה מהמקור (נפגם בדרך) — הורידו אותו שוב"
+
+msgid "the file is no longer on their computer (moved or changed)"
+msgstr "הקובץ כבר לא נמצא במחשב שלו (הועבר או שונה)"
+
+msgid "the file isn't available"
+msgstr "הקובץ אינו זמין"
+
+msgid "the transfer was interrupted — try again to resume it"
+msgstr "ההעברה נקטעה — נסו שוב כדי לחדש אותה"
+
+msgid "message too long"
+msgstr "ההודעה ארוכה מדי"
+
+msgid "not signed in to a BigScale network"
+msgstr "לא מחובר לרשת BigScale"
+
+msgid "you are not in that group"
+msgstr "אינך בקבוצה הזו"
+
+#, rust-format
+msgid "{emoji} (reaction to: {text})"
+msgstr "{emoji} (תגובה ל: {text})"
+
+#, rust-format
+msgid "✏️ (edited) {text}"
+msgstr "✏️ (נערך) {text}"
+
+msgid "🗑 (deleted a message)"
+msgstr "🗑 (מחק הודעה)"
+
+#, rust-format
+msgid "📌 (pinned: {text})"
+msgstr "📌 (הוצמד: {text})"
+
+msgid "📌 (unpinned the message)"
+msgstr "📌 (ביטל את הצמדת ההודעה)"
+
+msgid "nothing was recorded — is a microphone connected?"
+msgstr "לא הוקלט דבר — האם מחובר מיקרופון?"
+
+msgid "this computer can't restart remotely (BigLace's helper isn't installed)"
+msgstr ""
+"לא ניתן להפעיל מחדש את המחשב הזה מרחוק (הכלי המסייע של BigLace אינו מותקן)"
+
+#, rust-format
+msgid "could not prepare the automatic sign-in: {error}"
+msgstr "לא ניתן להכין את הכניסה האוטומטית: {error}"
+
+#, rust-format
+msgid "could not restart: {error}"
+msgstr "לא ניתן להפעיל מחדש: {error}"
+
+#, rust-format
+msgid "could not restart the session: {error}"
+msgstr "לא ניתן להפעיל מחדש את ההפעלה: {error}"
+
+#, rust-format
+msgid "could not shut down: {error}"
+msgstr "לא ניתן לכבות: {error}"
+
+msgid "the connection was lost"
+msgstr "החיבור אבד"
+
+msgid ""
+"the screen there is locked, and GNOME doesn't allow remote access to a "
+"locked screen — ask the person to unlock it"
+msgstr ""
+"המסך שם נעול, ו-GNOME אינו מאפשר גישה מרחוק למסך נעול — בקשו מהאדם לבטל את "
+"הנעילה"
+
+msgid "Mute or unmute the microphone in a BigLace room"
+msgstr "השתקה או ביטול השתקה של המיקרופון בחדר BigLace"
+
+msgid "BigLace doesn't know that computer's network card yet"
+msgstr "BigLace עדיין לא מכיר את כרטיס הרשת של המחשב הזה"
+
+msgid "this computer"
+msgstr "מחשב זה"
+
+msgid "no computer on its network is on to send the signal"
+msgstr "אף מחשב ברשת שלו אינו פועל כדי לשלוח את האות"
+
+msgid "sharing was stopped on that computer"
+msgstr "השיתוף הופסק במחשב ההוא"
+
+#, rust-format
+msgid "Couldn't read the saved pre-auth key: {error}"
+msgstr "לא ניתן היה לקרוא את מפתח ההרשאה המוקדמת השמור: {error}"
+
+msgid "the screen capture ended"
+msgstr "לכידת המסך הסתיימה"
+
+msgid "Username"
+msgstr "שם משתמש"
+
+msgid "Change the group's photo"
+msgstr "שינוי תמונת הקבוצה"
+
+msgid "Remove the group's photo"
+msgstr "הסרת תמונת הקבוצה"
+
+msgid "Choose the group's photo"
+msgstr "בחירת תמונת הקבוצה"
+
+msgid "Group photo removed."
+msgstr "תמונת הקבוצה הוסרה."
+
+msgid "Group photo updated. Everyone in the group will see it."
+msgstr "תמונת הקבוצה עודכנה. כל חברי הקבוצה יראו אותה."
+
+msgid "battery {level}%"
+msgstr "סוללה {level}%"
+
+msgid "battery {level}%, charging"
+msgstr "סוללה {level}%, בטעינה"
+
+msgid "{device} is connected to your account."
+msgstr "{device} מחובר לחשבון שלך."
+
+msgid "{free} free of {total}"
+msgstr "{free} פנויים מתוך {total}"
+
+msgid "Opened a link from {device}"
+msgstr "נפתח קישור מ־{device}"
+
+msgid "Reply to {who}"
+msgstr "תשובה אל {who}"
+
+msgid "Send"
+msgstr "שליחה"
+
+msgid "{text} (on {device})"
+msgstr "{text} (ב־{device})"
+
+msgid "Sign in with my phone"
+msgstr "כניסה עם הטלפון שלי"
+
+msgid "Your phone is already on the network with BigLace: scan a code with it."
+msgstr "הטלפון שלך כבר ברשת עם BigLace: סרוק איתו קוד."
+
+msgid "Rename group"
+msgstr "שינוי שם הקבוצה"
+
+msgid "Rename {group}"
+msgstr "שינוי השם של {group}"
+
+msgid ""
+"Its members, conversation, room and photo keep going under the new name."
+msgstr "החברים, השיחה, החדר והתמונה ממשיכים בשם החדש."
+
+msgid "Rename"
+msgstr "שינוי שם"
+
+msgid "The group is called {group} now."
+msgstr "הקבוצה נקראת עכשיו {group}."
+
+msgid ""
+"Your phone must already be on the network, with BigLace. This computer joins "
+"the same account."
+msgstr ""
+"הטלפון שלך צריך כבר להיות ברשת, עם BigLace. המחשב הזה מצטרף לאותו חשבון."
+
+msgid "Network address"
+msgstr "כתובת הרשת"
+
+msgid "Show the code"
+msgstr "הצגת הקוד"
+
+msgid ""
+"On the phone, open BigLace, tap “Scan QR code” and point it at this code. "
+"Then confirm on the phone."
+msgstr ""
+"בטלפון, פתח את BigLace, הקש על „סריקת קוד QR” וכוון אל הקוד הזה. אחר כך אשר "
+"בטלפון."
+
+msgid "Type the network address, e.g. vpn.example.org."
+msgstr "הקלד את כתובת הרשת, למשל vpn.example.org."
+
+msgid "Waiting for the phone · {time}"
+msgstr "ממתין לטלפון · {time}"
+
+msgid "This computer joined the account {user}."
+msgstr "המחשב הזה הצטרף לחשבון {user}."
+
+msgid "Answer"
+msgstr "ענה"
+
+msgid "busy"
+msgstr "תפוס"
+
+msgid "Call"
+msgstr "התקשר"
+
+msgid "Calling…"
+msgstr "מתקשר…"
+
+msgid "Call {user}"
+msgstr "התקשר אל {user}"
+
+msgid "Call with {user}"
+msgstr "שיחה עם {user}"
+
+msgid "declined"
+msgstr "נדחתה"
+
+msgid "Declined video call"
+msgstr "שיחת וידאו שנדחתה"
+
+msgid "Declined voice call"
+msgstr "שיחה קולית שנדחתה"
+
+msgid "Hang up"
+msgstr "נתק"
+
+msgid "In a call · {time}"
+msgstr "בשיחה · {time}"
+
+msgid "Incoming video call"
+msgstr "שיחת וידאו נכנסת"
+
+msgid "Incoming voice call"
+msgstr "שיחה קולית נכנסת"
+
+msgid "Leave the room you're in first."
+msgstr "צא קודם מהחדר שבו אתה נמצא."
+
+msgid "Missed video call"
+msgstr "שיחת וידאו שלא נענתה"
+
+msgid "Missed voice call"
+msgstr "שיחה קולית שלא נענתה"
+
+msgid "no answer"
+msgstr "אין מענה"
+
+msgid "Outgoing video call"
+msgstr "שיחת וידאו יוצאת"
+
+msgid "Outgoing voice call"
+msgstr "שיחה קולית יוצאת"
+
+msgid "The call has ended."
+msgstr "השיחה הסתיימה."
+
+msgid "{user} can't take calls right now."
+msgstr "{user} לא יכול לקבל שיחות כרגע."
+
+msgid "{user} is calling you"
+msgstr "{user} מתקשר אליך"
+
+msgid "{user} is video calling you"
+msgstr "{user} מתקשר אליך בווידאו"
+
+msgid "Video call"
+msgstr "שיחת וידאו"
+
+msgid "Video calling…"
+msgstr "מתקשר בווידאו…"
+
+msgid "Voice call"
+msgstr "שיחה קולית"
+
+msgid "You're already in a call."
+msgstr "אתה כבר בשיחה."
+
+msgid "Preparing the files for {name}…"
+msgstr "מכין את הקבצים עבור {name}…"
+
+msgid "Waiting for {name} to accept…"
+msgstr "ממתין ש-{name} יאשר…"
+
+msgid "{user} wants to send you a file"
+msgstr "{user} רוצה לשלוח לך קובץ"
+
+msgid "{user} wants to send you {count} files"
+msgstr "{user} רוצה לשלוח לך קבצים ({count})"
+
+msgid "Save to…"
+msgstr "שמירה ב…"
+
+msgid "Receiving files from {user}"
+msgstr "מקבל קבצים מ-{user}"
+
+msgid "File received from {user}"
+msgstr "התקבל קובץ מ-{user}"
+
+msgid "{count} files received from {user}"
+msgstr "התקבלו קבצים מ-{user} ({count})"
+
+msgid "Couldn't receive the files from {user}"
+msgstr "לא ניתן היה לקבל את הקבצים מ-{user}"
+
+msgid "{user} accepted: sending…"
+msgstr "{user} אישר: שולח…"
+
+msgid "{user} declined the files"
+msgstr "{user} דחה את הקבצים"
+
+msgid "{user} received the file"
+msgstr "{user} קיבל את הקובץ"
+
+msgid "{user} received the {count} files"
+msgstr "{user} קיבל את הקבצים ({count})"
+
+msgid "{user} couldn't receive the files"
+msgstr "{user} לא הצליח לקבל את הקבצים"
+
+msgid "Pick between 1 and {count} files."
+msgstr "בחרו בין 1 ל-{count} קבצים."
+
+msgid "{name} isn't a file."
+msgstr "{name} אינו קובץ."
+
+msgid "{name} is too big (4 GB at most)."
+msgstr "{name} גדול מדי (עד 4 GB)."
+
+msgid "{name} has a name that can't be sent."
+msgstr "ל-{name} יש שם שלא ניתן לשלוח."
+
+msgid "{name} arrived different from the original (damaged on the way)."
+msgstr "{name} הגיע שונה מהמקור (נפגם בדרך)."
+
+msgid "Send files to {name}"
+msgstr "שליחת קבצים אל {name}"
+
+msgid "Save the files in"
+msgstr "שמירת הקבצים ב"
+
+msgid "Open folder"
+msgstr "פתיחת התיקייה"
+
+#: src/window/sidebar.rs:410
+msgid "Share the clipboard with my phone"
+msgstr "שיתוף הלוח עם הטלפון שלי"
+
+#: src/window/sidebar.rs:411
+msgid "Copy on one, paste on the other: text and pictures"
+msgstr "להעתיק באחד ולהדביק בשני: טקסט ותמונות"
+
+#: src/window/sidebar.rs:418
+msgid "Toggle clipboard sharing"
+msgstr "הפעלה או כיבוי של הלוח המשותף"
+
+#: src/window/sidebar.rs:426
+msgid "BigLace extension for GNOME"
+msgstr "הרחבת BigLace ל־GNOME"
+
+#: src/window/sidebar.rs:427
+msgid ""
+"Needed for the phone to get what you copy while BigLace is in the background"
+msgstr "נדרשת כדי שהטלפון יקבל את מה שמעתיקים בזמן ש־BigLace פועל ברקע"
+
+#: src/window/sidebar.rs:431
+msgid "Turn on"
+msgstr "הפעלה"
+
+#: src/window/sidebar.rs:442
+msgid "Local network without a server"
+msgstr "רשת מקומית בלי שרת"
+
+#: src/window/sidebar.rs:443
+msgid "Pair with devices on this network and talk to them directly"
+msgstr "צימוד מכשירים ברשת הזו ושיחה ישירה איתם"
+
+#: src/window/sidebar.rs:448
+msgid "Toggle the local network"
+msgstr "הפעלה או כיבוי של הרשת המקומית"
+
+#: src/window/lan_ui.rs:126 src/window/sidebar.rs:453
+msgid "Devices nearby"
+msgstr "מכשירים בקרבת מקום"
+
+#: src/window/lan_ui.rs:58
+#, rust-format
+msgid "Paired with {name}"
+msgstr "צומד עם {name}"
+
+#: src/window/lan_ui.rs:59
+#, rust-format
+msgid "Not paired with {name}"
+msgstr "לא צומד עם {name}"
+
+#: src/window/lan_ui.rs:75
+#, rust-format
+msgid "Could not turn on the local network: {error}"
+msgstr "לא ניתן להפעיל את הרשת המקומית: {error}"
+
+#: src/window/lan_ui.rs:86
+msgid ""
+"No BigLace nearby. The other device needs the local network turned on, on "
+"this same network. Guest Wi-Fi and some routers keep devices apart: use the "
+"main network."
+msgstr ""
+"אין BigLace בקרבת מקום. במכשיר השני צריכה להיות רשת מקומית מופעלת, באותה "
+"רשת. רשתות Wi-Fi לאורחים וחלק מהנתבים מפרידים בין המכשירים: השתמשו ברשת "
+"הראשית."
+
+#: src/window/lan_ui.rs:104 src/window/lan_ui.rs:148
+msgid "Pair"
+msgstr "צימוד"
+
+#: src/window/lan_ui.rs:108
+msgid "Waiting…"
+msgstr "בהמתנה…"
+
+#: src/window/lan_ui.rs:142
+#, rust-format
+msgid "Pair with {name}?"
+msgstr "לצמד עם {name}?"
+
+#: src/window/lan_ui.rs:143
+#, rust-format
+msgid "Check that {name} shows the same code:"
+msgstr "יש לוודא ש־{name} מציג את אותו הקוד:"
+
+#: src/chat/mod.rs:1259
+msgid "You"
+msgstr "את/ה"
+
+#: src/window/chat.rs:896
+msgid "On this local network"
+msgstr "ברשת המקומית הזו"
+
+#: src/window/lan_ui.rs:107
+msgid "Forget"
+msgstr "שכחה"
+
+#: src/window/lan_ui.rs:136
+msgid "Paired, not nearby"
+msgstr "מצומד, לא בקרבת מקום"
+
+#: src/chat/files.rs
+msgid "the local network is off"
+msgstr "הרשת המקומית כבויה"
+
+#: src/chat/files.rs
+msgid ""
+"{name} can't be reached on the local network — try again when it's nearby"
+msgstr "לא ניתן להגיע אל {name} ברשת המקומית — נסו שוב כשהמכשיר בקרבת מקום"
+
+msgid "End remote access"
+msgstr "סיום הגישה המרוחקת"
+
+msgid "How everyone sees you in conversations."
+msgstr "כך כולם רואים אותך בשיחות."
+
+msgid "How this computer appears in the device list."
+msgstr "כך המחשב הזה מופיע ברשימת המכשירים."
+
+msgid "Your names"
+msgstr "השמות שלך"
+
+msgid "Checking…"
+msgstr "בודק…"
+
+#, rust-format
+msgid "{name} is free."
+msgstr "{name} פנוי."
+
+#, rust-format
+msgid "{name} is already taken. Choose another name."
+msgstr "{name} כבר תפוס. יש לבחור שם אחר."
+
+msgid "Couldn't check the name with the panel. Try again in a moment."
+msgstr "לא ניתן היה לבדוק את השם מול לוח הבקרה. יש לנסות שוב בעוד רגע."
+
+msgid "Names saved."
+msgstr "השמות נשמרו."
+
+msgid "Someone just took that name. Choose another name."
+msgstr "מישהו תפס עכשיו את השם הזה. יש לבחור שם אחר."
+
+msgid "You changed your name a moment ago. Wait a minute and try again."
+msgstr "שינית את השם שלך לפני רגע. יש להמתין דקה ולנסות שוב."
+
+msgid ""
+"Changing names needs a newer BigScale server. Ask your administrator to "
+"update it."
+msgstr ""
+"שינוי שמות דורש שרת BigScale חדש יותר. יש לבקש ממנהל המערכת לעדכן אותו."
+
+msgid "Opened a terminal"
+msgstr "פתח מסוף"
+
+msgid "Browsed the files"
+msgstr "עיין בקבצים"
+
+#, rust-format
+msgid "{user} opened a terminal on this computer"
+msgstr "{user} פתח מסוף במחשב הזה"
+
+#, rust-format
+msgid "{user} is browsing the files on this computer"
+msgstr "{user} מעיין בקבצים במחשב הזה"
+
+msgid "It goes on until they close it, or until you end it."
+msgstr "הגישה נמשכת עד שהצד השני יסגור אותה, או עד שתסיים אותה."
+
+msgid "Couldn't end the access"
+msgstr "לא ניתן היה לסיים את הגישה"
+
+#, rust-format
+msgid "{user} · terminal"
+msgstr "{user} · מסוף"
+
+#, rust-format
+msgid "{user} · files"
+msgstr "{user} · קבצים"
+
+msgid "Couldn't reconnect to the network. Try again in a moment."
+msgstr "לא ניתן היה להתחבר מחדש לרשת. יש לנסות שוב בעוד רגע."
+
+#: src/window/mod.rs
+msgid "Local network"
+msgstr "רשת מקומית"
+
+#: src/chat/mod.rs
+msgid "My devices"
+msgstr "המכשירים שלי"
+
+#: src/window/chat.rs
+msgid "To your other devices"
+msgstr "למכשירים האחרים שלך"
+
+#: src/window/lan_ui.rs
+msgid "Pair a phone"
+msgstr "צימוד טלפון"
+
+#~ msgid ""
+#~ "Or scan this code with BigLace on the phone (Settings, Local network)"
+#~ msgstr "או לסרוק את הקוד הזה עם BigLace בטלפון (הגדרות, רשת מקומית)"
+
+#~ msgid "Pair a device on this network"
+#~ msgstr "צימוד מכשיר ברשת הזו"
+
+#~ msgid "Rename this device"
+#~ msgstr "שנה שם למכשיר זה"
+
+#~ msgid ""
+#~ "The name this device shows to other peers on the VPN. Lowercase letters, "
+#~ "digits and hyphens. Example: tales-laptop."
+#~ msgstr ""
+#~ "השם שבו מכשיר זה מוצג לעמיתים אחרים ב-VPN. אותיות קטנות, ספרות ומקפים. "
+#~ "דוגמה: tales-laptop."
+
+#~ msgid "Save & apply"
+#~ msgstr "שמור והחל"
+
+#~ msgid "Saved. The new name will take effect the next time you connect."
+#~ msgstr "נשמר. השם החדש ייכנס לתוקף בפעם הבאה שתתחבר."
+
+#~ msgid "Device renamed."
+#~ msgstr "שם המכשיר שונה."
+
+#~ msgid "access to the camera was refused"
+#~ msgstr "הגישה למצלמה נדחתה"
+
+#~ msgid "Panel credentials"
+#~ msgstr "פרטי כניסה לפאנל"
+
+#~ msgid "Sign in to connect"
+#~ msgstr "היכנס כדי להתחבר"
+
+#~ msgid "Use the panel on the left to sign in or paste a pre-auth key."
+#~ msgstr "השתמש בלוח בצד שמאל כדי להיכנס או להדביק מפתח הרשאה מוקדמת."
+
+#~ msgid "Connect via panel account"
+#~ msgstr "התחבר דרך חשבון הפאנל"
+
+#~ msgid ""
+#~ "Sign in with your BigScale panel username and password. A device identity "
+#~ "will be created on the network automatically — no manual key needed."
+#~ msgstr ""
+#~ "התחבר עם שם המשתמש והסיסמה שלך מפאנל BigScale. זהות התקן תיווצר ברשת "
+#~ "באופן אוטומטי — אין צורך במפתח ידני."
+
+#~ msgid "Connected ·"
+#~ msgstr "מחובר ·"
 
 #~ msgid "Device name"
 #~ msgstr "שם המכשיר"
@@ -748,9 +2962,6 @@ msgstr "החלף מצב הפעלה עם ההפעלה"
 #~ msgid "Terminal"
 #~ msgstr "מסוף"
 
-#~ msgid "Copied!"
-#~ msgstr "הועתק!"
-
 #~ msgid "Key generated successfully."
 #~ msgstr "המפתח נוצר בהצלחה."
 
@@ -774,11 +2985,11 @@ msgstr "החלף מצב הפעלה עם ההפעלה"
 #~ msgstr "הזהות שלך ברשת"
 
 #~ msgid ""
-#~ "Personal key generated for you in the BigScale panel (\"New key\" in Users)."
-#~ " Each person uses their own — this is not the server's key."
+#~ "Personal key generated for you in the BigScale panel (\"New key\" in "
+#~ "Users). Each person uses their own — this is not the server's key."
 #~ msgstr ""
-#~ "מפתח אישי שנוצר עבורך בלוח הבקרה של BigScale (\"מפתח חדש\" במשתמשים). כל אדם"
-#~ " משתמש במפתח משלו – זהו לא מפתח השרת."
+#~ "מפתח אישי שנוצר עבורך בלוח הבקרה של BigScale (\"מפתח חדש\" במשתמשים). כל "
+#~ "אדם משתמש במפתח משלו – זהו לא מפתח השרת."
 
 #~ msgid "Pre-auth key (yours)"
 #~ msgstr "מפתח הרשאה מראש (שלך)"
@@ -803,3 +3014,593 @@ msgstr "החלף מצב הפעלה עם ההפעלה"
 
 #~ msgid "No other devices found."
 #~ msgstr "לא נמצאו מכשירים אחרים."
+
+#~ msgid "Paired"
+#~ msgstr "מצומד"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} closed the terminal on this computer"
+msgstr "{user} סגר את המסוף במחשב הזה"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} stopped browsing the files on this computer"
+msgstr "{user} הפסיק לעיין בקבצים במחשב הזה"
+
+#: src/window/visits_ui.rs
+#, rust-format
+msgid "{user} · screen"
+msgstr "{user} · מסך"
+
+#: src/window/remote_ui.rs
+msgid "Remote access ended"
+msgstr "הגישה מרחוק הסתיימה"
+
+#: src/window/remote_ui.rs
+#, rust-format
+msgid "{user} ({device}) no longer sees this screen."
+msgstr "{user} ({device}) כבר לא צופה במסך זה."
+
+#: src/window/rooms.rs
+msgid "Rooms are for BigScale groups. On the local network, call a paired device from its conversation."
+msgstr "החדרים מיועדים לקבוצות של BigScale. ברשת המקומית, התקשרו למכשיר מצומד מתוך השיחה איתו."
+
+#: src/window/lan_ui.rs
+msgid "My phone"
+msgstr "הטלפון שלי"
+
+#: src/window/lan_ui.rs
+msgid "Share notifications, battery and clipboard with this phone"
+msgstr "שיתוף התראות, סוללה ולוח העתקה עם הטלפון הזה"
+
+#: src/window/invites.rs
+msgid "Only I reach them, to help"
+msgstr "רק אני מגיע למכשירים, כדי לעזור"
+
+#: src/window/invites.rs
+msgid "This computer reaches their devices for a while. They don't see or reach yours, and can end it any time"
+msgstr "המחשב הזה מגיע למכשירים של האדם לזמן מה. האדם לא רואה את שלך ולא מגיע אליהם, ויכול לסיים זאת בכל עת"
+
+#: src/window/invites.rs
+msgid "For how long"
+msgstr "לכמה זמן"
+
+#: src/window/invites.rs
+msgid "1 hour"
+msgstr "שעה אחת"
+
+#: src/window/invites.rs
+msgid "1 day"
+msgstr "יום אחד"
+
+#: src/window/invites.rs
+msgid "1 week"
+msgstr "שבוע אחד"
+
+#: src/window/invites.rs
+msgid "Support access"
+msgstr "גישת תמיכה"
+
+#: src/window/invites.rs
+#, rust-format
+msgid "{device} reaches their devices until {time}"
+msgstr "{device} מגיע למכשירים של האדם עד {time}"
+
+#: src/window/invites.rs
+msgid "End"
+msgstr "סיום"
+
+#: src/window/invites.rs
+msgid "End this access now"
+msgstr "סיום הגישה הזאת עכשיו"
+
+#: src/window/invites.rs
+msgid "to help, for 1 hour"
+msgstr "כדי לעזור, לשעה אחת"
+
+#: src/window/invites.rs
+msgid "to help, for 1 day"
+msgstr "כדי לעזור, ליום אחד"
+
+#: src/window/invites.rs
+msgid "to help, for 1 week"
+msgstr "כדי לעזור, לשבוע אחד"
+
+#: src/window/support_ui.rs
+msgid "End now"
+msgstr "סיום עכשיו"
+
+#: src/window/support_ui.rs
+msgid "Access ended."
+msgstr "הגישה הסתיימה."
+
+#: src/window/support_ui.rs
+#, rust-format
+msgid "{user} can reach your devices until {time}, to help you"
+msgstr "ל־{user} יש גישה למכשירים שלך עד {time}, כדי לעזור לך"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "Let {user} help you?"
+msgstr "לאפשר ל־{user} לעזור לך?"
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "במשך שעה אחת, יתאפשר ל-{user} להגיע למכשירים שלך. אתה לא תראה את המכשירים של האדם ולא תגיע אליהם, ותוכל לסיים זאת בכל עת."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "במשך יום אחד, יתאפשר ל-{user} להגיע למכשירים שלך. אתה לא תראה את המכשירים של האדם ולא תגיע אליהם, ותוכל לסיים זאת בכל עת."
+
+#: src/window/groups.rs
+#, rust-format
+msgid "For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time."
+msgstr "במשך שבוע אחד, יתאפשר ל-{user} להגיע למכשירים שלך. אתה לא תראה את המכשירים של האדם ולא תגיע אליהם, ותוכל לסיים זאת בכל עת."
+
+#: src/window/groups.rs
+msgid "Done. The banner at the top shows the access and lets you end it."
+msgstr "זהו. הפס בראש מציג את הגישה ומאפשר לסיים אותה."
+
+#: src/window/chat.rs
+msgid "Remove conversation"
+msgstr "הסרת שיחה"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Remove the conversation with {name}?"
+msgstr "להסיר את השיחה עם {name}?"
+
+#: src/window/chat.rs
+msgid "Its messages are deleted from this device. If a new message arrives, the conversation comes back."
+msgstr "ההודעות שלה נמחקות מהמכשיר הזה. אם תגיע הודעה חדשה, השיחה תחזור."
+
+#: src/webcam.rs
+msgid "The phone isn't reachable on the local network."
+msgstr "הטלפון אינו זמין ברשת המקומית."
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (camera)"
+msgstr "{name} (מצלמה)"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} (microphone)"
+msgstr "{name} (מיקרופון)"
+
+#: src/window/webcam_ui.rs
+msgid "Use as webcam"
+msgstr "שימוש כמצלמת רשת"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "Use {name} as a webcam?"
+msgstr "להשתמש ב־{name} כמצלמת רשת?"
+
+#: src/window/webcam_ui.rs
+msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+msgstr "בחרו במה המחשב הזה ישתמש. הטלפון שואל לפני שזה מתחיל, וכל צד יכול לעצור את זה."
+
+#: src/window/webcam_ui.rs
+msgid "Camera"
+msgstr "מצלמה"
+
+#: src/window/webcam_ui.rs
+msgid "Microphone"
+msgstr "מיקרופון"
+
+#: src/window/webcam_ui.rs
+msgid "Start"
+msgstr "התחלה"
+
+#: src/window/webcam_ui.rs
+msgid "Confirm on the phone to start."
+msgstr "אשר בטלפון כדי להתחיל."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam didn't start: {error}"
+msgstr "מצלמת הרשת לא הופעלה: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam connected. Pick it in the app that uses the camera or microphone."
+msgstr "מצלמת הרשת מחוברת. בחר בה ביישום שמשתמש במצלמה או במיקרופון."
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The webcam ended: {error}"
+msgstr "מצלמת הרשת נעצרה: {error}"
+
+#: src/window/webcam_ui.rs
+msgid "Webcam ended."
+msgstr "מצלמת הרשת נעצרה."
+
+#: src/webcam.rs
+msgid "The phone couldn't confirm this computer. Make sure both run an up-to-date BigLace."
+msgstr "הטלפון לא הצליח לאמת את המחשב הזה. ודא ששניהם מריצים BigLace מעודכן."
+
+#: src/window/webcam_ui.rs
+msgid "Front camera"
+msgstr "מצלמה קדמית"
+
+#: src/window/webcam_ui.rs
+msgid "Back camera"
+msgstr "מצלמה אחורית"
+
+#: src/window/webcam_ui.rs
+msgid "Stop the webcam"
+msgstr "עצירת מצלמת הרשת"
+
+#: src/window/webcam_ui.rs
+msgid "Switch camera"
+msgstr "החלפת מצלמה"
+
+#: src/window/webcam_ui.rs
+#, rust-format
+msgid "The camera didn't switch: {error}"
+msgstr "המצלמה לא הוחלפה: {error}"
+
+#: src/webcam.rs
+#, rust-format
+msgid "{name} didn't start it."
+msgstr "היא לא הופעלה במכשיר {name}."
+
+#: src/window/sidebar.rs
+msgid "Over the internet"
+msgstr "דרך האינטרנט"
+
+#: src/window/sidebar.rs
+msgid "Your devices anywhere, through your network's server"
+msgstr "המכשירים שלך בכל מקום, דרך השרת של הרשת שלך"
+
+#: src/window/sidebar.rs
+msgid "Only devices on this same network, no server"
+msgstr "רק מכשירים באותה רשת, ללא שרת"
+
+#: src/tray/linux.rs src/tray/windows.rs src/window/mod.rs
+msgid "Connected over the internet"
+msgstr "מחובר דרך האינטרנט"
+
+#: src/window/lan_ui.rs
+msgid "Switch to the local network?"
+msgstr "לעבור לרשת המקומית?"
+
+#: src/window/lan_ui.rs
+msgid "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
+msgstr "כל עוד נמצאים ברשת המקומית, החיבור דרך האינטרנט נשאר כבוי. הוא חוזר כשעוברים אל „דרך האינטרנט”."
+
+#: src/window/lan_ui.rs
+msgid "Switch"
+msgstr "מעבר"
+
+#: src/tray/linux.rs src/tray/windows.rs
+msgid "Over the internet · 1 peer"
+msgstr "דרך האינטרנט · 1 עמית"
+
+#: src/tray/linux.rs src/tray/windows.rs
+#, rust-format
+msgid "Over the internet · {n} peers"
+msgstr "דרך האינטרנט · {n} עמיתים"
+
+#: src/window/lan_ui.rs
+msgid "On the phone, choose Local network, then tap Scan a computer's code."
+msgstr "בטלפון, יש לבחור „רשת מקומית” ואז להקיש על „סריקת קוד של מחשב”."
+
+#: src/window/create_network.rs
+msgid "Connecting to the server"
+msgstr "מתחבר לשרת"
+
+#: src/window/create_network.rs
+msgid "Preparing the system"
+msgstr "מכין את המערכת"
+
+#: src/window/create_network.rs
+msgid "Installing Docker"
+msgstr "מתקין את Docker"
+
+#: src/window/create_network.rs
+msgid "Opening the ports"
+msgstr "פותח את הפורטים"
+
+#: src/window/create_network.rs
+msgid "Checking the ports from the internet"
+msgstr "בודק את הפורטים מהאינטרנט"
+
+#: src/window/create_network.rs
+msgid "Starting BigScale"
+msgstr "מפעיל את BigScale"
+
+#: src/window/create_network.rs
+msgid "Getting the HTTPS certificate"
+msgstr "מקבל את אישור ה-HTTPS"
+
+#: src/window/create_network.rs
+msgid "Setting up updates and backups"
+msgstr "מגדיר עדכונים וגיבויים"
+
+#: src/window/create_network.rs
+msgid "Joining this computer to the network"
+msgstr "מצרף את המחשב הזה לרשת"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"“{address}” is not a public IPv4 address. Use the IP your provider shows for"
+" the server."
+msgstr ""
+"„{address}” אינה כתובת IPv4 ציבורית. השתמש ב-IP שהספק שלך מציג עבור השרת."
+
+#: src/window/create_network.rs
+msgid "Type the user you log in to the server with, like root or ubuntu."
+msgstr "הקלד את המשתמש שאיתו אתה מתחבר לשרת, למשל root או ubuntu."
+
+#: src/window/create_network.rs
+msgid "OpenSSH (the ssh command) is not installed on this computer."
+msgstr "OpenSSH (הפקודה ssh) אינו מותקן במחשב הזה."
+
+#: src/window/create_network.rs
+msgid ""
+"The server refused the login. Check the user and the password, or leave the "
+"password empty to use this computer's SSH key."
+msgstr ""
+"השרת דחה את ההתחברות. בדוק את המשתמש ואת הסיסמה, או השאר את הסיסמה ריקה כדי "
+"להשתמש במפתח ה-SSH של המחשב הזה."
+
+#: src/window/create_network.rs
+msgid ""
+"Couldn't reach the server over SSH (port 22). Check the address and that the"
+" server is running."
+msgstr "לא ניתן היה להגיע לשרת דרך SSH (פורט 22). בדוק את הכתובת ושהשרת פועל."
+
+#: src/window/create_network.rs
+msgid ""
+"This server's identity changed since the last connection. If you reinstalled"
+" it, remove its line from BigLace's known_hosts file and try again."
+msgstr ""
+"זהות השרת הזה השתנתה מאז החיבור האחרון. אם התקנת אותו מחדש, הסר את השורה שלו"
+" מקובץ known_hosts של BigLace ונסה שוב."
+
+#: src/window/create_network.rs
+msgid ""
+"This user needs a password to act as administrator. Log in as root, or with "
+"a user that has sudo without a password."
+msgstr ""
+"המשתמש הזה צריך סיסמה כדי לפעול כמנהל. התחבר כ-root, או עם משתמש שיש לו sudo"
+" ללא סיסמה."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"BigScale needs Ubuntu 22.04 or newer, or Debian 12 or newer. The server "
+"said: {detail}"
+msgstr ""
+"BigScale דורש Ubuntu 22.04 ומעלה, או Debian 12 ומעלה. השרת השיב: {detail}"
+
+#: src/window/create_network.rs
+msgid ""
+"The server's automatic address doesn't resolve yet. Wait a minute and try "
+"again."
+msgstr "הכתובת האוטומטית של השרת עדיין לא מתורגמת ב-DNS. המתן דקה ונסה שוב."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"This computer can't reach the server on TCP {ports}. Open TCP 80 and 443 and"
+" UDP 3478 in your provider's firewall, for traffic from anywhere (on Oracle "
+"Cloud: the subnet's Security List, ingress from 0.0.0.0/0), then try again."
+msgstr ""
+"המחשב הזה לא מצליח להגיע לשרת ב-TCP {ports}. פתח את TCP 80 ו-443 ואת UDP "
+"3478 בחומת האש של הספק שלך, לתעבורה מכל מקום (ב-Oracle Cloud: ה-Security "
+"List של תת-הרשת, תעבורה נכנסת מ-0.0.0.0/0), ואז נסה שוב."
+
+#: src/window/create_network.rs
+msgid ""
+"BigScale is running, but the internet can't reach it. Open TCP 80 and 443 "
+"and UDP 3478 in your provider's firewall (on Oracle Cloud: the subnet's "
+"Security List), then try again: the installation picks up where it stopped."
+msgstr ""
+"BigScale פועל, אבל לא ניתן להגיע אליו מהאינטרנט. פתח את TCP 80 ו-443 ואת UDP"
+" 3478 בחומת האש של הספק שלך (ב-Oracle Cloud: ה-Security List של תת-הרשת), "
+"ואז נסה שוב: ההתקנה ממשיכה מהמקום שבו נעצרה."
+
+#: src/window/create_network.rs
+msgid ""
+"This server already has a BigScale network. Use “I'm the administrator” with"
+" its panel password."
+msgstr ""
+"בשרת הזה כבר יש רשת BigScale. השתמש ב„אני המנהל” עם סיסמת לוח הניהול שלה."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid ""
+"The network is up, but this computer couldn't join it: {detail}. Try “I'm "
+"the administrator” on the start screen; the panel password is in your "
+"keyring."
+msgstr ""
+"הרשת פועלת, אבל המחשב הזה לא הצליח להצטרף אליה: {detail}. נסה את „אני המנהל”"
+" במסך הפתיחה; סיסמת לוח הניהול נמצאת במנהל הסיסמאות שלך."
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "The installation stopped: {detail}"
+msgstr "ההתקנה נעצרה: {detail}"
+
+#: src/window/create_network.rs
+msgid "Your own BigScale network"
+msgstr "רשת BigScale משלך"
+
+#: src/window/create_network.rs
+msgid ""
+"BigLace installs everything on your server and joins this computer to the "
+"new network as its administrator. Then invite whoever you want."
+msgstr ""
+"BigLace מתקין הכול בשרת שלך ומצרף את המחשב הזה לרשת החדשה כמנהל שלה. אחר כך "
+"תוכל להזמין את מי שתרצה."
+
+#: src/window/create_network.rs
+msgid "What you need"
+msgstr "מה צריך"
+
+#: src/window/create_network.rs
+msgid "A server (VPS) with a public IP"
+msgstr "שרת (VPS) עם IP ציבורי"
+
+#: src/window/create_network.rs
+msgid "Ubuntu 22.04 or newer, or Debian 12"
+msgstr "Ubuntu 22.04 ומעלה, או Debian 12"
+
+#: src/window/create_network.rs
+msgid "Administrator access over SSH"
+msgstr "גישת מנהל דרך SSH"
+
+#: src/window/create_network.rs
+msgid "The root user, or a user with sudo"
+msgstr "המשתמש root, או משתמש עם sudo"
+
+#: src/window/create_network.rs
+msgid "Ports open in the provider's panel"
+msgstr "פורטים פתוחים בלוח הבקרה של הספק"
+
+#: src/window/create_network.rs
+msgid "TCP 80 and 443 · UDP 3478"
+msgstr "TCP 80 ו-443 · UDP 3478"
+
+#: src/window/create_network.rs
+msgid "No server yet? How to get a free one"
+msgstr "אין לך עדיין שרת? איך להשיג אחד בחינם"
+
+#: src/window/create_network.rs
+msgid "Server access"
+msgstr "גישה לשרת"
+
+#: src/window/create_network.rs
+msgid "Public IP address"
+msgstr "כתובת IP ציבורית"
+
+#: src/window/create_network.rs
+msgid "User"
+msgstr "משתמש"
+
+#: src/window/create_network.rs
+msgid "Password (empty: use your SSH key)"
+msgstr "סיסמה (ריק: שימוש במפתח ה-SSH שלך)"
+
+#: src/window/create_network.rs
+msgid "This computer's name on the network"
+msgstr "שם המחשב הזה ברשת"
+
+#: src/window/create_network.rs
+msgid "Your network's address"
+msgstr "כתובת הרשת שלך"
+
+#: src/window/create_network.rs
+msgid "Type the server's IP above"
+msgstr "הקלד למעלה את ה-IP של השרת"
+
+#: src/window/create_network.rs
+msgid ""
+"Made from the IP, with automatic HTTPS. It goes in the invites; nobody has "
+"to type it."
+msgstr ""
+"נוצרת מה-IP, עם HTTPS אוטומטי. היא נכללת בהזמנות; אף אחד לא צריך להקליד "
+"אותה."
+
+#: src/window/create_network.rs
+msgid "The password is only used to log in to the server now; it isn't kept."
+msgstr "הסיסמה משמשת רק להתחברות לשרת כעת; היא לא נשמרת."
+
+#: src/window/create_network.rs
+msgid "Creating your network"
+msgstr "יוצר את הרשת שלך"
+
+#: src/window/create_network.rs
+msgid "It takes a few minutes. Keep this window open."
+msgstr "זה לוקח כמה דקות. השאר את החלון הזה פתוח."
+
+#: src/window/create_network.rs
+msgid "Your network is up!"
+msgstr "הרשת שלך פועלת!"
+
+#: src/window/create_network.rs
+msgid "This computer joined it as the administrator."
+msgstr "המחשב הזה הצטרף אליה כמנהל."
+
+#: src/window/create_network.rs
+msgid "The server's firewall is on: it lets in only SSH and BigScale's ports."
+msgstr "חומת האש של השרת פעילה: היא מאפשרת רק SSH ואת הפורטים של BigScale."
+
+#: src/window/create_network.rs
+msgid "The network's and the panel's address"
+msgstr "כתובת הרשת ולוח הניהול"
+
+#: src/window/create_network.rs
+msgid "Open the panel in the browser"
+msgstr "פתיחת לוח הניהול בדפדפן"
+
+#: src/window/create_network.rs src/window/content.rs
+msgid "Create my network"
+msgstr "יצירת הרשת שלי"
+
+#: src/window/create_network.rs
+msgid "Back"
+msgstr "חזרה"
+
+#: src/window/create_network.rs
+msgid "Continue"
+msgstr "המשך"
+
+#: src/window/create_network.rs
+msgid "Create network"
+msgstr "יצירת רשת"
+
+#: src/window/create_network.rs
+#, rust-format
+msgid "Step {n} of 4"
+msgstr "שלב {n} מתוך 4"
+
+#: src/window/create_network.rs
+msgid "Address copied"
+msgstr "הכתובת הועתקה"
+
+#: src/window/content.rs
+msgid "Install BigScale on your own server and be its administrator."
+msgstr "התקן את BigScale בשרת משלך והיה המנהל שלו."
+
+#: src/window/mod.rs
+msgid "Create my network…"
+msgstr "יצירת הרשת שלי…"
+
+#: src/window/create_network.rs
+msgid "Installation cancelled. Running it again picks up where it stopped."
+msgstr "ההתקנה בוטלה. אם תריץ אותה שוב, היא תמשיך מהנקודה שבה נעצרה."
+
+#: src/window/create_network.rs
+msgid "The server's SSH key. It should match the one your provider's console shows."
+msgstr "מפתח ה-SSH של השרת. הוא אמור להתאים למפתח שמוצג במסוף של הספק שלך."
+
+#: src/window/content.rs
+msgid "Use this computer's network"
+msgstr "שימוש ברשת של מחשב זה"
+
+#: src/window/content.rs
+msgid "Tailscale is already signed in on this computer. BigLace uses that network as it is."
+msgstr "Tailscale כבר מחובר לחשבון במחשב זה. BigLace משתמש ברשת הזו כפי שהיא."
+
+#: src/window/mod.rs
+msgid "Tailscale isn't signed in on this computer anymore."
+msgstr "Tailscale כבר לא מחובר לחשבון במחשב זה."
+
+#: src/window/dialogs.rs
+msgid "Stop using this network?"
+msgstr "להפסיק להשתמש ברשת זו?"
+
+#: src/window/dialogs.rs
+msgid "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
+msgstr "BigLace שוכח את הרשת הזו. Tailscale נשאר מחובר לחשבון ולרשת במחשב זה: כדי להתנתק ממנו, השתמש ב-Tailscale עצמו."
+
+#: src/window/dialogs.rs
+msgid "Stop using"
+msgstr "הפסק להשתמש"
