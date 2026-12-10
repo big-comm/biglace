@@ -30,7 +30,7 @@ pub mod share_audio;
 pub mod shortcut;
 pub mod stage;
 mod datagram;
-pub(crate) mod resend;
+mod resend;
 mod voice;
 
 /// Agent path to watch a screen shared with a room: `/v1/stage/<group>`.
@@ -45,9 +45,15 @@ const TALKING_HOLD_US: u64 = 400_000;
 /// A peer that stops reading for this long is dropped.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 
-/// Microphone → voice Opus (mono 48 kHz, 20 ms frames, DTX).
-pub const MIC_DESC: &str = "pulsesrc name=mic buffer-time=40000 latency-time=10000 \
-     ! audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=1 \
+/// The default microphone.
+const MIC_CAPTURE: &str = "pulsesrc name=mic buffer-time=40000 latency-time=10000";
+
+/// `capture` → voice Opus (mono 48 kHz, 20 ms frames, DTX).
+fn mic_desc(capture: &str) -> String {
+    format!("{capture} {MIC_CHAIN}")
+}
+
+const MIC_CHAIN: &str = "! audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=1 \
      ! level name=level interval=50000000 post-messages=true \
      ! opusenc bitrate=32000 frame-size=20 audio-type=voice dtx=true \
      ! appsink name=asink sync=false max-buffers=50 drop=true";
@@ -140,7 +146,7 @@ pub fn room_view_changed() {
 }
 
 /// A connection to a peer, as dialed or accepted: the device's address
-/// and ours on it, which its voice datagrams use too.
+/// and ours on it, which its datagrams use too.
 struct Connection {
     stream: TcpStream,
     reader: BufReader<TcpStream>,
@@ -157,8 +163,8 @@ struct Peer {
     camera_in: Arc<Mutex<Option<camera::Decoder>>>,
     /// How many of our camera's packets it may still ask for again.
     resends: Arc<Mutex<resend::ResendBudget>>,
-    /// The jitter buffer's input, once the peer advertised `voice`.
-    rtp_in: Arc<Mutex<Option<voice::Ingress>>>,
+    /// The jitter buffer's input, once the peer advertised `datagrams`.
+    voice_in: Arc<Mutex<Option<voice::Ingress>>>,
     muted: Arc<AtomicBool>,
     sharing: Arc<AtomicBool>,
     camera: Arc<AtomicBool>,
@@ -191,7 +197,7 @@ struct Room {
     /// Wakes the room thread (`keep_current`): someone started talking, or
     /// the room was left.
     wake: std::sync::mpsc::SyncSender<()>,
-    /// Voice datagrams, on the address our first peer's connection reached
+    /// Voice and camera datagrams, on the address our first peer's connection reached
     /// (the tailnet's, or the local network's for a paired device).
     socket: OnceLock<std::net::UdpSocket>,
     /// The sequence of our last microphone packet.
@@ -323,9 +329,9 @@ impl Room {
         Ok(Connection { stream, reader, device, local })
     }
 
-    /// The socket voice datagrams use, made on `local` with its receiving
+    /// The socket datagrams use, made on `local` with its receiving
     /// thread when the room has none yet.
-    fn voice_socket(self: &Arc<Self>, local: std::net::IpAddr) -> Option<&std::net::UdpSocket> {
+    fn media_socket(self: &Arc<Self>, local: std::net::IpAddr) -> Option<&std::net::UdpSocket> {
         if let Some(socket) = self.socket.get() {
             return Some(socket);
         }
@@ -340,11 +346,19 @@ impl Room {
                 return None;
             }
             let weak = Arc::downgrade(self);
-            let _ = std::thread::Builder::new().name("biglace-room-voice".into()).spawn(move || {
+            let _ = std::thread::Builder::new().name("biglace-room-media".into()).spawn(move || {
                 let mut buf = [0u8; datagram::MAX_DATAGRAM + 1];
-                while let Ok((n, from)) = receiver.recv_from(&mut buf) {
+                loop {
+                    let received = receiver.recv_from(&mut buf);
                     let Some(room) = weak.upgrade().filter(|r| !r.stop.load(Ordering::Acquire)) else { break };
-                    room.datagram(from, &buf[..n]);
+                    match received {
+                        Ok((n, from)) => room.datagram(from, &buf[..n]),
+                        Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                        Err(e) => {
+                            tailscale::dbg(&format!("room: datagrams stopped: {e}"));
+                            break;
+                        }
+                    }
                 }
             });
         }
@@ -362,10 +376,10 @@ impl Room {
         let sharing = Arc::new(AtomicBool::new(false));
         let cam = Arc::new(AtomicBool::new(false));
         let last_voice = Arc::new(AtomicU64::new(0));
-        let rtp_in: Arc<Mutex<Option<voice::Ingress>>> = Arc::default();
+        let voice_in: Arc<Mutex<Option<voice::Ingress>>> = Arc::default();
         let link = Arc::new(datagram::PeerLink::new(device));
         let camera_in: Arc<Mutex<Option<camera::Decoder>>> = Arc::default();
-        self.voice_socket(local);
+        self.media_socket(local);
         // Tell them our state right away.
         if let Ok(mut w) = writer.lock() {
             let _ = write_frame(&mut *w, Kind::RoomState, self.state_json(&link).as_bytes());
@@ -384,7 +398,7 @@ impl Room {
                     link: link.clone(),
                     camera_in: camera_in.clone(),
                     resends: Arc::new(Mutex::new(resend::ResendBudget::new())),
-                    rtp_in: rtp_in.clone(),
+                    voice_in: voice_in.clone(),
                     muted: muted.clone(),
                     sharing: sharing.clone(),
                     camera: cam.clone(),
@@ -429,19 +443,19 @@ impl Room {
                             let on = v.get("camera").and_then(|m| m.as_bool()).unwrap_or(false);
                             if !cam.swap(on, Ordering::Relaxed) == on && !on {
                                 decoder = None;
-                                if let Ok(mut c) = camera_in.lock() {
-                                    c.take();
-                                }
+                                // Stopped outside the lock the datagram thread takes.
+                                let stopped = camera_in.lock().ok().and_then(|mut c| c.take());
+                                drop(stopped);
                                 camera::forget(&ip);
                             }
                             cam.store(on, Ordering::Relaxed);
-                            if out.is_none() && v.get("voice").is_some_and(|a| link.learn(a)) {
+                            if out.is_none() && v.get("datagrams").is_some_and(|a| link.learn(a)) {
                                 out = start_playback(voice::PLAYBACK_DESC)
                                     .inspect_err(|e| tailscale::dbg(&format!("room: can't play {ip}'s sound: {e}")))
                                     .ok();
                                 if let Some((p, src)) = &out {
                                     watch_levels(p, Arc::downgrade(&room), ip.clone());
-                                    if let Ok(mut slot) = rtp_in.lock() {
+                                    if let Ok(mut slot) = voice_in.lock() {
                                         *slot = Some(voice::Ingress::new(src.clone()));
                                     }
                                 }
@@ -457,7 +471,7 @@ impl Room {
                     Err(_) => break,
                 }
             }
-            if let Ok(mut slot) = rtp_in.lock() {
+            if let Ok(mut slot) = voice_in.lock() {
                 slot.take();
             }
             if let Some((p, _)) = out {
@@ -487,13 +501,13 @@ impl Room {
     fn datagram(self: &Arc<Self>, from: std::net::SocketAddr, datagram: &[u8]) {
         let peer = self.peers.lock().ok().and_then(|p| {
             p.iter().find(|(_, p)| p.link.address() == from.ip()).map(|(ip, p)| {
-                (ip.clone(), p.link.clone(), p.rtp_in.clone(), p.camera_in.clone(), p.resends.clone())
+                (ip.clone(), p.link.clone(), p.voice_in.clone(), p.camera_in.clone(), p.resends.clone())
             })
         });
-        let Some((ip, link, rtp_in, camera_in, resends)) = peer else { return };
+        let Some((ip, link, voice_in, camera_in, resends)) = peer else { return };
         match link.receive(from, datagram) {
             Some(datagram::Datagram::Voice { sequence, timestamp, opus }) => {
-                if let Some(voice) = rtp_in.lock().ok().as_mut().and_then(|slot| slot.as_mut()) {
+                if let Some(voice) = voice_in.lock().ok().as_mut().and_then(|slot| slot.as_mut()) {
                     voice.push(sequence, timestamp, &opus, std::time::Instant::now());
                 }
             }
@@ -514,12 +528,11 @@ impl Room {
                     return;
                 };
                 let now = now_us();
-                // Only what this peer was sent: not the camera from before it came.
-                for packet in sequences.iter().filter(|&&s| link.was_sent_video(s)).filter_map(|&s| history.get(s)) {
-                    let Some(sequence) = datagram::next_sequence(&self.camera_sequence) else { break };
+                for packet in sequences.iter().filter_map(|&s| history.get(s)) {
                     if !budget.take(now) {
                         break;
                     }
+                    let Some(sequence) = datagram::next_sequence(&self.camera_sequence) else { break };
                     link.send_video(socket, sequence, packet);
                 }
             }
@@ -678,7 +691,7 @@ impl Room {
             "muted": self.muted.load(Ordering::Relaxed),
             "sharing": stage::presenting(),
             "camera": self.camera_on(),
-            "voice": peer.advert(port),
+            "datagrams": peer.advert(port),
         })
         .to_string()
     }
@@ -841,16 +854,12 @@ fn start_mic(room: &Arc<Room>, desc: &str) -> anyhow::Result<gstreamer::Pipeline
 }
 
 /// Enter `group`'s room (leaving any other). Blocking: call off the UI
-/// thread. Uses the default microphone (`mic_desc` for tests).
+/// thread.
 pub fn join(group: &str) -> Result<(), String> {
-    join_with(group, MIC_DESC)
-}
-
-pub fn join_with(group: &str, mic_desc: &str) -> Result<(), String> {
     leave();
     let my_ip = tailscale::get_status().ip.ok_or("not connected")?;
     let roster = invite::room_join(group, false).map_err(|e| format!("{e:?}"))?;
-    enter(group, None, my_ip, roster, mic_desc);
+    enter(group, None, my_ip, roster);
     Ok(())
 }
 
@@ -878,11 +887,11 @@ pub fn join_call(key: &str, mut peer: Participant) -> Result<(), String> {
         ip: my_ip.clone(),
         muted: false,
     };
-    enter(key, Some(with), my_ip, vec![me, peer], MIC_DESC);
+    enter(key, Some(with), my_ip, vec![me, peer]);
     Ok(())
 }
 
-fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Participant>, mic_desc: &str) {
+fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Participant>) {
     let (wake, woken) = std::sync::mpsc::sync_channel(1);
     let room = Arc::new(Room {
         group: group.to_string(),
@@ -902,7 +911,7 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         camera_history: Mutex::new(resend::ResendHistory::new()),
         camera_sequence: AtomicU64::new(0),
     });
-    let mic = start_mic(&room, mic_desc);
+    let mic = start_mic(&room, &mic_desc(MIC_CAPTURE));
     match &mic {
         Ok(p) => watch_levels(p, Arc::downgrade(&room), room.my_ip.clone()),
         Err(e) => emit(RoomEvent::Problem(format!("microphone: {e}"))),
@@ -972,7 +981,7 @@ pub fn leave() {
     room.stop.store(true, Ordering::Release);
     let _ = room.wake.try_send(());
     // Wake the datagram thread, which then sees the room stopped; paired
-    // with `voice_socket`, which starts none once it sees the stop.
+    // with `media_socket`, which starts none once it sees the stop.
     std::sync::atomic::fence(Ordering::SeqCst);
     if let Some(socket) = room.socket.get() {
         datagram::wake(socket);
@@ -989,13 +998,6 @@ pub fn leave() {
 /// Turn our camera on (`path`: which one; None: the first) or off.
 pub fn set_camera(on: bool, path: Option<String>) -> Result<(), String> {
     let room = room().ok_or_else(|| crate::tr!("you are not in a room"))?;
-    // Nothing of the last camera is sent again.
-    if let Ok(mut history) = room.camera_history.lock() {
-        *history = resend::ResendHistory::new();
-    }
-    for link in room.links() {
-        link.forget_video();
-    }
     if on {
         let weak = Arc::downgrade(&room);
         let capture = camera::start(path.as_deref(), &room.my_ip, move |encoded| {
@@ -1007,8 +1009,11 @@ pub fn set_camera(on: bool, path: Option<String>) -> Result<(), String> {
             *c = Some(capture);
         }
     } else {
-        if let Ok(mut c) = room.camera.lock() {
-            c.take();
+        let stopped = room.camera.lock().ok().and_then(|mut c| c.take());
+        drop(stopped);
+        // Nothing of a camera turned off is sent again.
+        if let Ok(mut history) = room.camera_history.lock() {
+            *history = resend::ResendHistory::new();
         }
         camera::forget(&room.my_ip);
     }
@@ -1111,8 +1116,8 @@ mod tests {
             wake,
             socket: OnceLock::new(),
             voice_sequence: AtomicU64::new(0),
-        camera_history: Mutex::new(resend::ResendHistory::new()),
-        camera_sequence: AtomicU64::new(0),
+            camera_history: Mutex::new(resend::ResendHistory::new()),
+            camera_sequence: AtomicU64::new(0),
         };
         assert!(room.admits("100.64.0.2"));
         assert!(!room.admits("100.64.0.3"), "another device of the network");
@@ -1146,10 +1151,7 @@ mod tests {
             return;
         }
         let measure = |wave: &str| -> f32 {
-            let desc = MIC_DESC.replace(
-                "pulsesrc name=mic buffer-time=40000 latency-time=10000",
-                &format!("audiotestsrc num-buffers=25 samplesperbuffer=960 volume=0.3 wave={wave}"),
-            );
+            let desc = mic_desc(&format!("audiotestsrc num-buffers=25 samplesperbuffer=960 volume=0.3 wave={wave}"));
             let p = gst::parse::launch(&desc).unwrap().downcast::<gst::Pipeline>().unwrap();
             p.set_state(gst::State::Playing).unwrap();
             let bus = p.bus().unwrap();
@@ -1267,10 +1269,7 @@ mod tests {
     fn encoded_tone(seconds: u32) -> Vec<(Vec<u8>, u64)> {
         use gstreamer as gst;
         use gstreamer::prelude::*;
-        let desc = MIC_DESC.replace(
-            "pulsesrc name=mic buffer-time=40000 latency-time=10000",
-            &format!("audiotestsrc num-buffers={} samplesperbuffer=960 wave=sine volume=0.3", seconds * 50),
-        );
+        let desc = mic_desc(&format!("audiotestsrc num-buffers={} samplesperbuffer=960 wave=sine volume=0.3", seconds * 50));
         let p = gst::parse::launch(&desc).unwrap().downcast::<gst::Pipeline>().unwrap();
         let sink = p.by_name("asink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
         p.set_state(gst::State::Playing).unwrap();
@@ -1416,10 +1415,7 @@ mod tests {
             return;
         }
         let encode = |wave: &str| -> Vec<Vec<u8>> {
-            let desc = MIC_DESC.replace(
-                "pulsesrc name=mic buffer-time=40000 latency-time=10000",
-                &format!("audiotestsrc num-buffers=50 samplesperbuffer=960 wave={wave}"),
-            );
+            let desc = mic_desc(&format!("audiotestsrc num-buffers=50 samplesperbuffer=960 wave={wave}"));
             let p = gst::parse::launch(&desc).unwrap().downcast::<gst::Pipeline>().unwrap();
             let sink = p.by_name("asink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
             p.set_state(gst::State::Playing).unwrap();

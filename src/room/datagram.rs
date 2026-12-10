@@ -1,8 +1,7 @@
 //! A room's datagrams to and from each peer: its voice (see `voice`) and its
-//! camera (see `camera` and `resend`). Over the room's TCP connection a lost packet held
-//! every packet behind it until it was sent again; a datagram lost costs
-//! only itself, which Opus fills for the voice and a resend or a keyframe
-//! repairs for the camera.
+//! camera (see `camera` and `resend`). A datagram lost costs only itself,
+//! which Opus conceals for the voice and a resend or a keyframe repairs for
+//! the camera.
 //!
 //! - Each side tells each peer, in its room state over their authenticated
 //!   connection (WireGuard on the tailnet, TLS on the local network), the
@@ -10,16 +9,17 @@
 //!   and whether it takes the camera in datagrams.
 //! - A datagram is `[kind][sequence]` in the clear and its body sealed with
 //!   ChaCha20-Poly1305 under the sender's key; the kind and sequence are the
-//!   associated data and, together, the nonce, so each kind counts its own
-//!   sequences and stops at the last one rather than reuse a nonce. Each
-//!   sequence is taken once, within a window behind the newest. Only the peer's address, as its connection gives it, and its
-//!   advertised port are listened to, and nothing is ever sent in answer to
-//!   a datagram that did not open.
-//! - A keepalive every heartbeat keeps a firewall's way in open while a side
-//!   sends nothing (muted, no microphone, no camera).
+//!   associated data and, together, the nonce. A counter stops at its last
+//!   sequence rather than seal a nonce again, and each sequence is taken
+//!   once, within a window behind the newest of its counter. Only the
+//!   peer's address, as its connection gives it, and its advertised port
+//!   are listened to, and nothing is ever sent in answer to a datagram that
+//!   did not open.
+//! - A keepalive every heartbeat keeps a firewall's way in open, also while
+//!   a side sends nothing (muted, silent, no camera).
 
 use std::net::{IpAddr, SocketAddr, UdpSocket};
-use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use base64::Engine as _;
@@ -163,7 +163,7 @@ pub enum Datagram {
 }
 
 /// One peer's datagrams: its address, the key we seal with, what it
-/// advertised, and the newest sequence of each kind received from it.
+/// advertised, and which of its sequences were taken.
 pub struct PeerLink {
     address: IpAddr,
     seal_key: [u8; 32],
@@ -171,9 +171,6 @@ pub struct PeerLink {
     port: AtomicU16,
     open_key: Mutex<Option<[u8; 32]>>,
     takes_video: AtomicBool,
-    /// The RTP sequence of the first camera packet it was sent, plus one
-    /// (0: none yet in this camera session).
-    first_video: AtomicU32,
     voice_seen: Mutex<Seen<1>>,
     video_seen: Mutex<Seen<8>>,
     requests_seen: Mutex<Seen<1>>,
@@ -193,7 +190,6 @@ impl PeerLink {
             port: AtomicU16::new(0),
             open_key: Mutex::new(None),
             takes_video: AtomicBool::new(false),
-            first_video: AtomicU32::new(0),
             voice_seen: Mutex::new(Seen::new()),
             video_seen: Mutex::new(Seen::new()),
             requests_seen: Mutex::new(Seen::new()),
@@ -207,7 +203,7 @@ impl PeerLink {
         self.address
     }
 
-    /// What goes in our room state to this peer, as `voice`: our port, the
+    /// What goes in our room state to this peer, as `datagrams`: our port, the
     /// key we seal with, and that we take the camera in datagrams.
     pub fn advert(&self, port: u16) -> serde_json::Value {
         serde_json::json!({
@@ -217,7 +213,7 @@ impl PeerLink {
         })
     }
 
-    /// Take the peer's `voice` advert. Returns whether it was well formed.
+    /// Take the peer's `datagrams` advert. Returns whether it was well formed.
     pub fn learn(&self, advert: &serde_json::Value) -> bool {
         let port = advert.get("port").and_then(serde_json::Value::as_u64).and_then(|p| u16::try_from(p).ok());
         let key = advert
@@ -262,22 +258,7 @@ impl PeerLink {
     /// Send camera RTP packet `rtp` as datagram `sequence` (the room's count;
     /// a packet sent again takes a new one).
     pub fn send_video(&self, socket: &UdpSocket, sequence: u32, rtp: &[u8]) {
-        if let Some(first) = super::resend::sequence(rtp) {
-            let _ = self.first_video.compare_exchange(0, u32::from(first) + 1, Ordering::Relaxed, Ordering::Relaxed);
-        }
         self.send(socket, VIDEO, sequence, rtp);
-    }
-
-    /// Whether camera RTP packet `rtp_sequence` went to this peer in this
-    /// camera session: it may ask for it again.
-    pub fn was_sent_video(&self, rtp_sequence: u16) -> bool {
-        let first = self.first_video.load(Ordering::Relaxed);
-        first != 0 && rtp_sequence.wrapping_sub((first - 1) as u16) < 0x8000
-    }
-
-    /// A new camera session: nothing sent before it may be asked for again.
-    pub fn forget_video(&self) {
-        self.first_video.store(0, Ordering::Relaxed);
     }
 
     /// Ask for these RTP sequences of its camera again, at most `MAX_RESEND`.
