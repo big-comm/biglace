@@ -45,11 +45,11 @@ const TALKING_HOLD_US: u64 = 400_000;
 /// A peer that stops reading for this long is dropped.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 
-/// Microphone → voice Opus (mono 48 kHz, 20 ms frames, DTX, in-band FEC).
+/// Microphone → voice Opus (mono 48 kHz, 20 ms frames, DTX).
 pub const MIC_DESC: &str = "pulsesrc name=mic buffer-time=40000 latency-time=10000 \
      ! audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=1 \
      ! level name=level interval=50000000 post-messages=true \
-     ! opusenc bitrate=32000 frame-size=20 audio-type=voice dtx=true inband-fec=true packet-loss-percentage=10 \
+     ! opusenc bitrate=32000 frame-size=20 audio-type=voice dtx=true \
      ! appsink name=asink sync=false max-buffers=50 drop=true";
 /// A sound level older than this is silence (DTX: nothing arrives then).
 pub const LEVEL_STALE_US: u64 = 250_000;

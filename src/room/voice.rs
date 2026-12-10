@@ -2,16 +2,15 @@
 //! travels in a datagram (see `datagram`) with a sequence number and an RTP
 //! timestamp from the encoder's clock; the receiver rebuilds RTP from them,
 //! so `rtpjitterbuffer` reorders packets and drops duplicates, and a lost
-//! one costs a 20 ms frame that Opus's in-band FEC or its concealment fills.
+//! one costs a 20 ms frame that Opus concealment fills.
 
 /// A peer's voice → the speakers, as RTP rebuilt from the sequence and
 /// timestamp each packet carries. The jitter buffer passes packets in order
-/// at once and waits up to 60 ms for a missing one; the decoder recovers it
-/// from the next packet's FEC, or conceals it.
+/// at once and waits up to 60 ms for a missing one, which the decoder conceals.
 pub const PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-timestamp=true \
        caps=application/x-rtp,media=audio,clock-rate=48000,encoding-name=OPUS,payload=96 \
      ! rtpjitterbuffer latency=60 do-lost=true drop-on-latency=true \
-     ! rtpopusdepay ! opusdec plc=true use-inband-fec=true \
+     ! rtpopusdepay ! opusdec plc=true \
      ! level name=level interval=50000000 post-messages=true \
      ! audioconvert ! audioresample ! autoaudiosink sync=false";
 
