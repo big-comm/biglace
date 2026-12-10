@@ -1,6 +1,6 @@
 //! Cameras in a voice room, Jitsi-style: ours is captured once, encoded as
-//! H.264 at a modest size and sent to everyone in the room over the same
-//! connections as the voice; theirs are decoded here. The window reads the
+//! H.264 at a modest size and sent to everyone in the room over the room's
+//! connections; theirs are decoded here. The window reads the
 //! latest picture of each person (`frame`) as it draws.
 
 use std::collections::HashMap;
@@ -228,16 +228,29 @@ fn run(src: &str, my_ip: &str, send: &Sender) -> Result<gst::Pipeline, String> {
     Ok(pipeline)
 }
 
-/// A light, low-delay H.264 encoder: the GPU's when there is one.
+/// A light, low-delay H.264 encoder at `KBPS`, 4:2:0 for every decoder: the
+/// first that encoded a test frame here (see `encoder::usable`), so the GPU's
+/// only when it works (never VA-API on NVIDIA's driver).
 fn encoder() -> String {
+    use crate::remote::host::encoder::{usable, Encoder};
     let kbps = KBPS;
-    if gst::ElementFactory::find("vah264enc").is_some() {
-        return format!("videoconvert ! video/x-raw,format=NV12 ! vah264enc bitrate={kbps} key-int-max=48 b-frames=0 rate-control=cbr");
+    match usable().first() {
+        Some(Encoder::VaH264) => {
+            format!("videoconvert ! video/x-raw,format=NV12 ! vah264enc bitrate={kbps} key-int-max=48 b-frames=0 rate-control=cbr")
+        }
+        Some(Encoder::NvH264) => format!(
+            "videoconvert ! video/x-raw,format=NV12 ! nvh264enc preset=p4 tune=low-latency rc-mode=cbr bitrate={kbps} \
+             gop-size=48 bframes=0 zerolatency=true"
+        ),
+        Some(Encoder::OpenH264) => format!(
+            "videoconvert ! video/x-raw,format=I420 ! openh264enc bitrate={} gop-size=48 complexity=low",
+            kbps * 1000
+        ),
+        Some(Encoder::X264) | None => format!(
+            "videoconvert ! video/x-raw,format=I420 ! x264enc tune=zerolatency speed-preset=ultrafast bitrate={kbps} \
+             key-int-max=48 bframes=0 threads=2"
+        ),
     }
-    format!(
-        "videoconvert ! video/x-raw,format=I420 ! x264enc tune=zerolatency speed-preset=ultrafast bitrate={kbps} \
-         key-int-max=48 bframes=0 threads=2"
-    )
 }
 
 /// One person's camera, decoded here.

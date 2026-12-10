@@ -12,7 +12,7 @@ use super::{emit, read_frame, write_frame, ConsentRequest, HostEvent, HostSessio
 use crate::device_key;
 use crate::tailscale::{self, Identity};
 
-mod encoder;
+pub(crate) mod encoder;
 
 pub(crate) use encoder::{Encoder, RateMode};
 
