@@ -1219,13 +1219,10 @@ fn should_show_manual_setup(state: AppState, c: &config::Config) -> bool {
 /// "I have an access key": server, key and device name in one small dialog.
 /// Saving and connecting reuse the manual-setup path (validation, keyring).
 fn show_key_dialog(ctx: &Ctx) {
-    let dlg = libadwaita::Window::builder()
-        .transient_for(&ctx.ui.win)
-        .modal(true)
+    let dlg = big_gtk_kit::dialog::Dialog::builder(Some(&ctx.ui.win))
         .title(tr!("Sign in with an access key"))
-        .default_width(460)
+        .content_width(460)
         .build();
-    dialogs::close_on_escape(&dlg);
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
     let page = libadwaita::PreferencesPage::new();
@@ -1268,13 +1265,10 @@ fn show_key_dialog(ctx: &Ctx) {
     btns.append(&cancel);
     btns.append(&ok);
     outer.append(&btns);
-    dlg.set_content(Some(&outer));
+    dlg.set_child(Some(&outer));
+    dialogs::close_on_click(&cancel, &dlg);
     {
-        let dlg = dlg.clone();
-        cancel.connect_clicked(move |_| dlg.close());
-    }
-    {
-        let (ctx2, dlg, er_key) = (ctx.clone(), dlg.clone(), er_key.clone());
+        let (ctx2, dlg, er_key) = (ctx.clone(), dlg.downgrade(), er_key.clone());
         ok.connect_clicked(move |_| {
             let key = er_key.text().trim().to_string();
             let sb = &ctx2.ui.sidebar;
@@ -1284,13 +1278,15 @@ fn show_key_dialog(ctx: &Ctx) {
             // The manual-setup save validates and reports problems itself.
             sb.btn_save_manual.emit_clicked();
             if !key.is_empty() && ctx2.cfg.borrow().authkey == key {
-                dlg.close();
+                if let Some(dlg) = dlg.upgrade() {
+                    dlg.close();
+                }
                 sb.btn_connect.emit_clicked();
             }
         });
     }
+    dlg.set_focus(Some(&er_key));
     dlg.present();
-    er_key.grab_focus();
 }
 
 /// Sign in again as the invite-made account this installation kept.

@@ -201,12 +201,7 @@ fn show_pairing_code(from: &gtk4::Button, link: &str) {
     let view = libadwaita::ToolbarView::new();
     view.add_top_bar(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
     view.set_content(Some(&page));
-    let window = libadwaita::Window::builder().title(tr!("Pair a phone")).modal(true).resizable(false).content(&view).build();
-    if let Some(parent) = from.root().and_downcast::<gtk4::Window>() {
-        window.set_transient_for(Some(&parent));
-    }
-    super::dialogs::close_on_escape(&window);
-    window.present();
+    big_gtk_kit::dialog::Dialog::builder(Some(from)).title(tr!("Pair a phone")).child(&view).build().present();
 }
 
 /// The devices nearby, each with Pair, and the paired ones, each with Forget.

@@ -2,7 +2,7 @@
 //! open) the invite link, type your name, done — the panel creates the
 //! account and BigLace connects right away.
 
-use gtk4::{glib, prelude::*};
+use gtk4::prelude::*;
 use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -106,13 +106,10 @@ pub fn show(
     sidebar: &Sidebar,
     link: Option<String>,
 ) {
-    let dlg = libadwaita::Window::builder()
-        .transient_for(parent)
-        .modal(true)
+    let dlg = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(tr!("Join with an invite"))
-        .default_width(480)
+        .content_width(480)
         .build();
-    super::dialogs::close_on_escape(&dlg);
 
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
@@ -224,35 +221,22 @@ pub fn show(
     btn_box.append(&btn_cancel);
     btn_box.append(&btn_ok);
     outer.append(&btn_box);
-    dlg.set_content(Some(&outer));
+    dlg.set_child(Some(&outer));
+    super::dialogs::close_on_click(&btn_cancel, &dlg);
 
-    // Don't let the window close mid-request (same reason as panel login).
-    let busy = Rc::new(Cell::new(false));
-    {
-        let busy = busy.clone();
-        dlg.connect_close_request(move |_| {
-            if busy.get() {
-                glib::Propagation::Stop
-            } else {
-                glib::Propagation::Proceed
-            }
-        });
-    }
-    {
-        let dlg = dlg.clone();
-        btn_cancel.connect_clicked(move |_| dlg.close());
-    }
-
+    // No closing mid-request (same reason as panel login).
     let set_busy = {
-        let (btn_ok, btn_cancel, ok_idle, ok_busy, busy) = (
+        let (btn_ok, btn_cancel, ok_idle, ok_busy, dlg) = (
             btn_ok.clone(),
             btn_cancel,
             ok_idle,
             ok_busy,
-            busy,
+            dlg.downgrade(),
         );
         move |on: bool| {
-            busy.set(on);
+            if let Some(dlg) = dlg.upgrade() {
+                dlg.set_can_close(!on);
+            }
             btn_ok.set_sensitive(!on);
             btn_cancel.set_sensitive(!on);
             if on {
@@ -265,7 +249,7 @@ pub fn show(
 
     {
         let (dlg, win, overlay, cfg, sidebar) =
-            (dlg.clone(), parent.clone(), overlay.clone(), cfg.clone(), sidebar.clone());
+            (dlg.downgrade(), parent.clone(), overlay.clone(), cfg.clone(), sidebar.clone());
         let (er_link, er_name, er_device, lbl_err) =
             (er_link.clone(), er_name.clone(), er_device, lbl_err);
         btn_ok.connect_clicked(move |_| {
@@ -333,17 +317,19 @@ pub fn show(
                         lbl_err.set_text(&trf!("Error: {error}", "error" => e));
                         return;
                     }
-                    dlg.close();
+                    if let Some(dlg) = dlg.upgrade() {
+                        dlg.close();
+                    }
                     start_connecting(&win, &sidebar);
                 },
             );
         });
     }
 
-    dlg.present();
     if link.is_some() {
-        er_name.grab_focus();
+        dlg.set_focus(Some(&er_name));
     } else {
-        er_link.grab_focus();
+        dlg.set_focus(Some(&er_link));
     }
+    dlg.present();
 }

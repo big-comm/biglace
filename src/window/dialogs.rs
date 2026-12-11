@@ -12,23 +12,6 @@ use crate::trf;
 
 use super::sidebar::Sidebar;
 
-/// Esc closes `win` (a plain window, which has no such key by itself).
-pub(super) fn close_on_escape(win: &impl IsA<gtk4::Window>) {
-    let win: &gtk4::Window = win.upcast_ref();
-    let keys = gtk4::EventControllerKey::new();
-    let weak = win.downgrade();
-    keys.connect_key_pressed(move |_, key, _, _| {
-        if key != gtk4::gdk::Key::Escape {
-            return glib::Propagation::Proceed;
-        }
-        if let Some(w) = weak.upgrade() {
-            w.close();
-        }
-        glib::Propagation::Stop
-    });
-    win.add_controller(keys);
-}
-
 pub fn show_about(parent: &libadwaita::ApplicationWindow) {
     let about = libadwaita::AboutDialog::builder()
         .application_name("BigLace")
@@ -333,19 +316,26 @@ fn offer_local_sign_out(
     dlg.present();
 }
 
+/// A click on `button` closes `dlg`.
+pub(super) fn close_on_click(button: &gtk4::Button, dlg: &big_gtk_kit::dialog::Dialog) {
+    let dlg = dlg.downgrade();
+    button.connect_clicked(move |_| {
+        if let Some(dlg) = dlg.upgrade() {
+            dlg.close();
+        }
+    });
+}
+
 pub fn show_panel_login(
     parent: &libadwaita::ApplicationWindow,
     overlay: &libadwaita::ToastOverlay,
     cfg: &Rc<RefCell<config::Config>>,
     sidebar: &Sidebar,
 ) {
-    let dlg = libadwaita::Window::builder()
-        .transient_for(parent)
-        .modal(true)
+    let dlg = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(tr!("Sign in as administrator"))
-        .default_width(480)
+        .content_width(480)
         .build();
-    close_on_escape(&dlg);
 
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
 
@@ -481,32 +471,12 @@ pub fn show_panel_login(
     btn_box.append(&btn_ok);
     outer.append(&btn_box);
 
-    dlg.set_content(Some(&outer));
+    dlg.set_child(Some(&outer));
 
-    // Block the header-bar close button while a sign-in is in flight. Cancel
-    // is already disabled during the request, but the window's own close
-    // button isn't — closing there would leave the 300ms poller running
-    // against a destroyed dialog (its error would land on a dead label) and
-    // let the user reopen and fire a second concurrent request.
-    let busy = Rc::new(RefCell::new(false));
-    {
-        let busy_w = busy.clone();
-        dlg.connect_close_request(move |_| {
-            if *busy_w.borrow() {
-                glib::Propagation::Stop
-            } else {
-                glib::Propagation::Proceed
-            }
-        });
-    }
+    close_on_click(&btn_cancel, &dlg);
 
     {
-        let dlg2 = dlg.clone();
-        btn_cancel.connect_clicked(move |_| dlg2.close());
-    }
-
-    {
-        let dlg2 = dlg.clone();
+        let dlg2 = dlg.downgrade();
         let win2 = parent.clone();
         let cfg2 = cfg.clone();
         let sidebar2 = sidebar.clone();
@@ -545,16 +515,16 @@ pub fn show_panel_login(
                 return;
             }
 
-            // Visual busy state: disable OK + Cancel, swap label for spinner,
-            // and block the window close button (see `busy` above).
+            let Some(dlg3) = dlg2.upgrade() else { return };
+            // No closing while the request runs: a second one could start
+            // from a reopened dialog.
             btn_ok_w.set_sensitive(false);
             btn_cancel.set_sensitive(false);
             btn_ok_w.set_child(Some(&ok_busy_box));
-            *busy.borrow_mut() = true;
+            dlg3.set_can_close(false);
 
             let creds_t = creds.clone();
 
-            let dlg3 = dlg2.clone();
             let win3 = win2.clone();
             let lbl_err3 = lbl_err.clone();
             let cfg3 = cfg2.clone();
@@ -563,7 +533,6 @@ pub fn show_panel_login(
             let btn_ok_w2 = btn_ok_w.clone();
             let btn_cancel_w2 = btn_cancel.clone();
             let ok_idle_w2 = ok_label_idle.clone();
-            let busy_p = busy.clone();
             let panel_url = creds.url.clone();
             let username = creds.username.clone();
             let password = creds.password.clone();
@@ -572,10 +541,7 @@ pub fn show_panel_login(
                 move || panel::request_preauth(&creds_t).map_err(|e| e.to_string()),
                 move |result| match result {
                     Ok(resp) => {
-                        // Clear busy before close() — the close-request guard
-                        // returns Stop while busy and would otherwise block our
-                        // own dlg3.close() below.
-                        *busy_p.borrow_mut() = false;
+                        dlg3.set_can_close(true);
                         // The server may return a loopback (127.0.0.1) URL
                         // when its public_url isn't configured — fall back
                         // to whatever the user actually typed in panel URL.
@@ -606,7 +572,7 @@ pub fn show_panel_login(
                         super::refresh_now(&win3);
                     }
                     Err(e) => {
-                        *busy_p.borrow_mut() = false;
+                        dlg3.set_can_close(true);
                         lbl_err3.set_text(&trf!("Error: {error}", "error" => e));
                         // Restore the idle button state so the user can retry.
                         btn_ok_w2.set_child(Some(&ok_idle_w2));

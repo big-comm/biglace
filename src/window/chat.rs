@@ -1535,14 +1535,11 @@ impl ChatPage {
     /// Pick a person or a group; `on_pick` gets the conversation.
     fn pick_conversation(&self, title: String, on_pick: impl Fn(ConvId) + 'static) {
         let on_pick = Rc::new(on_pick);
-        let dlg = libadwaita::Window::builder()
-            .transient_for(&self.win)
-            .modal(true)
+        let dlg = big_gtk_kit::dialog::Dialog::builder(Some(&self.win))
             .title(title)
-            .default_width(400)
-            .default_height(520)
+            .content_width(400)
+            .content_height(520)
             .build();
-        super::dialogs::close_on_escape(&dlg);
         let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
         outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
         let body = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
@@ -1564,7 +1561,7 @@ impl ChatPage {
             .build();
         body.append(&scroll);
         outer.append(&body);
-        dlg.set_content(Some(&outer));
+        dlg.set_child(Some(&outer));
         {
             let search = search.clone();
             list.set_filter_func(move |row| {
@@ -1576,7 +1573,7 @@ impl ChatPage {
             let list = list.clone();
             search.connect_search_changed(move |_| list.invalidate_filter());
         }
-        let (on_pick2, list2, status2, dlg2) = (on_pick, list, status, dlg.clone());
+        let (on_pick2, list2, status2, dlg2) = (on_pick, list, status, dlg.downgrade());
         super::run_in_background(
             || {
                 let me = chat::my_groups_refresh();
@@ -1622,7 +1619,9 @@ impl ChatPage {
                     }
                     let (on_pick, dlg, id) = (on_pick2.clone(), dlg2.clone(), id);
                     row.connect_activated(move |_| {
-                        dlg.close();
+                        if let Some(dlg) = dlg.upgrade() {
+                            dlg.close();
+                        }
                         on_pick(id.clone());
                     });
                     list2.append(&row);
@@ -1647,8 +1646,8 @@ impl ChatPage {
                 }
             },
         );
+        dlg.set_focus(Some(&search));
         dlg.present();
-        search.grab_focus();
     }
 }
 

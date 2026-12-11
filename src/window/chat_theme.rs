@@ -238,18 +238,15 @@ fn preview() -> (gtk4::Box, gtk4::Box) {
     (root, backdrop)
 }
 
-/// The "Chat theme" window; `on_change` gets each change as it's made.
+/// The "Chat theme" dialog; `on_change` gets each change as it's made.
 pub fn show_dialog(parent: &impl IsA<gtk4::Window>, on_change: impl Fn(&Theme) + 'static) {
     let on_change = Rc::new(on_change);
     let theme = Rc::new(std::cell::RefCell::new(load()));
-    let dlg = libadwaita::Window::builder()
-        .transient_for(parent)
-        .modal(true)
+    let dlg = big_gtk_kit::dialog::Dialog::builder(Some(parent.upcast_ref::<gtk4::Window>()))
         .title(tr!("Chat theme"))
-        .default_width(540)
-        .default_height(700)
+        .content_width(540)
+        .content_height(700)
         .build();
-    super::dialogs::close_on_escape(&dlg);
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
     let page = libadwaita::PreferencesPage::new();
@@ -373,11 +370,12 @@ pub fn show_dialog(parent: &impl IsA<gtk4::Window>, on_change: impl Fn(&Theme) +
         }
         if id == "image" {
             // Choose a picture each time this tile is pressed.
-            let (theme, changed, dlg2, tile) = (theme.clone(), changed.clone(), dlg.clone(), b.clone());
+            let (theme, changed) = (theme.clone(), changed.clone());
             let click = gtk4::GestureClick::new();
             click.connect_pressed(move |g, _, _, _| {
                 g.set_state(gtk4::EventSequenceState::Claimed);
-                pick_picture(&dlg2, theme.clone(), changed.clone(), tile.clone());
+                let Some(tile) = g.widget().and_downcast::<gtk4::ToggleButton>() else { return };
+                pick_picture(tile.root().and_downcast_ref(), theme.clone(), changed.clone(), tile);
             });
             b.add_controller(click);
         } else {
@@ -394,12 +392,12 @@ pub fn show_dialog(parent: &impl IsA<gtk4::Window>, on_change: impl Fn(&Theme) +
     bg_group.add(&tiles);
     page.add(&bg_group);
     outer.append(&page);
-    dlg.set_content(Some(&outer));
+    dlg.set_child(Some(&outer));
     dlg.present();
 }
 
 fn pick_picture(
-    dlg: &libadwaita::Window,
+    window: Option<&gtk4::Window>,
     theme: Rc<std::cell::RefCell<Theme>>,
     changed: Rc<dyn Fn()>,
     tile: gtk4::ToggleButton,
@@ -414,7 +412,7 @@ fn pick_picture(
     let request = big_gtk_kit::file_dialog::FileRequest::open_file()
         .titled(tr!("Choose a background picture"))
         .offering_content(tr!("Pictures"), &mimes);
-    big_gtk_kit::file_dialog::present(Some(dlg.upcast_ref()), request, move |r| {
+    big_gtk_kit::file_dialog::present(window, request, move |r| {
         let Some(src) = big_gtk_kit::file_dialog::local_path(r) else { return };
         // Kept as a reasonably sized JPEG of our own (the original may move).
         let Ok(pb) = gtk4::gdk_pixbuf::Pixbuf::from_file_at_scale(&src, 2560, 2560, true) else { return };

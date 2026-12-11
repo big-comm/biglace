@@ -1,0 +1,14 @@
+id: modal-window
+language: Rust
+severity: error
+message: Show a modal view as big_gtk_kit::dialog::Dialog, a sheet over the window it belongs to
+note: A modal window of its own opens beside the program instead of in it, needs an Esc handler and a close guard written again each time, and does not fit a small screen.
+rule:
+  kind: call_expression
+  all:
+    - has:
+        field: function
+        regex: '\.(modal|set_modal)$'
+    - has:
+        field: arguments
+        regex: '\btrue\b'

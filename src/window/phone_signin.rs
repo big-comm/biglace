@@ -26,13 +26,10 @@ pub fn sign_in_with_phone(
     cfg: &Rc<RefCell<config::Config>>,
     sidebar: &Sidebar,
 ) {
-    let dlg = libadwaita::Window::builder()
-        .transient_for(parent)
-        .modal(true)
+    let dlg = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(tr!("Sign in with my phone"))
-        .default_width(440)
+        .content_width(440)
         .build();
-    super::dialogs::close_on_escape(&dlg);
 
     let (form, er_panel, er_device) = build_form(&cfg.borrow());
     let btn_show = gtk4::Button::builder()
@@ -44,9 +41,9 @@ pub fn sign_in_with_phone(
 
     let (code_box, picture, status, again) = build_code_area();
 
-    dlg.set_content(Some(&layout(&[form.upcast_ref(), btn_show.upcast_ref(), lbl_err.upcast_ref(), code_box.upcast_ref()])));
+    dlg.set_child(Some(&layout(&[form.upcast_ref(), btn_show.upcast_ref(), lbl_err.upcast_ref(), code_box.upcast_ref()])));
 
-    let view = CodeView { dlg: dlg.clone(), picture, status, again: again.clone(), generation: Rc::default() };
+    let view = CodeView { dlg: dlg.downgrade(), picture, status, again: again.clone(), generation: Rc::default() };
     let joining = Joining { overlay: overlay.clone(), cfg: cfg.clone(), sidebar: sidebar.clone(), win: parent.clone() };
     // Held by the buttons below, so it holds the widgets weakly.
     let start = {
@@ -160,7 +157,7 @@ struct Joining {
 /// The code on screen and its countdown; `generation` stops an older code's polling.
 #[derive(Clone)]
 struct CodeView {
-    dlg: libadwaita::Window,
+    dlg: big_gtk_kit::dialog::WeakDialog,
     picture: gtk4::Picture,
     status: gtk4::Label,
     again: gtk4::Button,
@@ -187,12 +184,12 @@ impl CodeView {
         );
     }
 
-    /// Ask every [`POLL_EVERY`] while this code is the one shown and the window is open.
+    /// Ask every [`POLL_EVERY`] while this code is the one shown and the dialog is open.
     fn poll(&self, generation: u32, panel: String, device: String, req: invite::LinkRequest, joining: Joining) {
         let view = self.clone();
         let asking = Rc::new(Cell::new(false));
         glib::timeout_add_local(POLL_EVERY, move || {
-            if view.generation.get() != generation || !view.dlg.is_visible() {
+            if view.generation.get() != generation || view.dlg.upgrade().is_none() {
                 return glib::ControlFlow::Break;
             }
             let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
@@ -211,7 +208,7 @@ impl CodeView {
                 move || invite::poll_link(&panel_w, &poll),
                 move |r| {
                     asking.set(false);
-                    if view2.generation.get() != generation || !view2.dlg.is_visible() {
+                    if view2.generation.get() != generation || view2.dlg.upgrade().is_none() {
                         return;
                     }
                     match r {
@@ -235,7 +232,9 @@ impl CodeView {
             self.status.set_text(&trf!("Error: {error}", "error" => e));
             return;
         }
-        self.dlg.close();
+        if let Some(dlg) = self.dlg.upgrade() {
+            dlg.close();
+        }
         start_connecting(&j.win, &j.sidebar);
     }
 
