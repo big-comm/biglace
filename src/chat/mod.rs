@@ -237,6 +237,23 @@ struct Wire {
     relayed: Option<Relayed>,
 }
 
+impl Wire {
+    /// Something done in `conv` now, with no text of its own.
+    fn op(conv: ConvId, op: Op) -> Result<Self, String> {
+        Ok(Wire {
+            id: new_id()?,
+            conv,
+            text: String::new(),
+            at: now_ms(),
+            file: None,
+            reply_to: None,
+            forwarded_from: None,
+            op: Some(op),
+            relayed: None,
+        })
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct Relayed {
     from: String,
@@ -897,20 +914,9 @@ pub fn mark_read(id: &ConvId) -> bool {
 /// Queue `op` in `conv` for our own other devices alone.
 fn post_own(conv: &ConvId, op: Op) {
     let Some(me) = me(Duration::from_secs(300)) else { return };
-    let id = match new_id() {
-        Ok(id) => id,
+    let wire = match Wire::op(conv.clone(), op) {
+        Ok(wire) => wire,
         Err(e) => return crate::tailscale::dbg(&format!("chat: {e}")),
-    };
-    let wire = Wire {
-        id,
-        conv: conv.clone(),
-        text: String::new(),
-        at: now_ms(),
-        file: None,
-        reply_to: None,
-        forwarded_from: None,
-        op: Some(op),
-        relayed: None,
     };
     queue(&wire, &[], &me.user, true);
 }
@@ -1103,17 +1109,7 @@ pub fn record_call(user: &str, outgoing: bool, record: CallRecord) {
 /// Send `op` to `user`'s device at `ip` now (not queued, not kept): a call
 /// or transfer step. Ok once it took it.
 pub(crate) fn send_op_now(ip: &str, user: &str, op: Op) -> Result<(), String> {
-    let wire = Wire {
-        id: new_id()?,
-        conv: ConvId::direct(user),
-        text: String::new(),
-        at: now_ms(),
-        file: None,
-        reply_to: None,
-        forwarded_from: None,
-        op: Some(op),
-        relayed: None,
-    };
+    let wire = Wire::op(ConvId::direct(user), op)?;
     let id = wire.id.clone();
     let acked = deliver_to(ip, &[Pending { wire, to_user: user.to_string(), node: String::new() }])?;
     if acked.contains(&id) {
@@ -1126,17 +1122,7 @@ pub(crate) fn send_op_now(ip: &str, user: &str, op: Op) -> Result<(), String> {
 /// [`send_op_now`] to the device `key` paired on the local network.
 #[cfg(target_os = "linux")]
 pub(crate) fn send_op_lan(key: &str, op: Op) -> Result<(), String> {
-    let wire = Wire {
-        id: new_id()?,
-        conv: ConvId::lan(key),
-        text: String::new(),
-        at: now_ms(),
-        file: None,
-        reply_to: None,
-        forwarded_from: None,
-        op: Some(op),
-        relayed: None,
-    };
+    let wire = Wire::op(ConvId::lan(key), op)?;
     let payload = serde_json::to_vec(&wire).map_err(|e| e.to_string())?;
     let acked = crate::lan::pairing::deliver(key, &[payload]).map_err(|_| crate::trf!(
         "{name} can't be reached on the local network — try again when it's nearby",
@@ -1554,20 +1540,9 @@ pub fn typing(conv: &ConvId) {
         }
         last.insert(conv.clone(), Instant::now());
     }
-    let id = match new_id() {
-        Ok(id) => id,
+    let wire = match Wire::op(conv.clone(), Op::Typing) {
+        Ok(wire) => wire,
         Err(e) => return crate::tailscale::dbg(&format!("chat: {e}")),
-    };
-    let wire = Wire {
-        id,
-        conv: conv.clone(),
-        text: String::new(),
-        at: now_ms(),
-        file: None,
-        reply_to: None,
-        forwarded_from: None,
-        op: Some(Op::Typing),
-        relayed: None,
     };
     let conv = conv.clone();
     let _ = std::thread::Builder::new().name("biglace-typing".into()).spawn(move || {
