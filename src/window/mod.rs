@@ -814,9 +814,51 @@ fn setup_close_to_tray(ctx: &Ctx, tray_active: bool) {
     // the window into a handler connected to that same window — the latter is a
     // reference cycle GObject never breaks.
     ctx.ui.win.connect_close_request(move |w| {
-        w.set_visible(false);
+        if crate::room::active_group().is_some() {
+            ask_before_hiding_in_a_room(w);
+        } else {
+            w.set_visible(false);
+        }
         glib::Propagation::Stop
     });
+}
+
+/// Hidden in a room or call, BigLace keeps the microphone with nothing on
+/// screen: closing asks whether to leave first.
+fn ask_before_hiding_in_a_room(win: &libadwaita::ApplicationWindow) {
+    let (heading, body, leave) = if matches!(crate::call::state(), crate::call::CallView::Active { .. }) {
+        (
+            tr!("Hang up?"),
+            tr!("Closing only hides the window: the call goes on, with your microphone, until you hang up."),
+            tr!("Hang up and close"),
+        )
+    } else {
+        (
+            tr!("Leave the room?"),
+            tr!("Closing only hides the window: you stay in the room, with your microphone, until you leave it."),
+            tr!("Leave and close"),
+        )
+    };
+    let dlg = big_gtk_kit::alert::Alert::new(Some(win), Some(&heading), Some(&body));
+    dlg.add_response("cancel", &tr!("Cancel"));
+    dlg.add_response("keep", &tr!("Keep in background"));
+    dlg.add_response("leave", &leave);
+    dlg.set_response_appearance("leave", libadwaita::ResponseAppearance::Suggested);
+    dlg.set_default_response(Some("leave"));
+    dlg.set_close_response("cancel");
+    let win = win.downgrade();
+    dlg.connect_response(None, move |_, response| {
+        let Some(win) = win.upgrade() else { return };
+        match response {
+            "keep" => win.set_visible(false),
+            "leave" => {
+                win.set_visible(false);
+                std::thread::spawn(crate::call::leave_room);
+            }
+            _ => {}
+        }
+    });
+    dlg.present();
 }
 
 // ─── Background workers ──────────────────────────────────────────────────────
