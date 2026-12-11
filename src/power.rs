@@ -102,16 +102,6 @@ pub fn available() -> bool {
     cfg!(target_os = "linux") && Path::new(HELPER).is_file()
 }
 
-fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
-    use std::io::Write;
-    use std::os::unix::fs::OpenOptionsExt;
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
-    let mut f = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(path)?;
-    f.write_all(data)
-}
-
 fn read_resume() -> Option<Resume> {
     let r: Resume = serde_json::from_slice(&std::fs::read(resume_path()).ok()?).ok()?;
     if r.until < now() {
@@ -164,14 +154,14 @@ fn write_resume(login: &str, device: &str, relogin: bool) -> Result<(), String> 
         asked_session: session_id(),
         locked_session: String::new(),
     };
-    write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default()).map_err(|e| e.to_string())?;
+    big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default()).map_err(|e| e.to_string())?;
     if !crate::autostart::is_enabled() {
         let exe = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|_| "biglace".into());
         let entry = format!(
             "[Desktop Entry]\nType=Application\nName=BigLace\nExec={exe} --hidden\nIcon={}\nX-GNOME-Autostart-enabled=true\nNoDisplay=true\n",
             crate::APP_ID
         );
-        let _ = write_private(&autostart_once_path(), entry.as_bytes());
+        let _ = big_os_kit::storage::atomic_write_private(&autostart_once_path(), entry.as_bytes());
     }
     Ok(())
 }
@@ -238,7 +228,7 @@ pub fn after_start() {
     }
     resume.locked_boot = boot;
     resume.locked_session = session;
-    let _ = write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default());
+    let _ = big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default());
     // GNOME refuses remote access while locked: there the screen stays as
     // it was before the restart (open to the person helping) and locks
     // when their session ends — or if they don't come back soon.
@@ -435,12 +425,12 @@ mod tests {
             asked_session: String::new(),
             locked_session: String::new(),
         };
-        write_private(&resume_path(), &serde_json::to_vec(&r).unwrap()).unwrap();
+        big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&r).unwrap()).unwrap();
         assert!(resume_allows("tales", "notebook"));
         assert!(!resume_allows("tales", "outro"));
         assert!(!resume_allows("bruna", "notebook"));
         let old = Resume { until: now() - 1, ..r };
-        write_private(&resume_path(), &serde_json::to_vec(&old).unwrap()).unwrap();
+        big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&old).unwrap()).unwrap();
         assert!(!resume_allows("tales", "notebook"), "expired");
         assert!(!resume_path().exists(), "and forgotten");
         std::env::remove_var("XDG_CONFIG_HOME");

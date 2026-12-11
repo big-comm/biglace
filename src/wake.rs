@@ -172,11 +172,7 @@ pub fn remember(ip: &str, lans: &[Lan]) {
     }
     k.insert(ip.to_string(), lans.to_vec());
     if let Ok(json) = serde_json::to_vec(&*k) {
-        let path = known_path();
-        if let Some(dir) = path.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        let _ = std::fs::write(path, json);
+        let _ = big_os_kit::storage::atomic_write(&known_path(), &json);
     }
 }
 

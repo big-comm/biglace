@@ -554,7 +554,7 @@ pub(super) fn fetch(conv: &ConvId, id: &str) -> Result<PathBuf, String> {
         }
     }
     let fin = unique_path(&dir, &file.offer.name);
-    std::fs::rename(&part, &fin).map_err(|e| e.to_string())?;
+    big_os_kit::file_io::rename_no_replace(&part, &fin).map_err(|e| e.to_string())?;
     if let Ok(mut s) = store().lock() {
         s.update_message(conv, id, |m| {
             let Some(f) = m.file.as_mut() else { return false };

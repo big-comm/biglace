@@ -306,7 +306,7 @@ fn fetch_all(id: &str, offer: &Incoming, dir: &Path) -> Result<usize, String> {
             let _ = std::fs::remove_file(&part);
             return Err(crate::trf!("{name} arrived different from the original (damaged on the way).", "name" => item.name));
         }
-        std::fs::rename(&part, files::unique_path(dir, &item.name)).map_err(|e| e.to_string())?;
+        big_os_kit::file_io::rename_no_replace(&part, &files::unique_path(dir, &item.name)).map_err(|e| e.to_string())?;
         before += item.size;
     }
     Ok(offer.items.len())

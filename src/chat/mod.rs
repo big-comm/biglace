@@ -356,9 +356,6 @@ impl Store {
         let parked_old = crate::network::parked(&live, old);
         if !leaving.is_empty() {
             leaving.extend(read(&parked_old));
-            if let Some(dir) = parked_old.parent() {
-                let _ = std::fs::create_dir_all(dir);
-            }
             if let Ok(json) = serde_json::to_vec(&leaving) {
                 write_private(&parked_old, &json);
             }
@@ -485,20 +482,8 @@ impl Store {
 }
 
 fn write_private(path: &Path, data: &[u8]) {
-    use std::os::unix::fs::OpenOptionsExt;
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    let tmp = path.with_extension("tmp");
-    let ok = std::fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .mode(0o600)
-        .open(&tmp)
-        .and_then(|mut f| f.write_all(data));
-    if ok.is_ok() {
-        let _ = std::fs::rename(&tmp, path);
+    if let Err(e) = big_os_kit::storage::atomic_write_private(path, data) {
+        crate::tailscale::dbg(&format!("chat: {} not saved: {e}", path.display()));
     }
 }
 

@@ -7,7 +7,6 @@
 //!   kept on this computer (`access-log.jsonl`, the latest 500).
 
 use std::collections::BTreeMap;
-use std::io::Write;
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 
@@ -99,15 +98,9 @@ pub fn person_renamed(from: &str, to: &str) {
 
 fn save_rules(r: &BTreeMap<String, Rule>) {
     if let Ok(json) = serde_json::to_vec_pretty(r) {
-        let _ = std::fs::create_dir_all(dir());
-        write_private(&rules_path(), &json);
-    }
-}
-
-fn write_private(path: &std::path::Path, data: &[u8]) {
-    use std::os::unix::fs::OpenOptionsExt;
-    if let Ok(mut f) = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(path) {
-        let _ = f.write_all(data);
+        if let Err(e) = big_os_kit::storage::atomic_write_private(&rules_path(), &json) {
+            crate::tailscale::dbg(&format!("access: rules not saved: {e}"));
+        }
     }
 }
 
@@ -134,7 +127,9 @@ pub fn log(who: &str, device: &str, what: &str, outcome: &str) {
     }
     let mut text = lines.join("\n");
     text.push('\n');
-    write_private(&path, text.as_bytes());
+    if let Err(e) = big_os_kit::storage::atomic_write_private(&path, text.as_bytes()) {
+        crate::tailscale::dbg(&format!("access: history not saved: {e}"));
+    }
 }
 
 /// The history, newest first.

@@ -359,7 +359,7 @@ fn fetch(keys: &[String]) {
 pub fn group_renamed(from: &str, to: &str) {
     let (old, new) = (own_group_path(from), own_group_path(to));
     if old.is_file() && !new.exists() {
-        if let Err(e) = std::fs::rename(&old, &new) {
+        if let Err(e) = big_os_kit::file_io::rename_no_replace(&old, &new) {
             crate::tailscale::dbg(&format!("avatars: group photo {from} → {to}: {e}"));
         }
     }
@@ -388,7 +388,7 @@ fn take_local(key: &str, file: &std::path::Path) {
     let changed = match (&hash, &bytes) {
         (Some(h), Some(b)) if !cached_path(key, h).exists() => {
             remove_cached(key);
-            let _ = std::fs::write(cached_path(key, h), b);
+            let _ = big_os_kit::storage::atomic_write(&cached_path(key, h), b);
             true
         }
         (None, _) if cached_any(key).is_some() => {
@@ -479,7 +479,7 @@ fn retry_soon(key: &str) {
 fn keep(key: &str, bytes: &[u8]) {
     remove_cached(key);
     // Named by what it really is, not what was claimed.
-    let _ = std::fs::write(cached_path(key, &hash_of(bytes)), bytes);
+    let _ = big_os_kit::storage::atomic_write(&cached_path(key, &hash_of(bytes)), bytes);
     let _ = updates().0.try_send(key.to_string());
 }
 
@@ -600,11 +600,7 @@ pub fn set_group(group: &str, bytes: Option<&[u8]>) -> Result<(), String> {
 fn set_photo(path: &std::path::Path, key: &str, bytes: Option<&[u8]>) -> Result<(), String> {
     match bytes {
         Some(b) => {
-            if let Some(dir) = path.parent() {
-                std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-            }
-            let tmp = path.with_extension("tmp");
-            std::fs::write(&tmp, b).and_then(|()| std::fs::rename(&tmp, path)).map_err(|e| e.to_string())?;
+            big_os_kit::storage::atomic_write(path, b).map_err(|e| e.to_string())?;
         }
         None => match std::fs::remove_file(path) {
             Ok(()) => {}
@@ -617,8 +613,7 @@ fn set_photo(path: &std::path::Path, key: &str, bytes: Option<&[u8]>) -> Result<
     }
     remove_cached(key);
     if let Some(b) = bytes {
-        let _ = std::fs::create_dir_all(cache_dir());
-        let _ = std::fs::write(cached_path(key, &hash_of(b)), b);
+        let _ = big_os_kit::storage::atomic_write(&cached_path(key, &hash_of(b)), b);
     }
     if let Ok(mut k) = known().lock() {
         k.remove(key);

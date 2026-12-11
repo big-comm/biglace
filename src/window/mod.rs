@@ -645,11 +645,7 @@ mod window_geometry {
 
     fn write(g: &Geometry) {
         if let Ok(json) = serde_json::to_vec(g) {
-            let p = path();
-            if let Some(dir) = p.parent() {
-                let _ = std::fs::create_dir_all(dir);
-            }
-            let _ = std::fs::write(p, json);
+            let _ = big_os_kit::storage::atomic_write(&path(), &json);
         }
     }
 
