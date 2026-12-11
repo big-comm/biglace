@@ -26,10 +26,6 @@ fn cache_dir() -> PathBuf {
     crate::config::cache_dir().join("avatars")
 }
 
-fn name_ok(user: &str) -> bool {
-    !user.is_empty() && user.len() <= 64 && user.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
-}
-
 const GROUP_KEY: &str = "group.";
 const LAN_KEY: &str = "lan.";
 
@@ -62,7 +58,7 @@ fn key_ok(key: &str) -> bool {
     if key.starts_with(LAN_KEY) {
         return lan_device(key).is_some();
     }
-    name_ok(key)
+    crate::chat::name_ok(key)
 }
 
 /// `file` is a cached photo of `key`: `<key>-<16 hex digits>`, so `big`
@@ -623,7 +619,7 @@ fn set_photo(path: &std::path::Path, key: &str, bytes: Option<&[u8]>) -> Result<
 
 /// Show our new photo everywhere (main thread, after [`set_own`]).
 pub fn refresh_mine(user: &str) {
-    if name_ok(user) {
+    if crate::chat::name_ok(user) {
         refresh_widgets(user);
     }
 }
@@ -675,8 +671,8 @@ mod tests {
         assert!(is_image(&[0xff, 0xd8, 0xff, 0xe0]));
         assert!(!is_image(b"GIF89a"));
         assert!(!is_image(b"<svg"));
-        assert!(!name_ok("../x"));
-        assert!(name_ok("bigrato-2"));
+        assert!(!key_ok("../x"));
+        assert!(key_ok("bigrato-2"));
     }
 
     /// Any picture becomes a square JPEG small enough for the panel.

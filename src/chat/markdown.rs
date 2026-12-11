@@ -259,12 +259,6 @@ pub fn emoticons_to_emoji(text: &str) -> String {
     out
 }
 
-/// A character that can be part of a name after "@" (the panel's user
-/// names: letters, digits, "-", "_").
-fn name_char(c: char) -> bool {
-    c.is_ascii_alphanumeric() || c == '-' || c == '_'
-}
-
 /// The "@name"s in `text`: (byte range of "@name", name). Not in the
 /// middle of a word (an e-mail address isn't a mention).
 pub fn mentions(text: &str) -> Vec<(std::ops::Range<usize>, String)> {
@@ -276,7 +270,7 @@ pub fn mentions(text: &str) -> Vec<(std::ops::Range<usize>, String)> {
             let start = i + 1;
             let mut end = start;
             while let Some(&(j, d)) = iter.peek() {
-                if !name_char(d) {
+                if !super::name_char(d) {
                     break;
                 }
                 end = j + d.len_utf8();

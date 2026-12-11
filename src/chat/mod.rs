@@ -80,9 +80,15 @@ impl ConvId {
     }
 }
 
-/// Account and group names as the panel spells them.
+/// Account and group names as the panel spells them: also safe as one path
+/// segment or file name.
 pub fn name_ok(s: &str) -> bool {
-    !s.is_empty() && s.len() <= 64 && s.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+    !s.is_empty() && s.len() <= 64 && s.chars().all(name_char)
+}
+
+/// A character of such a name: letters, digits, "-" and "_".
+pub fn name_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || c == '-' || c == '_'
 }
 
 /// One message, as kept in the history.
@@ -1899,6 +1905,16 @@ mod tests {
         assert_eq!(ConvId::from_key("group-big-linux"), Some(ConvId::group("big-linux")));
         assert_eq!(ConvId::from_key("x-bruna"), None);
         assert_eq!(ConvId::from_key("dm-../x"), None);
+    }
+
+    #[test]
+    fn names_stay_one_path_segment() {
+        for good in ["bruna", "Big_Rato-2", &"x".repeat(64)] {
+            assert!(name_ok(good), "{good}");
+        }
+        for bad in ["", "../x", "a/b", "a b", "joão", &"x".repeat(65)] {
+            assert!(!name_ok(bad), "{bad}");
+        }
     }
 
     fn me() -> Me {

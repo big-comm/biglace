@@ -395,7 +395,7 @@ impl Composer {
             let before = buf.text(&start, &cursor, false).to_string();
             let at = before.rfind('@')?;
             let typed = &before[at + 1..];
-            if !typed.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+            if !typed.chars().all(crate::chat::name_char) {
                 return None;
             }
             if before[..at].chars().last().is_some_and(|p| !p.is_whitespace() && !"([{\"'".contains(p)) {
