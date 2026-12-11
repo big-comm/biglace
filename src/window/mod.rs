@@ -2190,6 +2190,15 @@ where
     });
 }
 
+/// A search field named `hint` for a screen reader, which GTK does not take
+/// from the placeholder.
+pub(super) fn search_entry(hint: &str) -> gtk4::SearchEntry {
+    #[expect(clippy::disallowed_methods, reason = "the owner")]
+    let entry = gtk4::SearchEntry::builder().placeholder_text(hint).build();
+    entry.update_property(&[gtk4::accessible::Property::Label(hint)]);
+    entry
+}
+
 /// Show a toast. The text is escaped: AdwToast titles are markup, and
 /// messages here can embed tailscale stderr or hostnames with `<`/`&`.
 pub(super) fn show_toast(overlay: &libadwaita::ToastOverlay, text: &str, timeout: u32) {

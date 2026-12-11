@@ -174,7 +174,7 @@ fn cell(text: &str) -> gtk4::FlowBoxChild {
 fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
     outer.set_size_request(380, 420);
-    let search = gtk4::SearchEntry::builder().placeholder_text(tr!("Search emoji")).build();
+    let search = super::search_entry(&tr!("Search emoji"));
     search.set_margin_start(8);
     search.set_margin_end(8);
     search.set_margin_top(8);

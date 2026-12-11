@@ -246,10 +246,8 @@ impl ChatPage {
             .build();
 
         // Search: the words, "2 of 5", previous / next.
-        let search_entry = gtk4::SearchEntry::builder()
-            .placeholder_text(tr!("Search messages"))
-            .hexpand(true)
-            .build();
+        let search_entry = super::search_entry(&tr!("Search messages"));
+        search_entry.set_hexpand(true);
         let search_count = gtk4::Label::new(None);
         search_count.add_css_class("dim-label");
         search_count.add_css_class("numeric");
@@ -1547,7 +1545,7 @@ impl ChatPage {
         body.set_margin_bottom(18);
         body.set_margin_start(18);
         body.set_margin_end(18);
-        let search = gtk4::SearchEntry::builder().placeholder_text(tr!("Search people and groups")).build();
+        let search = super::search_entry(&tr!("Search people and groups"));
         body.append(&search);
         let list = gtk4::ListBox::new();
         list.add_css_class("boxed-list");

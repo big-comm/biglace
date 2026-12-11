@@ -701,9 +701,7 @@ impl GroupsPage {
         intro.set_xalign(0.0);
         intro.add_css_class("dim-label");
         body.append(&intro);
-        let search = gtk4::SearchEntry::builder()
-            .placeholder_text(tr!("Search people"))
-            .build();
+        let search = super::search_entry(&tr!("Search people"));
         body.append(&search);
 
         // Inviting someone not listed (the network shows only our

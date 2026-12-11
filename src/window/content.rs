@@ -67,12 +67,9 @@ pub fn build() -> Content {
     header.pack_end(&btn_menu);
 
     // Filter the device list as you type (name, address, system, owner).
-    let search = gtk4::SearchEntry::builder()
-        .placeholder_text(tr!("Search devices"))
-        .width_chars(22)
-        .visible(false)
-        .build();
-    search.update_property(&[gtk4::accessible::Property::Label(&tr!("Search devices"))]);
+    let search = super::search_entry(&tr!("Search devices"));
+    search.set_width_chars(22);
+    search.set_visible(false);
     header.pack_start(&search);
 
     // Refresh used to be the first item inside the hamburger menu; bringing it
