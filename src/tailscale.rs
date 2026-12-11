@@ -7,6 +7,9 @@ use std::time::{Duration, Instant};
 
 use crate::{tr, trf};
 
+#[cfg(all(unix, not(target_os = "macos")))]
+mod local_api;
+
 /// TTL for the parsed-status cache. 500 ms is short enough that the UI never
 /// shows visibly stale data (each `refresh_state` tick is at least 30 s
 /// apart) yet long enough to swallow the burst of calls a single worker
@@ -46,14 +49,9 @@ fn status_cache() -> &'static (Mutex<StatusCache>, Condvar) {
     CACHE.get_or_init(|| (Mutex::new(StatusCache::default()), Condvar::new()))
 }
 
-/// Run `tailscale status --json` and return the parsed payload, reusing the
-/// last result when it's younger than `STATUS_CACHE_TTL`. Returns None when
-/// tailscale isn't installed, the call fails, or the JSON is unparseable.
-///
-/// Important: this is the *only* path that should shell out to `tailscale
-/// status --json`. Multiple workers (latency, panel, health, refresh) hit it
-/// in overlapping windows; routing them through this cache collapses an
-/// occasional 4-5x burst of subprocesses into a single one.
+/// tailscaled's parsed status, reusing one younger than `STATUS_CACHE_TTL`;
+/// None when tailscaled can't be asked or its JSON doesn't parse. The only
+/// path to the status, so overlapping workers share one request.
 fn cached_ts_status() -> Option<Arc<TsStatus>> {
     ts_status_within(STATUS_CACHE_TTL)
 }
@@ -68,7 +66,7 @@ fn ts_status_within(max_age: Duration) -> Option<Arc<TsStatus>> {
         }
     }
 
-    // Collapse concurrent misses into one subprocess. Waiters reuse the fresh
+    // Collapse concurrent misses into one request. Waiters reuse the fresh
     // value, or the stale value if the fetch failed or exceeded five seconds.
     if state.fetching {
         let deadline = Instant::now() + Duration::from_secs(5);
@@ -87,16 +85,7 @@ fn ts_status_within(max_age: Duration) -> Option<Arc<TsStatus>> {
     state.fetching = true;
     drop(state);
 
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .args(["status", "--json"])
-        .timeout(Duration::from_secs(10))
-        .build();
-    let fetched = command.run()
-        .ok()
-        .filter(|out| out.status.success())
-        .and_then(|out| serde_json::from_slice::<TsStatus>(&out.stdout).ok())
-        .map(Arc::new);
+    let fetched = fetch_status().map(Arc::new);
 
     let mut state = lock.lock().ok()?;
     state.fetching = false;
@@ -105,6 +94,25 @@ fn ts_status_within(max_age: Duration) -> Option<Arc<TsStatus>> {
     }
     ready.notify_all();
     fetched.or_else(|| usable_stale(state.value.as_ref()))
+}
+
+/// tailscaled's status, as `tailscale status --json` prints it.
+#[cfg(all(unix, not(target_os = "macos")))]
+fn fetch_status() -> Option<TsStatus> {
+    let body = local_api::call("GET", "/localapi/v0/status", Duration::from_secs(10)).ok()?;
+    serde_json::from_slice(&body).ok()
+}
+
+/// tailscaled's status, from the CLI where its socket lives elsewhere.
+#[cfg(not(all(unix, not(target_os = "macos"))))]
+fn fetch_status() -> Option<TsStatus> {
+    let command = BigSubprocessSpec::builder()
+        .program(tailscale_cmd())
+        .args(["status", "--json"])
+        .timeout(Duration::from_secs(10))
+        .build();
+    let out = command.run().ok().filter(|out| out.status.success())?;
+    serde_json::from_slice(&out.stdout).ok()
 }
 
 /// Drop the cached status so the next read does a fresh fetch. Called after
@@ -587,46 +595,11 @@ pub fn is_service_active() -> bool {
     active
 }
 
+/// tailscaled runs when its socket takes a connection, whoever started it
+/// (systemd or not) and whether or not it is logged in.
 #[cfg(all(unix, not(target_os = "macos")))]
 fn detect_service_active() -> bool {
-    let command = BigSubprocessSpec::builder()
-        .program("systemctl")
-        .args(["is-active", "--quiet", "tailscaled"])
-        .timeout(Duration::from_secs(5))
-        .build();
-    let systemctl = command.run()
-        .map(|out| out.status.success());
-    service_active_from(systemctl, daemon_reachable)
-}
-
-/// Interpret `systemctl is-active`. Without systemd at all (Artix, Void,
-/// Alpine, containers) the command doesn't exist; asking it pinned the UI to
-/// "Service stopped" forever there, so fall back to whether the CLI can reach
-/// the daemon — the same test macOS uses.
-#[cfg(all(unix, not(target_os = "macos")))]
-fn service_active_from(
-    systemctl: Result<bool, big_os_kit::subprocess::BigSubprocessError>,
-    daemon_reachable: impl FnOnce() -> bool,
-) -> bool {
-    use big_os_kit::subprocess::BigSubprocessError;
-    match systemctl {
-        Ok(active) => active,
-        Err(BigSubprocessError::Spawn(e)) if e.kind() == io::ErrorKind::NotFound => daemon_reachable(),
-        Err(_) => false,
-    }
-}
-
-/// `tailscale status` connects to the daemon and exits 0 even while logged
-/// out or stopped; it only fails when the daemon itself isn't running.
-#[cfg(all(unix, not(target_os = "macos")))]
-fn daemon_reachable() -> bool {
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .args(["status", "--json"])
-        .timeout(Duration::from_secs(10))
-        .build();
-    command.run()
-        .is_ok_and(|out| out.status.success())
+    local_api::reachable()
 }
 
 #[cfg(target_os = "macos")]
@@ -778,10 +751,8 @@ const RESERVED_OWNERS: &[&str] = &["_panel"];
 /// happened to be named "panel" on a different tailnet.
 const RESERVED_FIRST_LABELS: &[&str] = &["panel"];
 
-/// Single-shot variant that returns both the local status and the peer list
-/// from one `tailscale status --json` subprocess. The window's refresh path
-/// is the hot caller — using this in place of separate `get_status()` +
-/// `get_peers()` halves the subprocess + JSON-parse cost per tick, which
+/// The local status and the peer list from one status read, for the window's
+/// refresh: separate `get_status()` and `get_peers()` would parse twice, which
 /// matters because the periodic refresh fires every ~20s and Status's JSON
 /// can run a few hundred KB on busy tailnets.
 pub fn get_status_and_peers() -> (Status, Vec<Peer>) {
@@ -1762,9 +1733,26 @@ pub fn set_exit_node(host: Option<&str>) -> Result<()> {
 
 // ─── Latency ─────────────────────────────────────────────────────────────────
 
-/// One-shot ping to `target` (IP or hostname). Returns the round-trip time in
+/// One-shot ping to `target` (an IP address). Returns the round-trip time in
 /// milliseconds on the first reply, or None on timeout / unreachable. Caps at
 /// ~2s so a dead peer doesn't hang the periodic refresh.
+#[cfg(all(unix, not(target_os = "macos")))]
+pub fn ping_ms(target: &str) -> Option<f64> {
+    #[derive(Deserialize)]
+    struct Pong {
+        #[serde(rename = "LatencySeconds", default)]
+        latency_seconds: f64,
+        #[serde(rename = "Err", default)]
+        err: String,
+    }
+    let ip: std::net::IpAddr = target.parse().ok()?;
+    // tailscaled keeps pinging until the caller hangs up: the read timeout is the 2 s cap.
+    let body = local_api::call("POST", &format!("/localapi/v0/ping?ip={ip}&type=disco"), Duration::from_secs(2)).ok()?;
+    let pong: Pong = serde_json::from_slice(&body).ok()?;
+    (pong.err.is_empty() && pong.latency_seconds > 0.0).then_some(pong.latency_seconds * 1000.0)
+}
+
+#[cfg(not(all(unix, not(target_os = "macos"))))]
 pub fn ping_ms(target: &str) -> Option<f64> {
     let command = BigSubprocessSpec::builder()
         .program(tailscale_cmd())
@@ -1847,20 +1835,6 @@ mod tests {
             parse_daemon_prefs(prefs("false", "87").as_bytes()).control_url.as_deref(),
             Some("https://vpn.example.org")
         );
-    }
-
-    #[cfg(all(unix, not(target_os = "macos")))]
-    #[test]
-    fn service_state_falls_back_to_the_daemon_without_systemd() {
-        assert!(service_active_from(Ok(true), || panic!("not consulted")));
-        assert!(!service_active_from(Ok(false), || panic!("not consulted")));
-        use big_os_kit::subprocess::BigSubprocessError;
-        let missing = || Err(BigSubprocessError::Spawn(io::Error::from(io::ErrorKind::NotFound)));
-        assert!(service_active_from(missing(), || true));
-        assert!(!service_active_from(missing(), || false));
-        // A systemctl that exists but misbehaves is not "no systemd".
-        let timed_out = Err(BigSubprocessError::Timeout);
-        assert!(!service_active_from(timed_out, || panic!("not consulted")));
     }
 
     #[test]
