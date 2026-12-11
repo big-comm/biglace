@@ -3827,3 +3827,6 @@ msgstr "Sair e fechar"
 
 msgid "Keep in background"
 msgstr "Continuar em segundo plano"
+
+msgid "Connect to the network first."
+msgstr "Conecte-se à rede primeiro."

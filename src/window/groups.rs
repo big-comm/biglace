@@ -55,6 +55,7 @@ pub(super) fn explain(err: &MemberError) -> String {
             "revoked" | "unknown" => tr!("This invite is no longer valid. Ask for a new one."),
             "pending" => tr!("This invite is still waiting for an administrator's approval."),
             "too_many_attempts" => tr!("Too many attempts. Wait a minute and try again."),
+            "not_connected" => tr!("Connect to the network first."),
             other => trf!("Could not reach the panel: {error}", "error" => other),
         },
     }

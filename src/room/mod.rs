@@ -842,7 +842,7 @@ fn start_mic(room: &Arc<Room>, desc: &str) -> anyhow::Result<gstreamer::Pipeline
 /// thread.
 pub fn join(group: &str) -> Result<(), invite::MemberError> {
     leave();
-    let my_ip = tailscale::get_status().ip.ok_or_else(|| invite::MemberError::Other("not connected".into()))?;
+    let my_ip = tailscale::get_status().ip.ok_or_else(|| invite::MemberError::Other("not_connected".into()))?;
     let roster = invite::room_join(group, false)?;
     enter(group, None, my_ip, roster);
     Ok(())
