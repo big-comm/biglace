@@ -50,13 +50,13 @@ pub fn forget(ip: &str) {
 fn store(ip: &str, sample: &gst::Sample) {
     let Some(caps) = sample.caps() else { return };
     let Ok(info) = gstreamer_video::VideoInfo::from_caps(caps) else { return };
-    let Some(buffer) = sample.buffer() else { return };
-    let Ok(map) = buffer.map_readable() else { return };
+    let Some(buffer) = sample.buffer_owned() else { return };
+    let Ok(mapped) = buffer.into_mapped_buffer_readable() else { return };
     let frame = Frame {
         width: info.width(),
         height: info.height(),
         stride: info.stride()[0] as usize,
-        data: gtk4::glib::Bytes::from(map.as_slice()),
+        data: gtk4::glib::Bytes::from_owned(mapped),
         serial: SERIAL.fetch_add(1, Ordering::Relaxed),
     };
     if let Ok(mut f) = frames().lock() {
