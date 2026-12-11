@@ -840,10 +840,10 @@ fn start_mic(room: &Arc<Room>, desc: &str) -> anyhow::Result<gstreamer::Pipeline
 
 /// Enter `group`'s room (leaving any other). Blocking: call off the UI
 /// thread.
-pub fn join(group: &str) -> Result<(), String> {
+pub fn join(group: &str) -> Result<(), invite::MemberError> {
     leave();
-    let my_ip = tailscale::get_status().ip.ok_or("not connected")?;
-    let roster = invite::room_join(group, false).map_err(|e| format!("{e:?}"))?;
+    let my_ip = tailscale::get_status().ip.ok_or_else(|| invite::MemberError::Other("not connected".into()))?;
+    let roster = invite::room_join(group, false)?;
     enter(group, None, my_ip, roster);
     Ok(())
 }

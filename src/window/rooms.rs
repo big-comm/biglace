@@ -483,9 +483,7 @@ impl RoomsPage {
                 }
             }
             Err(e) => {
-                page.error_page.set_description(Some(
-                    glib::markup_escape_text(&trf!("Could not reach the panel: {error}", "error" => format!("{e:?}"))).as_str(),
-                ));
+                page.error_page.set_description(Some(glib::markup_escape_text(&super::groups::explain(&e)).as_str()));
                 page.stack.set_visible_child_name("error");
             }
         });
@@ -522,7 +520,7 @@ impl RoomsPage {
                 super::run_in_background(move || room::join(&g), move |r| {
                     b.set_sensitive(true);
                     if let Err(e) = r {
-                        super::show_toast(&page.toast, &trf!("Could not join {group}: {error}", "group" => group, "error" => e), 6);
+                        super::show_toast(&page.toast, &trf!("Could not join {group}: {error}", "group" => group, "error" => super::groups::explain(&e)), 6);
                     }
                 });
             });
