@@ -19,7 +19,7 @@ pub mod voice;
 
 pub use files::{Attachment, FileKind, FileState, Offer};
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{BufReader, Write};
 use std::net::{IpAddr, TcpStream};
 use std::path::{Path, PathBuf};
@@ -1647,7 +1647,21 @@ fn deliver_node(node: &str, items: Vec<Pending>, peers: &[tailscale::Peer]) {
     if items.is_empty() {
         return;
     }
-    match deliver_to(&peer.ipv4, &items) {
+    // Devices whose last delivery failed (taken alone, never across I/O): the
+    // failure is logged once, not every retry.
+    static UNREACHABLE: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+    let result = deliver_to(&peer.ipv4, &items);
+    let newly_unreachable = {
+        let mut unreachable = UNREACHABLE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        match &result {
+            Ok(_) => {
+                unreachable.remove(node);
+                false
+            }
+            Err(_) => unreachable.insert(node.to_string()),
+        }
+    };
+    match result {
         Ok(acked) => {
             let mut changed = HashSet::new();
             if let Ok(mut s) = store().lock() {
@@ -1664,7 +1678,8 @@ fn deliver_node(node: &str, items: Vec<Pending>, peers: &[tailscale::Peer]) {
                 emit(ChatEvent::Changed(c));
             }
         }
-        Err(e) => tailscale::dbg(&format!("chat: {} unreachable: {e}", peer.hostname)),
+        Err(e) if newly_unreachable => tailscale::dbg(&format!("chat: {} unreachable: {e}", peer.hostname)),
+        Err(_) => {}
     }
 }
 
