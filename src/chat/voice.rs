@@ -31,7 +31,7 @@ impl Recorder {
         gst::init().map_err(|e| e.to_string())?;
         let dir = super::chat_dir().join("media");
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        let path = dir.join(format!("voice-{}.ogg", super::new_id()));
+        let path = dir.join(format!("voice-{}.ogg", super::new_id()?));
         let pipeline = gst::parse::launch(RECORD_DESC)
             .map_err(|e| e.to_string())?
             .downcast::<gst::Pipeline>()

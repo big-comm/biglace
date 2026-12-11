@@ -164,7 +164,7 @@ fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> 
     for path in paths {
         items.push(share(path, user)?);
     }
-    let id = chat::new_id();
+    let id = chat::new_id()?;
     let count = items.len();
     send_op(route, user, Op::Send { send: id.clone(), action: Action::Offer, items })?;
     outgoing()
@@ -187,7 +187,7 @@ fn share(path: &Path, user: &str) -> Result<Item, String> {
     if !files::safe_name(&name) {
         return Err(crate::trf!("{name} has a name that can't be sent.", "name" => name));
     }
-    let item = Item { id: chat::new_id(), name, size: meta.len(), sha256: files::sha256_of(path)? };
+    let item = Item { id: chat::new_id()?, name, size: meta.len(), sha256: files::sha256_of(path)? };
     files::share(&item.id, path, item.size, &[user.to_string()]);
     Ok(item)
 }

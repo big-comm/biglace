@@ -897,8 +897,12 @@ pub fn mark_read(id: &ConvId) -> bool {
 /// Queue `op` in `conv` for our own other devices alone.
 fn post_own(conv: &ConvId, op: Op) {
     let Some(me) = me(Duration::from_secs(300)) else { return };
+    let id = match new_id() {
+        Ok(id) => id,
+        Err(e) => return crate::tailscale::dbg(&format!("chat: {e}")),
+    };
     let wire = Wire {
-        id: new_id(),
+        id,
         conv: conv.clone(),
         text: String::new(),
         at: now_ms(),
@@ -989,10 +993,9 @@ pub fn open(id: &ConvId) {
     }
 }
 
-pub(crate) fn new_id() -> String {
-    let mut b = [0u8; 12];
-    let _ = getrandom::getrandom(&mut b);
-    b.iter().map(|x| format!("{x:02x}")).collect()
+/// An id for a message, call or transfer, from the kernel's random source.
+pub(crate) fn new_id() -> Result<String, String> {
+    big_os_kit::random::random_hex_id().map_err(|e| format!("no random id: {e}"))
 }
 
 pub(crate) fn now_ms() -> u64 {
@@ -1068,8 +1071,12 @@ pub fn record_call(user: &str, outgoing: bool, record: CallRecord) {
     let Some(me) = me else { return };
     let user = conv.name.as_str();
     let missed = record.outcome == CallOutcome::Missed;
+    let id = match new_id() {
+        Ok(id) => id,
+        Err(e) => return crate::tailscale::dbg(&format!("chat: {e}")),
+    };
     let message = Message {
-        id: new_id(),
+        id,
         from: if outgoing { me } else { user.to_string() },
         device: String::new(),
         text: String::new(),
@@ -1097,7 +1104,7 @@ pub fn record_call(user: &str, outgoing: bool, record: CallRecord) {
 /// or transfer step. Ok once it took it.
 pub(crate) fn send_op_now(ip: &str, user: &str, op: Op) -> Result<(), String> {
     let wire = Wire {
-        id: new_id(),
+        id: new_id()?,
         conv: ConvId::direct(user),
         text: String::new(),
         at: now_ms(),
@@ -1120,7 +1127,7 @@ pub(crate) fn send_op_now(ip: &str, user: &str, op: Op) -> Result<(), String> {
 #[cfg(target_os = "linux")]
 pub(crate) fn send_op_lan(key: &str, op: Op) -> Result<(), String> {
     let wire = Wire {
-        id: new_id(),
+        id: new_id()?,
         conv: ConvId::lan(key),
         text: String::new(),
         at: now_ms(),
@@ -1169,7 +1176,7 @@ fn post_with(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: E
     let me = me(Duration::from_secs(300)).ok_or_else(|| crate::tr!("not signed in to a BigScale network"))?;
     let recipients = recipients(conv, &me).ok_or_else(|| crate::tr!("you are not in that group"))?;
     let wire = Wire {
-        id: new_id(),
+        id: new_id()?,
         conv: conv.clone(),
         text: text.to_string(),
         at: now_ms(),
@@ -1256,7 +1263,7 @@ fn post_lan(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: Ex
     }
     let me = crate::device_key::public_key().ok_or("no device key")?;
     let wire = Wire {
-        id: new_id(),
+        id: new_id()?,
         conv: conv.clone(),
         text: text.to_string(),
         at: now_ms(),
@@ -1547,8 +1554,12 @@ pub fn typing(conv: &ConvId) {
         }
         last.insert(conv.clone(), Instant::now());
     }
+    let id = match new_id() {
+        Ok(id) => id,
+        Err(e) => return crate::tailscale::dbg(&format!("chat: {e}")),
+    };
     let wire = Wire {
-        id: new_id(),
+        id,
         conv: conv.clone(),
         text: String::new(),
         at: now_ms(),
@@ -1981,7 +1992,7 @@ mod tests {
     /// once: the file goes aside (kept), and opening again adds nothing.
     #[test]
     fn json_history_moves_into_the_database() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-migrate-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-migrate-{}", new_id().unwrap()));
         std::fs::create_dir_all(&dir).unwrap();
         let conv = ConvId::direct("bruna");
         let old = serde_json::json!({
@@ -2014,7 +2025,7 @@ mod tests {
     /// Pages follow the conversation's order, across messages written at the same time.
     #[test]
     fn history_reads_in_pages() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-pages-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-pages-{}", new_id().unwrap()));
         let conv = ConvId::direct("bruna");
         let mut s = Store::open(&dir);
         for (i, at) in [1, 2, 2, 2, 3, 4].into_iter().enumerate() {
@@ -2036,7 +2047,7 @@ mod tests {
     /// A removed conversation leaves the list with its messages; a new one starts it again.
     #[test]
     fn removed_conversation_comes_back_empty() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-remove-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-remove-{}", new_id().unwrap()));
         let (gone, kept) = (ConvId::direct("thiago"), ConvId::direct("bruna"));
         let mut s = Store::open(&dir);
         assert!(s.add(&gone, plain("old", 1), true));
@@ -2053,7 +2064,7 @@ mod tests {
     /// A message to someone with no device in sight waits, then goes to each of theirs once they show up.
     #[test]
     fn unplaced_message_waits_for_devices() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-unplaced-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-unplaced-{}", new_id().unwrap()));
         let mut s = Store::open(&dir);
         let wire = Wire { id: "w".into(), conv: ConvId::direct("tales"), text: "x".into(), at: 1, file: None, reply_to: None, forwarded_from: None, op: None, relayed: None };
         s.outbox.push(Pending { wire, to_user: "tales".into(), node: String::new() });
@@ -2073,7 +2084,7 @@ mod tests {
     /// Another network's conversations and outbox go away and come back as they were; the local network's stay.
     #[test]
     fn networks_keep_their_own_chats() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-networks-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-networks-{}", new_id().unwrap()));
         let (dm, lan) = (ConvId::direct("tales"), ConvId::lan("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
         let mut s = Store::open(&dir);
         s.add(&dm, plain("from-a", 1), true);
@@ -2105,7 +2116,7 @@ mod tests {
     /// A renamed group keeps its history, merged without repeats, and its outbox.
     #[test]
     fn renamed_group_keeps_history() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-rename-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-rename-{}", new_id().unwrap()));
         let (old, new) = (ConvId::group("familia"), ConvId::group("familia-silva"));
         let mut s = Store::open(&dir);
         let msg = |id: &str, at: u64| Message {
@@ -2147,7 +2158,7 @@ mod tests {
     /// pins follow what's there.
     #[test]
     fn ops_change_messages_by_the_rules() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-ops-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-ops-{}", new_id().unwrap()));
         let conv = ConvId::group("familia");
         let mut s = Store::open(&dir);
         let msg = |id: &str, from: &str| Message {
@@ -2221,7 +2232,7 @@ mod tests {
 
     #[test]
     fn history_is_kept_in_order_without_duplicates() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-test-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-test-{}", new_id().unwrap()));
         let conv = ConvId::direct("bruna");
         let m = |id: &str, at: u64| Message {
             id: id.into(),
@@ -2268,7 +2279,7 @@ mod tests {
 
     #[test]
     fn read_elsewhere_keeps_later_unread() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-test-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-test-{}", new_id().unwrap()));
         let conv = ConvId::direct("bruna");
         let mut s = Store::open(&dir);
         for (id, at) in [("a", 10), ("b", 20), ("c", 30)] {

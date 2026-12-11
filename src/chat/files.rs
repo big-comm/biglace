@@ -743,7 +743,7 @@ mod tests {
 
     #[test]
     fn downloads_never_overwrite() {
-        let dir = std::env::temp_dir().join(format!("biglace-files-test-{}", super::super::new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-files-test-{}", super::super::new_id().unwrap()));
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(unique_path(&dir, "foto.jpg"), dir.join("foto.jpg"));
         std::fs::write(dir.join("foto.jpg"), b"x").unwrap();
