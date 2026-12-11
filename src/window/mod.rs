@@ -307,7 +307,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
                 split.set_max_sidebar_width(SIDEBAR_MAX);
                 return;
             }
-            let full = (split.width() as f64 * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
+            let full = (f64::from(split.width()) * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
             let (from, to) = if rail { (full, sidebar::RAIL_WIDTH) } else { (sidebar::RAIL_WIDTH, full) };
             let target = {
                 let split = split.clone();
@@ -351,16 +351,15 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
         });
     }
     if compact.get() {
-        let set_rail = set_rail.clone();
         // Once the window has its size (the rail's width animates from it).
         glib::idle_add_local_once(move || set_rail(true));
     }
 
     {
         let (sections, split, content_page, invites_page, groups_page, rooms_page, chat_page) = (
-            sections.clone(),
+            sections,
             split.clone(),
-            content_page.clone(),
+            content_page,
             invites_page.clone(),
             groups_page.clone(),
             rooms_page.clone(),
@@ -437,7 +436,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
 
     let ui = Ui {
         win: win.clone(),
-        toast: toast.clone(),
+        toast,
         sidebar: sidebar_widgets,
         content: content_widgets,
         invites: invites_page,
@@ -609,13 +608,12 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
             // Probe off-thread so a hung tailscaled at login can't freeze the
             // just-shown window; fire do_connect from the main loop once the
             // probe reports the daemon is up but not yet connected.
-            let ctx2 = ctx.clone();
             run_in_background(
                 || tailscale::is_service_active() && !tailscale::get_status().online,
                 move |should| {
                     if should {
-                        let c = ctx2.cfg.borrow().clone();
-                        do_connect(&ctx2, c.server_url, c.authkey, c.hostname.clone());
+                        let c = ctx.cfg.borrow().clone();
+                        do_connect(&ctx, c.server_url, c.authkey, c.hostname);
                     }
                 },
             );
@@ -975,7 +973,7 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
             // minutes after the user explicitly told it not to.
             let c = ctx_inner.cfg.borrow().clone();
             if c.auto_reconnect && has_connect_config(&c) && !ctx_inner.current_online.get() {
-                do_connect(&ctx_inner, c.server_url, c.authkey, c.hostname.clone());
+                do_connect(&ctx_inner, c.server_url, c.authkey, c.hostname);
             }
         });
         // Stash the SourceId so the disconnect handler can cancel us. Replace
@@ -1395,7 +1393,7 @@ fn forget_account(ctx: &Ctx, panel: &str, user: &str) {
     if config::save(&updated).is_ok() {
         *ctx.cfg.borrow_mut() = updated;
     }
-    gtk4::prelude::WidgetExt::activate_action(&ctx.ui.win, "win.refresh", None).ok();
+    refresh_now(&ctx.ui.win);
 }
 
 /// Join the network tailscaled is already signed in to, keeping its login and
@@ -1445,13 +1443,10 @@ fn mark_enrolled(mut c: config::Config) -> config::Config {
     c
 }
 
-/// Preferences window: the behaviour switches (built in `sidebar`), the
-/// tailscale operator shortcut, and signing out. Built once, hidden on close.
-fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesWindow, gtk4::Button) {
-    let win = libadwaita::PreferencesWindow::builder()
-        .transient_for(&ui.win)
-        .modal(true)
-        .hide_on_close(true)
+/// Preferences dialog: the behavior switches (built in `sidebar`), the
+/// tailscale operator shortcut, and signing out. Built once, presented again.
+fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesDialog, gtk4::Button) {
+    let dialog = libadwaita::PreferencesDialog::builder()
         .search_enabled(false)
         .title(tr!("Preferences"))
         .build();
@@ -1491,7 +1486,7 @@ fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesWindow, gtk4::Button) {
         .halign(gtk4::Align::Start)
         .build();
     {
-        let (main, prefs) = (ui.win.clone(), win.clone());
+        let (main, prefs) = (ui.win.clone(), dialog.clone());
         sign_out.connect_clicked(move |_| {
             prefs.close();
             let _ = gtk4::prelude::WidgetExt::activate_action(&main, "win.sign-out", None);
@@ -1500,13 +1495,13 @@ fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesWindow, gtk4::Button) {
     account.add(&sign_out);
     page.add(&account);
 
-    win.add(&page);
+    dialog.add(&page);
     // Who may use this computer, and the history of accesses (read again
-    // each time the window opens).
+    // each time the dialog opens).
     let access = access_page::AccessPage::build();
-    win.add(&access.page);
-    win.connect_show(move |_| access.refresh());
-    (win, sign_out)
+    dialog.add(&access.page);
+    dialog.connect_map(move |_| access.refresh());
+    (dialog, sign_out)
 }
 
 // ─── Menu (hamburger) ────────────────────────────────────────────────────────
@@ -1770,7 +1765,7 @@ fn setup_menu(ctx: &Ctx) {
             // Mirror the main window's gating (nothing to sign out of yet).
             let can = main.lookup_action("sign-out").is_some_and(|a| a.is_enabled());
             sign_out.set_sensitive(can);
-            prefs.present();
+            prefs.present(Some(&main));
         });
         ctx.ui.win.add_action(&action);
         if let Some(app) = ctx.ui.win.application() {
@@ -1799,7 +1794,7 @@ fn wire_signals(ctx: &Ctx) {
     {
         let win_w = ctx.ui.win.clone();
         ctx.ui.content.btn_refresh.connect_clicked(move |_| {
-            gtk4::prelude::WidgetExt::activate_action(&win_w, "win.refresh", None).ok();
+            refresh_now(&win_w);
         });
     }
 
@@ -2019,7 +2014,7 @@ fn wire_signals(ctx: &Ctx) {
                     );
                     return;
                 }
-                do_connect(&ctx2, c.server_url, c.authkey, c.hostname.clone());
+                do_connect(&ctx2, c.server_url, c.authkey, c.hostname);
             }
         });
     }
@@ -2106,7 +2101,7 @@ fn wire_signals(ctx: &Ctx) {
 /// (ERROR_SERVICE_ALREADY_RUNNING), which is success from the user's point of
 /// view. Anything else — access denied (5), disabled (1058), missing (1060) —
 /// is a real failure that used to be reported as success.
-#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+#[cfg_attr(not(target_os = "windows"), allow(dead_code, reason = "used by the Windows build only"))]
 fn sc_start_succeeded(code: Option<i32>) -> bool {
     matches!(code, Some(0) | Some(1056))
 }
@@ -2152,6 +2147,36 @@ fn show_section(nav: &gtk4::ListBox, name: &str) {
         }
         child = w.next_sibling();
     }
+}
+
+/// Show `alert` for a request that arrived by itself: the window comes up from
+/// the tray, and the alert goes over the dialog window open on it, which would
+/// otherwise cover it.
+fn present_unprompted(alert: &libadwaita::AlertDialog, win: &impl IsA<gtk4::Window>) {
+    win.present();
+    match win.application().and_then(|app| app.active_window()) {
+        Some(top) => alert.present(Some(&top)),
+        None => alert.present(Some(win.upcast_ref::<gtk4::Window>())),
+    }
+}
+
+/// Re-read the config and the status now, as the refresh button does.
+fn refresh_now(widget: &impl IsA<gtk4::Widget>) {
+    // Registered on the main window before any page exists; a widget outside
+    // it has no status to show.
+    let _ = WidgetExt::activate_action(widget, "win.refresh", None);
+}
+
+/// The pixels of `pixbuf` as a texture (straight alpha, as gdk-pixbuf keeps them).
+fn texture_from_pixbuf(pixbuf: &gtk4::gdk_pixbuf::Pixbuf) -> gtk4::gdk::Texture {
+    let format = if pixbuf.has_alpha() {
+        gtk4::gdk::MemoryFormat::R8g8b8a8
+    } else {
+        gtk4::gdk::MemoryFormat::R8g8b8
+    };
+    let stride = pixbuf.rowstride().unsigned_abs() as usize;
+    let pixels = pixbuf.read_pixel_bytes();
+    gtk4::gdk::MemoryTexture::new(pixbuf.width(), pixbuf.height(), format, &pixels, stride).upcast()
 }
 
 /// Run `work` on a worker thread and hand its result to `done` on the GTK
@@ -2577,6 +2602,7 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
         } else {
             cfg_snap.hostname.clone()
         };
+        #[expect(clippy::redundant_clone, reason = "cfg_snap is borrowed again by the sort below")]
         let url = if cfg_snap.server_url.is_empty() {
             tr!("Server not set")
         } else {

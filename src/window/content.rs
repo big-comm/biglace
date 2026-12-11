@@ -215,8 +215,8 @@ pub fn build() -> Content {
         btn_start_service,
         self_row,
         btn_copy_self_ip,
-        peers_list: peers_list.clone(),
-        search: search.clone(),
+        peers_list,
+        search,
         bottom_label,
         lan_list,
         lan_qr,
@@ -344,9 +344,8 @@ fn build_connecting_page() -> gtk4::Box {
     bx.set_valign(gtk4::Align::Center);
     bx.set_halign(gtk4::Align::Center);
     bx.set_vexpand(true);
-    let spinner = gtk4::Spinner::new();
+    let spinner = libadwaita::Spinner::new();
     spinner.set_size_request(48, 48);
-    spinner.start();
     let lbl = gtk4::Label::new(Some(&tr!("Connecting…")));
     lbl.add_css_class("title-3");
     bx.append(&spinner);

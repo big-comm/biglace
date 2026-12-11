@@ -880,7 +880,6 @@ mod tests {
         use std::time::Instant;
         gst::init().unwrap();
         let (Some(enc), Some(_)) = (crate::remote::host::encoder(), gst::ElementFactory::find("avdec_h264")) else {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("no H.264 encoder or avdec_h264 here; skipping");
             return;
         };
@@ -925,7 +924,7 @@ mod tests {
                     .and_then(|(seg, pts)| seg.to_running_time(pts))
                     .expect("the encoder keeps capture timestamps");
                 let running = host.current_running_time().expect("the host pipeline runs");
-                captured_at.push(Instant::now() - Duration::from_nanos(running.nseconds().saturating_sub(taken.nseconds())));
+                captured_at.push(Instant::now().checked_sub(Duration::from_nanos(running.nseconds().saturating_sub(taken.nseconds()))).unwrap());
                 let mut buf = gst::Buffer::from_mut_slice(s.buffer().unwrap().map_readable().unwrap().as_slice().to_vec());
                 buf.get_mut().unwrap().set_pts(gst::ClockTime::from_nseconds(frame * 1_000_000_000 / fps + 1_000_000));
                 src.push_buffer(buf).unwrap();
@@ -982,7 +981,6 @@ mod tests {
         gst::init().unwrap();
         let available = gst::ElementFactory::find("x264enc").is_some() && gst::ElementFactory::find("avdec_h264").is_some();
         if !available {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("x264enc/avdec_h264 missing; skipping");
         }
         available
@@ -1014,7 +1012,7 @@ mod tests {
         pipeline.set_state(gst::State::Playing).unwrap();
         let pushed = Arc::new(AtomicU64::new(0));
         let pusher = {
-            let (src, pushed, total) = (src.clone(), pushed.clone(), units.len());
+            let (src, pushed, total) = (src, pushed.clone(), units.len());
             std::thread::spawn(move || {
                 for (n, u) in units.into_iter().enumerate() {
                     let mut buf = gst::Buffer::from_slice(u);
@@ -1040,7 +1038,6 @@ mod tests {
     fn late_sound_keeps_only_60_ms() {
         gst::init().unwrap();
         if gst::ElementFactory::find("opusenc").is_none() {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("opusenc missing; skipping");
             return;
         }

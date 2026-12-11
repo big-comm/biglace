@@ -268,8 +268,10 @@ textview.chat-input, textview.chat-input > text { background: transparent; font-
     min-height: 10px;
     border-radius: 999px;
     background-color: @error_color;
-    animation: rec-pulse 1.1s ease-in-out infinite;
 }
+/* An infinite animation keeps the window redrawing at 60 Hz even while its
+   widget is hidden: .pulsing is set only while the widget is on screen. */
+.rec-dot.pulsing { animation: rec-pulse 1.1s ease-in-out infinite; }
 @keyframes rec-pulse { 0% { opacity: 1; } 50% { opacity: 0.25; } 100% { opacity: 1; } }
 .rec-time { font-weight: 700; min-width: 3.2em; }
 .rec-bars { color: @accent_color; }
@@ -414,8 +416,8 @@ banner.remote-banner > revealer > widget {
     background-color: alpha(@destructive_bg_color, 0.85);
     color: @destructive_fg_color;
     font-weight: bold;
-    animation: remote-pulse 2s ease-in-out infinite;
 }
+banner.remote-banner.pulsing > revealer > widget { animation: remote-pulse 2s ease-in-out infinite; }
 @keyframes remote-pulse {
     0%   { background-color: alpha(@destructive_bg_color, 0.95); }
     50%  { background-color: alpha(@destructive_bg_color, 0.65); }

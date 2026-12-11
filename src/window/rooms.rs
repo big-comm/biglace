@@ -239,13 +239,7 @@ impl RoomsPage {
             .child(&in_room)
             .build();
 
-        let loading = gtk4::Spinner::builder()
-            .spinning(true)
-            .width_request(32)
-            .height_request(32)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
+        let loading = libadwaita::Spinner::new();
         let error_page = libadwaita::StatusPage::builder()
             .icon_name("audio-input-microphone-symbolic")
             .title(tr!("Rooms unavailable"))
@@ -337,7 +331,6 @@ impl RoomsPage {
             });
         }
         {
-            let stage = stage.clone();
             btn_speaker.connect_toggled(move |b| {
                 if b.is_active() {
                     stage.set_layout(super::room_stage::Layout::Speaker);
@@ -359,10 +352,9 @@ impl RoomsPage {
         }
         {
             // Over the room (narrow window), a click outside closes it.
-            let btn = btn_chat.clone();
             page.chat_split.connect_show_sidebar_notify(move |s| {
-                if btn.is_active() != s.shows_sidebar() {
-                    btn.set_active(s.shows_sidebar());
+                if btn_chat.is_active() != s.shows_sidebar() {
+                    btn_chat.set_active(s.shows_sidebar());
                 }
             });
         }
@@ -797,9 +789,7 @@ impl RoomsPage {
     /// A viewer asks to control our screen.
     fn ask_control(&self, viewer: u64, user: &str) {
         let Some(win) = self.toolbar.root().and_downcast::<gtk4::Window>() else { return };
-        let dlg = libadwaita::MessageDialog::builder()
-            .transient_for(&win)
-            .modal(true)
+        let dlg = libadwaita::AlertDialog::builder()
             .heading(trf!("{user} asks to control your screen", "user" => user))
             .body(tr!("They'll be able to use your mouse and keyboard. You can take control back at any time."))
             .build();
@@ -815,10 +805,14 @@ impl RoomsPage {
                 std::thread::spawn(move || room::stage::deny(viewer));
             }
         });
-        // Unanswered for a while: no.
+        // Unanswered for a while: no. An answered alert has already left its window.
         let d = dlg.clone();
-        glib::timeout_add_seconds_local_once(60, move || d.close());
-        dlg.present();
+        glib::timeout_add_seconds_local_once(60, move || {
+            if d.parent().is_some() {
+                d.close();
+            }
+        });
+        super::present_unprompted(&dlg, &win);
     }
 }
 

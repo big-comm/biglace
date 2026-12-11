@@ -1364,7 +1364,6 @@ mod tests {
         let _turn = crate::remote::heavy_test();
         gst::init().unwrap();
         let Some(enc) = encoder() else {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("no H.264 encoder here; skipping");
             return;
         };
@@ -1535,7 +1534,6 @@ mod tests {
         assert!(gate.admit(), "a change goes out");
         assert!(gate.admit(), "and the grab after it");
         let raiser = {
-            let damage = damage.clone();
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_millis(100));
                 damage.raise();
@@ -1550,7 +1548,7 @@ mod tests {
         assert!(gate.admit());
         let start = Instant::now();
         assert!(gate.admit(), "a still screen still sends its keepalive");
-        assert!(start.elapsed() >= IDLE_FRAME_EVERY - Duration::from_millis(50), "{:?}", start.elapsed());
+        assert!(start.elapsed() >= IDLE_FRAME_EVERY.saturating_sub(Duration::from_millis(50)), "{:?}", start.elapsed());
     }
 
     /// Deprecated `pipewiresrc` properties (`path`, `always-copy`) go away

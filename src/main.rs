@@ -83,7 +83,6 @@ static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 // the process's working set. `background_thread:true` activates the
 // builtin reclaimer so we don't have to drive `mallctl("epoch")` ourselves.
 #[cfg(all(feature = "jemalloc", any(target_os = "linux", target_os = "macos")))]
-#[allow(non_upper_case_globals)]
 #[export_name = "malloc_conf"]
 pub static MALLOC_CONF: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0\0";
 

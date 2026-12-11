@@ -1272,7 +1272,7 @@ fn post_lan(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: Ex
         file: file.as_ref().map(|(o, _)| o.clone()),
         reply_to: extra.reply_to.clone(),
         forwarded_from: extra.forwarded_from.clone(),
-        op: extra.op.clone(),
+        op: extra.op,
         relayed: None,
     };
     let message = own_lan_message(&wire, &me, file.as_ref());

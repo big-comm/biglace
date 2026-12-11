@@ -95,7 +95,7 @@ pub(super) fn apply_joined(
 /// After a join: refresh, and connect — a newcomer shouldn't need to find
 /// the Connect button.
 pub(super) fn start_connecting(win: &libadwaita::ApplicationWindow, sidebar: &Sidebar) {
-    gtk4::prelude::WidgetExt::activate_action(win, "win.refresh", None).ok();
+    super::refresh_now(win);
     sidebar.btn_connect.emit_clicked();
 }
 
@@ -176,7 +176,7 @@ pub fn show(
         });
     }
     {
-        let (touched, syncing) = (device_touched.clone(), syncing.clone());
+        let (touched, syncing) = (device_touched, syncing.clone());
         er_device.connect_changed(move |e| {
             if syncing.get() {
                 return;
@@ -215,8 +215,7 @@ pub fn show(
     let btn_cancel = gtk4::Button::with_label(&tr!("Cancel"));
     let ok_idle = gtk4::Label::new(Some(&tr!("Join")));
     let ok_busy = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    let spinner = gtk4::Spinner::new();
-    ok_busy.append(&spinner);
+    ok_busy.append(&libadwaita::Spinner::new());
     ok_busy.append(&gtk4::Label::new(Some(&tr!("Joining…"))));
     let btn_ok = gtk4::Button::builder()
         .css_classes(["suggested-action"])
@@ -245,13 +244,12 @@ pub fn show(
     }
 
     let set_busy = {
-        let (btn_ok, btn_cancel, ok_idle, ok_busy, spinner, busy) = (
+        let (btn_ok, btn_cancel, ok_idle, ok_busy, busy) = (
             btn_ok.clone(),
-            btn_cancel.clone(),
-            ok_idle.clone(),
-            ok_busy.clone(),
-            spinner.clone(),
-            busy.clone(),
+            btn_cancel,
+            ok_idle,
+            ok_busy,
+            busy,
         );
         move |on: bool| {
             busy.set(on);
@@ -259,9 +257,7 @@ pub fn show(
             btn_cancel.set_sensitive(!on);
             if on {
                 btn_ok.set_child(Some(&ok_busy));
-                spinner.start();
             } else {
-                spinner.stop();
                 btn_ok.set_child(Some(&ok_idle));
             }
         }
@@ -271,8 +267,7 @@ pub fn show(
         let (dlg, win, overlay, cfg, sidebar) =
             (dlg.clone(), parent.clone(), overlay.clone(), cfg.clone(), sidebar.clone());
         let (er_link, er_name, er_device, lbl_err) =
-            (er_link.clone(), er_name.clone(), er_device.clone(), lbl_err.clone());
-        let syncing = syncing.clone();
+            (er_link.clone(), er_name.clone(), er_device, lbl_err);
         btn_ok.connect_clicked(move |_| {
             lbl_err.set_text("");
             let invite = match invite::parse(&er_link.text()) {

@@ -304,13 +304,7 @@ impl InvitesPage {
             .child(&clamp)
             .build();
 
-        let loading = gtk4::Spinner::builder()
-            .spinning(true)
-            .width_request(32)
-            .height_request(32)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
+        let loading = libadwaita::Spinner::new();
         let error_page = libadwaita::StatusPage::builder()
             .icon_name("mail-send-symbolic")
             .title(tr!("Invites unavailable"))
@@ -672,8 +666,7 @@ pub fn show_dialog(parent: &libadwaita::ApplicationWindow, page: &InvitesPage, p
     }
     {
         let (page, steps, picture, link_label, lbl_err, hint) =
-            (page.clone(), steps.clone(), picture.clone(), link_label.clone(), lbl_err.clone(), hint.clone());
-        let row_note = row_note.clone();
+            (page.clone(), steps, picture, link_label, lbl_err, hint);
         btn_create.connect_clicked(move |btn| {
             lbl_err.set_text("");
             let idx = radios.iter().position(|r| r.is_active()).unwrap_or(0);
