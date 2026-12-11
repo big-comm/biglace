@@ -23,11 +23,7 @@ use gtk4::{gdk, glib, prelude::*};
 const RECHECK: Duration = Duration::from_secs(10 * 60);
 
 fn cache_dir() -> PathBuf {
-    glib::user_cache_dir().join("biglace").join("avatars")
-}
-
-fn name_ok(user: &str) -> bool {
-    !user.is_empty() && user.len() <= 64 && user.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+    crate::config::cache_dir().join("avatars")
 }
 
 const GROUP_KEY: &str = "group.";
@@ -62,7 +58,7 @@ fn key_ok(key: &str) -> bool {
     if key.starts_with(LAN_KEY) {
         return lan_device(key).is_some();
     }
-    name_ok(key)
+    crate::chat::name_ok(key)
 }
 
 /// `file` is a cached photo of `key`: `<key>-<16 hex digits>`, so `big`
@@ -245,12 +241,12 @@ pub const GROUP_PREFIX: &str = "/v1/group-avatar/";
 
 /// Our own photo (set here, served to the others).
 fn own_path() -> PathBuf {
-    glib::user_config_dir().join("biglace").join("avatar.jpg")
+    crate::config::settings_dir().join("avatar.jpg")
 }
 
 /// Where the photos of the groups we created are kept.
 fn own_groups_dir() -> PathBuf {
-    glib::user_config_dir().join("biglace").join("groups")
+    crate::config::settings_dir().join("groups")
 }
 
 /// The photo of a group we created (set here, served to its members).
@@ -359,7 +355,7 @@ fn fetch(keys: &[String]) {
 pub fn group_renamed(from: &str, to: &str) {
     let (old, new) = (own_group_path(from), own_group_path(to));
     if old.is_file() && !new.exists() {
-        if let Err(e) = std::fs::rename(&old, &new) {
+        if let Err(e) = big_os_kit::file_io::rename_no_replace(&old, &new) {
             crate::tailscale::dbg(&format!("avatars: group photo {from} → {to}: {e}"));
         }
     }
@@ -388,7 +384,7 @@ fn take_local(key: &str, file: &std::path::Path) {
     let changed = match (&hash, &bytes) {
         (Some(h), Some(b)) if !cached_path(key, h).exists() => {
             remove_cached(key);
-            let _ = std::fs::write(cached_path(key, h), b);
+            let _ = big_os_kit::storage::atomic_write(&cached_path(key, h), b);
             true
         }
         (None, _) if cached_any(key).is_some() => {
@@ -479,7 +475,7 @@ fn retry_soon(key: &str) {
 fn keep(key: &str, bytes: &[u8]) {
     remove_cached(key);
     // Named by what it really is, not what was claimed.
-    let _ = std::fs::write(cached_path(key, &hash_of(bytes)), bytes);
+    let _ = big_os_kit::storage::atomic_write(&cached_path(key, &hash_of(bytes)), bytes);
     let _ = updates().0.try_send(key.to_string());
 }
 
@@ -600,11 +596,7 @@ pub fn set_group(group: &str, bytes: Option<&[u8]>) -> Result<(), String> {
 fn set_photo(path: &std::path::Path, key: &str, bytes: Option<&[u8]>) -> Result<(), String> {
     match bytes {
         Some(b) => {
-            if let Some(dir) = path.parent() {
-                std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-            }
-            let tmp = path.with_extension("tmp");
-            std::fs::write(&tmp, b).and_then(|()| std::fs::rename(&tmp, path)).map_err(|e| e.to_string())?;
+            big_os_kit::storage::atomic_write(path, b).map_err(|e| e.to_string())?;
         }
         None => match std::fs::remove_file(path) {
             Ok(()) => {}
@@ -617,8 +609,7 @@ fn set_photo(path: &std::path::Path, key: &str, bytes: Option<&[u8]>) -> Result<
     }
     remove_cached(key);
     if let Some(b) = bytes {
-        let _ = std::fs::create_dir_all(cache_dir());
-        let _ = std::fs::write(cached_path(key, &hash_of(b)), b);
+        let _ = big_os_kit::storage::atomic_write(&cached_path(key, &hash_of(b)), b);
     }
     if let Ok(mut k) = known().lock() {
         k.remove(key);
@@ -628,7 +619,7 @@ fn set_photo(path: &std::path::Path, key: &str, bytes: Option<&[u8]>) -> Result<
 
 /// Show our new photo everywhere (main thread, after [`set_own`]).
 pub fn refresh_mine(user: &str) {
-    if name_ok(user) {
+    if crate::chat::name_ok(user) {
         refresh_widgets(user);
     }
 }
@@ -680,8 +671,8 @@ mod tests {
         assert!(is_image(&[0xff, 0xd8, 0xff, 0xe0]));
         assert!(!is_image(b"GIF89a"));
         assert!(!is_image(b"<svg"));
-        assert!(!name_ok("../x"));
-        assert!(name_ok("bigrato-2"));
+        assert!(!key_ok("../x"));
+        assert!(key_ok("bigrato-2"));
     }
 
     /// Any picture becomes a square JPEG small enough for the panel.

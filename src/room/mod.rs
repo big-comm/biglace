@@ -801,39 +801,24 @@ fn dials(me: &str, them: &str) -> bool {
 /// A peer's playback pipeline from `desc` (`voice::PLAYBACK_DESC`, or a
 /// test's), playing.
 fn start_playback(desc: &str) -> anyhow::Result<(gstreamer::Pipeline, gstreamer_app::AppSrc)> {
-    use gstreamer as gst;
-    use gstreamer::prelude::*;
-    gst::init()?;
     // While the computer's sound is shared, the room's voices go straight
     // to the speakers (not into what's shared).
     let desc = match share_audio::real_sink() {
         Some(sink) => desc.replace("autoaudiosink sync=false", &format!("pulsesink device={sink} sync=false")),
         None => desc.to_string(),
     };
-    let p = gst::parse::launch(&desc)?
-        .downcast::<gst::Pipeline>()
-        .map_err(|_| anyhow::anyhow!("not a pipeline"))?;
-    let src = p
-        .by_name("asrc")
-        .and_then(|e| e.downcast::<gstreamer_app::AppSrc>().ok())
-        .ok_or_else(|| anyhow::anyhow!("no appsrc"))?;
-    p.set_state(gst::State::Playing)?;
+    let p = crate::pipeline::parse(&desc)?;
+    let src: gstreamer_app::AppSrc = crate::pipeline::element(&p, "asrc")?;
+    crate::pipeline::play(&p)?;
     Ok((p, src))
 }
 
 /// Capture and encode the microphone, feeding `room` until it stops.
 fn start_mic(room: &Arc<Room>, desc: &str) -> anyhow::Result<gstreamer::Pipeline> {
     use gstreamer as gst;
-    use gstreamer::prelude::*;
     use gstreamer_app as gst_app;
-    gst::init()?;
-    let p = gst::parse::launch(desc)?
-        .downcast::<gst::Pipeline>()
-        .map_err(|_| anyhow::anyhow!("not a pipeline"))?;
-    let sink = p
-        .by_name("asink")
-        .and_then(|e| e.downcast::<gst_app::AppSink>().ok())
-        .ok_or_else(|| anyhow::anyhow!("no appsink"))?;
+    let p = crate::pipeline::parse(desc)?;
+    let sink: gst_app::AppSink = crate::pipeline::element(&p, "asink")?;
     let weak = Arc::downgrade(room);
     sink.set_callbacks(
         gst_app::AppSinkCallbacks::builder()
@@ -849,16 +834,16 @@ fn start_mic(room: &Arc<Room>, desc: &str) -> anyhow::Result<gstreamer::Pipeline
             })
             .build(),
     );
-    p.set_state(gst::State::Playing)?;
+    crate::pipeline::play(&p)?;
     Ok(p)
 }
 
 /// Enter `group`'s room (leaving any other). Blocking: call off the UI
 /// thread.
-pub fn join(group: &str) -> Result<(), String> {
+pub fn join(group: &str) -> Result<(), invite::MemberError> {
     leave();
-    let my_ip = tailscale::get_status().ip.ok_or("not connected")?;
-    let roster = invite::room_join(group, false).map_err(|e| format!("{e:?}"))?;
+    let my_ip = tailscale::get_status().ip.ok_or_else(|| invite::MemberError::Other("not_connected".into()))?;
+    let roster = invite::room_join(group, false)?;
     enter(group, None, my_ip, roster);
     Ok(())
 }
@@ -1152,7 +1137,7 @@ mod tests {
         }
         let measure = |wave: &str| -> f32 {
             let desc = mic_desc(&format!("audiotestsrc num-buffers=25 samplesperbuffer=960 volume=0.3 wave={wave}"));
-            let p = gst::parse::launch(&desc).unwrap().downcast::<gst::Pipeline>().unwrap();
+            let p = crate::pipeline::parse(&desc).unwrap();
             p.set_state(gst::State::Playing).unwrap();
             let bus = p.bus().unwrap();
             let mut loudest: f32 = 0.0;
@@ -1192,12 +1177,10 @@ mod tests {
         }
         let room = test_room("familia", Vec::new(), std::sync::mpsc::sync_channel(1).0);
         let changes = room_view_wakeups();
-        let p = gst::parse::launch(
+        let p = crate::pipeline::parse(
             "audiotestsrc is-live=true samplesperbuffer=960 volume=0.3 \
              ! level name=level interval=50000000 post-messages=true ! fakesink sync=false",
         )
-        .unwrap()
-        .downcast::<gst::Pipeline>()
         .unwrap();
         watch_levels(&p, Arc::downgrade(&room), "100.64.0.9".into());
         p.set_state(gst::State::Playing).unwrap();
@@ -1270,8 +1253,8 @@ mod tests {
         use gstreamer as gst;
         use gstreamer::prelude::*;
         let desc = mic_desc(&format!("audiotestsrc num-buffers={} samplesperbuffer=960 wave=sine volume=0.3", seconds * 50));
-        let p = gst::parse::launch(&desc).unwrap().downcast::<gst::Pipeline>().unwrap();
-        let sink = p.by_name("asink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+        let p = crate::pipeline::parse(&desc).unwrap();
+        let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&p, "asink").unwrap();
         p.set_state(gst::State::Playing).unwrap();
         let mut out = Vec::new();
         while let Some(s) = sink.try_pull_sample(gst::ClockTime::from_seconds(3)) {
@@ -1294,9 +1277,9 @@ mod tests {
             "autoaudiosink sync=false",
             "audio/x-raw,format=S16LE,channels=1,rate=48000 ! appsink name=out sync=false",
         );
-        let p = gst::parse::launch(&desc).unwrap().downcast::<gst::Pipeline>().unwrap();
-        let src = p.by_name("asrc").unwrap().downcast::<gstreamer_app::AppSrc>().unwrap();
-        let out = p.by_name("out").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+        let p = crate::pipeline::parse(&desc).unwrap();
+        let src = crate::pipeline::element::<gstreamer_app::AppSrc>(&p, "asrc").unwrap();
+        let out = crate::pipeline::element::<gstreamer_app::AppSink>(&p, "out").unwrap();
         p.set_state(gst::State::Playing).unwrap();
         let start = std::time::Instant::now();
         let feeder = std::thread::spawn(move || {
@@ -1385,11 +1368,9 @@ mod tests {
         }
         let talked = |source: &str| -> bool {
             let room = test_room("familia", Vec::new(), std::sync::mpsc::sync_channel(1).0);
-            let p = gst::parse::launch(&format!(
+            let p = crate::pipeline::parse(&format!(
                 "{source} num-buffers=25 samplesperbuffer=960 ! level name=level interval=50000000 post-messages=true ! fakesink"
             ))
-            .unwrap()
-            .downcast::<gst::Pipeline>()
             .unwrap();
             watch_levels(&p, Arc::downgrade(&room), "100.64.0.1".into());
             p.set_state(gst::State::Playing).unwrap();
@@ -1416,8 +1397,8 @@ mod tests {
         }
         let encode = |wave: &str| -> Vec<Vec<u8>> {
             let desc = mic_desc(&format!("audiotestsrc num-buffers=50 samplesperbuffer=960 wave={wave}"));
-            let p = gst::parse::launch(&desc).unwrap().downcast::<gst::Pipeline>().unwrap();
-            let sink = p.by_name("asink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+            let p = crate::pipeline::parse(&desc).unwrap();
+            let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&p, "asink").unwrap();
             p.set_state(gst::State::Playing).unwrap();
             let mut out = Vec::new();
             while let Some(s) = sink.try_pull_sample(gst::ClockTime::from_seconds(3)) {

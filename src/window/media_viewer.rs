@@ -72,7 +72,21 @@ pub fn show(parent: &impl IsA<gtk4::Widget>, path: &std::path::Path, video: bool
         let w = win.clone();
         close.connect_clicked(move |_| w.close());
     }
-    super::dialogs::close_on_escape(&win);
+    // A plain window has no Esc of its own.
+    {
+        let keys = gtk4::EventControllerKey::new();
+        let weak = win.downgrade();
+        keys.connect_key_pressed(move |_, key, _, _| {
+            if key != gdk::Key::Escape {
+                return glib::Propagation::Proceed;
+            }
+            if let Some(w) = weak.upgrade() {
+                w.close();
+            }
+            glib::Propagation::Stop
+        });
+        win.add_controller(keys);
+    }
     // Stop the video with the window.
     {
         win.connect_close_request(move |_| {

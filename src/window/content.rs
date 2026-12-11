@@ -42,7 +42,7 @@ pub fn build() -> Content {
     let toolbar = libadwaita::ToolbarView::new();
 
     // ─── Header ───────────────────────────────────────────────────────────
-    let header = libadwaita::HeaderBar::new();
+    let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
     header.set_show_start_title_buttons(false);
 
     let title_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
@@ -67,12 +67,9 @@ pub fn build() -> Content {
     header.pack_end(&btn_menu);
 
     // Filter the device list as you type (name, address, system, owner).
-    let search = gtk4::SearchEntry::builder()
-        .placeholder_text(tr!("Search devices"))
-        .width_chars(22)
-        .visible(false)
-        .build();
-    search.update_property(&[gtk4::accessible::Property::Label(&tr!("Search devices"))]);
+    let search = super::search_entry(&tr!("Search devices"));
+    search.set_width_chars(22);
+    search.set_visible(false);
     header.pack_start(&search);
 
     // Refresh used to be the first item inside the hamburger menu; bringing it

@@ -12,7 +12,9 @@
 //!    session and undoes the automatic sign-in even if BigLace doesn't start.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::time::Duration;
+
+use big_os_kit::subprocess::BigSubprocessSpec;
 
 use serde::{Deserialize, Serialize};
 
@@ -52,12 +54,7 @@ struct Resume {
 fn session_id() -> String {
     use std::os::unix::fs::MetadataExt;
     let uid = std::fs::metadata("/proc/self").map(|m| m.uid()).unwrap_or(0);
-    std::process::Command::new("loginctl")
-        .args(["show-user", &uid.to_string(), "-p", "Display", "--value"])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+    output("loginctl", ["show-user", &uid.to_string(), "-p", "Display", "--value"])
         .filter(|s| !s.is_empty())
         .or_else(|| std::env::var("XDG_SESSION_ID").ok())
         .unwrap_or_default()
@@ -88,37 +85,18 @@ fn now() -> u64 {
         .unwrap_or(0)
 }
 
-/// `$XDG_CONFIG_HOME` (read each time, unlike GLib's cached value).
-fn config_base() -> PathBuf {
-    std::env::var("XDG_CONFIG_HOME")
-        .ok()
-        .filter(|p| !p.is_empty())
-        .map(PathBuf::from)
-        .unwrap_or_else(|| gtk4::glib::home_dir().join(".config"))
-}
-
 fn resume_path() -> PathBuf {
-    config_base().join("biglace").join("resume.json")
+    crate::config::settings_dir().join("resume.json")
 }
 
 /// One-shot autostart, when BigLace doesn't start with the session anyway.
 fn autostart_once_path() -> PathBuf {
-    config_base().join("autostart").join("biglace-resume.desktop")
+    big_os_kit::settings::config_home().join("autostart").join("biglace-resume.desktop")
 }
 
 /// This computer can restart and come back (Linux, helper installed).
 pub fn available() -> bool {
     cfg!(target_os = "linux") && Path::new(HELPER).is_file()
-}
-
-fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
-    use std::io::Write;
-    use std::os::unix::fs::OpenOptionsExt;
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
-    let mut f = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(path)?;
-    f.write_all(data)
 }
 
 fn read_resume() -> Option<Resume> {
@@ -136,14 +114,24 @@ pub fn resume_allows(login: &str, device: &str) -> bool {
     read_resume().is_some_and(|r| r.login == login && r.device == device)
 }
 
-fn run(cmd: &mut Command) -> Result<(), String> {
-    let out = cmd.output().map_err(|e| e.to_string())?;
-    if out.status.success() {
-        Ok(())
-    } else {
-        let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
-        Err(if err.is_empty() { format!("exit {}", out.status) } else { err })
-    }
+/// A desktop tool that answers at once.
+const TOOL_TIME: Duration = Duration::from_secs(10);
+/// pkexec, and polkit behind `systemctl reboot` while another session is
+/// open, wait for the person to type their password.
+const PASSWORD_TIME: Duration = Duration::from_secs(120);
+
+fn run<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoIterator<Item = S>) -> Result<(), String> {
+    crate::subprocess::stdout(program, args, TOOL_TIME).map(drop)
+}
+
+/// `systemctl reboot` or `poweroff`.
+fn systemctl_power(verb: &str) -> Result<(), String> {
+    crate::subprocess::stdout("systemctl", [verb], PASSWORD_TIME).map(drop)
+}
+
+/// The privileged helper, through pkexec.
+fn helper(args: &[&str]) -> Result<(), String> {
+    crate::subprocess::stdout("pkexec", std::iter::once(HELPER).chain(args.iter().copied()), PASSWORD_TIME).map(drop)
 }
 
 /// The desktop session's file name (`plasma`, `gnome`, `xfce`): the login
@@ -173,14 +161,14 @@ fn write_resume(login: &str, device: &str, relogin: bool) -> Result<(), String> 
         asked_session: session_id(),
         locked_session: String::new(),
     };
-    write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default()).map_err(|e| e.to_string())?;
+    big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default()).map_err(|e| e.to_string())?;
     if !crate::autostart::is_enabled() {
         let exe = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|_| "biglace".into());
         let entry = format!(
             "[Desktop Entry]\nType=Application\nName=BigLace\nExec={exe} --hidden\nIcon={}\nX-GNOME-Autostart-enabled=true\nNoDisplay=true\n",
             crate::APP_ID
         );
-        let _ = write_private(&autostart_once_path(), entry.as_bytes());
+        let _ = big_os_kit::storage::atomic_write_private(&autostart_once_path(), entry.as_bytes());
     }
     Ok(())
 }
@@ -193,7 +181,7 @@ pub fn prepare_restart(login: &str, device: &str) -> Result<(), String> {
     }
     write_resume(login, device, false)?;
     let hint = session_hint();
-    if let Err(e) = run(Command::new("pkexec").args([HELPER, "arm", &hint])) {
+    if let Err(e) = helper(&["arm", &hint]) {
         undo_restart();
         return Err(crate::trf!("could not prepare the automatic sign-in: {error}", "error" => e));
     }
@@ -208,8 +196,8 @@ fn undo_restart() {
 /// Restart now (after [`prepare_restart`]). If the system refuses — an
 /// update is being installed, for one — everything is undone.
 pub fn reboot_now() -> Result<(), String> {
-    if let Err(e) = run(Command::new("systemctl").arg("reboot")) {
-        let _ = run(Command::new("pkexec").args([HELPER, "disarm"]));
+    if let Err(e) = systemctl_power("reboot") {
+        let _ = helper(&["disarm"]);
         undo_restart();
         return Err(crate::trf!("could not restart: {error}", "error" => e));
     }
@@ -223,7 +211,7 @@ pub fn restart_session(login: &str, device: &str) -> Result<(), String> {
         return Err(crate::tr!("this computer can't restart remotely (BigLace's helper isn't installed)"));
     }
     write_resume(login, device, true)?;
-    if let Err(e) = run(Command::new("pkexec").args([HELPER, "relogin", &session_hint()])) {
+    if let Err(e) = helper(&["relogin", &session_hint()]) {
         undo_restart();
         return Err(crate::trf!("could not restart the session: {error}", "error" => e));
     }
@@ -231,7 +219,7 @@ pub fn restart_session(login: &str, device: &str) -> Result<(), String> {
 }
 
 pub fn shutdown() -> Result<(), String> {
-    run(Command::new("systemctl").arg("poweroff")).map_err(|e| crate::trf!("could not shut down: {error}", "error" => e))
+    systemctl_power("poweroff").map_err(|e| crate::trf!("could not shut down: {error}", "error" => e))
 }
 
 /// At startup: back from "Restart and reconnect"? Lock the screen first
@@ -247,7 +235,7 @@ pub fn after_start() {
     }
     resume.locked_boot = boot;
     resume.locked_session = session;
-    let _ = write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default());
+    let _ = big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default());
     // GNOME refuses remote access while locked: there the screen stays as
     // it was before the restart (open to the person helping) and locks
     // when their session ends — or if they don't come back soon.
@@ -259,7 +247,7 @@ pub fn after_start() {
             lock_screen();
         }
         if Path::new("/var/lib/biglace/autologin.state").exists() {
-            let _ = run(Command::new("pkexec").args([HELPER, "disarm"]));
+            let _ = helper(&["disarm"]);
         }
     });
 }
@@ -273,7 +261,7 @@ fn locked_screen_blocks_remote() -> bool {
 /// GNOME with its screen locked right now: remote access is refused.
 pub fn screen_locked_blocks_remote() -> bool {
     locked_screen_blocks_remote()
-        && output(Command::new("gdbus").args([
+        && output("gdbus", [
             "call",
             "--session",
             "--dest",
@@ -282,7 +270,7 @@ pub fn screen_locked_blocks_remote() -> bool {
             "/org/gnome/ScreenSaver",
             "--method",
             "org.gnome.ScreenSaver.GetActive",
-        ]))
+        ])
         .is_some_and(|s| s.contains("true"))
 }
 
@@ -360,23 +348,22 @@ pub fn lock_screen() {
         if has("xfce4-screensaver-command") && lock_xfce() {
             return;
         }
-        if has("light-locker-command") && run(Command::new("light-locker-command").arg("-l")).is_ok() {
+        if has("light-locker-command") && run("light-locker-command", ["-l"]).is_ok() {
             return;
         }
     }
-    if run(Command::new("loginctl").arg("lock-session")).is_ok() {
+    if run("loginctl", ["lock-session"]).is_ok() {
         return;
     }
-    let _ = run(Command::new("xdg-screensaver").arg("lock"));
+    let _ = run("xdg-screensaver", ["lock"]);
 }
 
-fn output(cmd: &mut Command) -> Option<String> {
-    let out = cmd.output().ok()?;
-    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+fn output<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoIterator<Item = S>) -> Option<String> {
+    crate::subprocess::stdout(program, args, TOOL_TIME).ok().map(|out| out.trim().to_string())
 }
 
 fn xfce_locked() -> bool {
-    output(Command::new("xfce4-screensaver-command").arg("-q")).is_some_and(|s| s.contains("is active"))
+    output("xfce4-screensaver-command", ["-q"]).is_some_and(|s| s.contains("is active"))
 }
 
 /// XFCE's screensaver locks only while it runs and with locking turned on
@@ -386,23 +373,23 @@ fn lock_xfce() -> bool {
     let wait = |ms| std::thread::sleep(std::time::Duration::from_millis(ms));
     // Right after sign-in the session may still be starting.
     for _ in 0..20 {
-        if output(Command::new("xfce4-screensaver-command").arg("-q")).is_some() {
+        if output("xfce4-screensaver-command", ["-q"]).is_some() {
             break;
         }
-        if run(Command::new("pgrep").args(["-u", &whoami(), "-f", "^xfce4-screensaver$"])).is_err() {
-            let _ = Command::new("xfce4-screensaver").spawn();
+        if run("pgrep", ["-u", &whoami(), "-f", "^xfce4-screensaver$"]).is_err() {
+            let _ = BigSubprocessSpec::builder().program("xfce4-screensaver").build().spawn_detached();
         }
         wait(500);
     }
     let prop = ["-c", "xfce4-screensaver", "-p", "/lock/enabled"];
-    let was_on = output(Command::new("xfconf-query").args(prop)).as_deref() == Some("true");
+    let was_on = output("xfconf-query", prop).as_deref() == Some("true");
     if !was_on {
-        let _ = run(Command::new("xfconf-query").args(prop).args(["-n", "-t", "bool", "-s", "true"]))
-            .or_else(|_| run(Command::new("xfconf-query").args(prop).args(["-s", "true"])));
+        let _ = run("xfconf-query", prop.into_iter().chain(["-n", "-t", "bool", "-s", "true"]))
+            .or_else(|_| run("xfconf-query", prop.into_iter().chain(["-s", "true"])));
     }
     let mut locked = false;
     for _ in 0..5 {
-        let _ = run(Command::new("xfce4-screensaver-command").arg("--lock"));
+        let _ = run("xfce4-screensaver-command", ["--lock"]);
         wait(800);
         if xfce_locked() {
             locked = true;
@@ -415,7 +402,7 @@ fn lock_xfce() -> bool {
             while locked && xfce_locked() {
                 std::thread::sleep(std::time::Duration::from_secs(3));
             }
-            let _ = run(Command::new("xfconf-query").args(prop).args(["-s", "false"]));
+            let _ = run("xfconf-query", prop.into_iter().chain(["-s", "false"]));
         });
     }
     locked
@@ -444,12 +431,12 @@ mod tests {
             asked_session: String::new(),
             locked_session: String::new(),
         };
-        write_private(&resume_path(), &serde_json::to_vec(&r).unwrap()).unwrap();
+        big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&r).unwrap()).unwrap();
         assert!(resume_allows("tales", "notebook"));
         assert!(!resume_allows("tales", "outro"));
         assert!(!resume_allows("bruna", "notebook"));
         let old = Resume { until: now() - 1, ..r };
-        write_private(&resume_path(), &serde_json::to_vec(&old).unwrap()).unwrap();
+        big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&old).unwrap()).unwrap();
         assert!(!resume_allows("tales", "notebook"), "expired");
         assert!(!resume_path().exists(), "and forgotten");
         std::env::remove_var("XDG_CONFIG_HOME");

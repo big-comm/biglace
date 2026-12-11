@@ -98,7 +98,7 @@ pub fn build() -> Sidebar {
     let toolbar = libadwaita::ToolbarView::new();
 
     // ─── Header ───────────────────────────────────────────────────────────
-    let header = libadwaita::HeaderBar::new();
+    let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
     header.set_show_end_title_buttons(false);
     header.set_show_start_title_buttons(false);
     let title = gtk4::Label::new(Some("BigLace"));
@@ -273,9 +273,9 @@ pub fn build() -> Sidebar {
     entry_server.add_prefix(&server_icon);
     expander_manual.add_row(&entry_server);
 
-    let entry_key = libadwaita::PasswordEntryRow::builder()
-        .title(tr!("Pre-auth key"))
-        .build();
+    let entry_key = big_gtk_kit::password::password_row(
+        libadwaita::PasswordEntryRow::builder().title(tr!("Pre-auth key")),
+    );
     entry_key.set_tooltip_text(Some(&tr!(
         "One-time or reusable key created on the server (starts with \
          'hskey-auth-'). Used to register this device automatically without \

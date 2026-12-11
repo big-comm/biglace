@@ -111,8 +111,7 @@ fn notify_ended(win: &libadwaita::ApplicationWindow, session: &remote::HostSessi
 }
 
 fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest) {
-    let dlg = libadwaita::AlertDialog::new(None::<&str>, None::<&str>);
-    dlg.add_css_class("consent-dialog");
+    let dlg = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(win)), None, None);
     let body = consent_body(&req.who, &req.device);
     let remember = gtk4::CheckButton::builder()
         .label(trf!("Always allow {user} (no more asking)", "user" => req.who))
@@ -142,12 +141,12 @@ fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest)
     // The host gives up after a minute; don't leave a dead question up. The
     // bar shows how long is left.
     {
-        let dlg = dlg.clone();
+        let dlg = dlg.downgrade();
         let left = Rc::new(Cell::new(CONSENT_SECONDS));
         glib::timeout_add_seconds_local(1, move || {
-            if answered.get() {
+            let Some(dlg) = dlg.upgrade().filter(|_| !answered.get()) else {
                 return glib::ControlFlow::Break;
-            }
+            };
             let now = left.get().saturating_sub(1);
             left.set(now);
             if now == 0 {
@@ -161,7 +160,7 @@ fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest)
             glib::ControlFlow::Continue
         });
     }
-    super::present_unprompted(&dlg, win);
+    dlg.present();
 }
 
 const CONSENT_SECONDS: u32 = 60;
@@ -259,8 +258,7 @@ fn consent_body(who: &str, device: &str) -> gtk4::Box {
 
 /// "Denied automatically in N s", and the bar shrinking with it.
 fn update_countdown(body: &gtk4::Widget, left: u32) {
-    let mut child = body.first_child();
-    while let Some(w) = child {
+    for w in big_gtk_kit::widget_tree::children(body) {
         if let Some(bar) = w.downcast_ref::<gtk4::ProgressBar>() {
             bar.set_fraction(f64::from(left) / f64::from(CONSENT_SECONDS));
         } else if w.widget_name() == "consent-left" {
@@ -268,7 +266,6 @@ fn update_countdown(body: &gtk4::Widget, left: u32) {
                 l.set_text(&trf!("Denied automatically in {seconds} s", "seconds" => left.to_string()));
             }
         }
-        child = w.next_sibling();
     }
 }
 
@@ -330,7 +327,7 @@ fn confirm_power(win: &libadwaita::Window, action: &'static str, name: &str, ses
             tr!("Shut Down"),
         )
     };
-    let dlg = libadwaita::AlertDialog::builder().heading(heading).body(body).build();
+    let dlg = big_gtk_kit::alert::Alert::builder(Some(win)).heading(heading).body(body).build();
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("go", &label);
     dlg.set_response_appearance("go", libadwaita::ResponseAppearance::Destructive);
@@ -343,7 +340,7 @@ fn confirm_power(win: &libadwaita::Window, action: &'static str, name: &str, ses
             }
         }
     });
-    dlg.present(Some(win));
+    dlg.present();
 }
 
 /// Watch the screen `name` shows to the voice room of `group` (view only,
@@ -361,7 +358,7 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
         .default_height(700)
         .build();
     let toolbar = libadwaita::ToolbarView::new();
-    let header = libadwaita::HeaderBar::new();
+    let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
     // Title + live numbers (latency, fps, bitrate), like a game streamer's
     // overlay: what this session really does, not a guess.
     let title = libadwaita::WindowTitle::new(&trf!("Screen of {name}", "name" => name), "");

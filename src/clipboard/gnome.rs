@@ -107,7 +107,7 @@ pub fn set(c: &Content) -> bool {
 /// GNOME Shell or the extension isn't installed.
 pub fn turn_on() -> bool {
     let known = gio::SettingsSchemaSource::default().and_then(|s| s.lookup("org.gnome.shell", true)).is_some();
-    let installed = std::iter::once(glib::user_data_dir())
+    let installed = std::iter::once(big_os_kit::settings::data_home())
         .chain(glib::system_data_dirs())
         .any(|d| d.join("gnome-shell/extensions").join(EXTENSION_UUID).join("metadata.json").is_file());
     if !known || !installed {

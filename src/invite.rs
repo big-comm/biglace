@@ -968,7 +968,7 @@ pub fn group_name_ok(name: &str) -> bool {
 
 /// Path segment for a name or user, refusing anything that could reshape it.
 fn segment(s: &str) -> std::result::Result<&str, MemberError> {
-    if !s.is_empty() && s.len() <= 64 && s.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_') {
+    if crate::chat::name_ok(s) {
         Ok(s)
     } else {
         Err(MemberError::Other("invalid name".into()))

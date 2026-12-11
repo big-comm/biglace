@@ -171,13 +171,25 @@ pub fn os_user() -> String {
 /// ~/Library on macOS).
 #[cfg(target_os = "linux")]
 fn path() -> PathBuf {
-    let base = std::env::var("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| {
-            let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-            PathBuf::from(home).join(".config")
-        });
-    base.join("biglace/config.toml")
+    settings_dir().join("config.toml")
+}
+
+/// BigLace's folder in the person's settings (`~/.config/biglace`).
+#[cfg(target_os = "linux")]
+pub fn settings_dir() -> PathBuf {
+    big_os_kit::settings::config_home().join("biglace")
+}
+
+/// BigLace's folder for what the person keeps (`~/.local/share/biglace`).
+#[cfg(target_os = "linux")]
+pub fn data_dir() -> PathBuf {
+    big_os_kit::settings::data_home().join("biglace")
+}
+
+/// BigLace's folder for what it can fetch again (`~/.cache/biglace`).
+#[cfg(target_os = "linux")]
+pub fn cache_dir() -> PathBuf {
+    big_os_kit::settings::cache_home().join("biglace")
 }
 
 #[cfg(target_os = "windows")]
@@ -204,11 +216,7 @@ pub fn private_file(name: &str) -> PathBuf {
 }
 
 pub fn write_private_file(name: &str, data: &[u8]) -> std::io::Result<()> {
-    let p = private_file(name);
-    if let Some(dir) = p.parent() {
-        fs::create_dir_all(dir)?;
-    }
-    write_private(&p, data)
+    big_os_kit::storage::atomic_write_private(&private_file(name), data)
 }
 
 pub fn load() -> Config {
@@ -306,59 +314,10 @@ pub fn save_with_authkey(cfg: &Config) -> Result<Option<String>> {
 }
 
 fn write_config_file(cfg: &Config) -> Result<()> {
-    let p = path();
-    if let Some(parent) = p.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    let data = toml::to_string(cfg)?;
-    // Write to a sibling temp file then rename over the target: an interrupted
-    // write (crash, power loss, ENOSPC) can't truncate the live config to
-    // garbage — the old file stays intact until the atomic rename swaps it.
-    let tmp = p.with_extension("toml.tmp");
-    write_private(&tmp, data.as_bytes())?;
-    fs::rename(&tmp, &p)?;
-    sync_parent(&p)?;
+    // Private: the config holds the network's metadata, though enrollment
+    // keys live in the OS keyring.
+    big_os_kit::storage::atomic_write_private(&path(), toml::to_string(cfg)?.as_bytes())?;
     Ok(())
-}
-
-#[cfg(unix)]
-fn sync_parent(path: &std::path::Path) -> std::io::Result<()> {
-    if let Some(parent) = path.parent() {
-        fs::File::open(parent)?.sync_all()?;
-    }
-    Ok(())
-}
-
-#[cfg(not(unix))]
-fn sync_parent(_path: &std::path::Path) -> std::io::Result<()> {
-    Ok(())
-}
-
-/// Write `data` to `path`, creating the file 0600 (owner-only) on Unix. Config
-/// still contains private network metadata even though enrollment keys live in
-/// the OS keyring.
-#[cfg(unix)]
-fn write_private(path: &std::path::Path, data: &[u8]) -> std::io::Result<()> {
-    use std::io::Write;
-    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-    let mut f = fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .mode(0o600)
-        .open(path)?;
-    // `mode(0o600)` only applies when *creating* the file. Force it on the
-    // handle too so a leftover temp from a previous crash (possibly created
-    // with a laxer mode) can't carry world-readable perms into the renamed
-    // config that holds the pre-auth key.
-    f.set_permissions(fs::Permissions::from_mode(0o600))?;
-    f.write_all(data)?;
-    f.sync_all()
-}
-
-#[cfg(not(unix))]
-fn write_private(path: &std::path::Path, data: &[u8]) -> std::io::Result<()> {
-    fs::write(path, data)
 }
 
 /// Best-effort wrapper used by signal handlers that have no good way to
@@ -446,6 +405,7 @@ mod tests {
     /// must not touch it; a child process keeps other tests off the fake bus.
     #[cfg(target_os = "linux")]
     #[test]
+    #[expect(clippy::disallowed_types, reason = "kept: the test reruns this test binary and watches its stdout while it loads")]
     fn loading_leaves_the_keyring_alone() {
         use std::io::Read;
         use std::os::unix::net::UnixListener;

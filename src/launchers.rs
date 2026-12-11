@@ -2,12 +2,14 @@
 //! manager and the BigLace log viewer. Everything here only *spawns* user
 //! programs — talking to the tailscale daemon lives in `crate::tailscale`.
 
+#[cfg(windows)]
 use std::process::Command;
 #[cfg(unix)]
 use std::time::{Duration, Instant};
 
 #[cfg(unix)]
-use crate::tailscale::{command_output_timeout, dbg};
+use crate::tailscale::dbg;
+use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use crate::tr;
 
 // ─── Desktop integration (Linux) ─────────────────────────────────────────────
@@ -102,10 +104,7 @@ fn file_manager_args(program: &str) -> &'static [&'static str] {
 /// particular one needs (see `file_manager_args`).
 #[cfg(unix)]
 fn launch_file_manager(program: &str, url: &str) -> bool {
-    let mut command = Command::new(program);
-    command.args(file_manager_args(program));
-    command.arg(url);
-    spawn_and_settle(&mut command)
+    spawn_and_settle(program, file_manager_args(program).iter().copied().chain([url]))
 }
 
 /// Spawn a launcher and give it a moment to reject the argument.
@@ -116,8 +115,15 @@ fn launch_file_manager(program: &str, url: &str) -> bool {
 /// briefly distinguishes "opened a window" (still running, or handed off to an
 /// existing instance and exited 0) from "refused the URL" (exited non-zero).
 #[cfg(unix)]
-fn spawn_and_settle(command: &mut Command) -> bool {
-    let Ok(mut child) = command.spawn() else {
+fn spawn_and_settle<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoIterator<Item = S>) -> bool {
+    let spec = BigSubprocessSpec::builder()
+        .program(program)
+        .args(args)
+        .for_person(true)
+        .stdout(BigSubprocessOutputMode::Inherit)
+        .stderr(BigSubprocessOutputMode::Inherit)
+        .build();
+    let Ok(mut child) = spec.spawn() else {
         return false;
     };
     let deadline = Instant::now() + Duration::from_millis(1500);
@@ -128,12 +134,8 @@ fn spawn_and_settle(command: &mut Command) -> bool {
             Err(_) => return false,
         }
         if Instant::now() >= deadline {
-            // Still alive: it took the URL and is drawing a window. Reap it in
-            // the background so the finished child doesn't linger as a zombie
-            // for the lifetime of the app.
-            std::thread::spawn(move || {
-                let _ = child.wait();
-            });
+            // Still alive: it took the URL and is drawing a window.
+            big_os_kit::subprocess::reap_detached(child);
             return true;
         }
         std::thread::sleep(Duration::from_millis(50));
@@ -150,11 +152,7 @@ fn desktop_entry_path(desktop_id: &str) -> Option<std::path::PathBuf> {
         return None;
     }
     let mut roots: Vec<std::path::PathBuf> = Vec::new();
-    if let Ok(home) = std::env::var("XDG_DATA_HOME") {
-        roots.push(std::path::PathBuf::from(home));
-    } else if let Ok(home) = std::env::var("HOME") {
-        roots.push(std::path::PathBuf::from(home).join(".local/share"));
-    }
+    roots.extend(big_os_kit::settings::data_home_checked());
     let dirs = std::env::var("XDG_DATA_DIRS")
         .unwrap_or_else(|_| "/usr/local/share:/usr/share".to_string());
     roots.extend(dirs.split(':').filter(|d| !d.is_empty()).map(Into::into));
@@ -222,12 +220,8 @@ fn launch_desktop_handler(desktop_id: &str, url: &str) -> bool {
         .as_deref()
         .is_some_and(|e| e.contains("%u") || e.contains("%U"));
 
-    if accepts_uris {
-        let mut command = Command::new("gtk-launch");
-        command.args([desktop_id, url]);
-        if spawn_and_settle(&mut command) {
-            return true;
-        }
+    if accepts_uris && spawn_and_settle("gtk-launch", [desktop_id, url]) {
+        return true;
     }
 
     // Fall back to the entry's own program, dropping the field codes.
@@ -236,10 +230,7 @@ fn launch_desktop_handler(desktop_id: &str, url: &str) -> bool {
     let Some(program) = parts.next() else {
         return false;
     };
-    let mut command = Command::new(program);
-    command.args(parts);
-    command.arg(url);
-    spawn_and_settle(&mut command)
+    spawn_and_settle(program, parts.chain([url]))
 }
 
 /// Compose `sftp://<user>@<host>/`, bracketing a bare IPv6 literal.
@@ -302,13 +293,13 @@ pub fn open_files(host: &str, user: &str) -> Result<(), String> {
         }
     }
 
-    let _ = command_output_timeout(
-        Command::new("gio").args(["mount", &url]),
-        Duration::from_secs(20),
-    );
-    let mut command = Command::new("xdg-open");
-    command.arg(&url);
-    if spawn_and_settle(&mut command) {
+    let _ = BigSubprocessSpec::builder()
+        .program("gio")
+        .args(["mount", &url])
+        .timeout(Duration::from_secs(20))
+        .build()
+        .run();
+    if spawn_and_settle("xdg-open", [&url]) {
         return Ok(());
     }
     Err(tr!(
@@ -374,9 +365,12 @@ pub fn open_files(host: &str, user: &str) -> Result<(), String> {
 
 #[cfg(unix)]
 fn default_handler_for(mime: &str) -> Option<String> {
-    let mut command = Command::new("xdg-mime");
-    command.args(["query", "default", mime]);
-    let out = command_output_timeout(&mut command, Duration::from_secs(5)).ok()?;
+    let command = BigSubprocessSpec::builder()
+        .program("xdg-mime")
+        .args(["query", "default", mime])
+        .timeout(Duration::from_secs(5))
+        .build();
+    let out = command.run().ok()?;
     if !out.status.success() {
         return None;
     }
@@ -439,11 +433,7 @@ fn program_name(program: &str) -> String {
 #[cfg(unix)]
 fn xdg_terminals_list_entry() -> Option<String> {
     let mut roots: Vec<std::path::PathBuf> = Vec::new();
-    if let Ok(home) = std::env::var("XDG_CONFIG_HOME") {
-        roots.push(std::path::PathBuf::from(home));
-    } else if let Ok(home) = std::env::var("HOME") {
-        roots.push(std::path::PathBuf::from(home).join(".config"));
-    }
+    roots.extend(big_os_kit::settings::config_home_checked());
     let dirs = std::env::var("XDG_CONFIG_DIRS").unwrap_or_else(|_| "/etc/xdg".to_string());
     roots.extend(dirs.split(':').filter(|d| !d.is_empty()).map(Into::into));
 
@@ -495,9 +485,12 @@ fn configured_terminal() -> Option<TerminalLauncher> {
         program_exists(program)
     }
     fn read_setting(program: &str, args: &[&str]) -> Option<String> {
-        let mut command = Command::new(program);
-        command.args(args);
-        let out = command_output_timeout(&mut command, Duration::from_secs(5)).ok()?;
+        let command = BigSubprocessSpec::builder()
+            .program(program)
+            .args(args)
+            .timeout(Duration::from_secs(5))
+            .build();
+        let out = command.run().ok()?;
         if !out.status.success() {
             return None;
         }
@@ -675,9 +668,7 @@ fn launch_ssh_in_terminal(target: &str) -> bool {
     // Either ashyterm is the configured terminal, or nothing is configured and
     // it heads the probe list below — same outcome, so use its native mode.
     if emulator == "ashyterm" || (emulator.is_empty() && program_exists("ashyterm")) {
-        let mut command = Command::new("ashyterm");
-        command.args(["--ssh", target]);
-        if spawn_and_settle(&mut command) {
+        if spawn_and_settle("ashyterm", ["--ssh", target]) {
             return true;
         }
         dbg("terminal: ashyterm --ssh failed, falling back");
@@ -690,19 +681,13 @@ fn launch_ssh_in_terminal(target: &str) -> bool {
 fn launch_in_terminal(argv: &[&str]) -> bool {
     if let Some(TerminalLauncher { program, args, .. }) = configured_terminal() {
         dbg(&format!("terminal: using configured {program} {args:?}"));
-        let mut command = Command::new(&program);
-        command.args(&args);
-        command.args(argv);
-        if spawn_and_settle(&mut command) {
+        if spawn_and_settle(&program, args.iter().map(String::as_str).chain(argv.iter().copied())) {
             return true;
         }
         dbg(&format!("terminal: configured {program} failed, probing"));
     }
     for (term, flag) in terminal_candidates() {
-        let mut command = Command::new(term);
-        command.arg(flag);
-        command.args(argv);
-        if spawn_and_settle(&mut command) {
+        if spawn_and_settle(term, std::iter::once(flag).chain(argv.iter().copied())) {
             return true;
         }
     }

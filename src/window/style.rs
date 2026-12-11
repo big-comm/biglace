@@ -461,13 +461,5 @@ banner.remote-banner.pulsing > revealer > widget { animation: remote-pulse 2s ea
 "#;
 
 pub fn install() {
-    let provider = gtk4::CssProvider::new();
-    provider.load_from_string(CSS);
-    if let Some(display) = gtk4::gdk::Display::default() {
-        gtk4::style_context_add_provider_for_display(
-            &display,
-            &provider,
-            gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION,
-        );
-    }
+    big_gtk_kit::css::install(CSS, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
 }

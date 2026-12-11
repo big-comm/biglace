@@ -190,6 +190,7 @@ fn parse_done(json: &str, ip: std::net::Ipv4Addr) -> Result<Created, SetupError>
 
 /// The ssh that feeds the installer to `target`, and the password file it
 /// reads through askpass (kept until ssh ends).
+#[expect(clippy::disallowed_types, reason = "legacy: migrate to big_os_kit::subprocess spawn (stdin payload, take_stdout, kill from Cancel)")]
 fn ssh_command(
     target: &Target,
     ip: std::net::Ipv4Addr,
@@ -244,6 +245,7 @@ fn ssh_command(
 }
 
 /// Make `ssh` ask this binary for `password` instead of a terminal.
+#[expect(clippy::disallowed_types, reason = "legacy: migrate to big_os_kit::subprocess spawn (stdin payload, take_stdout, kill from Cancel)")]
 fn log_in_with_password(ssh: &mut Command, password: &str) -> Result<AskpassFile, SetupError> {
     let file = AskpassFile::write(password).map_err(|e| SetupError::new("local", e.to_string()))?;
     let me = std::env::current_exe().map_err(|e| SetupError::new("local", e.to_string()))?;
@@ -294,16 +296,12 @@ fn follow(
 /// The type and SHA-256 fingerprint of the key `ip` showed when ssh first
 /// reached it, from BigLace's own known_hosts.
 fn host_fingerprint(ip: std::net::Ipv4Addr) -> Option<String> {
-    let out = Command::new("ssh-keygen")
-        .args(["-l", "-E", "sha256", "-F"])
-        .arg(ip.to_string())
-        .arg("-f")
-        .arg(crate::config::private_file("known_hosts"))
-        .output()
-        .ok()?;
+    let known_hosts = crate::config::private_file("known_hosts");
+    let args = ["-l", "-E", "sha256", "-F"].map(std::ffi::OsString::from).into_iter();
+    let args = args.chain([ip.to_string().into(), "-f".into(), known_hosts.into_os_string()]);
+    let out = crate::subprocess::stdout("ssh-keygen", args, std::time::Duration::from_secs(5)).ok()?;
     // "# Host … found" comments, then "HOST TYPE SHA256:…" per key.
-    String::from_utf8_lossy(&out.stdout)
-        .lines()
+    out.lines()
         .filter(|line| !line.starts_with('#'))
         .find_map(|line| {
             let mut fields = line.split_whitespace().skip(1);

@@ -84,10 +84,14 @@ pub fn local_cards() -> (Vec<Lan>, Vec<Lan>) {
     if !cfg!(target_os = "linux") {
         return (wired, wireless);
     }
-    let Ok(out) = std::process::Command::new("ip").args(["-j", "-4", "addr", "show"]).output() else {
-        return (wired, wireless);
+    let out = match crate::subprocess::stdout("ip", ["-j", "-4", "addr", "show"], std::time::Duration::from_secs(5)) {
+        Ok(out) => out,
+        Err(e) => {
+            crate::tailscale::dbg(&format!("wake: {e}"));
+            return (wired, wireless);
+        }
     };
-    let ifaces: Vec<Iface> = serde_json::from_slice(&out.stdout).unwrap_or_default();
+    let ifaces: Vec<Iface> = serde_json::from_str(&out).unwrap_or_default();
     let sys = PathBuf::from("/sys/class/net");
     for i in ifaces {
         let dir = sys.join(&i.ifname);
@@ -141,7 +145,7 @@ fn send_magic(mac: [u8; 6], from: &Lan) -> std::io::Result<()> {
 // ─── What we know about the others ──────────────────────────────────────────
 
 fn known_path() -> PathBuf {
-    gtk4::glib::user_cache_dir().join("biglace").join("wake.json")
+    crate::config::cache_dir().join("wake.json")
 }
 
 fn known_map() -> &'static Mutex<HashMap<String, Vec<Lan>>> {
@@ -172,11 +176,7 @@ pub fn remember(ip: &str, lans: &[Lan]) {
     }
     k.insert(ip.to_string(), lans.to_vec());
     if let Ok(json) = serde_json::to_vec(&*k) {
-        let path = known_path();
-        if let Some(dir) = path.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        let _ = std::fs::write(path, json);
+        let _ = big_os_kit::storage::atomic_write(&known_path(), &json);
     }
 }
 
