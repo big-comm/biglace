@@ -20,7 +20,7 @@
 
 use std::net::{IpAddr, SocketAddr, UdpSocket};
 use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use base64::Engine as _;
 use openssl::symm::{decrypt_aead, encrypt_aead, Cipher};
@@ -162,10 +162,13 @@ pub enum Datagram {
     Keepalive,
 }
 
-/// One peer's datagrams: its address, the key we seal with, what it
-/// advertised, and which of its sequences were taken.
+/// One peer's datagrams: its address, the socket and key we send with,
+/// what it advertised, and which of its sequences were taken.
 pub struct PeerLink {
     address: IpAddr,
+    /// On the local address our connection to the peer uses (None when it
+    /// could not be opened: then nothing goes either way in datagrams).
+    socket: Option<Arc<UdpSocket>>,
     seal_key: [u8; 32],
     /// The peer's datagram port (0 until it advertised one) and key.
     port: AtomicU16,
@@ -183,9 +186,10 @@ pub struct PeerLink {
 impl PeerLink {
     /// `address`: where the peer's connection comes from, so where its
     /// datagrams must come from too.
-    pub fn new(address: IpAddr) -> Self {
+    pub fn new(address: IpAddr, socket: Option<Arc<UdpSocket>>) -> Self {
         Self {
             address,
+            socket,
             seal_key: new_key(),
             port: AtomicU16::new(0),
             open_key: Mutex::new(None),
@@ -204,8 +208,10 @@ impl PeerLink {
     }
 
     /// What goes in our room state to this peer, as `datagrams`: our port, the
-    /// key we seal with, and that we take the camera in datagrams.
-    pub fn advert(&self, port: u16) -> serde_json::Value {
+    /// key we seal with, and that we take the camera in datagrams. Port 0
+    /// (no socket) is refused by the peer, which keeps to the connection.
+    pub fn advert(&self) -> serde_json::Value {
+        let port = self.socket.as_ref().and_then(|s| s.local_addr().ok()).map_or(0, |a| a.port());
         serde_json::json!({
             "port": port,
             "key": base64::engine::general_purpose::STANDARD.encode(self.seal_key),
@@ -230,9 +236,10 @@ impl PeerLink {
         true
     }
 
-    /// Whether our camera goes to this peer in datagrams.
+    /// Whether our camera goes to this peer in datagrams: both sides have a
+    /// socket and it takes them. Otherwise it goes over the connection.
     pub fn takes_video(&self) -> bool {
-        self.takes_video.load(Ordering::Relaxed) && self.destination().is_some()
+        self.takes_video.load(Ordering::Relaxed) && self.socket.is_some() && self.destination().is_some()
     }
 
     /// Where its datagrams go, once it advertised a port.
@@ -241,44 +248,44 @@ impl PeerLink {
         (port != 0).then_some(SocketAddr::new(self.address, port))
     }
 
-    fn send(&self, socket: &UdpSocket, kind: u8, sequence: u32, body: &[u8]) {
-        if let Some(to) = self.destination() {
+    fn send(&self, kind: u8, sequence: u32, body: &[u8]) {
+        if let (Some(socket), Some(to)) = (&self.socket, self.destination()) {
             let _ = socket.send_to(&seal(&self.seal_key, kind, sequence, body), to);
         }
     }
 
     /// Send voice packet `sequence` (the room's count).
-    pub fn send_voice(&self, socket: &UdpSocket, sequence: u32, timestamp: u32, opus: &[u8]) {
+    pub fn send_voice(&self, sequence: u32, timestamp: u32, opus: &[u8]) {
         let mut body = Vec::with_capacity(4 + opus.len());
         body.extend_from_slice(&timestamp.to_be_bytes());
         body.extend_from_slice(opus);
-        self.send(socket, VOICE, sequence, &body);
+        self.send(VOICE, sequence, &body);
     }
 
     /// Send camera RTP packet `rtp` as datagram `sequence` (the room's count;
     /// a packet sent again takes a new one).
-    pub fn send_video(&self, socket: &UdpSocket, sequence: u32, rtp: &[u8]) {
-        self.send(socket, VIDEO, sequence, rtp);
+    pub fn send_video(&self, sequence: u32, rtp: &[u8]) {
+        self.send(VIDEO, sequence, rtp);
     }
 
     /// Ask for these RTP sequences of its camera again, at most `MAX_RESEND`.
-    pub fn send_resend(&self, socket: &UdpSocket, sequences: &[u16]) {
+    pub fn send_resend(&self, sequences: &[u16]) {
         let body: Vec<u8> = sequences.iter().take(MAX_RESEND).flat_map(|s| s.to_be_bytes()).collect();
         if let Some(sequence) = next_sequence(&self.requests) {
-            self.send(socket, RESEND, sequence, &body);
+            self.send(RESEND, sequence, &body);
         }
     }
 
     /// Ask its camera for a keyframe.
-    pub fn send_keyframe_request(&self, socket: &UdpSocket) {
+    pub fn send_keyframe_request(&self) {
         if let Some(sequence) = next_sequence(&self.requests) {
-            self.send(socket, KEYFRAME, sequence, &[]);
+            self.send(KEYFRAME, sequence, &[]);
         }
     }
 
-    pub fn send_keepalive(&self, socket: &UdpSocket) {
+    pub fn send_keepalive(&self) {
         if let Some(sequence) = next_sequence(&self.keepalives) {
-            self.send(socket, KEEPALIVE, sequence, &[]);
+            self.send(KEEPALIVE, sequence, &[]);
         }
     }
 
@@ -318,14 +325,15 @@ pub fn wake(socket: &UdpSocket) {
 mod tests {
     use super::*;
 
-    fn pair() -> (PeerLink, PeerLink, UdpSocket, UdpSocket) {
-        let (a_sock, b_sock) = (UdpSocket::bind("127.0.0.1:0").unwrap(), UdpSocket::bind("127.0.0.1:0").unwrap());
+    /// `a` is our view of peer B, `b` B's view of us; the second socket is
+    /// B's, to read what `a` sends.
+    fn pair() -> (PeerLink, PeerLink, Arc<UdpSocket>) {
+        let (a_sock, b_sock) = (Arc::new(UdpSocket::bind("127.0.0.1:0").unwrap()), Arc::new(UdpSocket::bind("127.0.0.1:0").unwrap()));
         let localhost = IpAddr::from([127, 0, 0, 1]);
-        // `a` is our view of peer B; `b` is B's view of us.
-        let (a, b) = (PeerLink::new(localhost), PeerLink::new(localhost));
-        assert!(a.learn(&b.advert(b_sock.local_addr().unwrap().port())));
-        assert!(b.learn(&a.advert(a_sock.local_addr().unwrap().port())));
-        (a, b, a_sock, b_sock)
+        let (a, b) = (PeerLink::new(localhost, Some(a_sock)), PeerLink::new(localhost, Some(b_sock.clone())));
+        assert!(a.learn(&b.advert()));
+        assert!(b.learn(&a.advert()));
+        (a, b, b_sock)
     }
 
     fn recv(sock: &UdpSocket) -> (SocketAddr, Vec<u8>) {
@@ -337,13 +345,13 @@ mod tests {
     /// Every kind arrives as it was sent.
     #[test]
     fn datagrams_round_trip() {
-        let (a, b, a_sock, b_sock) = pair();
+        let (a, b, b_sock) = pair();
         let rtp = [0x80u8, 97, 0, 7, 0, 0, 0, 9, 1, 2, 3, 4, 0xaa];
-        a.send_voice(&a_sock, 7, 960 * 7, b"opus frame");
-        a.send_video(&a_sock, 1, &rtp);
-        a.send_resend(&a_sock, &[5, 6, 65535]);
-        a.send_keyframe_request(&a_sock);
-        a.send_keepalive(&a_sock);
+        a.send_voice(7, 960 * 7, b"opus frame");
+        a.send_video(1, &rtp);
+        a.send_resend(&[5, 6, 65535]);
+        a.send_keyframe_request();
+        a.send_keepalive();
         let got: Vec<Datagram> = (0..5).map(|_| recv(&b_sock)).map(|(from, d)| b.receive(from, &d).unwrap()).collect();
         assert_eq!(
             got,
@@ -362,8 +370,8 @@ mod tests {
     /// address and port, under its key, unaltered, and not as a replay.
     #[test]
     fn foreign_and_altered_datagrams_are_refused() {
-        let (a, b, a_sock, b_sock) = pair();
-        a.send_voice(&a_sock, 100, 0, b"x");
+        let (a, b, b_sock) = pair();
+        a.send_voice(100, 0, b"x");
         let (from, d) = recv(&b_sock);
         let mut flipped = d.clone();
         flipped[HEADER] ^= 1;
@@ -381,14 +389,14 @@ mod tests {
         assert!(b.receive(from, &d).is_some());
         assert_eq!(b.receive(from, &d), None, "the same datagram again");
         let voice = |sequence| {
-            a.send_voice(&a_sock, sequence, 0, b"x");
+            a.send_voice(sequence, 0, b"x");
             recv(&b_sock).1
         };
         let (late, behind, newest) = (voice(99), voice(36), voice(99 + 63));
         assert!(b.receive(from, &newest).is_some());
         assert!(b.receive(from, &late).is_some(), "reordered within the window");
         assert_eq!(b.receive(from, &behind), None, "behind the window");
-        a.send_keyframe_request(&a_sock);
+        a.send_keyframe_request();
         let (_, request) = recv(&b_sock);
         assert_eq!(b.receive(from, &request), Some(Datagram::Keyframe));
         assert_eq!(b.receive(from, &request), None, "a request again");
@@ -415,18 +423,37 @@ mod tests {
         assert!(!seen.take(1000), "from before the jump");
     }
 
-    /// A peer that advertised no port gets nothing; one that did not say it
-    /// takes the camera in datagrams gets it over the connection.
+    /// Guards: persisted format: the wire layout the phone shares. The vector
+    /// comes from Python `cryptography`'s ChaCha20Poly1305 over the same
+    /// header, nonce and body.
+    #[test]
+    fn seal_matches_known_answer() {
+        let key: [u8; 32] = std::array::from_fn(|i| i as u8);
+        let mut body = (960u32 * 7).to_be_bytes().to_vec();
+        body.extend_from_slice(b"opus frame");
+        let expected = "0100000007459728656d51f588175f984f72debe39298c804bea9fa76755dc32950dcf";
+        let sealed = seal(&key, VOICE, 7, &body);
+        assert_eq!(sealed.iter().map(|b| format!("{b:02x}")).collect::<String>(), expected);
+        assert_eq!(open(&key, &sealed), Some((VOICE, 7, body)));
+    }
+
+    /// A peer without a socket advertises no port and gets nothing; one that
+    /// did not say it takes the camera in datagrams gets it over the
+    /// connection, as does every peer when we have no socket.
     #[test]
     fn adverts_decide_what_goes_in_datagrams() {
         let here = IpAddr::from([127, 0, 0, 1]);
-        let v = PeerLink::new(here);
-        assert!(!v.learn(&PeerLink::new(here).advert(0)));
+        let socket = || Some(Arc::new(UdpSocket::bind("127.0.0.1:0").unwrap()));
+        let v = PeerLink::new(here, socket());
+        assert!(!v.learn(&PeerLink::new(here, None).advert()));
         assert_eq!(v.destination(), None);
-        let mut older = PeerLink::new(here).advert(5000);
+        let mut older = PeerLink::new(here, socket()).advert();
         older.as_object_mut().unwrap().remove("video");
         assert!(v.learn(&older));
-        assert!(!v.takes_video());
+        assert!(v.destination().is_some() && !v.takes_video());
+        let unbound = PeerLink::new(here, None);
+        assert!(unbound.learn(&PeerLink::new(here, socket()).advert()));
+        assert!(!unbound.takes_video());
     }
 
     /// Leaving wakes the datagram thread without sending it anything.
