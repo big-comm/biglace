@@ -111,7 +111,7 @@ fn notify_ended(win: &libadwaita::ApplicationWindow, session: &remote::HostSessi
 }
 
 fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest) {
-    let dlg = big_gtk_kit::alert::Alert::new(Some(&super::unprompted_parent(win)), None, None);
+    let dlg = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(win)), None, None);
     let body = consent_body(&req.who, &req.device);
     let remember = gtk4::CheckButton::builder()
         .label(trf!("Always allow {user} (no more asking)", "user" => req.who))

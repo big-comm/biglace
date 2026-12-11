@@ -372,7 +372,7 @@ fn add_send_button(row: &libadwaita::ActionRow, device: &Nearby, toast: &libadwa
 fn ask_code(win: &libadwaita::ApplicationWindow, name: &str, code: &str, answer: std::sync::mpsc::SyncSender<bool>) {
     let spaced = format!("{} {}", code.get(..3).unwrap_or(code), code.get(3..).unwrap_or(""));
     let dialog = big_gtk_kit::alert::Alert::new(
-        Some(&super::unprompted_parent(win)),
+        Some(&super::raise_for_unprompted(win)),
         Some(&trf!("Pair with {name}?", "name" => name)),
         Some(&trf!("Check that {name} shows the same code:", "name" => name)),
     );

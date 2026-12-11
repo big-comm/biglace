@@ -787,7 +787,7 @@ impl RoomsPage {
     /// A viewer asks to control our screen.
     fn ask_control(&self, viewer: u64, user: &str) {
         let Some(win) = self.toolbar.root().and_downcast::<gtk4::Window>() else { return };
-        let dlg = big_gtk_kit::alert::Alert::builder(Some(&super::unprompted_parent(&win)))
+        let dlg = big_gtk_kit::alert::Alert::builder(Some(&super::raise_for_unprompted(&win)))
             .heading(trf!("{user} asks to control your screen", "user" => user))
             .body(tr!("They'll be able to use your mouse and keyboard. You can take control back at any time."))
             .build();

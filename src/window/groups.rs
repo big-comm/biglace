@@ -647,7 +647,7 @@ impl GroupsPage {
                 ),
                 (None, None) => return,
             };
-            let dlg = big_gtk_kit::alert::Alert::new(Some(&super::unprompted_parent(&page.win)), Some(&heading), Some(&body));
+            let dlg = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(&page.win)), Some(&heading), Some(&body));
             dlg.add_response("cancel", &tr!("Cancel"));
             dlg.add_response("ok", &tr!("Join"));
             dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Suggested);

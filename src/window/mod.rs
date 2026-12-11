@@ -2186,7 +2186,7 @@ fn show_section(nav: &gtk4::ListBox, name: &str) {
 /// Where to ask about a request that arrived by itself: the window comes up
 /// from the tray, and the alert goes over the dialog window open on it, which
 /// would otherwise cover it.
-fn unprompted_parent(win: &impl IsA<gtk4::Window>) -> gtk4::Window {
+fn raise_for_unprompted(win: &impl IsA<gtk4::Window>) -> gtk4::Window {
     win.present();
     win.application()
         .and_then(|app| app.active_window())

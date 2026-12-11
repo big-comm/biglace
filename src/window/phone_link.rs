@@ -118,7 +118,7 @@ fn on_event(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
 /// A small window to type a reply to `title`; `send` gets the text.
 fn ask_reply(win: &libadwaita::ApplicationWindow, title: &str, send: impl Fn(String) + 'static) {
     let dlg = big_gtk_kit::alert::Alert::new(
-        Some(&super::unprompted_parent(win)),
+        Some(&super::raise_for_unprompted(win)),
         Some(&trf!("Reply to {who}", "who" => title)),
         None,
     );
