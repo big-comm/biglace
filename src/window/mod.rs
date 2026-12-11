@@ -199,6 +199,52 @@ struct Ctx {
 }
 
 pub fn build(app: &libadwaita::Application, start_hidden: bool) {
+    let ui = assemble(app);
+    let cfg = Rc::new(RefCell::new(config::load()));
+    let (refresh_tx, refresh_rx) = async_channel::unbounded::<()>();
+    let (refresh_done_tx, refresh_done_rx) = async_channel::unbounded::<RefreshData>();
+    let ctx = Ctx {
+        ui: ui.clone(),
+        cfg: cfg.clone(),
+        tray: Rc::new(RefCell::new(None)),
+        latency: Arc::new(Mutex::new(HashMap::new())),
+        last_peer_states: Rc::new(RefCell::new(HashMap::new())),
+        last_peer_notifications: Rc::new(RefCell::new(HashMap::new())),
+        health_ok: Arc::new(Mutex::new(true)),
+        reconnect_attempts: Rc::new(RefCell::new(0)),
+        pending_reconnect: big_gtk_kit::timer::OnceTimer::new(),
+        reconnect_was_online: Rc::new(RefCell::new(false)),
+        update_available: Arc::new(Mutex::new(None)),
+        device_meta: Arc::new(Mutex::new(HashMap::new())),
+        expanded_peers: Rc::new(RefCell::new(HashSet::new())),
+        last_peer_signature: Rc::new(RefCell::new(u64::MAX)),
+        peer_rows: Rc::new(RefCell::new(HashMap::new())),
+        refresh_tx,
+        refresh_in_flight: Arc::new(AtomicBool::new(false)),
+        refresh_pending: Arc::new(AtomicBool::new(false)),
+        refresh_done_tx,
+        connect_in_flight: Rc::new(RefCell::new(false)),
+        tray_state: Rc::new(RefCell::new(None)),
+        current_online: Rc::new(Cell::new(false)),
+    };
+    apply_config_to_widgets(&ui, &cfg.borrow());
+    let tray_active = wire(&ctx);
+    start_refresh_cycle(&ctx, refresh_rx, refresh_done_rx);
+
+    // Start hidden in the tray when launched by the desktop-session autostart
+    // entry (`--hidden`). The tray icon is the live presence in that case, so
+    // there's nothing to show until the user clicks it. If the tray failed to
+    // register we'd otherwise leave the user with no window and no way to open
+    // one, so fall back to presenting normally whenever the tray is inactive.
+    if !(start_hidden && tray_active) {
+        ui.win.present();
+    }
+    refresh_state(&ctx);
+    start_workers(ctx);
+}
+
+/// The main window and its pages, nothing wired to the network yet.
+fn assemble(app: &libadwaita::Application) -> Ui {
     style::install();
 
     // The size it had last time (or a comfortable first one).
@@ -286,126 +332,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     split.set_sidebar(Some(&side_page));
     split.set_content(Some(&content_page));
 
-    // The sidebar can fold into a rail of icons (the button at its top),
-    // the same on every page; the choice is kept.
-    let set_rail = {
-        let (split, sidebar) = (split.clone(), sidebar_widgets.clone());
-        let anim: Rc<RefCell<Option<libadwaita::TimedAnimation>>> = Default::default();
-        let railed = Rc::new(std::cell::Cell::new(false));
-        move |rail: bool| {
-            // A narrow window shows one pane at a time: no rail there.
-            let rail = rail && !split.is_collapsed();
-            if railed.replace(rail) == rail {
-                return;
-            }
-            sidebar.set_rail(rail);
-            if let Some(a) = anim.borrow_mut().take() {
-                a.skip();
-            }
-            if split.is_collapsed() {
-                split.set_min_sidebar_width(SIDEBAR_MIN);
-                split.set_max_sidebar_width(SIDEBAR_MAX);
-                return;
-            }
-            let full = (f64::from(split.width()) * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
-            let (from, to) = if rail { (full, sidebar::RAIL_WIDTH) } else { (sidebar::RAIL_WIDTH, full) };
-            let target = {
-                let split = split.clone();
-                libadwaita::CallbackAnimationTarget::new(move |w| {
-                    split.set_min_sidebar_width(w);
-                    split.set_max_sidebar_width(w);
-                })
-            };
-            let a = libadwaita::TimedAnimation::builder()
-                .widget(&split)
-                .value_from(from)
-                .value_to(to)
-                .duration(260)
-                .easing(libadwaita::Easing::EaseOutCubic)
-                .target(&target)
-                .build();
-            if !rail {
-                // Back to following the window's width.
-                let split = split.clone();
-                a.connect_done(move |_| {
-                    split.set_min_sidebar_width(SIDEBAR_MIN);
-                    split.set_max_sidebar_width(SIDEBAR_MAX);
-                });
-            }
-            a.play();
-            *anim.borrow_mut() = Some(a);
-        }
-    };
-    let set_rail = Rc::new(set_rail);
-    let compact = Rc::new(std::cell::Cell::new(window_geometry::load().sidebar_compact));
-    {
-        let (set_rail, compact) = (set_rail.clone(), compact.clone());
-        split.connect_collapsed_notify(move |split| set_rail(!split.is_collapsed() && compact.get()));
-    }
-    {
-        let (set_rail, compact) = (set_rail.clone(), compact.clone());
-        sidebar_widgets.btn_rail.connect_clicked(move |_| {
-            compact.set(!compact.get());
-            window_geometry::set_sidebar_compact(compact.get());
-            set_rail(compact.get());
-        });
-    }
-    if compact.get() {
-        // Once the window has its size (the rail's width animates from it).
-        glib::idle_add_local_once(move || set_rail(true));
-    }
-
-    {
-        let (sections, split, content_page, invites_page, groups_page, rooms_page, chat_page) = (
-            sections,
-            split.clone(),
-            content_page,
-            invites_page.clone(),
-            groups_page.clone(),
-            rooms_page.clone(),
-            chat_page.clone(),
-        );
-        sidebar_widgets.nav.connect_row_activated(move |_, row| {
-            let id = row.widget_name();
-            sections.set_visible_child_name(&id);
-            chat_page.set_visible(id == "chat");
-            let title = match id.as_str() {
-                "chat" => tr!("Chat"),
-                "invites" => {
-                    invites_page.refresh();
-                    tr!("Invites")
-                }
-                "groups" => {
-                    groups_page.refresh();
-                    tr!("Groups")
-                }
-                "rooms" => {
-                    rooms_page.refresh();
-                    tr!("Rooms")
-                }
-                _ => tr!("Devices"),
-            };
-            content_page.set_title(&title);
-            split.set_show_content(true);
-        });
-    }
-
-    #[cfg(debug_assertions)]
-    if let Some(conv) = crate::chat::seed_preview() {
-        let (nav, chat_page) = (sidebar_widgets.nav.clone(), chat_page.clone());
-        glib::timeout_add_seconds_local_once(2, move || {
-            show_section(&nav, "chat");
-            glib::timeout_add_seconds_local_once(2, move || chat_page.open(&conv));
-        });
-    }
-    #[cfg(debug_assertions)]
-    if crate::room::preview() {
-        let (nav, rooms_page) = (sidebar_widgets.nav.clone(), rooms_page.clone());
-        glib::timeout_add_seconds_local_once(2, move || {
-            show_section(&nav, "rooms");
-            glib::timeout_add_seconds_local_once(2, move || rooms_page.show_preview());
-        });
-    }
+    fold_sidebar(&split, &sidebar_widgets);
 
     let breakpoint = libadwaita::Breakpoint::new(
         libadwaita::BreakpointCondition::parse("max-width: 640sp").expect("valid breakpoint"),
@@ -432,10 +359,8 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     toast.set_child(Some(&shell));
     win.set_content(Some(&toast));
 
-    let cfg = Rc::new(RefCell::new(config::load()));
-
     let ui = Ui {
-        win: win.clone(),
+        win,
         toast,
         sidebar: sidebar_widgets,
         content: content_widgets,
@@ -447,39 +372,141 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
         remote_banner,
         support_banner,
     };
+    follow_sidebar(&ui, sections, &split, content_page);
+    #[cfg(debug_assertions)]
+    open_previews(&ui);
+    ui
+}
 
-    let (refresh_tx, refresh_rx) = async_channel::unbounded::<()>();
-    let (refresh_done_tx, refresh_done_rx) = async_channel::unbounded::<RefreshData>();
+/// The sample chat and room a debug build seeds for screenshots.
+#[cfg(debug_assertions)]
+fn open_previews(ui: &Ui) {
+    if let Some(conv) = crate::chat::seed_preview() {
+        let (nav, chat_page) = (ui.sidebar.nav.clone(), ui.chat.clone());
+        glib::timeout_add_seconds_local_once(2, move || {
+            show_section(&nav, "chat");
+            glib::timeout_add_seconds_local_once(2, move || chat_page.open(&conv));
+        });
+    }
+    if crate::room::preview() {
+        let (nav, rooms_page) = (ui.sidebar.nav.clone(), ui.rooms.clone());
+        glib::timeout_add_seconds_local_once(2, move || {
+            show_section(&nav, "rooms");
+            glib::timeout_add_seconds_local_once(2, move || rooms_page.show_preview());
+        });
+    }
+}
 
-    let ctx = Ctx {
-        ui: ui.clone(),
-        cfg: cfg.clone(),
-        tray: Rc::new(RefCell::new(None)),
-        latency: Arc::new(Mutex::new(HashMap::new())),
-        last_peer_states: Rc::new(RefCell::new(HashMap::new())),
-        last_peer_notifications: Rc::new(RefCell::new(HashMap::new())),
-        health_ok: Arc::new(Mutex::new(true)),
-        reconnect_attempts: Rc::new(RefCell::new(0)),
-        pending_reconnect: big_gtk_kit::timer::OnceTimer::new(),
-        reconnect_was_online: Rc::new(RefCell::new(false)),
-        update_available: Arc::new(Mutex::new(None)),
-        device_meta: Arc::new(Mutex::new(HashMap::new())),
-        expanded_peers: Rc::new(RefCell::new(HashSet::new())),
-        last_peer_signature: Rc::new(RefCell::new(u64::MAX)),
-        peer_rows: Rc::new(RefCell::new(HashMap::new())),
-        refresh_tx,
-        refresh_in_flight: Arc::new(AtomicBool::new(false)),
-        refresh_pending: Arc::new(AtomicBool::new(false)),
-        refresh_done_tx,
-        connect_in_flight: Rc::new(RefCell::new(false)),
-        tray_state: Rc::new(RefCell::new(None)),
-        current_online: Rc::new(Cell::new(false)),
-    };
+/// The sidebar can fold into a rail of icons (the button at its top), the
+/// same on every page; the choice is kept.
+fn fold_sidebar(split: &libadwaita::NavigationSplitView, sidebar_widgets: &sidebar::Sidebar) {
+    let set_rail = Rc::new(rail_switch(split, sidebar_widgets));
+    let compact = Rc::new(std::cell::Cell::new(window_geometry::load().sidebar_compact));
+    {
+        let (set_rail, compact) = (set_rail.clone(), compact.clone());
+        split.connect_collapsed_notify(move |split| set_rail(!split.is_collapsed() && compact.get()));
+    }
+    {
+        let (set_rail, compact) = (set_rail.clone(), compact.clone());
+        sidebar_widgets.btn_rail.connect_clicked(move |_| {
+            compact.set(!compact.get());
+            window_geometry::set_sidebar_compact(compact.get());
+            set_rail(compact.get());
+        });
+    }
+    if compact.get() {
+        // Once the window has its size (the rail's width animates from it).
+        glib::idle_add_local_once(move || set_rail(true));
+    }
+}
 
-    apply_config_to_widgets(&ui, &cfg.borrow());
-    setup_menu(&ctx);
-    wire_signals(&ctx);
-    let tray_active = setup_tray(&ctx);
+/// Fold the sidebar to its rail (`true`) or open it, animating its width.
+fn rail_switch(split: &libadwaita::NavigationSplitView, sidebar: &sidebar::Sidebar) -> impl Fn(bool) {
+    let (split, sidebar) = (split.clone(), sidebar.clone());
+    let anim: RefCell<Option<libadwaita::TimedAnimation>> = RefCell::default();
+    let railed = Cell::new(false);
+    move |rail: bool| {
+        // A narrow window shows one pane at a time: no rail there.
+        let rail = rail && !split.is_collapsed();
+        if railed.replace(rail) == rail {
+            return;
+        }
+        sidebar.set_rail(rail);
+        if let Some(a) = anim.borrow_mut().take() {
+            a.skip();
+        }
+        if split.is_collapsed() {
+            split.set_min_sidebar_width(SIDEBAR_MIN);
+            split.set_max_sidebar_width(SIDEBAR_MAX);
+            return;
+        }
+        let full = (f64::from(split.width()) * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
+        let (from, to) = if rail { (full, sidebar::RAIL_WIDTH) } else { (sidebar::RAIL_WIDTH, full) };
+        let target = {
+            let split = split.clone();
+            libadwaita::CallbackAnimationTarget::new(move |w| {
+                split.set_min_sidebar_width(w);
+                split.set_max_sidebar_width(w);
+            })
+        };
+        let a = libadwaita::TimedAnimation::builder()
+            .widget(&split)
+            .value_from(from)
+            .value_to(to)
+            .duration(260)
+            .easing(libadwaita::Easing::EaseOutCubic)
+            .target(&target)
+            .build();
+        if !rail {
+            // Back to following the window's width.
+            let split = split.clone();
+            a.connect_done(move |_| {
+                split.set_min_sidebar_width(SIDEBAR_MIN);
+                split.set_max_sidebar_width(SIDEBAR_MAX);
+            });
+        }
+        a.play();
+        *anim.borrow_mut() = Some(a);
+    }
+}
+
+/// The section a sidebar row names takes the content pane.
+fn follow_sidebar(ui: &Ui, sections: gtk4::Stack, split: &libadwaita::NavigationSplitView, content_page: libadwaita::NavigationPage) {
+    {
+        let (split, invites_page, groups_page, rooms_page, chat_page) =
+            (split.clone(), ui.invites.clone(), ui.groups.clone(), ui.rooms.clone(), ui.chat.clone());
+        ui.sidebar.nav.connect_row_activated(move |_, row| {
+            let id = row.widget_name();
+            sections.set_visible_child_name(&id);
+            chat_page.set_visible(id == "chat");
+            let title = match id.as_str() {
+                "chat" => tr!("Chat"),
+                "invites" => {
+                    invites_page.refresh();
+                    tr!("Invites")
+                }
+                "groups" => {
+                    groups_page.refresh();
+                    tr!("Groups")
+                }
+                "rooms" => {
+                    rooms_page.refresh();
+                    tr!("Rooms")
+                }
+                _ => tr!("Devices"),
+            };
+            content_page.set_title(&title);
+            split.set_show_content(true);
+        });
+    }
+}
+
+/// The menu, the tray and every event the window answers; whether the tray
+/// is up.
+fn wire(ctx: &Ctx) -> bool {
+    setup_menu(ctx);
+    wire_signals(ctx);
+    let tray_active = setup_tray(ctx);
     // The voice room on the tray (icon, mute, leave) and a global shortcut
     // to mute it.
     {
@@ -525,17 +552,15 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     lan_ui::wire(&ctx.ui.win, &ctx.ui.toast, &ctx.ui.sidebar, &ctx.ui.content, &ctx.cfg, ctx.refresh_tx.clone());
     #[cfg(target_os = "linux")]
     visits_ui::wire(&ctx.ui.win, ctx.tray.clone());
-    setup_close_to_tray(&ctx, tray_active);
+    setup_close_to_tray(ctx, tray_active);
+    tray_active
+}
 
-    // Two main-loop tasks drive the refresh cycle:
-    //   • a worker asked for a refresh (`refresh_rx`) → kick a background
-    //     gather (coalesced: a burst of pings triggers a single gather);
-    //   • a background gather finished (`refresh_done_rx`) → apply its
-    //     snapshot on the main thread.
-    // Keeping the subprocess + JSON parse off the GTK thread means a hung
-    // tailscaled can't freeze the UI. Both tasks sleep until a message
-    // arrives — the timers that used to poll here woke the CPU 5×/s even
-    // with the window hidden.
+/// Two main-loop tasks drive the refresh cycle: a worker asked for a refresh
+/// (`refresh_rx`), which starts one background gather however many asked; a
+/// gather finished (`refresh_done_rx`), whose newest snapshot is applied on the
+/// main thread. A hung tailscaled so never freezes the window.
+fn start_refresh_cycle(ctx: &Ctx, refresh_rx: async_channel::Receiver<()>, refresh_done_rx: async_channel::Receiver<RefreshData>) {
     {
         let ctx2 = ctx.clone();
         glib::spawn_future_local(async move {
@@ -557,18 +582,10 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
             }
         });
     }
+}
 
-    // Start hidden in the tray when launched by the desktop-session autostart
-    // entry (`--hidden`). The tray icon is the live presence in that case, so
-    // there's nothing to show until the user clicks it. If the tray failed to
-    // register we'd otherwise leave the user with no window and no way to open
-    // one, so fall back to presenting normally whenever the tray is inactive.
-    if !(start_hidden && tray_active) {
-        win.present();
-    }
-
-    refresh_state(&ctx);
-
+/// The periodic refresh, the background workers and the first connection.
+fn start_workers(ctx: Ctx) {
     // Periodic refresh of tailscaled status. Keep at 30s so we don't spam
     // `tailscale status --json`; transitions still get caught quickly because
     // explicit user actions also call refresh_state directly. While hidden in
@@ -602,7 +619,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     spawn_device_meta_worker(&ctx);
 
     {
-        let c = cfg.borrow().clone();
+        let c = ctx.cfg.borrow().clone();
         // Left for the local network: BigScale waits until it is turned off.
         if c.auto_connect && has_connect_config(&c) && !(c.lan_enabled && c.left_for_lan) {
             // Probe off-thread so a hung tailscaled at login can't freeze the
