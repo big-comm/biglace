@@ -140,7 +140,7 @@ fn connect(target: &str, name: &str, video: bool, audio: bool, back: bool) -> Re
     #[cfg(target_os = "linux")]
     if let Some(key) = crate::chat::lan_key(target) {
         let ask = WebcamAsk { webcam: Want { video, audio, camera: camera(back) } };
-        let stream = crate::lan::pairing::take_over(key, &ask).map_err(|_| crate::tr!("The phone isn't reachable on the local network."))?;
+        let stream = crate::lan::pairing::take_over(key, &ask).map_err(|_| crate::tr!("The phone isn't reachable on the local network."))?.stream;
         let reader = stream.try_clone().map_err(|e| e.to_string())?;
         return Ok((stream, BufReader::new(reader)));
     }

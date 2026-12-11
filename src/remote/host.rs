@@ -12,7 +12,7 @@ use super::{emit, read_frame, write_frame, ConsentRequest, HostEvent, HostSessio
 use crate::device_key;
 use crate::tailscale::{self, Identity};
 
-mod encoder;
+pub(crate) mod encoder;
 
 pub(crate) use encoder::{Encoder, RateMode};
 
@@ -277,7 +277,7 @@ pub fn serve(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>,
 /// for, so the person here is asked each time.
 #[cfg(target_os = "linux")]
 pub fn serve_lan(tls: openssl::ssl::SslStream<TcpStream>, name: &str, address: &str, ask_for: &crate::lan::pairing::ScreenAsk) {
-    use crate::lan::pairing::answer;
+    use crate::lan::pairing::{answer, Handed};
     if !super::can_host() {
         answer(tls, Some("unavailable"));
         return;
@@ -292,7 +292,7 @@ pub fn serve_lan(tls: openssl::ssl::SslStream<TcpStream>, name: &str, address: &
         return;
     }
     super::limit_send_queue(tls.get_ref());
-    if let Some(stream) = answer(tls, None) {
+    if let Some(Handed { stream, .. }) = answer(tls, None) {
         share(stream, ask_for.screen, ask_for.chroma.as_deref() == Some("420"), &identity);
     }
 }

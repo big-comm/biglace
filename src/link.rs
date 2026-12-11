@@ -173,13 +173,13 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
 /// marked as ours, as on the tailnet only our account's.
 #[cfg(target_os = "linux")]
 pub fn accept_lan(tls: openssl::ssl::SslStream<TcpStream>, key: &str, name: &str) {
-    use crate::lan::pairing::answer;
+    use crate::lan::pairing::{answer, Handed};
     if !crate::lan::peers::is_mine(key) {
         tailscale::dbg(&format!("link: refused {name}: not marked as our phone"));
         answer(tls, Some("denied"));
         return;
     }
-    if let Some(mut stream) = answer(tls, None) {
+    if let Some(Handed { mut stream, .. }) = answer(tls, None) {
         let offers = ToPhone::Offers { offers: crate::lan::discovery::offers().into_iter().collect() };
         if let Ok(json) = serde_json::to_vec(&offers) {
             let _ = write_frame(&mut stream, Kind::Link, &json);

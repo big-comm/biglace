@@ -244,7 +244,8 @@ fn take_over_lan(key: &str, name: &str, stage: Option<&str>) -> Result<(TcpStrea
             "{name} can't be reached on the local network — try again when it's nearby",
             "name" => name
         )),
-    })?;
+    })?
+    .stream;
     let _ = stream.set_nodelay(true);
     let reader = BufReader::new(stream.try_clone().map_err(|e| OpenError::Other(e.to_string()))?);
     Ok((stream, reader))
