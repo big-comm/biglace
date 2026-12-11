@@ -116,11 +116,17 @@ pub fn resume_allows(login: &str, device: &str) -> bool {
 
 /// A desktop tool that answers at once.
 const TOOL_TIME: Duration = Duration::from_secs(10);
-/// pkexec waits for the person to type their password.
+/// pkexec, and polkit behind `systemctl reboot` while another session is
+/// open, wait for the person to type their password.
 const PASSWORD_TIME: Duration = Duration::from_secs(120);
 
 fn run<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoIterator<Item = S>) -> Result<(), String> {
     crate::subprocess::stdout(program, args, TOOL_TIME).map(drop)
+}
+
+/// `systemctl reboot` or `poweroff`.
+fn systemctl_power(verb: &str) -> Result<(), String> {
+    crate::subprocess::stdout("systemctl", [verb], PASSWORD_TIME).map(drop)
 }
 
 /// The privileged helper, through pkexec.
@@ -190,7 +196,7 @@ fn undo_restart() {
 /// Restart now (after [`prepare_restart`]). If the system refuses — an
 /// update is being installed, for one — everything is undone.
 pub fn reboot_now() -> Result<(), String> {
-    if let Err(e) = run("systemctl", ["reboot"]) {
+    if let Err(e) = systemctl_power("reboot") {
         let _ = helper(&["disarm"]);
         undo_restart();
         return Err(crate::trf!("could not restart: {error}", "error" => e));
@@ -213,7 +219,7 @@ pub fn restart_session(login: &str, device: &str) -> Result<(), String> {
 }
 
 pub fn shutdown() -> Result<(), String> {
-    run("systemctl", ["poweroff"]).map_err(|e| crate::trf!("could not shut down: {error}", "error" => e))
+    systemctl_power("poweroff").map_err(|e| crate::trf!("could not shut down: {error}", "error" => e))
 }
 
 /// At startup: back from "Restart and reconnect"? Lock the screen first
