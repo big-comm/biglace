@@ -1604,6 +1604,10 @@ pub fn start() {
 }
 
 fn deliver_pending() {
+    // Nothing waits: no need to ask tailscaled who is online.
+    if store().lock().map_or(true, |s| s.outbox.is_empty()) {
+        return;
+    }
     let peers = tailscale::get_peers();
     let outbox = store()
         .lock()

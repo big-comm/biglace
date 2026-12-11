@@ -14,6 +14,9 @@ use crate::{tr, trf};
 /// badly with the post-connect verification loop in `connect()` — which
 /// already explicitly invalidates the cache via `invalidate_status_cache()`.
 const STATUS_CACHE_TTL: Duration = Duration::from_millis(500);
+/// How old a status may be to find the panel's address in it: the room
+/// presence asks every few seconds, and the address stays put.
+const PANEL_ADDRESS_TTL: Duration = Duration::from_secs(60);
 
 /// How old a cached status may be and still stand in for a fetch that failed.
 /// The fallback smooths over a single slow or failed `tailscale status`; it
@@ -52,10 +55,15 @@ fn status_cache() -> &'static (Mutex<StatusCache>, Condvar) {
 /// in overlapping windows; routing them through this cache collapses an
 /// occasional 4-5x burst of subprocesses into a single one.
 fn cached_ts_status() -> Option<Arc<TsStatus>> {
+    ts_status_within(STATUS_CACHE_TTL)
+}
+
+/// The status, reusing one fetched less than `max_age` ago.
+fn ts_status_within(max_age: Duration) -> Option<Arc<TsStatus>> {
     let (lock, ready) = status_cache();
     let mut state = lock.lock().ok()?;
     if let Some((when, ts)) = state.value.as_ref() {
-        if when.elapsed() < STATUS_CACHE_TTL {
+        if when.elapsed() < max_age {
             return Some(ts.clone());
         }
     }
@@ -669,7 +677,9 @@ fn detect_service_active() -> bool {
 /// containerized userspace, etc). Asking tailscaled directly bypasses
 /// /etc/resolv.conf entirely and works as long as the tunnel is up.
 pub fn panel_peer_ip() -> Option<String> {
-    let ts = cached_ts_status()?;
+    // The panel's address outlives many status reads; connecting or leaving
+    // clears the cache (`invalidate_status_cache`).
+    let ts = ts_status_within(PANEL_ADDRESS_TTL)?;
     let suffix = ts
         .magic_dns_suffix
         .clone()
