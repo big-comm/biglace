@@ -22,7 +22,7 @@ const STATUS_CACHE_TTL: Duration = Duration::from_millis(500);
 const PANEL_ADDRESS_TTL: Duration = Duration::from_secs(60);
 
 /// How old a cached status may be and still stand in for a fetch that failed.
-/// The fallback smooths over a single slow or failed `tailscale status`; it
+/// The fallback smooths over a single slow or failed status fetch; it
 /// must not keep painting "Connected" with live-looking peers for as long as a
 /// wedged daemon (the classic post-suspend hang) keeps timing out.
 const STATUS_STALE_LIMIT: Duration = Duration::from_secs(30);
@@ -106,12 +106,7 @@ fn fetch_status() -> Option<TsStatus> {
 /// tailscaled's status, from the CLI where its socket lives elsewhere.
 #[cfg(not(all(unix, not(target_os = "macos"))))]
 fn fetch_status() -> Option<TsStatus> {
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .args(["status", "--json"])
-        .timeout(Duration::from_secs(10))
-        .build();
-    let out = command.run().ok().filter(|out| out.status.success())?;
+    let out = tailscale(["status", "--json"], Duration::from_secs(10)).ok().filter(|out| out.status.success())?;
     serde_json::from_slice(&out.stdout).ok()
 }
 
@@ -488,6 +483,14 @@ struct TsUser {
 // (Windows) — same JSON wire format on both, so all the parsing in this file
 // is platform-independent.
 
+/// The tailscale CLI run with `args`, killed once `timeout` has passed.
+fn tailscale<S: Into<std::ffi::OsString>>(
+    args: impl IntoIterator<Item = S>,
+    timeout: Duration,
+) -> Result<big_os_kit::subprocess::BigSubprocessOutput, big_os_kit::subprocess::BigSubprocessError> {
+    BigSubprocessSpec::builder().program(tailscale_cmd()).args(args).timeout(timeout).build().run()
+}
+
 /// Absolute path / command name to invoke the tailscale CLI. Used everywhere
 /// we shell out so the Windows-installer path is found without the user
 /// having to add it to PATH manually.
@@ -530,13 +533,7 @@ fn detect_installed() -> bool {
     // A false negative here would wrongly claim "tailscale not installed" and
     // is memoized for the whole session, so the probe must not depend on an
     // optional helper binary.
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .arg("version")
-        .timeout(Duration::from_secs(5))
-        .build();
-    command.run()
-        .is_ok_and(|out| out.status.success())
+    tailscale(["version"], Duration::from_secs(5)).is_ok_and(|out| out.status.success())
 }
 
 #[cfg(windows)]
@@ -550,13 +547,7 @@ fn detect_installed() -> bool {
     {
         return true;
     }
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .arg("version")
-        .timeout(Duration::from_secs(5))
-        .build();
-    command.run()
-        .is_ok_and(|out| out.status.success())
+    tailscale(["version"], Duration::from_secs(5)).is_ok_and(|out| out.status.success())
 }
 
 /// TTL for the service-active probe. Unlike `is_installed`, the daemon's running
@@ -610,13 +601,7 @@ fn detect_service_active() -> bool {
     // exits 0 even while logged out or stopped, and only fails when the daemon
     // itself isn't running. Without this branch the whole UI would be pinned to
     // the "service stopped" screen on macOS regardless of the real state.
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .args(["status", "--json"])
-        .timeout(Duration::from_secs(10))
-        .build();
-    command.run()
-        .is_ok_and(|out| out.status.success())
+    tailscale(["status", "--json"], Duration::from_secs(10)).is_ok_and(|out| out.status.success())
 }
 
 #[cfg(windows)]
@@ -925,13 +910,7 @@ fn build_peers(ts: &TsStatus) -> Vec<Peer> {
 #[cfg(unix)]
 fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
     dbg(&format!("running: tailscale {}", redact_args(args)));
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .args(args)
-        .timeout(Duration::from_secs(30))
-        .build();
-    let out = command.run()
-        .with_context(|| tr!("Failed to run tailscale"))?;
+    let out = tailscale(args, Duration::from_secs(30)).with_context(|| tr!("Failed to run tailscale"))?;
 
     let stderr = String::from_utf8_lossy(&out.stderr);
     let stdout = String::from_utf8_lossy(&out.stdout);
@@ -983,8 +962,7 @@ fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
         .args(&sh_args)
         .timeout(Duration::from_secs(120))
         .build();
-    let pk = command.run()
-        .with_context(|| tr!("Failed to run pkexec tailscale"))?;
+    let pk = command.run().with_context(|| tr!("Failed to run pkexec tailscale"))?;
 
     let pk_err = String::from_utf8_lossy(&pk.stderr);
     let pk_out = String::from_utf8_lossy(&pk.stdout);
@@ -1019,13 +997,7 @@ fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
 #[cfg(windows)]
 fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
     dbg(&format!("running: tailscale {}", redact_args(args)));
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .args(args)
-        .timeout(Duration::from_secs(30))
-        .build();
-    let out = command.run()
-        .with_context(|| tr!("Failed to run tailscale"))?;
+    let out = tailscale(args, Duration::from_secs(30)).with_context(|| tr!("Failed to run tailscale"))?;
 
     let stderr = String::from_utf8_lossy(&out.stderr);
     let stdout = String::from_utf8_lossy(&out.stdout);
@@ -1206,12 +1178,7 @@ struct DaemonPrefs {
 /// An unreadable answer counts as nothing on disk: the key path then decides,
 /// as before the daemon's state was read.
 fn daemon_prefs() -> DaemonPrefs {
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .args(["debug", "prefs"])
-        .timeout(Duration::from_secs(5))
-        .build();
-    match command.run() {
+    match tailscale(["debug", "prefs"], Duration::from_secs(5)) {
         Ok(out) if out.status.success() => parse_daemon_prefs(&out.stdout),
         _ => DaemonPrefs::default(),
     }
@@ -1452,12 +1419,7 @@ fn reopen_server_session() -> Result<()> {
 
 /// A tailscale command from a background thread: never asks for a password.
 fn run_unattended(args: &[&str]) -> Result<()> {
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .args(args)
-        .timeout(Duration::from_secs(30))
-        .build();
-    let out = command.run()?;
+    let out = tailscale(args, Duration::from_secs(30))?;
     if !out.status.success() {
         bail!("tailscale {}: {}", args.join(" "), String::from_utf8_lossy(&out.stderr).trim());
     }
@@ -1516,8 +1478,7 @@ pub fn set_operator_current_user() -> Result<()> {
         .args(["tailscale", "set", &arg])
         .timeout(Duration::from_secs(120))
         .build();
-    let st = command.run()
-        .with_context(|| tr!("Failed to run pkexec tailscale set"))?;
+    let st = command.run().with_context(|| tr!("Failed to run pkexec tailscale set"))?;
     if !st.status.success() {
         bail!(tr!("Failed to set tailscale operator."));
     }
@@ -1689,12 +1650,7 @@ fn parse_whois(json: &[u8]) -> Option<Identity> {
 /// our tailnet (or when the daemon is unreachable) — callers must treat that
 /// as "unauthenticated".
 pub fn whois(ip: std::net::IpAddr) -> Option<Identity> {
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .args(["whois", "--json", &ip.to_string()])
-        .timeout(Duration::from_secs(3))
-        .build();
-    let out = command.run().ok()?;
+    let out = tailscale(["whois", "--json", &ip.to_string()], Duration::from_secs(3)).ok()?;
     if !out.status.success() {
         return None;
     }
@@ -1754,18 +1710,8 @@ pub fn ping_ms(target: &str) -> Option<f64> {
 
 #[cfg(not(all(unix, not(target_os = "macos"))))]
 pub fn ping_ms(target: &str) -> Option<f64> {
-    let command = BigSubprocessSpec::builder()
-        .program(tailscale_cmd())
-        .args([
-        "ping",
-        "--c=1",
-        "--timeout=2s",
-        "--until-direct=false",
-        target,
-    ])
-        .timeout(Duration::from_secs(5))
-        .build();
-    let out = command.run().ok()?;
+    let args = ["ping", "--c=1", "--timeout=2s", "--until-direct=false", target];
+    let out = tailscale(args, Duration::from_secs(5)).ok()?;
     if !out.status.success() {
         return None;
     }
