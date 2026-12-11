@@ -62,9 +62,9 @@ pub fn show_set_operator(parent: &libadwaita::ApplicationWindow) {
                 Ok(()) => tr!("Done. You will no longer need a password to connect or disconnect."),
                 Err(e) => trf!("Failed: {error}", "error" => e),
             };
-            let dlg = libadwaita::AlertDialog::new(Some(&tr!("Tailscale operator")), Some(&body));
+            let dlg = big_gtk_kit::alert::Alert::new(Some(&parent_w), Some(&tr!("Tailscale operator")), Some(&body));
             dlg.add_response("ok", &tr!("OK"));
-            dlg.present(Some(&parent_w));
+            dlg.present();
         },
     );
 }
@@ -94,7 +94,8 @@ pub fn confirm_sign_out(
 
     let dlg = if external {
         // Tailscale's own login: leaving only makes BigLace forget it.
-        let dlg = libadwaita::AlertDialog::new(
+        let dlg = big_gtk_kit::alert::Alert::new(
+            Some(parent),
             Some(&tr!("Stop using this network?")),
             Some(&tr!(
                 "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
@@ -105,7 +106,8 @@ pub fn confirm_sign_out(
         dlg.set_response_appearance("forget", libadwaita::ResponseAppearance::Destructive);
         dlg
     } else if account.is_empty() {
-        let dlg = libadwaita::AlertDialog::new(
+        let dlg = big_gtk_kit::alert::Alert::new(
+            Some(parent),
             Some(&tr!("Sign out of current account?")),
             Some(&tr!(
                 "This will disconnect from the network, sign this device out of \
@@ -118,7 +120,8 @@ pub fn confirm_sign_out(
         dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Destructive);
         dlg
     } else {
-        let dlg = libadwaita::AlertDialog::new(
+        let dlg = big_gtk_kit::alert::Alert::new(
+            Some(parent),
             Some(&tr!("Leave the network?")),
             Some(&trf!(
                 "This device leaves the network and its name becomes free. Your account {user} is kept: you can come back later from this computer, without an invite.\n\nIf you won't come back, delete the account and the name {user} becomes free too.",
@@ -158,7 +161,7 @@ pub fn confirm_sign_out(
             _ => {}
         }
     });
-    dlg.present(Some(parent));
+    dlg.present();
 }
 
 /// Time for the panel's reply to arrive before it removes this device (and
@@ -293,7 +296,8 @@ fn offer_local_sign_out(
     cfg: &Rc<RefCell<config::Config>>,
     error: &str,
 ) {
-    let dlg = libadwaita::AlertDialog::new(
+    let dlg = big_gtk_kit::alert::Alert::new(
+        Some(parent),
         Some(&tr!("Couldn't reach the server")),
         Some(&trf!(
             "The control server didn't confirm the sign-out: {error}\n\nYou can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it.",
@@ -326,7 +330,7 @@ fn offer_local_sign_out(
             move |()| forget_local_identity(&parent_t, &overlay_t, &cfg_t, false),
         );
     });
-    dlg.present(Some(parent));
+    dlg.present();
 }
 
 pub fn show_panel_login(
@@ -345,7 +349,7 @@ pub fn show_panel_login(
 
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
 
-    let header = libadwaita::HeaderBar::new();
+    let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
     outer.append(&header);
 
     let pref_page = libadwaita::PreferencesPage::new();
@@ -372,9 +376,9 @@ pub fn show_panel_login(
     er_user.set_tooltip_text(Some(&tr!(
         "Your panel username — the one you use to sign in to the web panel."
     )));
-    let er_pass = libadwaita::PasswordEntryRow::builder()
-        .title(tr!("Password"))
-        .build();
+    let er_pass = big_gtk_kit::password::password_row(
+        libadwaita::PasswordEntryRow::builder().title(tr!("Password")),
+    );
     er_pass.set_tooltip_text(Some(&tr!(
         "Your panel password. Stored in the OS keyring (libsecret on Linux, \
          Keychain on macOS, Credential Manager on Windows)."
@@ -665,7 +669,7 @@ pub fn show_names(parent: &libadwaita::ApplicationWindow, overlay: &libadwaita::
         &tr!("How this computer appears in the device list."),
     );
 
-    let dlg = libadwaita::AlertDialog::new(Some(&tr!("Your names")), None);
+    let dlg = big_gtk_kit::alert::Alert::new(Some(parent), Some(&tr!("Your names")), None);
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("save", &tr!("Save"));
     dlg.set_response_appearance("save", libadwaita::ResponseAppearance::Suggested);
@@ -678,7 +682,7 @@ pub fn show_names(parent: &libadwaita::ApplicationWindow, overlay: &libadwaita::
     checks.watch(&account, &account_note, NameKind::Account, account_now.unwrap_or_default(), 32);
     checks.watch(&device, &device_note, NameKind::Device, device_now, 63);
 
-    dlg.present(Some(parent));
+    dlg.present();
     let (cfg, parent, overlay) = (cfg.clone(), parent.clone(), overlay.clone());
     dlg.connect_response(None, move |_, resp| {
         let (a, d) = typing.get();
@@ -701,11 +705,12 @@ struct NameChecks {
 
 impl NameChecks {
     /// Save in `dlg` stays off until both names can be kept and one changed.
-    fn new(panel: bool, dlg: &libadwaita::AlertDialog) -> Self {
+    fn new(panel: bool, dlg: &big_gtk_kit::alert::Alert) -> Self {
         let typing: Typing = Rc::new(Cell::new((Typed::Unchanged, Typed::Unchanged)));
         let gate: Rc<dyn Fn()> = {
-            let (dlg, typing) = (dlg.clone(), typing.clone());
+            let (dlg, typing) = (dlg.downgrade(), typing.clone());
             Rc::new(move || {
+                let Some(dlg) = dlg.upgrade() else { return };
                 let (a, d) = typing.get();
                 let fine = |t: Typed| matches!(t, Typed::Unchanged | Typed::Free);
                 dlg.set_response_enabled("save", fine(a) && fine(d) && (a, d) != (Typed::Unchanged, Typed::Unchanged));

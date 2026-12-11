@@ -42,7 +42,7 @@ pub fn build() -> Content {
     let toolbar = libadwaita::ToolbarView::new();
 
     // ─── Header ───────────────────────────────────────────────────────────
-    let header = libadwaita::HeaderBar::new();
+    let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
     header.set_show_start_title_buttons(false);
 
     let title_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);

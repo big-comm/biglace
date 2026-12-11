@@ -91,7 +91,7 @@ struct MemberRow {
 impl RoomsPage {
     pub fn build(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) -> Self {
         let toolbar = libadwaita::ToolbarView::new();
-        let header = libadwaita::HeaderBar::new();
+        let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
         header.set_title_widget(Some(&libadwaita::WindowTitle::new(&tr!("Rooms"), "")));
         let btn_refresh = gtk4::Button::builder()
             .icon_name("view-refresh-symbolic")
@@ -213,7 +213,7 @@ impl RoomsPage {
         set_share_look(&btn_share, false);
         let btn_camera = gtk4::ToggleButton::builder().css_classes(["pill"]).build();
         set_camera_look(&btn_camera);
-        let camera_pick = gtk4::DropDown::builder().visible(false).valign(gtk4::Align::Center).build();
+        let camera_pick = big_gtk_kit::dropdown::build_drop_down(gtk4::DropDown::builder().visible(false).valign(gtk4::Align::Center));
         camera_pick.set_tooltip_text(Some(&tr!("Which camera")));
         controls.append(&btn_mute);
         controls.append(&btn_camera);
@@ -265,7 +265,7 @@ impl RoomsPage {
             libadwaita::BreakpointCondition::parse("max-width: 1500sp").expect("valid breakpoint"),
         );
         narrow.add_setter(&chat_split, "collapsed", Some(&true.to_value()));
-        win.add_breakpoint(narrow);
+        big_gtk_kit::breakpoint::add(win, narrow);
         let room_with_chat = chat_split.clone();
 
         let stack = gtk4::Stack::new();
@@ -789,7 +789,7 @@ impl RoomsPage {
     /// A viewer asks to control our screen.
     fn ask_control(&self, viewer: u64, user: &str) {
         let Some(win) = self.toolbar.root().and_downcast::<gtk4::Window>() else { return };
-        let dlg = libadwaita::AlertDialog::builder()
+        let dlg = big_gtk_kit::alert::Alert::builder(Some(&super::unprompted_parent(&win)))
             .heading(trf!("{user} asks to control your screen", "user" => user))
             .body(tr!("They'll be able to use your mouse and keyboard. You can take control back at any time."))
             .build();
@@ -806,13 +806,13 @@ impl RoomsPage {
             }
         });
         // Unanswered for a while: no. An answered alert has already left its window.
-        let d = dlg.clone();
+        let d = dlg.downgrade();
         glib::timeout_add_seconds_local_once(60, move || {
-            if d.parent().is_some() {
+            if let Some(d) = d.upgrade().filter(|d| d.parent().is_some()) {
                 d.close();
             }
         });
-        super::present_unprompted(&dlg, &win);
+        dlg.present();
     }
 }
 

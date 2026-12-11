@@ -82,7 +82,7 @@ impl AccessPage {
         }
         let choices = gtk4::StringList::new(&[&tr!("Ask every time"), &tr!("Always allow"), &tr!("Never allow")]);
         for who in people {
-            let row = libadwaita::ComboRow::builder().title(glib::markup_escape_text(&who).as_str()).model(&choices).build();
+            let row = big_gtk_kit::dropdown::build(libadwaita::ComboRow::builder().title(glib::markup_escape_text(&who).as_str()).model(&choices));
             let avatar = libadwaita::Avatar::new(32, Some(&who), true);
             crate::avatars::bind(&avatar, &who);
             row.add_prefix(&avatar);

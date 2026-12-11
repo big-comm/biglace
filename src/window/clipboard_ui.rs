@@ -26,7 +26,7 @@ pub fn wire(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
             crate::tailscale::dbg(&format!("clipboard: no D-Bus interface for the GNOME extension: {e}"));
         }
     }
-    sidebar.switch_clipboard.set_active(on);
+    big_gtk_kit::switch::set_active(&sidebar.switch_clipboard, on);
     let row = sidebar.gnome_clipboard_row.clone();
     let cfg = cfg.clone();
     sidebar.switch_clipboard.connect_state_set(move |_, active| {

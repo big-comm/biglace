@@ -113,7 +113,7 @@ impl GroupsPage {
         on_admin: impl Fn(bool) + 'static,
     ) -> Self {
         let toolbar = libadwaita::ToolbarView::new();
-        let header = libadwaita::HeaderBar::new();
+        let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
         header.set_title_widget(Some(&libadwaita::WindowTitle::new(&tr!("Groups"), "")));
         let btn_new = gtk4::Button::builder()
             .child(
@@ -507,7 +507,7 @@ impl GroupsPage {
     }
 
     fn ask(&self, heading: &str, body: &str, verb: &str, then: impl Fn() + 'static) {
-        let dlg = libadwaita::AlertDialog::new(Some(heading), Some(body));
+        let dlg = big_gtk_kit::alert::Alert::new(Some(&self.win), Some(heading), Some(body));
         dlg.add_response("cancel", &tr!("Cancel"));
         dlg.add_response("ok", verb);
         dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Destructive);
@@ -518,7 +518,7 @@ impl GroupsPage {
                 then();
             }
         });
-        dlg.present(Some(&self.win));
+        dlg.present();
     }
 
     /// Run a group call in the background, then refresh or explain.
@@ -647,7 +647,7 @@ impl GroupsPage {
                 ),
                 (None, None) => return,
             };
-            let dlg = libadwaita::AlertDialog::new(Some(&heading), Some(&body));
+            let dlg = big_gtk_kit::alert::Alert::new(Some(&super::unprompted_parent(&page.win)), Some(&heading), Some(&body));
             dlg.add_response("cancel", &tr!("Cancel"));
             dlg.add_response("ok", &tr!("Join"));
             dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Suggested);
@@ -673,7 +673,7 @@ impl GroupsPage {
                     done,
                 );
             });
-            super::present_unprompted(&dlg, &page.win);
+            dlg.present();
         });
     }
 
@@ -689,7 +689,7 @@ impl GroupsPage {
             .build();
         super::dialogs::close_on_escape(&dlg);
         let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-        outer.append(&libadwaita::HeaderBar::new());
+        outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
 
         let body = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
         body.set_margin_top(12);
@@ -751,8 +751,7 @@ impl GroupsPage {
             search.connect_search_changed(move |s| {
                 list.invalidate_filter();
                 let typed = s.text().trim().to_lowercase();
-                let listed = std::iter::successors(list.first_child(), |w| w.next_sibling())
-                    .any(|w| w.widget_name() == typed.as_str());
+                let listed = big_gtk_kit::widget_tree::children(&list).any(|w| w.widget_name() == typed.as_str());
                 let show = contacts_only.get() && invite::user_name_ok(&typed) && !listed;
                 if show {
                     by_name.set_title(glib::markup_escape_text(&trf!("Invite \"{name}\"", "name" => typed)).as_str());
@@ -871,7 +870,7 @@ impl GroupsPage {
             .build();
         super::dialogs::close_on_escape(&dlg);
         let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-        outer.append(&libadwaita::HeaderBar::new());
+        outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
         let (pref, entry, hint) = name_form(renaming.as_deref());
         outer.append(&pref);
 

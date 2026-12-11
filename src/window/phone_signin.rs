@@ -91,7 +91,7 @@ fn layout(parts: &[&gtk4::Widget]) -> gtk4::Box {
         body.append(*part);
     }
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    outer.append(&libadwaita::HeaderBar::new());
+    outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
     outer.append(&body);
     outer
 }

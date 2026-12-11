@@ -247,9 +247,9 @@ fn access_page(cfg: &Rc<RefCell<config::Config>>) -> AccessPage {
         .title(tr!("User"))
         .text("root")
         .build();
-    let e_pass = libadwaita::PasswordEntryRow::builder()
-        .title(tr!("Password (empty: use your SSH key)"))
-        .build();
+    let e_pass = big_gtk_kit::password::password_row(
+        libadwaita::PasswordEntryRow::builder().title(tr!("Password (empty: use your SSH key)")),
+    );
     let e_name = libadwaita::EntryRow::builder()
         .title(tr!("This computer's name on the network"))
         .build();
@@ -507,7 +507,7 @@ pub(super) fn show(
     sidebar: &Sidebar,
 ) {
     let title = libadwaita::WindowTitle::new(&tr!("Create my network"), "");
-    let header = libadwaita::HeaderBar::new();
+    let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
     header.set_title_widget(Some(&title));
     let back = gtk4::Button::from_icon_name("go-previous-symbolic");
     back.set_tooltip_text(Some(&tr!("Back")));

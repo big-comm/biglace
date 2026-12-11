@@ -115,7 +115,7 @@ pub fn show(
     super::dialogs::close_on_escape(&dlg);
 
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    outer.append(&libadwaita::HeaderBar::new());
+    outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
 
     let page = libadwaita::PreferencesPage::new();
     let grp = libadwaita::PreferencesGroup::builder()

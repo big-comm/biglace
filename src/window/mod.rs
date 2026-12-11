@@ -136,7 +136,7 @@ struct Ctx {
     /// by the reconnect worker, when one is queued. The disconnect button
     /// takes it out and removes the source so a manual disconnect doesn't get
     /// silently undone by a stale auto-reconnect that was already in flight.
-    pending_reconnect: Rc<RefCell<Option<glib::SourceId>>>,
+    pending_reconnect: big_gtk_kit::timer::OnceTimer,
     /// Tracks whether the last reconnect-worker tick saw the daemon online.
     /// The worker compares prev→now to detect drops; the disconnect button
     /// flips it to false so a manual disconnect doesn't look like a drop on
@@ -411,7 +411,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
         libadwaita::BreakpointCondition::parse("max-width: 640sp").expect("valid breakpoint"),
     );
     breakpoint.add_setter(&split, "collapsed", Some(&true.to_value()));
-    win.add_breakpoint(breakpoint);
+    big_gtk_kit::breakpoint::add(&win, breakpoint);
 
     // Typing on the device list goes straight into the search.
     content_widgets.search.set_key_capture_widget(Some(&content_widgets.peers_list));
@@ -460,7 +460,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
         last_peer_notifications: Rc::new(RefCell::new(HashMap::new())),
         health_ok: Arc::new(Mutex::new(true)),
         reconnect_attempts: Rc::new(RefCell::new(0)),
-        pending_reconnect: Rc::new(RefCell::new(None)),
+        pending_reconnect: big_gtk_kit::timer::OnceTimer::new(),
         reconnect_was_online: Rc::new(RefCell::new(false)),
         update_available: Arc::new(Mutex::new(None)),
         device_meta: Arc::new(Mutex::new(HashMap::new())),
@@ -940,15 +940,13 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
             // Reset backoff on successful connect, even if user reconnected manually.
             *ctx2.reconnect_was_online.borrow_mut() = true;
             *ctx2.reconnect_attempts.borrow_mut() = 0;
-            if let Some(id) = ctx2.pending_reconnect.borrow_mut().take() {
-                id.remove();
-            }
+            ctx2.pending_reconnect.cancel();
             return glib::ControlFlow::Continue;
         }
         // `reconnect_was_online` is an intent latch: once this session was
         // online, keep retrying until success or an explicit manual disconnect.
         if !*ctx2.reconnect_was_online.borrow()
-            || ctx2.pending_reconnect.borrow().is_some()
+            || ctx2.pending_reconnect.is_pending()
             || *ctx2.connect_in_flight.borrow()
         {
             return glib::ControlFlow::Continue;
@@ -963,10 +961,7 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
         *ctx2.reconnect_attempts.borrow_mut() = n + 1;
 
         let ctx_inner = ctx2.clone();
-        let id = glib::timeout_add_seconds_local_once(delay as u32, move || {
-            // Drop our own SourceId slot first so a manual disconnect arriving
-            // mid-flight doesn't try to remove a source that's already firing.
-            ctx_inner.pending_reconnect.borrow_mut().take();
+        ctx2.pending_reconnect.arm_seconds(delay as u32, move || {
             // Re-read config before firing: the user may have toggled
             // auto-reconnect off (or disconnected manually) during the backoff
             // wait. Without this re-check the app would reconnect itself
@@ -976,12 +971,6 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
                 do_connect(&ctx_inner, c.server_url, c.authkey, c.hostname);
             }
         });
-        // Stash the SourceId so the disconnect handler can cancel us. Replace
-        // any previous one (shouldn't happen — the outer 15s tick already
-        // detected we were offline once — but be defensive).
-        if let Some(old) = ctx2.pending_reconnect.borrow_mut().replace(id) {
-            old.remove();
-        }
         glib::ControlFlow::Continue
     });
 }
@@ -1148,14 +1137,10 @@ fn apply_config_to_widgets(ui: &Ui, c: &config::Config) {
     ui.sidebar.entry_server.set_text(&c.server_url);
     ui.sidebar.entry_key.set_text(&c.authkey);
     ui.sidebar.entry_host.set_text(&c.hostname);
-    ui.sidebar.switch_auto.set_active(c.auto_connect);
-    ui.sidebar
-        .switch_start_at_login
-        .set_active(autostart::is_enabled());
-    ui.sidebar
-        .switch_auto_reconnect
-        .set_active(c.auto_reconnect);
-    ui.sidebar.switch_notify.set_active(c.notify_peer_changes);
+    big_gtk_kit::switch::set_active(&ui.sidebar.switch_auto, c.auto_connect);
+    big_gtk_kit::switch::set_active(&ui.sidebar.switch_start_at_login, autostart::is_enabled());
+    big_gtk_kit::switch::set_active(&ui.sidebar.switch_auto_reconnect, c.auto_reconnect);
+    big_gtk_kit::switch::set_active(&ui.sidebar.switch_notify, c.notify_peer_changes);
 }
 
 /// Host part of a URL ("https://vpn.example.org:443/x" → "vpn.example.org:443").
@@ -1190,16 +1175,11 @@ fn url_host(url: &str) -> Option<&str> {
 
 /// Ask for a picture file (JPEG, PNG or WebP); `then` gets its path.
 pub(crate) fn pick_picture(win: &libadwaita::ApplicationWindow, title: &str, then: impl Fn(std::path::PathBuf) + 'static) {
-    let filter = gtk4::FileFilter::new();
-    filter.set_name(Some(&tr!("Pictures")));
-    filter.add_mime_type("image/jpeg");
-    filter.add_mime_type("image/png");
-    filter.add_mime_type("image/webp");
-    let filters = gtk4::gio::ListStore::new::<gtk4::FileFilter>();
-    filters.append(&filter);
-    let dialog = gtk4::FileDialog::builder().title(title).modal(true).filters(&filters).default_filter(&filter).build();
-    dialog.open(Some(win), gtk4::gio::Cancellable::NONE, move |res| {
-        if let Some(path) = res.ok().and_then(|f| f.path()) {
+    let request = big_gtk_kit::file_dialog::FileRequest::open_file()
+        .titled(title)
+        .offering_content(tr!("Pictures"), &["image/jpeg", "image/png", "image/webp"]);
+    big_gtk_kit::file_dialog::present(Some(win.upcast_ref()), request, move |res| {
+        if let Some(path) = big_gtk_kit::file_dialog::local_path(res) {
             then(path);
         }
     });
@@ -1251,7 +1231,7 @@ fn show_key_dialog(ctx: &Ctx) {
         .build();
     dialogs::close_on_escape(&dlg);
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    outer.append(&libadwaita::HeaderBar::new());
+    outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
     let page = libadwaita::PreferencesPage::new();
     let grp = libadwaita::PreferencesGroup::builder()
         .description(tr!(
@@ -1262,7 +1242,7 @@ fn show_key_dialog(ctx: &Ctx) {
         .title(tr!("Server URL"))
         .input_purpose(gtk4::InputPurpose::Url)
         .build();
-    let er_key = libadwaita::PasswordEntryRow::builder().title(tr!("Access key")).build();
+    let er_key = big_gtk_kit::password::password_row(libadwaita::PasswordEntryRow::builder().title(tr!("Access key")));
     let er_host = libadwaita::EntryRow::builder()
         .title(tr!("Device name on the network"))
         .build();
@@ -1510,30 +1490,37 @@ fn setup_menu(ctx: &Ctx) {
     let menu = gtk4::gio::Menu::new();
     // Sections: what you do with the network, then joining it, then the
     // app itself.
-    let people = gtk4::gio::Menu::new();
-    people.append(Some(&tr!("Connect a phone")), Some("win.pair-phone"));
-    people.append(Some(&tr!("Invite someone")), Some("win.invite-person"));
-    people.append(Some(&tr!("Invites you sent")), Some("win.show-invites"));
-    menu.append_section(None, &people);
-    let account = gtk4::gio::Menu::new();
-    account.append(Some(&tr!("Change profile photo…")), Some("win.avatar-change"));
-    account.append(Some(&tr!("Join with an invite")), Some("win.join-invite::"));
-    account.append(Some(&tr!("Sign in with my phone")), Some("win.phone-sign-in"));
-    account.append(
-        Some(&tr!("Sign in with panel account")),
-        Some("win.panel-login"),
-    );
-    if cfg!(target_os = "linux") {
-        account.append(Some(&tr!("Create my network…")), Some("win.create-network"));
-    }
-    account.append(Some(&tr!("Leave the network…")), Some("win.sign-out"));
-    menu.append_section(None, &account);
+    big_gtk_kit::menu::append_shared_section(&menu, None, "people", || {
+        let people = gtk4::gio::Menu::new();
+        people.append(Some(&tr!("Connect a phone")), Some("win.pair-phone"));
+        people.append(Some(&tr!("Invite someone")), Some("win.invite-person"));
+        people.append(Some(&tr!("Invites you sent")), Some("win.show-invites"));
+        people
+    });
+    big_gtk_kit::menu::append_shared_section(&menu, None, "account", || {
+        let account = gtk4::gio::Menu::new();
+        account.append(Some(&tr!("Change profile photo…")), Some("win.avatar-change"));
+        account.append(Some(&tr!("Join with an invite")), Some("win.join-invite::"));
+        account.append(Some(&tr!("Sign in with my phone")), Some("win.phone-sign-in"));
+        account.append(Some(&tr!("Sign in with panel account")), Some("win.panel-login"));
+        if cfg!(target_os = "linux") {
+            account.append(Some(&tr!("Create my network…")), Some("win.create-network"));
+        }
+        account.append(Some(&tr!("Leave the network…")), Some("win.sign-out"));
+        account
+    });
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "kept: the section follows this window's admin answer, and one window lives per process"
+    )]
     menu.append_section(None, &ctx.ui.admin_menu);
-    let app_section = gtk4::gio::Menu::new();
-    app_section.append(Some(&tr!("Preferences")), Some("win.preferences"));
-    app_section.append(Some(&tr!("View tailscaled logs")), Some("win.view-logs"));
-    app_section.append(Some(&tr!("About BigLace")), Some("win.about"));
-    menu.append_section(None, &app_section);
+    big_gtk_kit::menu::append_shared_section(&menu, None, "app", || {
+        let app_section = gtk4::gio::Menu::new();
+        app_section.append(Some(&tr!("Preferences")), Some("win.preferences"));
+        app_section.append(Some(&tr!("View tailscaled logs")), Some("win.view-logs"));
+        app_section.append(Some(&tr!("About BigLace")), Some("win.about"));
+        app_section
+    });
     ctx.ui.content.btn_menu.set_menu_model(Some(&menu));
     ctx.ui.groups.menu_btn.set_menu_model(Some(&menu));
     ctx.ui.rooms.menu_btn.set_menu_model(Some(&menu));
@@ -1926,9 +1913,7 @@ fn wire_signals(ctx: &Ctx) {
                 // the reconnect worker, otherwise a queued reconnect still fires
                 // once after the user disabled the feature.
                 if !active {
-                    if let Some(id) = ctx2.pending_reconnect.borrow_mut().take() {
-                        id.remove();
-                    }
+                    ctx2.pending_reconnect.cancel();
                     *ctx2.reconnect_attempts.borrow_mut() = 0;
                 }
                 glib::Propagation::Proceed
@@ -1961,9 +1946,7 @@ fn wire_signals(ctx: &Ctx) {
                 // later and silently re-connects, which feels like a bug to the
                 // user. Also reset the attempt counter so the next genuine drop
                 // starts fresh at 15s instead of mid-backoff.
-                if let Some(id) = ctx2.pending_reconnect.borrow_mut().take() {
-                    id.remove();
-                }
+                ctx2.pending_reconnect.cancel();
                 *ctx2.reconnect_attempts.borrow_mut() = 0;
                 *ctx2.reconnect_was_online.borrow_mut() = false;
                 // Refresh when `tailscale down` actually finished — a fixed
@@ -1993,7 +1976,7 @@ fn wire_signals(ctx: &Ctx) {
                 // BigScale and the local network never run together.
                 if ctx2.ui.sidebar.switch_lan.is_active() {
                     ctx2.cfg.borrow_mut().left_for_lan = false;
-                    ctx2.ui.sidebar.switch_lan.set_active(false);
+                    big_gtk_kit::switch::set_active(&ctx2.ui.sidebar.switch_lan, false);
                 }
                 let c = ctx2.cfg.borrow().clone();
                 if c.authkey.trim().is_empty() && !c.enrolled {
@@ -2137,27 +2120,24 @@ fn wire_notification_clicks(ui: &Ui) {
 
 /// Switch to the sidebar's section `name` ("chat", "rooms"…), as a click would.
 fn show_section(nav: &gtk4::ListBox, name: &str) {
-    let mut child = nav.first_child();
-    while let Some(w) = child {
+    for w in big_gtk_kit::widget_tree::children(nav) {
         if w.widget_name() == name {
             if let Some(row) = w.downcast_ref::<gtk4::ListBoxRow>() {
                 nav.select_row(Some(row));
                 nav.emit_by_name::<()>("row-activated", &[row]);
             }
         }
-        child = w.next_sibling();
     }
 }
 
-/// Show `alert` for a request that arrived by itself: the window comes up from
-/// the tray, and the alert goes over the dialog window open on it, which would
-/// otherwise cover it.
-fn present_unprompted(alert: &libadwaita::AlertDialog, win: &impl IsA<gtk4::Window>) {
+/// Where to ask about a request that arrived by itself: the window comes up
+/// from the tray, and the alert goes over the dialog window open on it, which
+/// would otherwise cover it.
+fn unprompted_parent(win: &impl IsA<gtk4::Window>) -> gtk4::Window {
     win.present();
-    match win.application().and_then(|app| app.active_window()) {
-        Some(top) => alert.present(Some(&top)),
-        None => alert.present(Some(win.upcast_ref::<gtk4::Window>())),
-    }
+    win.application()
+        .and_then(|app| app.active_window())
+        .unwrap_or_else(|| win.clone().upcast())
 }
 
 /// Re-read the config and the status now, as the refresh button does.

@@ -81,7 +81,7 @@ pub fn pair_phone(parent: &libadwaita::ApplicationWindow, toast: &libadwaita::To
     body.append(&status);
     body.append(&again);
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    outer.append(&libadwaita::HeaderBar::new());
+    outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
     outer.append(&body);
     dlg.set_content(Some(&outer));
     super::dialogs::close_on_escape(&dlg);
@@ -230,7 +230,7 @@ pub struct InvitesPage {
 impl InvitesPage {
     pub fn build(btn_invite: &gtk4::Button) -> Self {
         let toolbar = libadwaita::ToolbarView::new();
-        let header = libadwaita::HeaderBar::new();
+        let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
         header.set_title_widget(Some(&libadwaita::WindowTitle::new(&tr!("Invites"), "")));
         let btn_refresh = gtk4::Button::builder()
             .icon_name("view-refresh-symbolic")
@@ -506,7 +506,7 @@ pub fn show_dialog(parent: &libadwaita::ApplicationWindow, page: &InvitesPage, p
         .build();
     super::dialogs::close_on_escape(&dlg);
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    outer.append(&libadwaita::HeaderBar::new());
+    outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
 
     let steps = gtk4::Stack::new();
     steps.set_transition_type(gtk4::StackTransitionType::SlideLeft);
@@ -570,12 +570,13 @@ pub fn show_dialog(parent: &libadwaita::ApplicationWindow, page: &InvitesPage, p
     // How long, for that last choice: hours the panel accepts.
     const SUPPORT_HOURS: [u32; 3] = [1, 24, 168];
     let durations = gtk4::StringList::new(&[&tr!("1 hour"), &tr!("1 day"), &tr!("1 week")]);
-    let row_duration = libadwaita::ComboRow::builder()
-        .title(tr!("For how long"))
-        .model(&durations)
-        .selected(1)
-        .sensitive(false)
-        .build();
+    let row_duration = big_gtk_kit::dropdown::build(
+        libadwaita::ComboRow::builder()
+            .title(tr!("For how long"))
+            .model(&durations)
+            .selected(1)
+            .sensitive(false),
+    );
     // Always there, so the dialog is sized for it; it only counts for that choice.
     grp_access.add(&row_duration);
     {

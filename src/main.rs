@@ -229,7 +229,10 @@ fn main() {
     // The window icon too (X11 _NET_WM_ICON): docks that draw the window's
     // own icon (XFCE's docklike, via libwnck) show the app icon, not a
     // generic one.
-    app.connect_startup(|_| gtk4::Window::set_default_icon_name(APP_ID));
+    app.connect_startup(|_| {
+        gtk4::Window::set_default_icon_name(APP_ID);
+        big_gtk_kit::install();
+    });
 
     app.connect_activate(move |app| {
         // Single-instance: launching biglace again (or the desktop entry being
