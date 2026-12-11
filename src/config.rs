@@ -219,6 +219,12 @@ pub fn write_private_file(name: &str, data: &[u8]) -> std::io::Result<()> {
     big_os_kit::storage::atomic_write_private(&private_file(name), data)
 }
 
+/// [`write_private_file`] for what a power cut must not take: an identity or
+/// secret that can't be made again, or a list nothing else restores.
+pub fn write_durable_private_file(name: &str, data: &[u8]) -> std::io::Result<()> {
+    big_os_kit::storage::atomic_write_private_durable(&private_file(name), data)
+}
+
 pub fn load() -> Config {
     let p = path();
     let s = match fs::read_to_string(&p) {

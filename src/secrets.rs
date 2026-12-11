@@ -105,7 +105,7 @@ pub fn save_reclaim(panel_url: &str, user: &str, secret: &str) -> std::io::Resul
         }
     }
     let data = format!("{}\n{}\n", account_id(panel_url, user), secret.trim());
-    crate::config::write_private_file(RECLAIM_FILE, data.as_bytes())
+    crate::config::write_durable_private_file(RECLAIM_FILE, data.as_bytes())
 }
 
 pub fn load_reclaim(panel_url: &str, user: &str) -> Option<String> {

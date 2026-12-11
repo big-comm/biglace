@@ -53,7 +53,7 @@ fn load_or_create() -> Option<SigningKey> {
         eprintln!("[biglace] device key: no randomness: {e}");
         return None;
     }
-    if let Err(e) = crate::config::write_private_file(KEY_FILE, B64.encode(seed).as_bytes()) {
+    if let Err(e) = crate::config::write_durable_private_file(KEY_FILE, B64.encode(seed).as_bytes()) {
         eprintln!("[biglace] device key: could not save it: {e}");
         return None;
     }
