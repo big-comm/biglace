@@ -51,4 +51,6 @@ disallowed-types = [
     { path = "libadwaita::ViewStack", reason = "leaks its transition animation (libadwaita 1.9); use `gtk::Stack` with `big_gtk_kit::view_switcher::toggles_for`" },
     { path = "libadwaita::ViewSwitcher", reason = "needs an `AdwViewStack`, which leaks (libadwaita 1.9); use `big_gtk_kit::view_switcher::toggles_for` over a `gtk::Stack`" },
     # <<< big-gtk-kit bans
+    # BigLace's own owners.
+    { path = "std::process::Command", reason = "run a program with `big_os_kit::subprocess::BigSubprocessSpec`, or `crate::subprocess::stdout` for its text" },
 ]

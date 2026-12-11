@@ -84,10 +84,14 @@ pub fn local_cards() -> (Vec<Lan>, Vec<Lan>) {
     if !cfg!(target_os = "linux") {
         return (wired, wireless);
     }
-    let Ok(out) = std::process::Command::new("ip").args(["-j", "-4", "addr", "show"]).output() else {
-        return (wired, wireless);
+    let out = match crate::subprocess::stdout("ip", ["-j", "-4", "addr", "show"], std::time::Duration::from_secs(5)) {
+        Ok(out) => out,
+        Err(e) => {
+            crate::tailscale::dbg(&format!("wake: {e}"));
+            return (wired, wireless);
+        }
     };
-    let ifaces: Vec<Iface> = serde_json::from_slice(&out.stdout).unwrap_or_default();
+    let ifaces: Vec<Iface> = serde_json::from_str(&out).unwrap_or_default();
     let sys = PathBuf::from("/sys/class/net");
     for i in ifaces {
         let dir = sys.join(&i.ifname);

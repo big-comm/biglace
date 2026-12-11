@@ -405,6 +405,7 @@ mod tests {
     /// must not touch it; a child process keeps other tests off the fake bus.
     #[cfg(target_os = "linux")]
     #[test]
+    #[expect(clippy::disallowed_types, reason = "kept: the test reruns this test binary and watches its stdout while it loads")]
     fn loading_leaves_the_keyring_alone() {
         use std::io::Read;
         use std::os::unix::net::UnixListener;

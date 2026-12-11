@@ -12,7 +12,9 @@
 //!    session and undoes the automatic sign-in even if BigLace doesn't start.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::time::Duration;
+
+use big_os_kit::subprocess::BigSubprocessSpec;
 
 use serde::{Deserialize, Serialize};
 
@@ -52,12 +54,7 @@ struct Resume {
 fn session_id() -> String {
     use std::os::unix::fs::MetadataExt;
     let uid = std::fs::metadata("/proc/self").map(|m| m.uid()).unwrap_or(0);
-    std::process::Command::new("loginctl")
-        .args(["show-user", &uid.to_string(), "-p", "Display", "--value"])
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+    output("loginctl", ["show-user", &uid.to_string(), "-p", "Display", "--value"])
         .filter(|s| !s.is_empty())
         .or_else(|| std::env::var("XDG_SESSION_ID").ok())
         .unwrap_or_default()
@@ -117,14 +114,18 @@ pub fn resume_allows(login: &str, device: &str) -> bool {
     read_resume().is_some_and(|r| r.login == login && r.device == device)
 }
 
-fn run(cmd: &mut Command) -> Result<(), String> {
-    let out = cmd.output().map_err(|e| e.to_string())?;
-    if out.status.success() {
-        Ok(())
-    } else {
-        let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
-        Err(if err.is_empty() { format!("exit {}", out.status) } else { err })
-    }
+/// A desktop tool that answers at once.
+const TOOL_TIME: Duration = Duration::from_secs(10);
+/// pkexec waits for the person to type their password.
+const PASSWORD_TIME: Duration = Duration::from_secs(120);
+
+fn run<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoIterator<Item = S>) -> Result<(), String> {
+    crate::subprocess::stdout(program, args, TOOL_TIME).map(drop)
+}
+
+/// The privileged helper, through pkexec.
+fn helper(args: &[&str]) -> Result<(), String> {
+    crate::subprocess::stdout("pkexec", std::iter::once(HELPER).chain(args.iter().copied()), PASSWORD_TIME).map(drop)
 }
 
 /// The desktop session's file name (`plasma`, `gnome`, `xfce`): the login
@@ -174,7 +175,7 @@ pub fn prepare_restart(login: &str, device: &str) -> Result<(), String> {
     }
     write_resume(login, device, false)?;
     let hint = session_hint();
-    if let Err(e) = run(Command::new("pkexec").args([HELPER, "arm", &hint])) {
+    if let Err(e) = helper(&["arm", &hint]) {
         undo_restart();
         return Err(crate::trf!("could not prepare the automatic sign-in: {error}", "error" => e));
     }
@@ -189,8 +190,8 @@ fn undo_restart() {
 /// Restart now (after [`prepare_restart`]). If the system refuses — an
 /// update is being installed, for one — everything is undone.
 pub fn reboot_now() -> Result<(), String> {
-    if let Err(e) = run(Command::new("systemctl").arg("reboot")) {
-        let _ = run(Command::new("pkexec").args([HELPER, "disarm"]));
+    if let Err(e) = run("systemctl", ["reboot"]) {
+        let _ = helper(&["disarm"]);
         undo_restart();
         return Err(crate::trf!("could not restart: {error}", "error" => e));
     }
@@ -204,7 +205,7 @@ pub fn restart_session(login: &str, device: &str) -> Result<(), String> {
         return Err(crate::tr!("this computer can't restart remotely (BigLace's helper isn't installed)"));
     }
     write_resume(login, device, true)?;
-    if let Err(e) = run(Command::new("pkexec").args([HELPER, "relogin", &session_hint()])) {
+    if let Err(e) = helper(&["relogin", &session_hint()]) {
         undo_restart();
         return Err(crate::trf!("could not restart the session: {error}", "error" => e));
     }
@@ -212,7 +213,7 @@ pub fn restart_session(login: &str, device: &str) -> Result<(), String> {
 }
 
 pub fn shutdown() -> Result<(), String> {
-    run(Command::new("systemctl").arg("poweroff")).map_err(|e| crate::trf!("could not shut down: {error}", "error" => e))
+    run("systemctl", ["poweroff"]).map_err(|e| crate::trf!("could not shut down: {error}", "error" => e))
 }
 
 /// At startup: back from "Restart and reconnect"? Lock the screen first
@@ -240,7 +241,7 @@ pub fn after_start() {
             lock_screen();
         }
         if Path::new("/var/lib/biglace/autologin.state").exists() {
-            let _ = run(Command::new("pkexec").args([HELPER, "disarm"]));
+            let _ = helper(&["disarm"]);
         }
     });
 }
@@ -254,7 +255,7 @@ fn locked_screen_blocks_remote() -> bool {
 /// GNOME with its screen locked right now: remote access is refused.
 pub fn screen_locked_blocks_remote() -> bool {
     locked_screen_blocks_remote()
-        && output(Command::new("gdbus").args([
+        && output("gdbus", [
             "call",
             "--session",
             "--dest",
@@ -263,7 +264,7 @@ pub fn screen_locked_blocks_remote() -> bool {
             "/org/gnome/ScreenSaver",
             "--method",
             "org.gnome.ScreenSaver.GetActive",
-        ]))
+        ])
         .is_some_and(|s| s.contains("true"))
 }
 
@@ -341,23 +342,22 @@ pub fn lock_screen() {
         if has("xfce4-screensaver-command") && lock_xfce() {
             return;
         }
-        if has("light-locker-command") && run(Command::new("light-locker-command").arg("-l")).is_ok() {
+        if has("light-locker-command") && run("light-locker-command", ["-l"]).is_ok() {
             return;
         }
     }
-    if run(Command::new("loginctl").arg("lock-session")).is_ok() {
+    if run("loginctl", ["lock-session"]).is_ok() {
         return;
     }
-    let _ = run(Command::new("xdg-screensaver").arg("lock"));
+    let _ = run("xdg-screensaver", ["lock"]);
 }
 
-fn output(cmd: &mut Command) -> Option<String> {
-    let out = cmd.output().ok()?;
-    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+fn output<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoIterator<Item = S>) -> Option<String> {
+    crate::subprocess::stdout(program, args, TOOL_TIME).ok().map(|out| out.trim().to_string())
 }
 
 fn xfce_locked() -> bool {
-    output(Command::new("xfce4-screensaver-command").arg("-q")).is_some_and(|s| s.contains("is active"))
+    output("xfce4-screensaver-command", ["-q"]).is_some_and(|s| s.contains("is active"))
 }
 
 /// XFCE's screensaver locks only while it runs and with locking turned on
@@ -367,23 +367,23 @@ fn lock_xfce() -> bool {
     let wait = |ms| std::thread::sleep(std::time::Duration::from_millis(ms));
     // Right after sign-in the session may still be starting.
     for _ in 0..20 {
-        if output(Command::new("xfce4-screensaver-command").arg("-q")).is_some() {
+        if output("xfce4-screensaver-command", ["-q"]).is_some() {
             break;
         }
-        if run(Command::new("pgrep").args(["-u", &whoami(), "-f", "^xfce4-screensaver$"])).is_err() {
-            let _ = Command::new("xfce4-screensaver").spawn();
+        if run("pgrep", ["-u", &whoami(), "-f", "^xfce4-screensaver$"]).is_err() {
+            let _ = BigSubprocessSpec::builder().program("xfce4-screensaver").build().spawn_detached();
         }
         wait(500);
     }
     let prop = ["-c", "xfce4-screensaver", "-p", "/lock/enabled"];
-    let was_on = output(Command::new("xfconf-query").args(prop)).as_deref() == Some("true");
+    let was_on = output("xfconf-query", prop).as_deref() == Some("true");
     if !was_on {
-        let _ = run(Command::new("xfconf-query").args(prop).args(["-n", "-t", "bool", "-s", "true"]))
-            .or_else(|_| run(Command::new("xfconf-query").args(prop).args(["-s", "true"])));
+        let _ = run("xfconf-query", prop.into_iter().chain(["-n", "-t", "bool", "-s", "true"]))
+            .or_else(|_| run("xfconf-query", prop.into_iter().chain(["-s", "true"])));
     }
     let mut locked = false;
     for _ in 0..5 {
-        let _ = run(Command::new("xfce4-screensaver-command").arg("--lock"));
+        let _ = run("xfce4-screensaver-command", ["--lock"]);
         wait(800);
         if xfce_locked() {
             locked = true;
@@ -396,7 +396,7 @@ fn lock_xfce() -> bool {
             while locked && xfce_locked() {
                 std::thread::sleep(std::time::Duration::from_secs(3));
             }
-            let _ = run(Command::new("xfconf-query").args(prop).args(["-s", "false"]));
+            let _ = run("xfconf-query", prop.into_iter().chain(["-s", "false"]));
         });
     }
     locked

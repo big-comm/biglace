@@ -21,6 +21,8 @@ const FRAME_WIDTH: u32 = 1280;
 const FRAME_HEIGHT: u32 = 720;
 /// Adds and removes the `/dev/video` camera named "BigLace" (v4l2loopback), as root through polkit.
 const CAMERA_HELPER: &str = "/usr/lib/biglace/biglace-camera";
+/// pkexec waits for the person to type their password.
+const PASSWORD_TIME: std::time::Duration = std::time::Duration::from_secs(120);
 
 /// What changed, for the window: the webcam started (`true`) or ended.
 #[derive(Clone, Debug)]
@@ -210,9 +212,9 @@ fn add_loopback() -> Option<Loopback> {
         return None;
     }
     let mut users = LOOPBACK_USERS.lock().unwrap_or_else(PoisonError::into_inner);
-    match std::process::Command::new("pkexec").args([CAMERA_HELPER, "add"]).output() {
-        Ok(out) if out.status.success() => {
-            let dev = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+    match crate::subprocess::stdout("pkexec", [CAMERA_HELPER, "add"], PASSWORD_TIME) {
+        Ok(out) => {
+            let dev = out.trim().to_owned();
             let valid = dev.strip_prefix("/dev/video").is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
             if valid {
                 *users += 1;
@@ -221,10 +223,6 @@ fn add_loopback() -> Option<Loopback> {
                 crate::tailscale::dbg(&format!("webcam: the camera helper answered {dev:?}"));
                 None
             }
-        }
-        Ok(out) => {
-            crate::tailscale::dbg(&format!("webcam: no /dev/video camera: {}", String::from_utf8_lossy(&out.stderr).trim()));
-            None
         }
         Err(e) => {
             crate::tailscale::dbg(&format!("webcam: no /dev/video camera: {e}"));
@@ -240,10 +238,8 @@ fn remove_loopback() {
     if *users > 0 {
         return;
     }
-    match std::process::Command::new("pkexec").args([CAMERA_HELPER, "remove"]).output() {
-        Ok(out) if out.status.success() => {}
-        Ok(out) => crate::tailscale::dbg(&format!("webcam: the /dev/video camera stays: {}", String::from_utf8_lossy(&out.stderr).trim())),
-        Err(e) => crate::tailscale::dbg(&format!("webcam: the /dev/video camera stays: {e}")),
+    if let Err(e) = crate::subprocess::stdout("pkexec", [CAMERA_HELPER, "remove"], PASSWORD_TIME) {
+        crate::tailscale::dbg(&format!("webcam: the /dev/video camera stays: {e}"));
     }
 }
 

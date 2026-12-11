@@ -23,6 +23,7 @@
 //! - `listeners`: events every part of the window hears.
 //! - `secrets`: the OS credential store.
 //! - `support`: someone's device reaching ours for a while to help (hidden from our lists).
+//! - `subprocess`: helper programs whose output BigLace reads as text.
 //! - `tailscale`: the tailscaled daemon and its state.
 //! - `tray`, `window`: the tray indicator and the main window.
 
@@ -53,6 +54,7 @@ mod chat;
 mod room;
 mod secrets;
 mod support;
+mod subprocess;
 mod tailscale;
 mod transfer;
 mod webcam;
@@ -110,10 +112,7 @@ fn avoid_software_vulkan() {
         if std::env::var_os("GSK_RENDERER").is_some() {
             return;
         }
-        let vm = std::process::Command::new("systemd-detect-virt")
-            .args(["--vm", "--quiet"])
-            .status()
-            .is_ok_and(|s| s.success());
+        let vm = crate::subprocess::stdout("systemd-detect-virt", ["--vm", "--quiet"], std::time::Duration::from_secs(5)).is_ok();
         if vm {
             // Before GTK starts (no other threads yet).
             std::env::set_var("GSK_RENDERER", "ngl");

@@ -2022,11 +2022,13 @@ fn wire_signals(ctx: &Ctx) {
                         // the service is already RUNNING. Both paths return a single
                         // bool so the GTK-side poller can be shared.
                         #[cfg(target_os = "linux")]
-                        let ok = std::process::Command::new("pkexec")
-                            .args(["systemctl", "enable", "--now", "tailscaled"])
-                            .status()
-                            .map(|s| s.success())
-                            .unwrap_or(false);
+                        let ok = crate::subprocess::stdout(
+                            "pkexec",
+                            ["systemctl", "enable", "--now", "tailscaled"],
+                            std::time::Duration::from_secs(120),
+                        )
+                        .map_err(|e| crate::tailscale::dbg(&format!("start service: {e}")))
+                        .is_ok();
                         #[cfg(target_os = "windows")]
                         let ok = std::process::Command::new("sc")
                             .args(["start", "Tailscale"])
@@ -2960,34 +2962,36 @@ fn send_peer_notification(online: Vec<String>, offline: Vec<String>) {
     };
 
     std::thread::spawn(move || {
-        let mut cmd = std::process::Command::new("notify-send");
-        cmd.args(["--app-name=BigLace", "--icon", icon, "--print-id"]);
-        cmd.arg("--urgency=low");
-        cmd.args(["--hint", "string:desktop-entry:org.communitybig.biglace"]);
-        cmd.args(["--hint", "int:transient:1"]);
-        cmd.args([
-            "--hint",
-            "string:x-canonical-private-synchronous:biglace-peer-status",
-        ]);
-        let prev_id_str;
+        let mut args = vec![
+            "--app-name=BigLace".to_string(),
+            "--icon".into(),
+            icon.into(),
+            "--print-id".into(),
+            "--urgency=low".into(),
+            "--hint".into(),
+            "string:desktop-entry:org.communitybig.biglace".into(),
+            "--hint".into(),
+            "int:transient:1".into(),
+            "--hint".into(),
+            "string:x-canonical-private-synchronous:biglace-peer-status".into(),
+        ];
         if let Some(id) = prev_id {
-            prev_id_str = id.to_string();
-            cmd.args(["--replace-id", &prev_id_str]);
+            args.extend(["--replace-id".into(), id.to_string()]);
         }
-        cmd.arg("--");
-        cmd.arg(&summary);
+        args.extend(["--".into(), summary]);
         if !body.is_empty() {
-            cmd.arg(&body);
+            args.push(body);
         }
 
-        if let Ok(out) = cmd.output() {
-            if let Ok(text) = std::str::from_utf8(&out.stdout) {
-                if let Ok(new_id) = text.trim().parse::<u32>() {
+        match crate::subprocess::stdout("notify-send", args, std::time::Duration::from_secs(5)) {
+            Ok(out) => {
+                if let Ok(new_id) = out.trim().parse::<u32>() {
                     if let Ok(mut g) = LAST_ID.get().expect("initialized above").lock() {
                         *g = Some(new_id);
                     }
                 }
             }
+            Err(e) => crate::tailscale::dbg(&format!("notify: {e}")),
         }
     });
 }
