@@ -794,10 +794,18 @@ fn start_playback(desc: &str) -> anyhow::Result<(gstreamer::Pipeline, gstreamer_
     // While the computer's sound is shared, the room's voices go straight
     // to the speakers (not into what's shared).
     let desc = match share_audio::real_sink() {
-        Some(sink) => desc.replace("autoaudiosink sync=false", &format!("pulsesink device={sink} sync=false")),
+        Some(sink) => desc.replace("autoaudiosink", &format!("pulsesink device={sink}")),
         None => desc.to_string(),
     };
     let p = crate::pipeline::parse(&desc)?;
+    {
+        use gstreamer::prelude::*;
+        // autoaudiosink picks its sink when it starts.
+        p.connect_deep_element_added(|_, _, element| voice::shrink_speaker_buffer(element));
+        for element in p.iterate_elements().into_iter().flatten() {
+            voice::shrink_speaker_buffer(&element);
+        }
+    }
     let src: gstreamer_app::AppSrc = crate::pipeline::element(&p, "asrc")?;
     crate::pipeline::play(&p)?;
     Ok((p, src))
@@ -1256,18 +1264,21 @@ mod tests {
         out
     }
 
+    /// One buffer of sound out of a playback pipeline: when it reached the
+    /// speaker (ms from the start), its timestamp (ms) and its samples.
+    struct Heard {
+        at_ms: u64,
+        pts_ms: Option<u64>,
+        samples: u64,
+    }
+
     /// Plays `arrivals` (when each buffer reaches the pipeline, in ms from
-    /// the start) through playback pipeline `desc`, in real time; returns
-    /// how far the sound fell behind a steady listener, in ms (the most any
-    /// output came later than the samples before it needed), and how much
-    /// sound came out, in ms.
-    fn play_in_real_time(desc: &str, arrivals: Vec<(u64, Vec<u8>)>) -> (u64, u64) {
+    /// the start) through playback pipeline `desc`, in real time, into a
+    /// speaker that keeps the pipeline's `sync`.
+    fn play_in_real_time(desc: &str, arrivals: Vec<(u64, Vec<u8>)>) -> Vec<Heard> {
         use gstreamer as gst;
         use gstreamer::prelude::*;
-        let desc = desc.replace(
-            "autoaudiosink sync=false",
-            "audio/x-raw,format=S16LE,channels=1,rate=48000 ! appsink name=out sync=false",
-        );
+        let desc = desc.replace("autoaudiosink", "audio/x-raw,format=S16LE,channels=1,rate=48000 ! appsink name=out");
         let p = crate::pipeline::parse(&desc).unwrap();
         let src = crate::pipeline::element::<gstreamer_app::AppSrc>(&p, "asrc").unwrap();
         let out = crate::pipeline::element::<gstreamer_app::AppSink>(&p, "out").unwrap();
@@ -1279,17 +1290,27 @@ mod tests {
                 src.push_buffer(gst::Buffer::from_slice(buffer)).unwrap();
             }
         });
-        let (mut first, mut samples, mut behind) = (None, 0u64, 0u64);
+        let mut heard = Vec::new();
         while let Some(s) = out.try_pull_sample(gst::ClockTime::from_mseconds(500)) {
-            let now = start.elapsed().as_millis() as u64;
-            let first = *first.get_or_insert(now);
-            // The listener started at the first output and plays 48 samples a ms.
-            behind = behind.max(now.saturating_sub(first + samples / 48));
-            samples += s.buffer().unwrap().size() as u64 / 2;
+            let buffer = s.buffer().unwrap();
+            heard.push(Heard {
+                at_ms: start.elapsed().as_millis() as u64,
+                pts_ms: buffer.pts().map(gst::ClockTime::mseconds),
+                samples: buffer.size() as u64 / 2,
+            });
         }
         feeder.join().unwrap();
         p.set_state(gst::State::Null).unwrap();
-        (behind, samples / 48)
+        heard
+    }
+
+    /// A deterministic stand-in for network jitter.
+    fn jitter() -> impl FnMut() -> u32 {
+        let mut seed = 0x2545_f491u32;
+        move || {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            seed >> 8
+        }
     }
 
     /// Guards: regression: a call losing 10% of its packets (and a burst of
@@ -1304,12 +1325,8 @@ mod tests {
             return;
         }
         let packets = encoded_tone(4);
-        let mut seed = 0x2545_f491u32;
-        let mut random = || {
-            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-            seed >> 8
-        };
-        let lost: Vec<bool> = (0..packets.len()).map(|i| (60..63).contains(&i) || random() % 10 == 0).collect();
+        let mut random = jitter();
+        let lost: Vec<bool> = (0..packets.len()).map(|i| (60..63).contains(&i) || random().is_multiple_of(10)).collect();
         let datagrams: Vec<(u64, Vec<u8>)> = packets
             .iter()
             .enumerate()
@@ -1319,9 +1336,48 @@ mod tests {
                 (i as u64 * 20 + u64::from(random() % 40), voice::rtp(sequence, voice::rtp_timestamp(*pts), opus))
             })
             .collect();
-        let (late, played) = play_in_real_time(voice::PLAYBACK_DESC, datagrams);
+        let heard = play_in_real_time(voice::PLAYBACK_DESC, datagrams);
+        // A listener from the first sound on plays 48 samples a ms; how far
+        // the sound fell behind what it needed.
+        let (mut samples, mut late) = (0, 0);
+        for h in &heard {
+            late = late.max(h.at_ms.saturating_sub(heard[0].at_ms + samples / 48));
+            samples += h.samples;
+        }
+        let played = samples / 48;
         assert!(late <= 60, "datagrams: fell {late} ms behind");
         assert!(played >= 3_900, "datagrams: {played} ms of sound out of 4000");
+    }
+
+    /// Guards: regression: speech after pauses (DTX or a muted stretch, which
+    /// take no sequence numbers) arriving up to 30 ms unevenly reaches the
+    /// speaker evenly, each sound at its timestamp: played on arrival, every
+    /// late packet after a pause was a gap in the voice.
+    #[test]
+    fn speech_after_pauses_plays_evenly() {
+        let _turn = crate::remote::heavy_test();
+        if gstreamer::init().is_err() || gstreamer::ElementFactory::find("rtpjitterbuffer").is_none() {
+            eprintln!("no rtpjitterbuffer here; skipping");
+            return;
+        }
+        let mut random = jitter();
+        let mut sequence = 0;
+        // 400 ms of speech, then 400 ms of pause.
+        let datagrams: Vec<(u64, Vec<u8>)> = encoded_tone(3)
+            .iter()
+            .enumerate()
+            .filter(|&(i, _)| (i / 20) % 2 == 0)
+            .map(|(i, (opus, pts))| {
+                sequence += 1;
+                (i as u64 * 20 + u64::from(random() % 30), voice::rtp(sequence, voice::rtp_timestamp(*pts), opus))
+            })
+            .collect();
+        let heard = play_in_real_time(voice::PLAYBACK_DESC, datagrams);
+        let offsets: Vec<i64> = heard.iter().filter_map(|h| Some(h.at_ms as i64 - h.pts_ms? as i64)).collect();
+        let spread = offsets.iter().max().unwrap() - offsets.iter().min().unwrap();
+        assert!(spread <= 10, "the voice reached the speaker {spread} ms unevenly");
+        let played = heard.iter().map(|h| h.samples).sum::<u64>() / 48;
+        assert!(played >= 1_500, "{played} ms of sound out of 1600");
     }
 
     /// A room of us alone (100.64.0.1) for the tests.

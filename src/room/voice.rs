@@ -5,14 +5,31 @@
 //! one costs a 20 ms frame that Opus concealment fills.
 
 /// A peer's voice → the speakers, as RTP rebuilt from the sequence and
-/// timestamp each packet carries. The jitter buffer passes packets in order
-/// at once and waits up to 60 ms for a missing one, which the decoder conceals.
+/// timestamp each packet carries. The jitter buffer waits up to 60 ms for a
+/// missing packet, which the decoder conceals, and the speaker plays each
+/// one that long after it arrived: speech after a pause starts with that
+/// margin, where played on arrival every late packet was a gap. Packets wait
+/// in the jitter buffer for the speaker, so it must not drop on latency.
 pub const PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-timestamp=true max-buffers=25 leaky-type=downstream \
        caps=application/x-rtp,media=audio,clock-rate=48000,encoding-name=OPUS,payload=96 \
-     ! rtpjitterbuffer latency=60 do-lost=true drop-on-latency=true \
+     ! rtpjitterbuffer latency=60 do-lost=true \
      ! rtpopusdepay ! opusdec plc=true \
      ! level name=level interval=50000000 post-messages=true \
-     ! audioconvert ! audioresample ! autoaudiosink sync=false";
+     ! audioconvert ! audioresample ! autoaudiosink sync=true";
+
+/// Sound a speaker holds ahead (µs): the audio sinks' 200 ms default would
+/// add as much to every voice.
+const SPEAKER_BUFFER_US: i64 = 60_000;
+const SPEAKER_PERIOD_US: i64 = 10_000;
+
+/// Gives `element`, when it is an audio sink, [`SPEAKER_BUFFER_US`].
+pub fn shrink_speaker_buffer(element: &gstreamer::Element) {
+    use gstreamer::prelude::*;
+    if element.find_property("buffer-time").is_some() {
+        element.set_property("buffer-time", SPEAKER_BUFFER_US);
+        element.set_property("latency-time", SPEAKER_PERIOD_US);
+    }
+}
 
 use std::time::{Duration, Instant};
 
