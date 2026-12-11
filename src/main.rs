@@ -116,7 +116,7 @@ fn avoid_software_vulkan() {
         }
         let vm = crate::subprocess::stdout("systemd-detect-virt", ["--vm", "--quiet"], std::time::Duration::from_secs(5)).is_ok();
         if vm {
-            // Before GTK starts (no other threads yet).
+            // Before GTK starts, so no thread reads the environment yet.
             std::env::set_var("GSK_RENDERER", "ngl");
         }
     }

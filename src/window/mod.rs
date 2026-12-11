@@ -68,8 +68,8 @@ enum AppState {
 /// Snapshot of tailscaled state gathered on a worker thread and handed back to
 /// the main loop. Both variants only carry `Send` plain-data types so the
 /// gather can happen off the GTK thread — a hung tailscaled (common after
-/// suspend/resume) then can't freeze the UI while `refresh_state` blocks on a
-/// subprocess.
+/// suspend/resume) then can't freeze the UI while `refresh_state` waits for
+/// its answer.
 enum RefreshData {
     ServiceStopped,
     /// `network`: the BigScale network we're connected to, once its server said (see crate::network).
@@ -192,7 +192,7 @@ struct Ctx {
     tray_state: Rc<RefCell<Option<(bool, usize, bool)>>>,
     /// Whether the last applied state was Connected. Written by `apply_state`
     /// (which runs on the main thread after a background gather). The reconnect
-    /// worker reads this instead of shelling out to `tailscale status` on the
+    /// worker reads this instead of asking tailscaled for its status on the
     /// GTK thread — that probe would block the main loop on a hung daemon. Main
     /// thread only.
     current_online: Rc<Cell<bool>>,
@@ -343,7 +343,7 @@ fn assemble(app: &libadwaita::Application) -> Ui {
     // Typing on the device list goes straight into the search.
     content_widgets.search.set_key_capture_widget(Some(&content_widgets.peers_list));
 
-    // The manual key setup lives on the sign-in page now.
+    // The manual key setup goes on the sign-in page.
     content_widgets.signin_extra.append(&sidebar_widgets.manual_group);
 
     // While someone sees and controls this screen: a banner across the top
@@ -559,7 +559,7 @@ fn wire(ctx: &Ctx) -> bool {
 /// Two main-loop tasks drive the refresh cycle: a worker asked for a refresh
 /// (`refresh_rx`), which starts one background gather however many asked; a
 /// gather finished (`refresh_done_rx`), whose newest snapshot is applied on the
-/// main thread. A hung tailscaled so never freezes the window.
+/// main thread, so a hung tailscaled never freezes the window.
 fn start_refresh_cycle(ctx: &Ctx, refresh_rx: async_channel::Receiver<()>, refresh_done_rx: async_channel::Receiver<RefreshData>) {
     {
         let ctx2 = ctx.clone();
@@ -586,8 +586,8 @@ fn start_refresh_cycle(ctx: &Ctx, refresh_rx: async_channel::Receiver<()>, refre
 
 /// The periodic refresh, the background workers and the first connection.
 fn start_workers(ctx: Ctx) {
-    // Periodic refresh of tailscaled status. Keep at 30s so we don't spam
-    // `tailscale status --json`; transitions still get caught quickly because
+    // Periodic refresh of tailscaled status. Keep at 30s so we don't ask
+    // tailscaled needlessly; transitions still get caught quickly because
     // explicit user actions also call refresh_state directly. While hidden in
     // the tray only every 4th tick runs (2 min): the tray tooltip can lag, and
     // showing the window refreshes at once. Peer notifications need the
@@ -874,8 +874,7 @@ fn ask_before_hiding_in_a_room(win: &libadwaita::ApplicationWindow) -> big_gtk_k
 /// pingable peers finishes inside one batch instead of stretching across
 /// minutes of sequential probes. Dead peers are filtered out via `peer.online`.
 fn spawn_latency_worker(ctx: &Ctx) {
-    /// Cap on concurrent `tailscale ping` invocations. Each ping shells out
-    /// to a subprocess and tailscaled handles them concurrently anyway, so
+    /// Cap on concurrent pings. tailscaled handles them concurrently, so
     /// a hard ceiling avoids hammering the daemon on huge tailnets while
     /// still cutting wall-clock time by ~Nx on small ones. Six is enough
     /// for typical home/team tailnets and gentle on shared hardware.
@@ -887,7 +886,7 @@ fn spawn_latency_worker(ctx: &Ctx) {
     glib::timeout_add_seconds_local(20, move || {
         // Skip entirely while hidden in the tray: latency is purely the peer
         // rows' subtitle, which nobody's looking at. On a 30-peer tailnet this
-        // otherwise spawns up to 6 `tailscale ping` subprocesses (2s each)
+        // otherwise runs up to 6 pings (2s each)
         // every 20s for a window that isn't visible — a real battery cost on
         // laptops. A refresh_state on tray Show repopulates it on reappear.
         if !win.is_visible() {
@@ -1116,10 +1115,9 @@ fn spawn_device_meta_worker(ctx: &Ctx) {
         let device_meta_t = device_meta.clone();
         let tx_t = tx.clone();
         std::thread::spawn(move || {
-            // Gating moved off the GTK thread so a slow `systemctl is-active`
-            // or `tailscale status --json` (cache miss) doesn't stall the
-            // main loop. The cost is negligible — we exit early in the
-            // common "not connected" case before any HTTP work happens.
+            // Off the GTK thread so a slow tailscaled status (cache miss)
+            // doesn't stall the main loop; the common "not connected" case
+            // returns before any HTTP work.
             if !tailscale::is_service_active() || !tailscale::get_status().online {
                 return;
             }
@@ -2377,7 +2375,7 @@ fn do_connect(ctx: &Ctx, server: String, authkey: String, hostname: String) {
 
 /// Request a refresh: gather tailscaled state on a worker thread, then let the
 /// main-loop poller apply it. Safe to call from any GTK callback — it never
-/// blocks on a subprocess itself. Overlapping calls share the running gather.
+/// waits for tailscaled itself. Overlapping calls share the running gather.
 fn refresh_state(ctx: &Ctx) {
     if ctx.refresh_in_flight.swap(true, Ordering::AcqRel) {
         ctx.refresh_pending.store(true, Ordering::Release);
@@ -2394,7 +2392,7 @@ fn refresh_state(ctx: &Ctx) {
             let data = if !tailscale::is_service_active() {
                 RefreshData::ServiceStopped
             } else {
-                // One subprocess + JSON parse covers both status and peers.
+                // One status answer covers both status and peers.
                 let (status, mut peers) = tailscale::get_status_and_peers();
                 if !status.online {
                     peers.clear();

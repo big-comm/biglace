@@ -6,7 +6,6 @@
 //! ours to change. Through the desktop's own tool: `xrandr` (X11),
 //! `kscreen-doctor` (KDE), `gdctl` (GNOME), `big-screens` (big-compositor).
 
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mode {
     pub width: u32,
