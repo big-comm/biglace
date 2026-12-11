@@ -3798,3 +3798,32 @@ msgstr "O BigLace esquece esta rede. O Tailscale continua conectado neste comput
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Parar de usar"
+
+msgid "Hang up?"
+msgstr "Desligar?"
+
+msgid ""
+"Closing only hides the window: the call goes on, with your microphone, until "
+"you hang up."
+msgstr ""
+"Fechar só esconde a janela: a chamada continua, com o seu microfone, até "
+"você desligar."
+
+msgid "Hang up and close"
+msgstr "Desligar e fechar"
+
+msgid "Leave the room?"
+msgstr "Sair da sala?"
+
+msgid ""
+"Closing only hides the window: you stay in the room, with your microphone, "
+"until you leave it."
+msgstr ""
+"Fechar só esconde a janela: você continua na sala, com o seu microfone, até "
+"sair dela."
+
+msgid "Leave and close"
+msgstr "Sair e fechar"
+
+msgid "Keep in background"
+msgstr "Continuar em segundo plano"

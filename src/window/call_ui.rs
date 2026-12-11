@@ -127,7 +127,7 @@ fn follow(win: &libadwaita::ApplicationWindow, show_room: impl Fn() + 'static) -
         while let Ok(view) = rx.recv().await {
             let (Some(win), Some(revealer)) = (win.upgrade(), revealer_weak.upgrade()) else { break };
             if let Some(id) = ticker.borrow_mut().take() {
-                id.remove();
+                big_gtk_kit::source::remove(id);
             }
             *tone.borrow_mut() = match &view {
                 CallView::Incoming { .. } => Tone::play(RINGTONE),

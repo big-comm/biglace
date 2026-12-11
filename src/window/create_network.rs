@@ -4,7 +4,7 @@
 
 use gtk4::{glib, prelude::*};
 use libadwaita::prelude::*;
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -247,9 +247,9 @@ fn access_page(cfg: &Rc<RefCell<config::Config>>) -> AccessPage {
         .title(tr!("User"))
         .text("root")
         .build();
-    let e_pass = libadwaita::PasswordEntryRow::builder()
-        .title(tr!("Password (empty: use your SSH key)"))
-        .build();
+    let e_pass = big_gtk_kit::password::password_row(
+        libadwaita::PasswordEntryRow::builder().title(tr!("Password (empty: use your SSH key)")),
+    );
     let e_name = libadwaita::EntryRow::builder()
         .title(tr!("This computer's name on the network"))
         .build();
@@ -474,10 +474,10 @@ enum Report {
     Ended(Result<Created, SetupError>),
 }
 
-/// The wizard's widgets and the state its pages share. The window holds it;
-/// its buttons only point to it, so closing the window frees it.
+/// The wizard's widgets and the state its pages share. The dialog holds it;
+/// its buttons only point to it, so closing the dialog frees it.
 struct Wizard {
-    dlg: glib::WeakRef<libadwaita::Window>,
+    dlg: big_gtk_kit::dialog::WeakDialog,
     parent: libadwaita::ApplicationWindow,
     cfg: Rc<RefCell<config::Config>>,
     sidebar: Sidebar,
@@ -494,8 +494,6 @@ struct Wizard {
     error: gtk4::Label,
     url_row: libadwaita::ActionRow,
     key_row: libadwaita::ActionRow,
-    /// An installation or join runs: the window refuses to close.
-    busy: Cell<bool>,
     /// The installation in progress, so Cancel can stop it.
     running: RefCell<Option<Arc<Cancel>>>,
     panel_url: RefCell<String>,
@@ -507,7 +505,7 @@ pub(super) fn show(
     sidebar: &Sidebar,
 ) {
     let title = libadwaita::WindowTitle::new(&tr!("Create my network"), "");
-    let header = libadwaita::HeaderBar::new();
+    let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
     header.set_title_widget(Some(&title));
     let back = gtk4::Button::from_icon_name("go-previous-symbolic");
     back.set_tooltip_text(Some(&tr!("Back")));
@@ -551,12 +549,17 @@ pub(super) fn show(
         error,
         url_row: done.url_row.clone(),
         key_row: done.key_row.clone(),
-        busy: Cell::new(false),
         running: RefCell::new(None),
         panel_url: RefCell::new(String::new()),
     });
-    wizard.connect(&dlg, &done);
+    wizard.connect(&done);
     wizard.show_page("intro");
+    // The dialog owns the wizard until it closes; closing stops what it runs.
+    dlg.connect_closed(move |_| {
+        if let Some(stop) = wizard.running.borrow().as_ref() {
+            stop.cancel();
+        }
+    });
     dlg.present();
 }
 
@@ -599,34 +602,22 @@ fn wizard_window(
     stack: &gtk4::Stack,
     actions: &gtk4::Box,
     overlay: &libadwaita::ToastOverlay,
-) -> libadwaita::Window {
+) -> big_gtk_kit::dialog::Dialog {
     let toolbar = libadwaita::ToolbarView::new();
     toolbar.add_top_bar(header);
     toolbar.set_content(Some(stack));
     toolbar.add_bottom_bar(actions);
     overlay.set_child(Some(&toolbar));
-    let dlg = libadwaita::Window::builder()
-        .transient_for(parent)
-        .modal(true)
+    big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(tr!("Create my network"))
-        .default_width(560)
-        .default_height(700)
-        .content(overlay)
-        .build();
-    super::dialogs::close_on_escape(&dlg);
-    dlg
+        .content_width(560)
+        .content_height(700)
+        .child(overlay)
+        .build()
 }
 
 impl Wizard {
-    fn connect(self: &Rc<Self>, dlg: &libadwaita::Window, done: &DonePage) {
-        let wizard = self.clone();
-        dlg.connect_close_request(move |_| {
-            if wizard.busy.get() {
-                glib::Propagation::Stop
-            } else {
-                glib::Propagation::Proceed
-            }
-        });
+    fn connect(self: &Rc<Self>, done: &DonePage) {
         self.on_click(&self.cancel, |w, button| w.on_cancel(button));
         self.on_click(&self.back, |w, _| {
             // From a failed installation, back means "fix the access details".
@@ -653,9 +644,8 @@ impl Wizard {
             });
         }
         self.on_click(&done.panel, |w, _| {
-            let Some(dlg) = w.dlg.upgrade() else { return };
             gtk4::UriLauncher::new(&w.panel_url.borrow()).launch(
-                Some(&dlg),
+                Some(&w.parent),
                 gtk4::gio::Cancellable::NONE,
                 |_| {},
             );
@@ -742,7 +732,10 @@ impl Wizard {
         self.steps.reset();
         self.error.set_visible(false);
         self.show_page("progress");
-        self.busy.set(true);
+        // An installation or join runs: the dialog refuses to close.
+        if let Some(dlg) = self.dlg.upgrade() {
+            dlg.set_can_close(false);
+        }
         let (tx, rx) = async_channel::unbounded();
         let stop = Arc::new(Cancel::default());
         *self.running.borrow_mut() = Some(stop.clone());
@@ -802,7 +795,9 @@ impl Wizard {
     fn ended(&self) {
         self.running.borrow_mut().take();
         self.cancel.set_sensitive(true);
-        self.busy.set(false);
+        if let Some(dlg) = self.dlg.upgrade() {
+            dlg.set_can_close(true);
+        }
     }
 
     fn fail(&self, err: &SetupError) {

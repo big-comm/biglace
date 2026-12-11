@@ -39,13 +39,7 @@ pub fn migrate_if_enabled() {
 
 #[cfg(target_os = "linux")]
 fn autostart_path() -> PathBuf {
-    let base = std::env::var("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| {
-            let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-            PathBuf::from(home).join(".config")
-        });
-    base.join("autostart").join(format!("{APP_ID}.desktop"))
+    big_os_kit::settings::config_home().join("autostart").join(format!("{APP_ID}.desktop"))
 }
 
 #[cfg(target_os = "linux")]
@@ -89,11 +83,7 @@ fn set_enabled_impl(enabled: bool) -> Result<()> {
          X-GNOME-Autostart-enabled=true\n"
     );
 
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)
-            .with_context(|| crate::tr!("Failed to create the autostart folder"))?;
-    }
-    fs::write(&path, data).with_context(|| crate::tr!("Failed to enable start at login"))?;
+    big_os_kit::storage::atomic_write(&path, data.as_bytes()).with_context(|| crate::tr!("Failed to enable start at login"))?;
     Ok(())
 }
 
@@ -230,11 +220,7 @@ fn set_enabled_impl(enabled: bool) -> Result<()> {
          </dict>\n\
          </plist>\n"
     );
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)
-            .with_context(|| crate::tr!("Failed to create the autostart folder"))?;
-    }
-    fs::write(&path, data).with_context(|| crate::tr!("Failed to enable start at login"))?;
+    big_os_kit::storage::atomic_write(&path, data.as_bytes()).with_context(|| crate::tr!("Failed to enable start at login"))?;
     Ok(())
 }
 

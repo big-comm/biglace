@@ -16,8 +16,8 @@ use crate::trf;
 
 use super::invites::InvitesPage;
 
-/// Sentence for a failed group operation.
-fn explain(err: &MemberError) -> String {
+/// Sentence for a failed group or room operation.
+pub(super) fn explain(err: &MemberError) -> String {
     match err {
         MemberError::Unsupported => tr!(
             "Groups from BigLace need a newer BigScale server. Ask your administrator to update it."
@@ -113,7 +113,7 @@ impl GroupsPage {
         on_admin: impl Fn(bool) + 'static,
     ) -> Self {
         let toolbar = libadwaita::ToolbarView::new();
-        let header = libadwaita::HeaderBar::new();
+        let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
         header.set_title_widget(Some(&libadwaita::WindowTitle::new(&tr!("Groups"), "")));
         let btn_new = gtk4::Button::builder()
             .child(
@@ -507,7 +507,7 @@ impl GroupsPage {
     }
 
     fn ask(&self, heading: &str, body: &str, verb: &str, then: impl Fn() + 'static) {
-        let dlg = libadwaita::AlertDialog::new(Some(heading), Some(body));
+        let dlg = big_gtk_kit::alert::Alert::new(Some(&self.win), Some(heading), Some(body));
         dlg.add_response("cancel", &tr!("Cancel"));
         dlg.add_response("ok", verb);
         dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Destructive);
@@ -518,7 +518,7 @@ impl GroupsPage {
                 then();
             }
         });
-        dlg.present(Some(&self.win));
+        dlg.present();
     }
 
     /// Run a group call in the background, then refresh or explain.
@@ -647,7 +647,7 @@ impl GroupsPage {
                 ),
                 (None, None) => return,
             };
-            let dlg = libadwaita::AlertDialog::new(Some(&heading), Some(&body));
+            let dlg = big_gtk_kit::alert::Alert::new(Some(&super::unprompted_parent(&page.win)), Some(&heading), Some(&body));
             dlg.add_response("cancel", &tr!("Cancel"));
             dlg.add_response("ok", &tr!("Join"));
             dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Suggested);
@@ -673,23 +673,20 @@ impl GroupsPage {
                     done,
                 );
             });
-            super::present_unprompted(&dlg, &page.win);
+            dlg.present();
         });
     }
 
     /// "Invite to this group": pick people already on the network (they get
     /// a request to accept), or share a link with someone who isn't yet.
     fn show_people(&self, group: &str) {
-        let dlg = libadwaita::Window::builder()
-            .transient_for(&self.win)
-            .modal(true)
+        let dlg = big_gtk_kit::dialog::Dialog::builder(Some(&self.win))
             .title(trf!("Invite to {group}", "group" => group))
-            .default_width(460)
-            .default_height(560)
+            .content_width(460)
+            .content_height(560)
             .build();
-        super::dialogs::close_on_escape(&dlg);
         let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-        outer.append(&libadwaita::HeaderBar::new());
+        outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
 
         let body = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
         body.set_margin_top(12);
@@ -704,9 +701,7 @@ impl GroupsPage {
         intro.set_xalign(0.0);
         intro.add_css_class("dim-label");
         body.append(&intro);
-        let search = gtk4::SearchEntry::builder()
-            .placeholder_text(tr!("Search people"))
-            .build();
+        let search = super::search_entry(&tr!("Search people"));
         body.append(&search);
 
         // Inviting someone not listed (the network shows only our
@@ -751,8 +746,7 @@ impl GroupsPage {
             search.connect_search_changed(move |s| {
                 list.invalidate_filter();
                 let typed = s.text().trim().to_lowercase();
-                let listed = std::iter::successors(list.first_child(), |w| w.next_sibling())
-                    .any(|w| w.widget_name() == typed.as_str());
+                let listed = big_gtk_kit::widget_tree::children(&list).any(|w| w.widget_name() == typed.as_str());
                 let show = contacts_only.get() && invite::user_name_ok(&typed) && !listed;
                 if show {
                     by_name.set_title(glib::markup_escape_text(&trf!("Invite \"{name}\"", "name" => typed)).as_str());
@@ -780,17 +774,19 @@ impl GroupsPage {
             .build();
         body.append(&link);
         outer.append(&body);
-        dlg.set_content(Some(&outer));
+        dlg.set_child(Some(&outer));
 
         {
-            let (page, dlg, group) = (self.clone(), dlg.clone(), group.to_string());
+            let (page, dlg, group) = (self.clone(), dlg.downgrade(), group.to_string());
             link.connect_clicked(move |_| {
-                dlg.close();
+                if let Some(dlg) = dlg.upgrade() {
+                    dlg.close();
+                }
                 page.invites.invite_to(&page.win, &page.toast, Some(group.clone()));
             });
         }
         {
-            let (page, dlg, group, chosen, err) = (self.clone(), dlg.clone(), group.to_string(), chosen.clone(), err);
+            let (page, dlg, group, chosen, err) = (self.clone(), dlg.downgrade(), group.to_string(), chosen.clone(), err);
             send.connect_clicked(move |b| {
                 let users = chosen.borrow().clone();
                 if users.is_empty() {
@@ -803,7 +799,9 @@ impl GroupsPage {
                     move || invite::ask_into_group(&g2, &users),
                     move |r| match r {
                         Ok(n) => {
-                            dlg.close();
+                            if let Some(dlg) = dlg.upgrade() {
+                                dlg.close();
+                            }
                             let msg = if n == 1 {
                                 tr!("Invitation sent. You'll see the person in the group once they accept.")
                             } else {
@@ -853,8 +851,8 @@ impl GroupsPage {
                 Err(e) => status2.set_title(glib::markup_escape_text(&explain(&e)).as_str()),
             },
         );
+        dlg.set_focus(Some(&search));
         dlg.present();
-        search.grab_focus();
     }
 
     /// A new group's name, or a new name for `renaming` (a group we own).
@@ -863,15 +861,9 @@ impl GroupsPage {
             Some(group) => trf!("Rename {group}", "group" => group.as_str()),
             None => tr!("New group"),
         };
-        let dlg = libadwaita::Window::builder()
-            .transient_for(&self.win)
-            .modal(true)
-            .title(title)
-            .default_width(440)
-            .build();
-        super::dialogs::close_on_escape(&dlg);
+        let dlg = big_gtk_kit::dialog::Dialog::builder(Some(&self.win)).title(title).content_width(440).build();
         let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-        outer.append(&libadwaita::HeaderBar::new());
+        outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
         let (pref, entry, hint) = name_form(renaming.as_deref());
         outer.append(&pref);
 
@@ -890,23 +882,23 @@ impl GroupsPage {
             .sensitive(false)
             .build();
         outer.append(&btn);
-        dlg.set_content(Some(&outer));
+        dlg.set_child(Some(&outer));
 
         wire_name_entry(&entry, &hint, &btn, renaming.clone());
         {
-            let (page, dlg, entry, err) = (self.clone(), dlg.clone(), entry.clone(), err);
+            let (page, dlg, entry, err) = (self.clone(), dlg.downgrade(), entry.clone(), err);
             btn.connect_clicked(move |b| {
                 err.set_text("");
                 b.set_sensitive(false);
                 page.submit_name(renaming.clone(), group_name_from(&entry.text()), &dlg, &err, b);
             });
         }
+        dlg.set_focus(Some(&entry));
         dlg.present();
-        entry.grab_focus();
     }
 
     /// Create the group `name`, or rename `renaming` to it; close `dlg` when done.
-    fn submit_name(&self, renaming: Option<String>, name: String, dlg: &libadwaita::Window, err: &gtk4::Label, btn: &gtk4::Button) {
+    fn submit_name(&self, renaming: Option<String>, name: String, dlg: &big_gtk_kit::dialog::WeakDialog, err: &gtk4::Label, btn: &gtk4::Button) {
         let (page, dlg, err, btn) = (self.clone(), dlg.clone(), err.clone(), btn.clone());
         super::run_in_background(
             move || match &renaming {
@@ -920,7 +912,9 @@ impl GroupsPage {
             },
             move |r| match r {
                 Ok(g) => {
-                    dlg.close();
+                    if let Some(dlg) = dlg.upgrade() {
+                        dlg.close();
+                    }
                     let done = if g.former.is_empty() {
                         trf!("Group {group} created. Now invite people into it.", "group" => g.name)
                     } else {

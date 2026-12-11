@@ -136,7 +136,7 @@ struct Ctx {
     /// by the reconnect worker, when one is queued. The disconnect button
     /// takes it out and removes the source so a manual disconnect doesn't get
     /// silently undone by a stale auto-reconnect that was already in flight.
-    pending_reconnect: Rc<RefCell<Option<glib::SourceId>>>,
+    pending_reconnect: big_gtk_kit::timer::OnceTimer,
     /// Tracks whether the last reconnect-worker tick saw the daemon online.
     /// The worker compares prev→now to detect drops; the disconnect button
     /// flips it to false so a manual disconnect doesn't look like a drop on
@@ -199,6 +199,52 @@ struct Ctx {
 }
 
 pub fn build(app: &libadwaita::Application, start_hidden: bool) {
+    let ui = assemble(app);
+    let cfg = Rc::new(RefCell::new(config::load()));
+    let (refresh_tx, refresh_rx) = async_channel::unbounded::<()>();
+    let (refresh_done_tx, refresh_done_rx) = async_channel::unbounded::<RefreshData>();
+    let ctx = Ctx {
+        ui: ui.clone(),
+        cfg: cfg.clone(),
+        tray: Rc::new(RefCell::new(None)),
+        latency: Arc::new(Mutex::new(HashMap::new())),
+        last_peer_states: Rc::new(RefCell::new(HashMap::new())),
+        last_peer_notifications: Rc::new(RefCell::new(HashMap::new())),
+        health_ok: Arc::new(Mutex::new(true)),
+        reconnect_attempts: Rc::new(RefCell::new(0)),
+        pending_reconnect: big_gtk_kit::timer::OnceTimer::new(),
+        reconnect_was_online: Rc::new(RefCell::new(false)),
+        update_available: Arc::new(Mutex::new(None)),
+        device_meta: Arc::new(Mutex::new(HashMap::new())),
+        expanded_peers: Rc::new(RefCell::new(HashSet::new())),
+        last_peer_signature: Rc::new(RefCell::new(u64::MAX)),
+        peer_rows: Rc::new(RefCell::new(HashMap::new())),
+        refresh_tx,
+        refresh_in_flight: Arc::new(AtomicBool::new(false)),
+        refresh_pending: Arc::new(AtomicBool::new(false)),
+        refresh_done_tx,
+        connect_in_flight: Rc::new(RefCell::new(false)),
+        tray_state: Rc::new(RefCell::new(None)),
+        current_online: Rc::new(Cell::new(false)),
+    };
+    apply_config_to_widgets(&ui, &cfg.borrow());
+    let tray_active = wire(&ctx);
+    start_refresh_cycle(&ctx, refresh_rx, refresh_done_rx);
+
+    // Start hidden in the tray when launched by the desktop-session autostart
+    // entry (`--hidden`). The tray icon is the live presence in that case, so
+    // there's nothing to show until the user clicks it. If the tray failed to
+    // register we'd otherwise leave the user with no window and no way to open
+    // one, so fall back to presenting normally whenever the tray is inactive.
+    if !(start_hidden && tray_active) {
+        ui.win.present();
+    }
+    refresh_state(&ctx);
+    start_workers(ctx);
+}
+
+/// The main window and its pages, nothing wired to the network yet.
+fn assemble(app: &libadwaita::Application) -> Ui {
     style::install();
 
     // The size it had last time (or a comfortable first one).
@@ -286,57 +332,75 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     split.set_sidebar(Some(&side_page));
     split.set_content(Some(&content_page));
 
-    // The sidebar can fold into a rail of icons (the button at its top),
-    // the same on every page; the choice is kept.
-    let set_rail = {
-        let (split, sidebar) = (split.clone(), sidebar_widgets.clone());
-        let anim: Rc<RefCell<Option<libadwaita::TimedAnimation>>> = Default::default();
-        let railed = Rc::new(std::cell::Cell::new(false));
-        move |rail: bool| {
-            // A narrow window shows one pane at a time: no rail there.
-            let rail = rail && !split.is_collapsed();
-            if railed.replace(rail) == rail {
-                return;
-            }
-            sidebar.set_rail(rail);
-            if let Some(a) = anim.borrow_mut().take() {
-                a.skip();
-            }
-            if split.is_collapsed() {
-                split.set_min_sidebar_width(SIDEBAR_MIN);
-                split.set_max_sidebar_width(SIDEBAR_MAX);
-                return;
-            }
-            let full = (f64::from(split.width()) * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
-            let (from, to) = if rail { (full, sidebar::RAIL_WIDTH) } else { (sidebar::RAIL_WIDTH, full) };
-            let target = {
-                let split = split.clone();
-                libadwaita::CallbackAnimationTarget::new(move |w| {
-                    split.set_min_sidebar_width(w);
-                    split.set_max_sidebar_width(w);
-                })
-            };
-            let a = libadwaita::TimedAnimation::builder()
-                .widget(&split)
-                .value_from(from)
-                .value_to(to)
-                .duration(260)
-                .easing(libadwaita::Easing::EaseOutCubic)
-                .target(&target)
-                .build();
-            if !rail {
-                // Back to following the window's width.
-                let split = split.clone();
-                a.connect_done(move |_| {
-                    split.set_min_sidebar_width(SIDEBAR_MIN);
-                    split.set_max_sidebar_width(SIDEBAR_MAX);
-                });
-            }
-            a.play();
-            *anim.borrow_mut() = Some(a);
-        }
+    fold_sidebar(&split, &sidebar_widgets);
+
+    let breakpoint = libadwaita::Breakpoint::new(
+        libadwaita::BreakpointCondition::parse("max-width: 640sp").expect("valid breakpoint"),
+    );
+    breakpoint.add_setter(&split, "collapsed", Some(&true.to_value()));
+    big_gtk_kit::breakpoint::add(&win, breakpoint);
+
+    // Typing on the device list goes straight into the search.
+    content_widgets.search.set_key_capture_widget(Some(&content_widgets.peers_list));
+
+    // The manual key setup lives on the sign-in page now.
+    content_widgets.signin_extra.append(&sidebar_widgets.manual_group);
+
+    // While someone sees and controls this screen: a banner across the top
+    // of the window, with "End access" (see remote_ui).
+    let remote_banner = libadwaita::Banner::builder().revealed(false).build();
+    // Someone reaches our devices to help us: who, until when, "End now".
+    let support_banner = support_ui::SupportBanner::build(&toast);
+    let shell = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+    shell.append(&remote_banner);
+    shell.append(&support_banner.banner);
+    split.set_vexpand(true);
+    shell.append(&split);
+    toast.set_child(Some(&shell));
+    win.set_content(Some(&toast));
+
+    let ui = Ui {
+        win,
+        toast,
+        sidebar: sidebar_widgets,
+        content: content_widgets,
+        invites: invites_page,
+        groups: groups_page,
+        rooms: rooms_page,
+        chat: chat_page,
+        admin_menu,
+        remote_banner,
+        support_banner,
     };
-    let set_rail = Rc::new(set_rail);
+    follow_sidebar(&ui, sections, &split, content_page);
+    #[cfg(debug_assertions)]
+    open_previews(&ui);
+    ui
+}
+
+/// The sample chat and room a debug build seeds for screenshots.
+#[cfg(debug_assertions)]
+fn open_previews(ui: &Ui) {
+    if let Some(conv) = crate::chat::seed_preview() {
+        let (nav, chat_page) = (ui.sidebar.nav.clone(), ui.chat.clone());
+        glib::timeout_add_seconds_local_once(2, move || {
+            show_section(&nav, "chat");
+            glib::timeout_add_seconds_local_once(2, move || chat_page.open(&conv));
+        });
+    }
+    if crate::room::preview() {
+        let (nav, rooms_page) = (ui.sidebar.nav.clone(), ui.rooms.clone());
+        glib::timeout_add_seconds_local_once(2, move || {
+            show_section(&nav, "rooms");
+            glib::timeout_add_seconds_local_once(2, move || rooms_page.show_preview());
+        });
+    }
+}
+
+/// The sidebar can fold into a rail of icons (the button at its top), the
+/// same on every page; the choice is kept.
+fn fold_sidebar(split: &libadwaita::NavigationSplitView, sidebar_widgets: &sidebar::Sidebar) {
+    let set_rail = Rc::new(rail_switch(split, sidebar_widgets));
     let compact = Rc::new(std::cell::Cell::new(window_geometry::load().sidebar_compact));
     {
         let (set_rail, compact) = (set_rail.clone(), compact.clone());
@@ -354,18 +418,64 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
         // Once the window has its size (the rail's width animates from it).
         glib::idle_add_local_once(move || set_rail(true));
     }
+}
 
+/// Fold the sidebar to its rail (`true`) or open it, animating its width.
+fn rail_switch(split: &libadwaita::NavigationSplitView, sidebar: &sidebar::Sidebar) -> impl Fn(bool) {
+    let (split, sidebar) = (split.clone(), sidebar.clone());
+    let anim: RefCell<Option<libadwaita::TimedAnimation>> = RefCell::default();
+    let railed = Cell::new(false);
+    move |rail: bool| {
+        // A narrow window shows one pane at a time: no rail there.
+        let rail = rail && !split.is_collapsed();
+        if railed.replace(rail) == rail {
+            return;
+        }
+        sidebar.set_rail(rail);
+        if let Some(a) = anim.borrow_mut().take() {
+            a.skip();
+        }
+        if split.is_collapsed() {
+            split.set_min_sidebar_width(SIDEBAR_MIN);
+            split.set_max_sidebar_width(SIDEBAR_MAX);
+            return;
+        }
+        let full = (f64::from(split.width()) * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
+        let (from, to) = if rail { (full, sidebar::RAIL_WIDTH) } else { (sidebar::RAIL_WIDTH, full) };
+        let target = {
+            let split = split.clone();
+            libadwaita::CallbackAnimationTarget::new(move |w| {
+                split.set_min_sidebar_width(w);
+                split.set_max_sidebar_width(w);
+            })
+        };
+        let a = libadwaita::TimedAnimation::builder()
+            .widget(&split)
+            .value_from(from)
+            .value_to(to)
+            .duration(260)
+            .easing(libadwaita::Easing::EaseOutCubic)
+            .target(&target)
+            .build();
+        if !rail {
+            // Back to following the window's width.
+            let split = split.clone();
+            a.connect_done(move |_| {
+                split.set_min_sidebar_width(SIDEBAR_MIN);
+                split.set_max_sidebar_width(SIDEBAR_MAX);
+            });
+        }
+        a.play();
+        *anim.borrow_mut() = Some(a);
+    }
+}
+
+/// The section a sidebar row names takes the content pane.
+fn follow_sidebar(ui: &Ui, sections: gtk4::Stack, split: &libadwaita::NavigationSplitView, content_page: libadwaita::NavigationPage) {
     {
-        let (sections, split, content_page, invites_page, groups_page, rooms_page, chat_page) = (
-            sections,
-            split.clone(),
-            content_page,
-            invites_page.clone(),
-            groups_page.clone(),
-            rooms_page.clone(),
-            chat_page.clone(),
-        );
-        sidebar_widgets.nav.connect_row_activated(move |_, row| {
+        let (split, invites_page, groups_page, rooms_page, chat_page) =
+            (split.clone(), ui.invites.clone(), ui.groups.clone(), ui.rooms.clone(), ui.chat.clone());
+        ui.sidebar.nav.connect_row_activated(move |_, row| {
             let id = row.widget_name();
             sections.set_visible_child_name(&id);
             chat_page.set_visible(id == "chat");
@@ -389,97 +499,14 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
             split.set_show_content(true);
         });
     }
+}
 
-    #[cfg(debug_assertions)]
-    if let Some(conv) = crate::chat::seed_preview() {
-        let (nav, chat_page) = (sidebar_widgets.nav.clone(), chat_page.clone());
-        glib::timeout_add_seconds_local_once(2, move || {
-            show_section(&nav, "chat");
-            glib::timeout_add_seconds_local_once(2, move || chat_page.open(&conv));
-        });
-    }
-    #[cfg(debug_assertions)]
-    if crate::room::preview() {
-        let (nav, rooms_page) = (sidebar_widgets.nav.clone(), rooms_page.clone());
-        glib::timeout_add_seconds_local_once(2, move || {
-            show_section(&nav, "rooms");
-            glib::timeout_add_seconds_local_once(2, move || rooms_page.show_preview());
-        });
-    }
-
-    let breakpoint = libadwaita::Breakpoint::new(
-        libadwaita::BreakpointCondition::parse("max-width: 640sp").expect("valid breakpoint"),
-    );
-    breakpoint.add_setter(&split, "collapsed", Some(&true.to_value()));
-    win.add_breakpoint(breakpoint);
-
-    // Typing on the device list goes straight into the search.
-    content_widgets.search.set_key_capture_widget(Some(&content_widgets.peers_list));
-
-    // The manual key setup lives on the sign-in page now.
-    content_widgets.signin_extra.append(&sidebar_widgets.manual_group);
-
-    // While someone sees and controls this screen: a banner across the top
-    // of the window, with "End access" (see remote_ui).
-    let remote_banner = libadwaita::Banner::builder().revealed(false).build();
-    // Someone reaches our devices to help us: who, until when, "End now".
-    let support_banner = support_ui::SupportBanner::build(&toast);
-    let shell = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    shell.append(&remote_banner);
-    shell.append(&support_banner.banner);
-    split.set_vexpand(true);
-    shell.append(&split);
-    toast.set_child(Some(&shell));
-    win.set_content(Some(&toast));
-
-    let cfg = Rc::new(RefCell::new(config::load()));
-
-    let ui = Ui {
-        win: win.clone(),
-        toast,
-        sidebar: sidebar_widgets,
-        content: content_widgets,
-        invites: invites_page,
-        groups: groups_page,
-        rooms: rooms_page,
-        chat: chat_page,
-        admin_menu,
-        remote_banner,
-        support_banner,
-    };
-
-    let (refresh_tx, refresh_rx) = async_channel::unbounded::<()>();
-    let (refresh_done_tx, refresh_done_rx) = async_channel::unbounded::<RefreshData>();
-
-    let ctx = Ctx {
-        ui: ui.clone(),
-        cfg: cfg.clone(),
-        tray: Rc::new(RefCell::new(None)),
-        latency: Arc::new(Mutex::new(HashMap::new())),
-        last_peer_states: Rc::new(RefCell::new(HashMap::new())),
-        last_peer_notifications: Rc::new(RefCell::new(HashMap::new())),
-        health_ok: Arc::new(Mutex::new(true)),
-        reconnect_attempts: Rc::new(RefCell::new(0)),
-        pending_reconnect: Rc::new(RefCell::new(None)),
-        reconnect_was_online: Rc::new(RefCell::new(false)),
-        update_available: Arc::new(Mutex::new(None)),
-        device_meta: Arc::new(Mutex::new(HashMap::new())),
-        expanded_peers: Rc::new(RefCell::new(HashSet::new())),
-        last_peer_signature: Rc::new(RefCell::new(u64::MAX)),
-        peer_rows: Rc::new(RefCell::new(HashMap::new())),
-        refresh_tx,
-        refresh_in_flight: Arc::new(AtomicBool::new(false)),
-        refresh_pending: Arc::new(AtomicBool::new(false)),
-        refresh_done_tx,
-        connect_in_flight: Rc::new(RefCell::new(false)),
-        tray_state: Rc::new(RefCell::new(None)),
-        current_online: Rc::new(Cell::new(false)),
-    };
-
-    apply_config_to_widgets(&ui, &cfg.borrow());
-    setup_menu(&ctx);
-    wire_signals(&ctx);
-    let tray_active = setup_tray(&ctx);
+/// The menu, the tray and every event the window answers; whether the tray
+/// is up.
+fn wire(ctx: &Ctx) -> bool {
+    setup_menu(ctx);
+    wire_signals(ctx);
+    let tray_active = setup_tray(ctx);
     // The voice room on the tray (icon, mute, leave) and a global shortcut
     // to mute it.
     {
@@ -525,17 +552,15 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     lan_ui::wire(&ctx.ui.win, &ctx.ui.toast, &ctx.ui.sidebar, &ctx.ui.content, &ctx.cfg, ctx.refresh_tx.clone());
     #[cfg(target_os = "linux")]
     visits_ui::wire(&ctx.ui.win, ctx.tray.clone());
-    setup_close_to_tray(&ctx, tray_active);
+    setup_close_to_tray(ctx, tray_active);
+    tray_active
+}
 
-    // Two main-loop tasks drive the refresh cycle:
-    //   • a worker asked for a refresh (`refresh_rx`) → kick a background
-    //     gather (coalesced: a burst of pings triggers a single gather);
-    //   • a background gather finished (`refresh_done_rx`) → apply its
-    //     snapshot on the main thread.
-    // Keeping the subprocess + JSON parse off the GTK thread means a hung
-    // tailscaled can't freeze the UI. Both tasks sleep until a message
-    // arrives — the timers that used to poll here woke the CPU 5×/s even
-    // with the window hidden.
+/// Two main-loop tasks drive the refresh cycle: a worker asked for a refresh
+/// (`refresh_rx`), which starts one background gather however many asked; a
+/// gather finished (`refresh_done_rx`), whose newest snapshot is applied on the
+/// main thread. A hung tailscaled so never freezes the window.
+fn start_refresh_cycle(ctx: &Ctx, refresh_rx: async_channel::Receiver<()>, refresh_done_rx: async_channel::Receiver<RefreshData>) {
     {
         let ctx2 = ctx.clone();
         glib::spawn_future_local(async move {
@@ -557,18 +582,10 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
             }
         });
     }
+}
 
-    // Start hidden in the tray when launched by the desktop-session autostart
-    // entry (`--hidden`). The tray icon is the live presence in that case, so
-    // there's nothing to show until the user clicks it. If the tray failed to
-    // register we'd otherwise leave the user with no window and no way to open
-    // one, so fall back to presenting normally whenever the tray is inactive.
-    if !(start_hidden && tray_active) {
-        win.present();
-    }
-
-    refresh_state(&ctx);
-
+/// The periodic refresh, the background workers and the first connection.
+fn start_workers(ctx: Ctx) {
     // Periodic refresh of tailscaled status. Keep at 30s so we don't spam
     // `tailscale status --json`; transitions still get caught quickly because
     // explicit user actions also call refresh_state directly. While hidden in
@@ -602,7 +619,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
     spawn_device_meta_worker(&ctx);
 
     {
-        let c = cfg.borrow().clone();
+        let c = ctx.cfg.borrow().clone();
         // Left for the local network: BigScale waits until it is turned off.
         if c.auto_connect && has_connect_config(&c) && !(c.lan_enabled && c.left_for_lan) {
             // Probe off-thread so a hung tailscaled at login can't freeze the
@@ -645,11 +662,7 @@ mod window_geometry {
 
     fn write(g: &Geometry) {
         if let Ok(json) = serde_json::to_vec(g) {
-            let p = path();
-            if let Some(dir) = p.parent() {
-                let _ = std::fs::create_dir_all(dir);
-            }
-            let _ = std::fs::write(p, json);
+            let _ = big_os_kit::storage::atomic_write(&path(), &json);
         }
     }
 
@@ -661,7 +674,7 @@ mod window_geometry {
     }
 
     fn path() -> std::path::PathBuf {
-        gtk4::glib::user_config_dir().join("biglace").join("window.json")
+        crate::config::settings_dir().join("window.json")
     }
 
     pub fn load() -> Geometry {
@@ -801,9 +814,51 @@ fn setup_close_to_tray(ctx: &Ctx, tray_active: bool) {
     // the window into a handler connected to that same window — the latter is a
     // reference cycle GObject never breaks.
     ctx.ui.win.connect_close_request(move |w| {
-        w.set_visible(false);
+        if crate::room::active_group().is_some() {
+            ask_before_hiding_in_a_room(w);
+        } else {
+            w.set_visible(false);
+        }
         glib::Propagation::Stop
     });
+}
+
+/// Hidden in a room or call, BigLace keeps the microphone with nothing on
+/// screen: closing asks whether to leave first.
+fn ask_before_hiding_in_a_room(win: &libadwaita::ApplicationWindow) {
+    let (heading, body, leave) = if matches!(crate::call::state(), crate::call::CallView::Active { .. }) {
+        (
+            tr!("Hang up?"),
+            tr!("Closing only hides the window: the call goes on, with your microphone, until you hang up."),
+            tr!("Hang up and close"),
+        )
+    } else {
+        (
+            tr!("Leave the room?"),
+            tr!("Closing only hides the window: you stay in the room, with your microphone, until you leave it."),
+            tr!("Leave and close"),
+        )
+    };
+    let dlg = big_gtk_kit::alert::Alert::new(Some(win), Some(&heading), Some(&body));
+    dlg.add_response("cancel", &tr!("Cancel"));
+    dlg.add_response("keep", &tr!("Keep in background"));
+    dlg.add_response("leave", &leave);
+    dlg.set_response_appearance("leave", libadwaita::ResponseAppearance::Suggested);
+    dlg.set_default_response(Some("leave"));
+    dlg.set_close_response("cancel");
+    let win = win.downgrade();
+    dlg.connect_response(None, move |_, response| {
+        let Some(win) = win.upgrade() else { return };
+        match response {
+            "keep" => win.set_visible(false),
+            "leave" => {
+                win.set_visible(false);
+                std::thread::spawn(crate::call::leave_room);
+            }
+            _ => {}
+        }
+    });
+    dlg.present();
 }
 
 // ─── Background workers ──────────────────────────────────────────────────────
@@ -940,15 +995,13 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
             // Reset backoff on successful connect, even if user reconnected manually.
             *ctx2.reconnect_was_online.borrow_mut() = true;
             *ctx2.reconnect_attempts.borrow_mut() = 0;
-            if let Some(id) = ctx2.pending_reconnect.borrow_mut().take() {
-                id.remove();
-            }
+            ctx2.pending_reconnect.cancel();
             return glib::ControlFlow::Continue;
         }
         // `reconnect_was_online` is an intent latch: once this session was
         // online, keep retrying until success or an explicit manual disconnect.
         if !*ctx2.reconnect_was_online.borrow()
-            || ctx2.pending_reconnect.borrow().is_some()
+            || ctx2.pending_reconnect.is_pending()
             || *ctx2.connect_in_flight.borrow()
         {
             return glib::ControlFlow::Continue;
@@ -963,10 +1016,7 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
         *ctx2.reconnect_attempts.borrow_mut() = n + 1;
 
         let ctx_inner = ctx2.clone();
-        let id = glib::timeout_add_seconds_local_once(delay as u32, move || {
-            // Drop our own SourceId slot first so a manual disconnect arriving
-            // mid-flight doesn't try to remove a source that's already firing.
-            ctx_inner.pending_reconnect.borrow_mut().take();
+        ctx2.pending_reconnect.arm_seconds(delay as u32, move || {
             // Re-read config before firing: the user may have toggled
             // auto-reconnect off (or disconnected manually) during the backoff
             // wait. Without this re-check the app would reconnect itself
@@ -976,12 +1026,6 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
                 do_connect(&ctx_inner, c.server_url, c.authkey, c.hostname);
             }
         });
-        // Stash the SourceId so the disconnect handler can cancel us. Replace
-        // any previous one (shouldn't happen — the outer 15s tick already
-        // detected we were offline once — but be defensive).
-        if let Some(old) = ctx2.pending_reconnect.borrow_mut().replace(id) {
-            old.remove();
-        }
         glib::ControlFlow::Continue
     });
 }
@@ -1148,14 +1192,10 @@ fn apply_config_to_widgets(ui: &Ui, c: &config::Config) {
     ui.sidebar.entry_server.set_text(&c.server_url);
     ui.sidebar.entry_key.set_text(&c.authkey);
     ui.sidebar.entry_host.set_text(&c.hostname);
-    ui.sidebar.switch_auto.set_active(c.auto_connect);
-    ui.sidebar
-        .switch_start_at_login
-        .set_active(autostart::is_enabled());
-    ui.sidebar
-        .switch_auto_reconnect
-        .set_active(c.auto_reconnect);
-    ui.sidebar.switch_notify.set_active(c.notify_peer_changes);
+    big_gtk_kit::switch::set_active(&ui.sidebar.switch_auto, c.auto_connect);
+    big_gtk_kit::switch::set_active(&ui.sidebar.switch_start_at_login, autostart::is_enabled());
+    big_gtk_kit::switch::set_active(&ui.sidebar.switch_auto_reconnect, c.auto_reconnect);
+    big_gtk_kit::switch::set_active(&ui.sidebar.switch_notify, c.notify_peer_changes);
 }
 
 /// Host part of a URL ("https://vpn.example.org:443/x" → "vpn.example.org:443").
@@ -1190,16 +1230,11 @@ fn url_host(url: &str) -> Option<&str> {
 
 /// Ask for a picture file (JPEG, PNG or WebP); `then` gets its path.
 pub(crate) fn pick_picture(win: &libadwaita::ApplicationWindow, title: &str, then: impl Fn(std::path::PathBuf) + 'static) {
-    let filter = gtk4::FileFilter::new();
-    filter.set_name(Some(&tr!("Pictures")));
-    filter.add_mime_type("image/jpeg");
-    filter.add_mime_type("image/png");
-    filter.add_mime_type("image/webp");
-    let filters = gtk4::gio::ListStore::new::<gtk4::FileFilter>();
-    filters.append(&filter);
-    let dialog = gtk4::FileDialog::builder().title(title).modal(true).filters(&filters).default_filter(&filter).build();
-    dialog.open(Some(win), gtk4::gio::Cancellable::NONE, move |res| {
-        if let Some(path) = res.ok().and_then(|f| f.path()) {
+    let request = big_gtk_kit::file_dialog::FileRequest::open_file()
+        .titled(title)
+        .offering_content(tr!("Pictures"), &["image/jpeg", "image/png", "image/webp"]);
+    big_gtk_kit::file_dialog::present(Some(win.upcast_ref()), request, move |res| {
+        if let Some(path) = big_gtk_kit::file_dialog::local_path(res) {
             then(path);
         }
     });
@@ -1243,15 +1278,12 @@ fn should_show_manual_setup(state: AppState, c: &config::Config) -> bool {
 /// "I have an access key": server, key and device name in one small dialog.
 /// Saving and connecting reuse the manual-setup path (validation, keyring).
 fn show_key_dialog(ctx: &Ctx) {
-    let dlg = libadwaita::Window::builder()
-        .transient_for(&ctx.ui.win)
-        .modal(true)
+    let dlg = big_gtk_kit::dialog::Dialog::builder(Some(&ctx.ui.win))
         .title(tr!("Sign in with an access key"))
-        .default_width(460)
+        .content_width(460)
         .build();
-    dialogs::close_on_escape(&dlg);
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    outer.append(&libadwaita::HeaderBar::new());
+    outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
     let page = libadwaita::PreferencesPage::new();
     let grp = libadwaita::PreferencesGroup::builder()
         .description(tr!(
@@ -1262,7 +1294,7 @@ fn show_key_dialog(ctx: &Ctx) {
         .title(tr!("Server URL"))
         .input_purpose(gtk4::InputPurpose::Url)
         .build();
-    let er_key = libadwaita::PasswordEntryRow::builder().title(tr!("Access key")).build();
+    let er_key = big_gtk_kit::password::password_row(libadwaita::PasswordEntryRow::builder().title(tr!("Access key")));
     let er_host = libadwaita::EntryRow::builder()
         .title(tr!("Device name on the network"))
         .build();
@@ -1292,13 +1324,10 @@ fn show_key_dialog(ctx: &Ctx) {
     btns.append(&cancel);
     btns.append(&ok);
     outer.append(&btns);
-    dlg.set_content(Some(&outer));
+    dlg.set_child(Some(&outer));
+    dialogs::close_on_click(&cancel, &dlg);
     {
-        let dlg = dlg.clone();
-        cancel.connect_clicked(move |_| dlg.close());
-    }
-    {
-        let (ctx2, dlg, er_key) = (ctx.clone(), dlg.clone(), er_key.clone());
+        let (ctx2, dlg, er_key) = (ctx.clone(), dlg.downgrade(), er_key.clone());
         ok.connect_clicked(move |_| {
             let key = er_key.text().trim().to_string();
             let sb = &ctx2.ui.sidebar;
@@ -1308,13 +1337,15 @@ fn show_key_dialog(ctx: &Ctx) {
             // The manual-setup save validates and reports problems itself.
             sb.btn_save_manual.emit_clicked();
             if !key.is_empty() && ctx2.cfg.borrow().authkey == key {
-                dlg.close();
+                if let Some(dlg) = dlg.upgrade() {
+                    dlg.close();
+                }
                 sb.btn_connect.emit_clicked();
             }
         });
     }
+    dlg.set_focus(Some(&er_key));
     dlg.present();
-    er_key.grab_focus();
 }
 
 /// Sign in again as the invite-made account this installation kept.
@@ -1510,30 +1541,37 @@ fn setup_menu(ctx: &Ctx) {
     let menu = gtk4::gio::Menu::new();
     // Sections: what you do with the network, then joining it, then the
     // app itself.
-    let people = gtk4::gio::Menu::new();
-    people.append(Some(&tr!("Connect a phone")), Some("win.pair-phone"));
-    people.append(Some(&tr!("Invite someone")), Some("win.invite-person"));
-    people.append(Some(&tr!("Invites you sent")), Some("win.show-invites"));
-    menu.append_section(None, &people);
-    let account = gtk4::gio::Menu::new();
-    account.append(Some(&tr!("Change profile photo…")), Some("win.avatar-change"));
-    account.append(Some(&tr!("Join with an invite")), Some("win.join-invite::"));
-    account.append(Some(&tr!("Sign in with my phone")), Some("win.phone-sign-in"));
-    account.append(
-        Some(&tr!("Sign in with panel account")),
-        Some("win.panel-login"),
-    );
-    if cfg!(target_os = "linux") {
-        account.append(Some(&tr!("Create my network…")), Some("win.create-network"));
-    }
-    account.append(Some(&tr!("Leave the network…")), Some("win.sign-out"));
-    menu.append_section(None, &account);
+    big_gtk_kit::menu::append_shared_section(&menu, None, "people", || {
+        let people = gtk4::gio::Menu::new();
+        people.append(Some(&tr!("Connect a phone")), Some("win.pair-phone"));
+        people.append(Some(&tr!("Invite someone")), Some("win.invite-person"));
+        people.append(Some(&tr!("Invites you sent")), Some("win.show-invites"));
+        people
+    });
+    big_gtk_kit::menu::append_shared_section(&menu, None, "account", || {
+        let account = gtk4::gio::Menu::new();
+        account.append(Some(&tr!("Change profile photo…")), Some("win.avatar-change"));
+        account.append(Some(&tr!("Join with an invite")), Some("win.join-invite::"));
+        account.append(Some(&tr!("Sign in with my phone")), Some("win.phone-sign-in"));
+        account.append(Some(&tr!("Sign in with panel account")), Some("win.panel-login"));
+        if cfg!(target_os = "linux") {
+            account.append(Some(&tr!("Create my network…")), Some("win.create-network"));
+        }
+        account.append(Some(&tr!("Leave the network…")), Some("win.sign-out"));
+        account
+    });
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "kept: the section follows this window's admin answer, and one window lives per process"
+    )]
     menu.append_section(None, &ctx.ui.admin_menu);
-    let app_section = gtk4::gio::Menu::new();
-    app_section.append(Some(&tr!("Preferences")), Some("win.preferences"));
-    app_section.append(Some(&tr!("View tailscaled logs")), Some("win.view-logs"));
-    app_section.append(Some(&tr!("About BigLace")), Some("win.about"));
-    menu.append_section(None, &app_section);
+    big_gtk_kit::menu::append_shared_section(&menu, None, "app", || {
+        let app_section = gtk4::gio::Menu::new();
+        app_section.append(Some(&tr!("Preferences")), Some("win.preferences"));
+        app_section.append(Some(&tr!("View tailscaled logs")), Some("win.view-logs"));
+        app_section.append(Some(&tr!("About BigLace")), Some("win.about"));
+        app_section
+    });
     ctx.ui.content.btn_menu.set_menu_model(Some(&menu));
     ctx.ui.groups.menu_btn.set_menu_model(Some(&menu));
     ctx.ui.rooms.menu_btn.set_menu_model(Some(&menu));
@@ -1926,9 +1964,7 @@ fn wire_signals(ctx: &Ctx) {
                 // the reconnect worker, otherwise a queued reconnect still fires
                 // once after the user disabled the feature.
                 if !active {
-                    if let Some(id) = ctx2.pending_reconnect.borrow_mut().take() {
-                        id.remove();
-                    }
+                    ctx2.pending_reconnect.cancel();
                     *ctx2.reconnect_attempts.borrow_mut() = 0;
                 }
                 glib::Propagation::Proceed
@@ -1961,9 +1997,7 @@ fn wire_signals(ctx: &Ctx) {
                 // later and silently re-connects, which feels like a bug to the
                 // user. Also reset the attempt counter so the next genuine drop
                 // starts fresh at 15s instead of mid-backoff.
-                if let Some(id) = ctx2.pending_reconnect.borrow_mut().take() {
-                    id.remove();
-                }
+                ctx2.pending_reconnect.cancel();
                 *ctx2.reconnect_attempts.borrow_mut() = 0;
                 *ctx2.reconnect_was_online.borrow_mut() = false;
                 // Refresh when `tailscale down` actually finished — a fixed
@@ -1993,7 +2027,7 @@ fn wire_signals(ctx: &Ctx) {
                 // BigScale and the local network never run together.
                 if ctx2.ui.sidebar.switch_lan.is_active() {
                     ctx2.cfg.borrow_mut().left_for_lan = false;
-                    ctx2.ui.sidebar.switch_lan.set_active(false);
+                    big_gtk_kit::switch::set_active(&ctx2.ui.sidebar.switch_lan, false);
                 }
                 let c = ctx2.cfg.borrow().clone();
                 if c.authkey.trim().is_empty() && !c.enrolled {
@@ -2043,11 +2077,13 @@ fn wire_signals(ctx: &Ctx) {
                         // the service is already RUNNING. Both paths return a single
                         // bool so the GTK-side poller can be shared.
                         #[cfg(target_os = "linux")]
-                        let ok = std::process::Command::new("pkexec")
-                            .args(["systemctl", "enable", "--now", "tailscaled"])
-                            .status()
-                            .map(|s| s.success())
-                            .unwrap_or(false);
+                        let ok = crate::subprocess::stdout(
+                            "pkexec",
+                            ["systemctl", "enable", "--now", "tailscaled"],
+                            std::time::Duration::from_secs(120),
+                        )
+                        .map_err(|e| crate::tailscale::dbg(&format!("start service: {e}")))
+                        .is_ok();
                         #[cfg(target_os = "windows")]
                         let ok = std::process::Command::new("sc")
                             .args(["start", "Tailscale"])
@@ -2137,27 +2173,24 @@ fn wire_notification_clicks(ui: &Ui) {
 
 /// Switch to the sidebar's section `name` ("chat", "rooms"…), as a click would.
 fn show_section(nav: &gtk4::ListBox, name: &str) {
-    let mut child = nav.first_child();
-    while let Some(w) = child {
+    for w in big_gtk_kit::widget_tree::children(nav) {
         if w.widget_name() == name {
             if let Some(row) = w.downcast_ref::<gtk4::ListBoxRow>() {
                 nav.select_row(Some(row));
                 nav.emit_by_name::<()>("row-activated", &[row]);
             }
         }
-        child = w.next_sibling();
     }
 }
 
-/// Show `alert` for a request that arrived by itself: the window comes up from
-/// the tray, and the alert goes over the dialog window open on it, which would
-/// otherwise cover it.
-fn present_unprompted(alert: &libadwaita::AlertDialog, win: &impl IsA<gtk4::Window>) {
+/// Where to ask about a request that arrived by itself: the window comes up
+/// from the tray, and the alert goes over the dialog window open on it, which
+/// would otherwise cover it.
+fn unprompted_parent(win: &impl IsA<gtk4::Window>) -> gtk4::Window {
     win.present();
-    match win.application().and_then(|app| app.active_window()) {
-        Some(top) => alert.present(Some(&top)),
-        None => alert.present(Some(win.upcast_ref::<gtk4::Window>())),
-    }
+    win.application()
+        .and_then(|app| app.active_window())
+        .unwrap_or_else(|| win.clone().upcast())
 }
 
 /// Re-read the config and the status now, as the refresh button does.
@@ -2197,6 +2230,15 @@ where
             done(result);
         }
     });
+}
+
+/// A search field named `hint` for a screen reader, which GTK does not take
+/// from the placeholder.
+pub(super) fn search_entry(hint: &str) -> gtk4::SearchEntry {
+    #[expect(clippy::disallowed_methods, reason = "the owner")]
+    let entry = gtk4::SearchEntry::builder().placeholder_text(hint).build();
+    entry.update_property(&[gtk4::accessible::Property::Label(hint)]);
+    entry
 }
 
 /// Show a toast. The text is escaped: AdwToast titles are markup, and
@@ -2984,34 +3026,36 @@ fn send_peer_notification(online: Vec<String>, offline: Vec<String>) {
     };
 
     std::thread::spawn(move || {
-        let mut cmd = std::process::Command::new("notify-send");
-        cmd.args(["--app-name=BigLace", "--icon", icon, "--print-id"]);
-        cmd.arg("--urgency=low");
-        cmd.args(["--hint", "string:desktop-entry:org.communitybig.biglace"]);
-        cmd.args(["--hint", "int:transient:1"]);
-        cmd.args([
-            "--hint",
-            "string:x-canonical-private-synchronous:biglace-peer-status",
-        ]);
-        let prev_id_str;
+        let mut args = vec![
+            "--app-name=BigLace".to_string(),
+            "--icon".into(),
+            icon.into(),
+            "--print-id".into(),
+            "--urgency=low".into(),
+            "--hint".into(),
+            "string:desktop-entry:org.communitybig.biglace".into(),
+            "--hint".into(),
+            "int:transient:1".into(),
+            "--hint".into(),
+            "string:x-canonical-private-synchronous:biglace-peer-status".into(),
+        ];
         if let Some(id) = prev_id {
-            prev_id_str = id.to_string();
-            cmd.args(["--replace-id", &prev_id_str]);
+            args.extend(["--replace-id".into(), id.to_string()]);
         }
-        cmd.arg("--");
-        cmd.arg(&summary);
+        args.extend(["--".into(), summary]);
         if !body.is_empty() {
-            cmd.arg(&body);
+            args.push(body);
         }
 
-        if let Ok(out) = cmd.output() {
-            if let Ok(text) = std::str::from_utf8(&out.stdout) {
-                if let Ok(new_id) = text.trim().parse::<u32>() {
+        match crate::subprocess::stdout("notify-send", args, std::time::Duration::from_secs(5)) {
+            Ok(out) => {
+                if let Ok(new_id) = out.trim().parse::<u32>() {
                     if let Ok(mut g) = LAST_ID.get().expect("initialized above").lock() {
                         *g = Some(new_id);
                     }
                 }
             }
+            Err(e) => crate::tailscale::dbg(&format!("notify: {e}")),
         }
     });
 }

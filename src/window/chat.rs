@@ -140,7 +140,7 @@ struct State {
 impl ChatPage {
     pub fn build(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, badge: &gtk4::Label) -> Self {
         let toolbar = libadwaita::ToolbarView::new();
-        let header = libadwaita::HeaderBar::new();
+        let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
         header.set_title_widget(Some(&libadwaita::WindowTitle::new(&tr!("Chat"), "")));
         let btn_new = gtk4::Button::builder()
             .child(
@@ -246,10 +246,8 @@ impl ChatPage {
             .build();
 
         // Search: the words, "2 of 5", previous / next.
-        let search_entry = gtk4::SearchEntry::builder()
-            .placeholder_text(tr!("Search messages"))
-            .hexpand(true)
-            .build();
+        let search_entry = super::search_entry(&tr!("Search messages"));
+        search_entry.set_hexpand(true);
         let search_count = gtk4::Label::new(None);
         search_count.add_css_class("dim-label");
         search_count.add_css_class("numeric");
@@ -951,7 +949,7 @@ impl ChatPage {
         let pop = gtk4::Popover::builder().child(&remove).has_arrow(true).build();
         pop.set_parent(&self.list);
         pop.set_pointing_to(Some(&gtk4::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-        pop.connect_closed(|p| p.unparent());
+        big_gtk_kit::popover::auto_unparent_on_close(&pop);
         let (pop_w, win) = (pop.downgrade(), self.win.clone());
         remove.connect_clicked(move |_| {
             if let Some(p) = pop_w.upgrade() {
@@ -1034,14 +1032,9 @@ impl ChatPage {
     }
 
     fn listed_row(&self, id: &ConvId) -> Option<gtk4::ListBoxRow> {
-        let mut child = self.list.first_child();
-        while let Some(widget) = child {
-            if let Some(row) = widget.downcast_ref::<gtk4::ListBoxRow>().filter(|r| row_conv(r).as_ref() == Some(id)) {
-                return Some(row.clone());
-            }
-            child = widget.next_sibling();
-        }
-        None
+        big_gtk_kit::widget_tree::children(&self.list)
+            .filter_map(|widget| widget.downcast::<gtk4::ListBoxRow>().ok())
+            .find(|row| row_conv(row).as_ref() == Some(id))
     }
 
     fn mark_current_read(&self) {
@@ -1420,15 +1413,10 @@ impl ChatPage {
     }
 
     fn pick_files(&self) {
-        let dialog = gtk4::FileDialog::builder().title(tr!("Send files")).modal(true).build();
+        let request = big_gtk_kit::file_dialog::FileRequest::open_files().titled(tr!("Send files"));
         let page = self.clone();
-        dialog.open_multiple(Some(&self.win), gtk4::gio::Cancellable::NONE, move |r| {
-            let Ok(list) = r else { return };
-            let paths: Vec<_> = (0..list.n_items())
-                .filter_map(|i| list.item(i).and_downcast::<gtk4::gio::File>())
-                .filter_map(|f| f.path())
-                .collect();
-            page.send_files(paths);
+        big_gtk_kit::file_dialog::present_multiple(Some(self.win.upcast_ref()), request, move |r| {
+            page.send_files(big_gtk_kit::file_dialog::local_paths(r));
         });
     }
 
@@ -1545,22 +1533,19 @@ impl ChatPage {
     /// Pick a person or a group; `on_pick` gets the conversation.
     fn pick_conversation(&self, title: String, on_pick: impl Fn(ConvId) + 'static) {
         let on_pick = Rc::new(on_pick);
-        let dlg = libadwaita::Window::builder()
-            .transient_for(&self.win)
-            .modal(true)
+        let dlg = big_gtk_kit::dialog::Dialog::builder(Some(&self.win))
             .title(title)
-            .default_width(400)
-            .default_height(520)
+            .content_width(400)
+            .content_height(520)
             .build();
-        super::dialogs::close_on_escape(&dlg);
         let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-        outer.append(&libadwaita::HeaderBar::new());
+        outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
         let body = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
         body.set_margin_top(12);
         body.set_margin_bottom(18);
         body.set_margin_start(18);
         body.set_margin_end(18);
-        let search = gtk4::SearchEntry::builder().placeholder_text(tr!("Search people and groups")).build();
+        let search = super::search_entry(&tr!("Search people and groups"));
         body.append(&search);
         let list = gtk4::ListBox::new();
         list.add_css_class("boxed-list");
@@ -1574,7 +1559,7 @@ impl ChatPage {
             .build();
         body.append(&scroll);
         outer.append(&body);
-        dlg.set_content(Some(&outer));
+        dlg.set_child(Some(&outer));
         {
             let search = search.clone();
             list.set_filter_func(move |row| {
@@ -1586,7 +1571,7 @@ impl ChatPage {
             let list = list.clone();
             search.connect_search_changed(move |_| list.invalidate_filter());
         }
-        let (on_pick2, list2, status2, dlg2) = (on_pick, list, status, dlg.clone());
+        let (on_pick2, list2, status2, dlg2) = (on_pick, list, status, dlg.downgrade());
         super::run_in_background(
             || {
                 let me = chat::my_groups_refresh();
@@ -1632,7 +1617,9 @@ impl ChatPage {
                     }
                     let (on_pick, dlg, id) = (on_pick2.clone(), dlg2.clone(), id);
                     row.connect_activated(move |_| {
-                        dlg.close();
+                        if let Some(dlg) = dlg.upgrade() {
+                            dlg.close();
+                        }
                         on_pick(id.clone());
                     });
                     list2.append(&row);
@@ -1657,8 +1644,8 @@ impl ChatPage {
                 }
             },
         );
+        dlg.set_focus(Some(&search));
         dlg.present();
-        search.grab_focus();
     }
 }
 
@@ -1676,7 +1663,8 @@ fn row_conv(row: &gtk4::ListBoxRow) -> Option<ConvId> {
 /// Ask before taking `id` out of the list with its history.
 fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
     let name = chat::title(id);
-    let dlg = libadwaita::AlertDialog::new(
+    let dlg = big_gtk_kit::alert::Alert::new(
+        Some(win),
         Some(&trf!("Remove the conversation with {name}?", "name" => name)),
         Some(&tr!("Its messages are deleted from this device. If a new message arrives, the conversation comes back.")),
     );
@@ -1691,7 +1679,7 @@ fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
             chat::remove_conversation(&id);
         }
     });
-    dlg.present(Some(win));
+    dlg.present();
 }
 
 /// One line of the conversation list: avatar, name, last message, time,
@@ -2201,10 +2189,7 @@ impl ChatPage {
         item("user-trash-symbolic", tr!("Delete"), true, Box::new(move || page.confirm_delete(vec![id.clone()])));
         col.append(&card);
         pop.set_child(Some(&col));
-        pop.connect_closed(|p| {
-            let p = p.clone();
-            glib::idle_add_local_once(move || p.unparent());
-        });
+        big_gtk_kit::popover::auto_unparent_on_close(&pop);
         pop.popup();
     }
 
@@ -2245,10 +2230,7 @@ impl ChatPage {
             let (page, id) = (page.clone(), id.clone());
             let picker = super::emoji_picker::build(move |e| page.react(&id, e));
             picker.set_parent(&anchor);
-            picker.connect_closed(|p| {
-                let p = p.clone();
-                glib::idle_add_local_once(move || p.unparent());
-            });
+            big_gtk_kit::popover::auto_unparent_on_close(&picker);
             picker.popup();
         });
         row
@@ -2372,7 +2354,7 @@ impl ChatPage {
         } else {
             trf!("Delete {count} messages?", "count" => ids.len().to_string())
         };
-        let dlg = libadwaita::AlertDialog::builder()
+        let dlg = big_gtk_kit::alert::Alert::builder(Some(&self.win))
             .heading(heading)
             .body(if ours {
                 tr!("“For everyone” removes it from the other computers too.")
@@ -2410,7 +2392,7 @@ impl ChatPage {
                 _ => {}
             }
         });
-        dlg.present(Some(&self.win));
+        dlg.present();
     }
 
     fn start_selection(&self, id: &str) {

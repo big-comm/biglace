@@ -302,18 +302,61 @@ pub fn wayland_session() -> bool {
         || std::env::var("XDG_SESSION_TYPE").is_ok_and(|t| t == "wayland")
 }
 
+/// What the desktop portal answered. Started with the session, BigLace may ask
+/// before the portal is up, so a no is asked again after [`PortalCheck::RETRY_S`].
+#[cfg(target_os = "linux")]
+struct PortalCheck {
+    /// Lock order: alone.
+    state: std::sync::Mutex<PortalState>,
+    answered: std::sync::Condvar,
+}
+
+#[cfg(target_os = "linux")]
+#[derive(Clone, Copy)]
+enum PortalState {
+    Unasked,
+    Asking,
+    Answered { at_s: u64, works: bool },
+}
+
+#[cfg(target_os = "linux")]
+impl PortalCheck {
+    const RETRY_S: u64 = 60;
+
+    const fn new() -> Self {
+        Self { state: std::sync::Mutex::new(PortalState::Unasked), answered: std::sync::Condvar::new() }
+    }
+
+    /// The portal's answer at `now_s`, from `ask` when none holds. One caller
+    /// asks at a time; the others wait for its answer instead of taking a no.
+    fn works(&self, now_s: u64, ask: impl FnOnce() -> bool) -> bool {
+        use std::sync::PoisonError;
+        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        loop {
+            match *state {
+                PortalState::Answered { works: true, .. } => return true,
+                PortalState::Answered { at_s, works: false } if now_s.saturating_sub(at_s) < Self::RETRY_S => return false,
+                PortalState::Asking => state = self.answered.wait(state).unwrap_or_else(PoisonError::into_inner),
+                PortalState::Unasked | PortalState::Answered { .. } => break,
+            }
+        }
+        *state = PortalState::Asking;
+        drop(state);
+        let works = ask();
+        *self.state.lock().unwrap_or_else(PoisonError::into_inner) = PortalState::Answered { at_s: now_s, works };
+        self.answered.notify_all();
+        works
+    }
+}
+
 /// Whether this device can be a remote-screen host: Linux with the GStreamer
 /// pieces the host pipeline needs — X11 (XTest) or Wayland (portal +
 /// PipeWire).
 pub fn can_host() -> bool {
     #[cfg(target_os = "linux")]
     {
-        use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-        /// The portal answers only once the session started it; asked again this often until it does.
-        const PORTAL_RETRY_S: u64 = 60;
         static PIECES: OnceLock<bool> = OnceLock::new();
-        static PORTAL_OK: AtomicBool = AtomicBool::new(false);
-        static PORTAL_ASKED_AT: AtomicU64 = AtomicU64::new(0);
+        static PORTAL: PortalCheck = PortalCheck::new();
         let pieces = *PIECES.get_or_init(|| {
             // Presence only: test-encoding loads hardware drivers (CUDA for
             // NVENC), which waits for the first share.
@@ -326,22 +369,12 @@ pub fn can_host() -> bool {
                 std::env::var_os("DISPLAY").is_some() && gstreamer::ElementFactory::find("ximagesrc").is_some()
             }
         });
-        if !pieces || !wayland_session() || PORTAL_OK.load(Ordering::Acquire) {
+        if !pieces || !wayland_session() {
             return pieces;
         }
         // The portal must really work here (some setups point it at another
-        // desktop's backends, which offer nothing). Started with the session,
-        // BigLace may ask before it's up: a no is asked again later, by one caller.
-        let now = now_us() / 1_000_000;
-        let asked = PORTAL_ASKED_AT.load(Ordering::Acquire);
-        if (asked != 0 && now.saturating_sub(asked) < PORTAL_RETRY_S)
-            || PORTAL_ASKED_AT.compare_exchange(asked, now, Ordering::AcqRel, Ordering::Acquire).is_err()
-        {
-            return false;
-        }
-        let ok = portal::available();
-        PORTAL_OK.store(ok, Ordering::Release);
-        ok
+        // desktop's backends, which offer nothing).
+        PORTAL.works(now_us() / 1_000_000, portal::available)
     }
     #[cfg(not(target_os = "linux"))]
     {
@@ -352,6 +385,39 @@ pub fn can_host() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn callers_share_one_portal_question() {
+        let check = std::sync::Arc::new(PortalCheck::new());
+        let (release, held) = std::sync::mpsc::channel::<()>();
+        let asker = {
+            let check = check.clone();
+            std::thread::spawn(move || {
+                check.works(0, || {
+                    held.recv().unwrap();
+                    true
+                })
+            })
+        };
+        while !matches!(*check.state.lock().unwrap(), PortalState::Asking) {
+            std::thread::yield_now();
+        }
+        let waiter = std::thread::spawn(move || check.works(0, || panic!("asked twice")));
+        release.send(()).unwrap();
+        assert!(asker.join().unwrap());
+        assert!(waiter.join().unwrap());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn portal_no_is_asked_again() {
+        let check = PortalCheck::new();
+        assert!(!check.works(0, || false));
+        assert!(!check.works(PortalCheck::RETRY_S - 1, || panic!("asked too soon")));
+        assert!(check.works(PortalCheck::RETRY_S, || true));
+        assert!(check.works(10 * PortalCheck::RETRY_S, || panic!("a yes is kept")));
+    }
 
     #[test]
     fn frames_round_trip_and_reject_junk() {
@@ -476,17 +542,14 @@ mod decode_and_sound {
     use std::time::Duration;
 
     fn encode(format: &str, frames: u32) -> Vec<Vec<u8>> {
-        let p = gst::parse::launch(&format!(
+        let p = crate::pipeline::parse(&format!(
             "videotestsrc num-buffers={frames} pattern=ball ! video/x-raw,width=640,height=360,framerate=30/1 \
              ! videoconvert ! video/x-raw,format={format} \
              ! x264enc tune=zerolatency speed-preset=ultrafast key-int-max=10 bframes=0 \
              ! h264parse config-interval=-1 ! video/x-h264,stream-format=byte-stream,alignment=au \
              ! appsink name=sink sync=false"
-        ))
-        .unwrap()
-        .downcast::<gst::Pipeline>()
-        .unwrap();
-        let sink = p.by_name("sink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+        )).unwrap();
+        let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&p, "sink").unwrap();
         p.set_state(gst::State::Playing).unwrap();
         let mut out = Vec::new();
         while let Some(s) = sink.try_pull_sample(gst::ClockTime::from_seconds(5)) {

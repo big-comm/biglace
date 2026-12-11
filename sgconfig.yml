@@ -1,0 +1,4 @@
+# Calls a big-gtk-kit owner replaces where clippy.toml cannot name them.
+# `ast-grep scan` lists every site.
+ruleDirs:
+  - rules

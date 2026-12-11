@@ -138,7 +138,7 @@ fn dir() -> PathBuf {
     if let Ok(d) = std::env::var("BIGLACE_CHAT_DIR") {
         return PathBuf::from(d);
     }
-    glib::user_config_dir().join("biglace")
+    crate::config::settings_dir()
 }
 
 fn path() -> PathBuf {
@@ -156,38 +156,14 @@ pub fn load() -> Theme {
 
 fn save(t: &Theme) {
     if let Ok(json) = serde_json::to_vec_pretty(t) {
-        let p = path();
-        if let Some(dir) = p.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        let _ = std::fs::write(p, json);
+        let _ = big_os_kit::storage::atomic_write(&path(), &json);
     }
 }
 
-thread_local! {
-    static PROVIDERS: std::cell::OnceCell<(gtk4::CssProvider, gtk4::CssProvider)> = const { std::cell::OnceCell::new() };
-}
+const PRIORITY: u32 = gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION + 1;
 
-/// (presets, picture) style providers, installed once.
-fn providers() -> (gtk4::CssProvider, gtk4::CssProvider) {
-    PROVIDERS.with(|p| {
-        p.get_or_init(|| {
-            let presets = gtk4::CssProvider::new();
-            presets.load_from_string(&css());
-            let picture = gtk4::CssProvider::new();
-            if let Some(display) = gtk4::gdk::Display::default() {
-                for provider in [&presets, &picture] {
-                    gtk4::style_context_add_provider_for_display(
-                        &display,
-                        provider,
-                        gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION + 1,
-                    );
-                }
-            }
-            (presets, picture)
-        })
-        .clone()
-    })
+thread_local! {
+    static PICTURE: big_gtk_kit::css::DisplaySheet = const { big_gtk_kit::css::DisplaySheet::new(PRIORITY) };
 }
 
 /// Light, dark or the system's choice — for the whole app.
@@ -201,10 +177,19 @@ pub fn apply_scheme(t: &Theme) {
 }
 
 fn picture_css() -> String {
-    let Ok(uri) = glib::filename_to_uri(image_path(), None) else { return String::new() };
+    let path = image_path();
+    let Ok(uri) = glib::filename_to_uri(&path, None) else { return String::new() };
+    // A sheet whose text is unchanged is not loaded again: the file's time
+    // tells a new picture saved over the old one apart.
+    let saved = std::fs::metadata(&path)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |d| d.as_nanos());
     // A veil keeps the bubbles readable on any picture.
     format!(
-        ".chat-backdrop.chat-bg-image {{ background-image: linear-gradient(alpha(@view_bg_color, 0.25), alpha(@view_bg_color, 0.25)), url(\"{uri}\"); background-size: cover; background-position: center; }}\n\
+        "/* {saved} */\n\
+         .chat-backdrop.chat-bg-image {{ background-image: linear-gradient(alpha(@view_bg_color, 0.25), alpha(@view_bg_color, 0.25)), url(\"{uri}\"); background-size: cover; background-position: center; }}\n\
          .theme-tile.chat-bg-image {{ background-image: url(\"{uri}\"); background-size: cover; background-position: center; }}"
     )
 }
@@ -212,8 +197,8 @@ fn picture_css() -> String {
 /// Put the theme on a chat page (`root`: holds the bubbles; `backdrop`:
 /// behind them).
 pub fn apply(root: &impl IsA<gtk4::Widget>, backdrop: &impl IsA<gtk4::Widget>, t: &Theme) {
-    let (_, picture) = providers();
-    picture.load_from_string(&picture_css());
+    big_gtk_kit::css::install(&css(), PRIORITY);
+    PICTURE.with(|sheet| sheet.load(&root.display(), &picture_css()));
     for (id, _, _) in bubbles() {
         root.remove_css_class(&format!("bubble-color-{id}"));
     }
@@ -253,20 +238,17 @@ fn preview() -> (gtk4::Box, gtk4::Box) {
     (root, backdrop)
 }
 
-/// The "Chat theme" window; `on_change` gets each change as it's made.
+/// The "Chat theme" dialog; `on_change` gets each change as it's made.
 pub fn show_dialog(parent: &impl IsA<gtk4::Window>, on_change: impl Fn(&Theme) + 'static) {
     let on_change = Rc::new(on_change);
     let theme = Rc::new(std::cell::RefCell::new(load()));
-    let dlg = libadwaita::Window::builder()
-        .transient_for(parent)
-        .modal(true)
+    let dlg = big_gtk_kit::dialog::Dialog::builder(Some(parent.upcast_ref::<gtk4::Window>()))
         .title(tr!("Chat theme"))
-        .default_width(540)
-        .default_height(700)
+        .content_width(540)
+        .content_height(700)
         .build();
-    super::dialogs::close_on_escape(&dlg);
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    outer.append(&libadwaita::HeaderBar::new());
+    outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
     let page = libadwaita::PreferencesPage::new();
     let (preview_root, preview_backdrop) = preview();
     let preview_group = libadwaita::PreferencesGroup::new();
@@ -388,11 +370,12 @@ pub fn show_dialog(parent: &impl IsA<gtk4::Window>, on_change: impl Fn(&Theme) +
         }
         if id == "image" {
             // Choose a picture each time this tile is pressed.
-            let (theme, changed, dlg2, tile) = (theme.clone(), changed.clone(), dlg.clone(), b.clone());
+            let (theme, changed) = (theme.clone(), changed.clone());
             let click = gtk4::GestureClick::new();
             click.connect_pressed(move |g, _, _, _| {
                 g.set_state(gtk4::EventSequenceState::Claimed);
-                pick_picture(&dlg2, theme.clone(), changed.clone(), tile.clone());
+                let Some(tile) = g.widget().and_downcast::<gtk4::ToggleButton>() else { return };
+                pick_picture(tile.root().and_downcast_ref(), theme.clone(), changed.clone(), tile);
             });
             b.add_controller(click);
         } else {
@@ -409,38 +392,28 @@ pub fn show_dialog(parent: &impl IsA<gtk4::Window>, on_change: impl Fn(&Theme) +
     bg_group.add(&tiles);
     page.add(&bg_group);
     outer.append(&page);
-    dlg.set_content(Some(&outer));
+    dlg.set_child(Some(&outer));
     dlg.present();
 }
 
 fn pick_picture(
-    dlg: &libadwaita::Window,
+    window: Option<&gtk4::Window>,
     theme: Rc<std::cell::RefCell<Theme>>,
     changed: Rc<dyn Fn()>,
     tile: gtk4::ToggleButton,
 ) {
-    let filter = gtk4::FileFilter::new();
-    filter.set_name(Some(&tr!("Pictures")));
     // What gdk-pixbuf, which loads the picture below, can read.
-    for format in gtk4::gdk_pixbuf::Pixbuf::formats() {
-        for mime in format.mime_types() {
-            filter.add_mime_type(&mime);
-        }
-        // Native pickers that match by name (Windows) need the suffixes.
-        for suffix in format.extensions() {
-            filter.add_suffix(&suffix);
-        }
-    }
-    let filters = gtk4::gio::ListStore::new::<gtk4::FileFilter>();
-    filters.append(&filter);
-    let chooser = gtk4::FileDialog::builder()
-        .title(tr!("Choose a background picture"))
-        .modal(true)
-        .filters(&filters)
-        .default_filter(&filter)
-        .build();
-    chooser.open(Some(dlg), gtk4::gio::Cancellable::NONE, move |r| {
-        let Some(src) = r.ok().and_then(|f| f.path()) else { return };
+    let mimes: Vec<String> = gtk4::gdk_pixbuf::Pixbuf::formats()
+        .iter()
+        .flat_map(|format| format.mime_types())
+        .map(String::from)
+        .collect();
+    let mimes: Vec<&str> = mimes.iter().map(String::as_str).collect();
+    let request = big_gtk_kit::file_dialog::FileRequest::open_file()
+        .titled(tr!("Choose a background picture"))
+        .offering_content(tr!("Pictures"), &mimes);
+    big_gtk_kit::file_dialog::present(window, request, move |r| {
+        let Some(src) = big_gtk_kit::file_dialog::local_path(r) else { return };
         // Kept as a reasonably sized JPEG of our own (the original may move).
         let Ok(pb) = gtk4::gdk_pixbuf::Pixbuf::from_file_at_scale(&src, 2560, 2560, true) else { return };
         let pb = pb.apply_embedded_orientation().unwrap_or(pb);

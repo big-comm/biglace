@@ -13,6 +13,7 @@
 //! - `server_setup`: installing BigScale on the person's own server over SSH ("Create my network").
 //! - `launchers`: the terminal, file manager and log viewer this app spawns.
 //! - `ssh_watch`: people coming into this computer over SSH (terminal or files).
+//! - `pipeline`: GStreamer pipelines built from a launch description.
 //! - `link`: our phones' connection (battery, calls, links, notifications).
 //! - `clipboard`: the clipboard shared with our phones.
 //! - `remote`: remote desktop between devices.
@@ -23,6 +24,7 @@
 //! - `listeners`: events every part of the window hears.
 //! - `secrets`: the OS credential store.
 //! - `support`: someone's device reaching ours for a while to help (hidden from our lists).
+//! - `subprocess`: helper programs whose output BigLace reads as text.
 //! - `tailscale`: the tailscaled daemon and its state.
 //! - `tray`, `window`: the tray indicator and the main window.
 
@@ -47,12 +49,14 @@ mod launchers;
 #[cfg(target_os = "linux")]
 mod ssh_watch;
 mod link;
+mod pipeline;
 mod panel;
 mod remote;
 mod chat;
 mod room;
 mod secrets;
 mod support;
+mod subprocess;
 mod tailscale;
 mod transfer;
 mod webcam;
@@ -110,10 +114,7 @@ fn avoid_software_vulkan() {
         if std::env::var_os("GSK_RENDERER").is_some() {
             return;
         }
-        let vm = std::process::Command::new("systemd-detect-virt")
-            .args(["--vm", "--quiet"])
-            .status()
-            .is_ok_and(|s| s.success());
+        let vm = crate::subprocess::stdout("systemd-detect-virt", ["--vm", "--quiet"], std::time::Duration::from_secs(5)).is_ok();
         if vm {
             // Before GTK starts (no other threads yet).
             std::env::set_var("GSK_RENDERER", "ngl");
@@ -229,7 +230,10 @@ fn main() {
     // The window icon too (X11 _NET_WM_ICON): docks that draw the window's
     // own icon (XFCE's docklike, via libwnck) show the app icon, not a
     // generic one.
-    app.connect_startup(|_| gtk4::Window::set_default_icon_name(APP_ID));
+    app.connect_startup(|_| {
+        gtk4::Window::set_default_icon_name(APP_ID);
+        big_gtk_kit::install();
+    });
 
     app.connect_activate(move |app| {
         // Single-instance: launching biglace again (or the desktop entry being

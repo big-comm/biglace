@@ -1,0 +1,25 @@
+id: atomic-write
+language: Rust
+severity: error
+message: Write a file with big_os_kit::storage::atomic_write (or atomic_write_private for one only this user may read)
+note: A plain write truncates the file first, so a crash or a full disk mid-write leaves it empty or cut; the owner writes a sibling and renames it over.
+rule:
+  kind: call_expression
+  all:
+    - has:
+        field: function
+        regex: '(^|::)fs::write$'
+    # Test fixtures write what the test reads back.
+    - not:
+        inside:
+          stopBy: end
+          kind: mod_item
+          follows:
+            kind: attribute_item
+            regex: 'cfg\(test\)'
+            stopBy:
+              not:
+                any:
+                  - kind: attribute_item
+                  - kind: line_comment
+                  - kind: block_comment

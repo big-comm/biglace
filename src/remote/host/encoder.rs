@@ -373,8 +373,8 @@ mod tests {
                 kind.format(),
                 kind.description(RateMode::FollowsLink)
             );
-            let pipeline = gst::parse::launch(&desc).unwrap().downcast::<gst::Pipeline>().unwrap();
-            let sink = pipeline.by_name("sink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+            let pipeline = crate::pipeline::parse(&desc).unwrap();
+            let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&pipeline, "sink").unwrap();
             let enc = pipeline.by_name("enc").unwrap();
             pipeline.set_state(gst::State::Playing).unwrap();
             // (milliseconds into the picture, bytes)

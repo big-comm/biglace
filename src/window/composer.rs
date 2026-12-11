@@ -259,7 +259,7 @@ impl Composer {
     fn ask_link(&self, win: &gtk4::Window) {
         let Some((start, end)) = self.selection() else { return };
         let (s_off, e_off) = (start.offset(), end.offset());
-        let dlg = libadwaita::AlertDialog::new(Some(&tr!("Create link")), None);
+        let dlg = big_gtk_kit::alert::Alert::new(Some(win), Some(&tr!("Create link")), None);
         let entry = gtk4::Entry::builder().placeholder_text("https://").activates_default(true).build();
         dlg.set_extra_child(Some(&entry));
         dlg.add_response("cancel", &tr!("Cancel"));
@@ -293,7 +293,7 @@ impl Composer {
             buf.apply_tag(&tag, &s, &e);
             view.grab_focus();
         });
-        dlg.present(Some(win));
+        dlg.present();
         entry.grab_focus();
     }
 
@@ -395,7 +395,7 @@ impl Composer {
             let before = buf.text(&start, &cursor, false).to_string();
             let at = before.rfind('@')?;
             let typed = &before[at + 1..];
-            if !typed.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+            if !typed.chars().all(crate::chat::name_char) {
                 return None;
             }
             if before[..at].chars().last().is_some_and(|p| !p.is_whitespace() && !"([{\"'".contains(p)) {

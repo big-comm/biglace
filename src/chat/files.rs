@@ -554,7 +554,7 @@ pub(super) fn fetch(conv: &ConvId, id: &str) -> Result<PathBuf, String> {
         }
     }
     let fin = unique_path(&dir, &file.offer.name);
-    std::fs::rename(&part, &fin).map_err(|e| e.to_string())?;
+    big_os_kit::file_io::rename_no_replace(&part, &fin).map_err(|e| e.to_string())?;
     if let Ok(mut s) = store().lock() {
         s.update_message(conv, id, |m| {
             let Some(f) = m.file.as_mut() else { return false };
@@ -743,7 +743,7 @@ mod tests {
 
     #[test]
     fn downloads_never_overwrite() {
-        let dir = std::env::temp_dir().join(format!("biglace-files-test-{}", super::super::new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-files-test-{}", super::super::new_id().unwrap()));
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(unique_path(&dir, "foto.jpg"), dir.join("foto.jpg"));
         std::fs::write(dir.join("foto.jpg"), b"x").unwrap();

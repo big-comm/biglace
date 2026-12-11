@@ -110,7 +110,7 @@ pub fn move_to(from: &Path, to: &Path) {
     if let Some(dir) = to.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    if let Err(e) = std::fs::rename(from, to) {
+    if let Err(e) = big_os_kit::file_io::rename_no_replace(from, to) {
         crate::tailscale::dbg(&format!(
             "network: could not move {} to {}: {e}",
             from.display(),
