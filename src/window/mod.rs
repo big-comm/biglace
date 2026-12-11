@@ -813,9 +813,13 @@ fn setup_close_to_tray(ctx: &Ctx, tray_active: bool) {
     // Use the callback's own widget arg instead of capturing a strong clone of
     // the window into a handler connected to that same window — the latter is a
     // reference cycle GObject never breaks.
+    let asking: RefCell<Option<big_gtk_kit::alert::WeakAlert>> = RefCell::default();
     ctx.ui.win.connect_close_request(move |w| {
         if crate::room::active_group().is_some() {
-            ask_before_hiding_in_a_room(w);
+            // Alt+F4 or the taskbar can ask again while the question is up.
+            if asking.borrow().as_ref().and_then(|a| a.upgrade()).is_none() {
+                asking.replace(Some(ask_before_hiding_in_a_room(w)));
+            }
         } else {
             w.set_visible(false);
         }
@@ -825,7 +829,7 @@ fn setup_close_to_tray(ctx: &Ctx, tray_active: bool) {
 
 /// Hidden in a room or call, BigLace keeps the microphone with nothing on
 /// screen: closing asks whether to leave first.
-fn ask_before_hiding_in_a_room(win: &libadwaita::ApplicationWindow) {
+fn ask_before_hiding_in_a_room(win: &libadwaita::ApplicationWindow) -> big_gtk_kit::alert::WeakAlert {
     let (heading, body, leave) = if matches!(crate::call::state(), crate::call::CallView::Active { .. }) {
         (
             tr!("Hang up?"),
@@ -859,6 +863,7 @@ fn ask_before_hiding_in_a_room(win: &libadwaita::ApplicationWindow) {
         }
     });
     dlg.present();
+    dlg.downgrade()
 }
 
 // ─── Background workers ──────────────────────────────────────────────────────
