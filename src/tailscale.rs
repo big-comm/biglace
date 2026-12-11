@@ -99,8 +99,24 @@ fn ts_status_within(max_age: Duration) -> Option<Arc<TsStatus>> {
 /// tailscaled's status, as `tailscale status --json` prints it.
 #[cfg(all(unix, not(target_os = "macos")))]
 fn fetch_status() -> Option<TsStatus> {
-    let body = local_api::call("GET", "/localapi/v0/status", Duration::from_secs(10)).ok()?;
-    serde_json::from_slice(&body).ok()
+    use std::sync::atomic::{AtomicBool, Ordering};
+    // Logged when it starts failing, not on every refresh while it does.
+    static FAILING: AtomicBool = AtomicBool::new(false);
+    let fetched = local_api::call("GET", "/localapi/v0/status", Duration::from_secs(10))
+        .map_err(|e| e.to_string())
+        .and_then(|body| serde_json::from_slice(&body).map_err(|e| e.to_string()));
+    match fetched {
+        Ok(status) => {
+            FAILING.store(false, Ordering::Relaxed);
+            Some(status)
+        }
+        Err(e) => {
+            if !FAILING.swap(true, Ordering::Relaxed) {
+                dbg(&format!("tailscaled status: {e}"));
+            }
+            None
+        }
+    }
 }
 
 /// tailscaled's status, from the CLI where its socket lives elsewhere.
