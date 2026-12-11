@@ -146,6 +146,21 @@ impl Drop for Capture {
     }
 }
 
+/// Every picture `sink` gets becomes the latest of the person at `ip`.
+fn store_frames(sink: &gst_app::AppSink, ip: &str) {
+    let ip = ip.to_string();
+    sink.set_callbacks(
+        gst_app::AppSinkCallbacks::builder()
+            .new_sample(move |s| {
+                if let Ok(sample) = s.pull_sample() {
+                    store(&ip, &sample);
+                }
+                Ok(gst::FlowSuccess::Ok)
+            })
+            .build(),
+    );
+}
+
 /// Where each encoded picture goes.
 type Sender = Arc<dyn Fn(&[u8]) + Send + Sync>;
 
@@ -179,23 +194,10 @@ fn run(src: &str, my_ip: &str, send: &Sender) -> Result<gst::Pipeline, String> {
             ! h264parse config-interval=-1 ! video/x-h264,stream-format=byte-stream,alignment=au \
             ! appsink name=enc sync=false max-buffers=4 drop=true"
     );
-    let pipeline = gst::parse::launch(&desc)
-        .map_err(|e| e.to_string())?
-        .downcast::<gst::Pipeline>()
-        .map_err(|_| "not a pipeline".to_string())?;
-    let preview = pipeline.by_name("preview").and_then(|e| e.downcast::<gst_app::AppSink>().ok()).ok_or("no preview")?;
-    let me = my_ip.to_string();
-    preview.set_callbacks(
-        gst_app::AppSinkCallbacks::builder()
-            .new_sample(move |s| {
-                if let Ok(sample) = s.pull_sample() {
-                    store(&me, &sample);
-                }
-                Ok(gst::FlowSuccess::Ok)
-            })
-            .build(),
-    );
-    let encoded = pipeline.by_name("enc").and_then(|e| e.downcast::<gst_app::AppSink>().ok()).ok_or("no encoder")?;
+    let pipeline = crate::pipeline::parse(&desc).map_err(|e| e.to_string())?;
+    let preview: gst_app::AppSink = crate::pipeline::element(&pipeline, "preview").map_err(|e| e.to_string())?;
+    store_frames(&preview, my_ip);
+    let encoded: gst_app::AppSink = crate::pipeline::element(&pipeline, "enc").map_err(|e| e.to_string())?;
     let send = send.clone();
     encoded.set_callbacks(
         gst_app::AppSinkCallbacks::builder()
@@ -213,17 +215,10 @@ fn run(src: &str, my_ip: &str, send: &Sender) -> Result<gst::Pipeline, String> {
             })
             .build(),
     );
-    if let Err(e) = pipeline.set_state(gst::State::Playing) {
+    crate::pipeline::play(&pipeline).map_err(|e| e.to_string())?;
+    if let Some(e) = crate::pipeline::error(&pipeline, gst::ClockTime::from_mseconds(1500)) {
         let _ = pipeline.set_state(gst::State::Null);
         return Err(e.to_string());
-    }
-    if let Some(bus) = pipeline.bus() {
-        if let Some(msg) = bus.timed_pop_filtered(gst::ClockTime::from_mseconds(1500), &[gst::MessageType::Error]) {
-            let _ = pipeline.set_state(gst::State::Null);
-            if let gst::MessageView::Error(e) = msg.view() {
-                return Err(e.error().to_string());
-            }
-        }
     }
     Ok(pipeline)
 }
@@ -255,7 +250,6 @@ impl Drop for Decoder {
 impl Decoder {
     /// Pictures from the person at `ip` land in `frame(ip)`.
     pub fn new(ip: &str) -> Result<Self, String> {
-        gst::init().map_err(|e| e.to_string())?;
         let desc = format!(
             "appsrc name=src is-live=true format=time do-timestamp=true \
                caps=video/x-h264,stream-format=byte-stream,alignment=au \
@@ -263,24 +257,11 @@ impl Decoder {
              ! appsink name=sink sync=false max-buffers=1 drop=true",
             crate::remote::client::decoder()
         );
-        let pipeline = gst::parse::launch(&desc)
-            .map_err(|e| e.to_string())?
-            .downcast::<gst::Pipeline>()
-            .map_err(|_| "not a pipeline".to_string())?;
-        let src = pipeline.by_name("src").and_then(|e| e.downcast::<gst_app::AppSrc>().ok()).ok_or("no appsrc")?;
-        let sink = pipeline.by_name("sink").and_then(|e| e.downcast::<gst_app::AppSink>().ok()).ok_or("no appsink")?;
-        let ip = ip.to_string();
-        sink.set_callbacks(
-            gst_app::AppSinkCallbacks::builder()
-                .new_sample(move |s| {
-                    if let Ok(sample) = s.pull_sample() {
-                        store(&ip, &sample);
-                    }
-                    Ok(gst::FlowSuccess::Ok)
-                })
-                .build(),
-        );
-        pipeline.set_state(gst::State::Playing).map_err(|e| e.to_string())?;
+        let pipeline = crate::pipeline::parse(&desc).map_err(|e| e.to_string())?;
+        let src: gst_app::AppSrc = crate::pipeline::element(&pipeline, "src").map_err(|e| e.to_string())?;
+        let sink: gst_app::AppSink = crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?;
+        store_frames(&sink, ip);
+        crate::pipeline::play(&pipeline).map_err(|e| e.to_string())?;
         Ok(Self { pipeline, src })
     }
 

@@ -169,14 +169,9 @@ impl Drop for Playing {
 
 /// A PipeWire node of `class` ("Video/Source", "Audio/Source") fed by `desc`'s appsrc.
 fn source(desc: &str, class: &str, name: &str) -> Result<(Playing, gst_app::AppSrc), String> {
-    let pipeline = Playing(
-        gst::parse::launch(desc)
-            .map_err(|e| e.to_string())?
-            .downcast::<gst::Pipeline>()
-            .map_err(|_| "not a pipeline".to_string())?,
-    );
-    let src = pipeline.0.by_name("src").and_then(|e| e.downcast::<gst_app::AppSrc>().ok()).ok_or("no appsrc")?;
-    let sink = pipeline.0.by_name("sink").ok_or("no sink")?;
+    let pipeline = Playing(crate::pipeline::parse(desc).map_err(|e| e.to_string())?);
+    let src: gst_app::AppSrc = crate::pipeline::element(&pipeline.0, "src").map_err(|e| e.to_string())?;
+    let sink: gst::Element = crate::pipeline::element(&pipeline.0, "sink").map_err(|e| e.to_string())?;
     let video = class.starts_with("Video");
     let mut props = gst::Structure::builder("props")
         .field("media.class", class)
@@ -188,7 +183,7 @@ fn source(desc: &str, class: &str, name: &str) -> Result<(Playing, gst_app::AppS
         props.set("media.role", "Camera");
     }
     sink.set_property("stream-properties", props);
-    pipeline.0.set_state(gst::State::Playing).map_err(|e| e.to_string())?;
+    crate::pipeline::play(&pipeline.0).map_err(|e| e.to_string())?;
     Ok((pipeline, src))
 }
 

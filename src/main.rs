@@ -13,6 +13,7 @@
 //! - `server_setup`: installing BigScale on the person's own server over SSH ("Create my network").
 //! - `launchers`: the terminal, file manager and log viewer this app spawns.
 //! - `ssh_watch`: people coming into this computer over SSH (terminal or files).
+//! - `pipeline`: GStreamer pipelines built from a launch description.
 //! - `link`: our phones' connection (battery, calls, links, notifications).
 //! - `clipboard`: the clipboard shared with our phones.
 //! - `remote`: remote desktop between devices.
@@ -48,6 +49,7 @@ mod launchers;
 #[cfg(target_os = "linux")]
 mod ssh_watch;
 mod link;
+mod pipeline;
 mod panel;
 mod remote;
 mod chat;

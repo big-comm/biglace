@@ -28,17 +28,16 @@ pub struct Recorder {
 
 impl Recorder {
     pub fn start() -> Result<Self, String> {
-        gst::init().map_err(|e| e.to_string())?;
         let dir = super::chat_dir().join("media");
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let path = dir.join(format!("voice-{}.ogg", super::new_id()?));
-        let pipeline = gst::parse::launch(RECORD_DESC)
-            .map_err(|e| e.to_string())?
-            .downcast::<gst::Pipeline>()
-            .map_err(|_| "not a pipeline".to_string())?;
-        let sink = pipeline.by_name("sink").ok_or("no sink")?;
+        let pipeline = crate::pipeline::parse(RECORD_DESC).map_err(|e| e.to_string())?;
+        let sink: gst::Element = crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?;
         sink.set_property("location", path.to_string_lossy().as_ref());
-        pipeline.set_state(gst::State::Playing).map_err(|e| e.to_string())?;
+        if let Err(e) = crate::pipeline::play(&pipeline) {
+            let _ = std::fs::remove_file(&path);
+            return Err(e.to_string());
+        }
         Ok(Self { pipeline, path, started: Instant::now(), levels: Vec::new(), done: false })
     }
 

@@ -476,17 +476,14 @@ mod decode_and_sound {
     use std::time::Duration;
 
     fn encode(format: &str, frames: u32) -> Vec<Vec<u8>> {
-        let p = gst::parse::launch(&format!(
+        let p = crate::pipeline::parse(&format!(
             "videotestsrc num-buffers={frames} pattern=ball ! video/x-raw,width=640,height=360,framerate=30/1 \
              ! videoconvert ! video/x-raw,format={format} \
              ! x264enc tune=zerolatency speed-preset=ultrafast key-int-max=10 bframes=0 \
              ! h264parse config-interval=-1 ! video/x-h264,stream-format=byte-stream,alignment=au \
              ! appsink name=sink sync=false"
-        ))
-        .unwrap()
-        .downcast::<gst::Pipeline>()
-        .unwrap();
-        let sink = p.by_name("sink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+        )).unwrap();
+        let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&p, "sink").unwrap();
         p.set_state(gst::State::Playing).unwrap();
         let mut out = Vec::new();
         while let Some(s) = sink.try_pull_sample(gst::ClockTime::from_seconds(5)) {

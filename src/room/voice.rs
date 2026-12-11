@@ -77,15 +77,13 @@ impl Speakers {
              audiomixer name=mix latency={} ! {RAW} {tap}! {sink}",
             MIX_LATENCY.nseconds()
         );
-        let pipeline = gst::parse::launch(&desc)?
-            .downcast::<gst::Pipeline>()
-            .map_err(|_| anyhow::anyhow!("not a pipeline"))?;
+        let pipeline = crate::pipeline::parse(&desc)?;
         let clock = gst::SystemClock::obtain();
         pipeline.use_clock(Some(&clock));
         pipeline.set_start_time(gst::ClockTime::NONE);
         pipeline.set_base_time(clock.time());
-        let mixer = pipeline.by_name("mix").ok_or_else(|| anyhow::anyhow!("no mixer"))?;
-        pipeline.set_state(gst::State::Playing)?;
+        let mixer: gst::Element = crate::pipeline::element(&pipeline, "mix")?;
+        crate::pipeline::play(&pipeline)?;
         // Until PLAYING is reached, the output's own change to it can still
         // start a voice that left; voices join a running output only.
         let (reached, _, _) = pipeline.state(gst::ClockTime::from_seconds(2));
@@ -134,10 +132,7 @@ impl Speakers {
         )?;
         // Unique while a reconnect's old voice of the same peer still goes.
         bin.set_property("name", format!("{key}/{}", NEXT_VOICE.fetch_add(1, Ordering::Relaxed)));
-        let src = bin
-            .by_name("asrc")
-            .and_then(|e| e.downcast::<gstreamer_app::AppSrc>().ok())
-            .ok_or_else(|| anyhow::anyhow!("no appsrc"))?;
+        let src: gstreamer_app::AppSrc = crate::pipeline::element(&bin, "asrc")?;
         let _layout = self.layout.lock().unwrap_or_else(PoisonError::into_inner);
         self.pipeline.add(&bin)?;
         let Some(pad) = self.mixer.request_pad_simple("sink_%u") else {

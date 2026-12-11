@@ -43,6 +43,7 @@ disallowed-methods = [
     { path = "glib::user_config_dir", reason = "BigLace's settings live in `crate::config::settings_dir`; another program's in `big_os_kit::settings::config_home`" },
     { path = "glib::user_data_dir", reason = "BigLace's data lives in `crate::config::data_dir`; another program's in `big_os_kit::settings::data_home`" },
     { path = "glib::user_cache_dir", reason = "BigLace's cache lives in `crate::config::cache_dir`; another program's in `big_os_kit::settings::cache_home`" },
+    { path = "gstreamer::parse::launch", reason = "build a pipeline with `pipeline::parse`, take its elements with `pipeline::element` and start it with `pipeline::play`, which leaves a failed start at NULL" },
     { path = "std::fs::rename", reason = "replace a file's contents with `big_os_kit::storage::atomic_write` (or `atomic_write_private`); move an entry with `big_os_kit::file_io::rename_no_replace`" },
 ]
 disallowed-types = [

@@ -703,8 +703,7 @@ pub fn seed_preview() -> Option<ConvId> {
         let voice_path = dir.join("voice-preview.ogg");
         if !voice_path.exists() {
             use gstreamer::prelude::*;
-            let _ = gstreamer::init();
-            if let Ok(p) = gstreamer::parse::launch(&format!(
+            if let Ok(p) = crate::pipeline::parse(&format!(
                 "audiotestsrc num-buffers=300 freq=330 ! audioconvert ! opusenc ! oggmux ! filesink location={}",
                 voice_path.display()
             )) {
