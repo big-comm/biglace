@@ -40,7 +40,7 @@ pub struct Entry {
 const KEEP: usize = 500;
 
 fn dir() -> PathBuf {
-    gtk4::glib::user_config_dir().join("biglace")
+    crate::config::settings_dir()
 }
 
 fn rules_path() -> PathBuf {
@@ -48,7 +48,7 @@ fn rules_path() -> PathBuf {
 }
 
 fn log_path() -> PathBuf {
-    gtk4::glib::user_data_dir().join("biglace").join("access-log.jsonl")
+    crate::config::data_dir().join("access-log.jsonl")
 }
 
 fn rules_cache() -> &'static Mutex<BTreeMap<String, Rule>> {

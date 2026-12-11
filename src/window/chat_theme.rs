@@ -138,7 +138,7 @@ fn dir() -> PathBuf {
     if let Ok(d) = std::env::var("BIGLACE_CHAT_DIR") {
         return PathBuf::from(d);
     }
-    glib::user_config_dir().join("biglace")
+    crate::config::settings_dir()
 }
 
 fn path() -> PathBuf {

@@ -23,7 +23,7 @@ use gtk4::{gdk, glib, prelude::*};
 const RECHECK: Duration = Duration::from_secs(10 * 60);
 
 fn cache_dir() -> PathBuf {
-    glib::user_cache_dir().join("biglace").join("avatars")
+    crate::config::cache_dir().join("avatars")
 }
 
 fn name_ok(user: &str) -> bool {
@@ -245,12 +245,12 @@ pub const GROUP_PREFIX: &str = "/v1/group-avatar/";
 
 /// Our own photo (set here, served to the others).
 fn own_path() -> PathBuf {
-    glib::user_config_dir().join("biglace").join("avatar.jpg")
+    crate::config::settings_dir().join("avatar.jpg")
 }
 
 /// Where the photos of the groups we created are kept.
 fn own_groups_dir() -> PathBuf {
-    glib::user_config_dir().join("biglace").join("groups")
+    crate::config::settings_dir().join("groups")
 }
 
 /// The photo of a group we created (set here, served to its members).

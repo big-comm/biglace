@@ -39,13 +39,7 @@ pub fn migrate_if_enabled() {
 
 #[cfg(target_os = "linux")]
 fn autostart_path() -> PathBuf {
-    let base = std::env::var("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| {
-            let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-            PathBuf::from(home).join(".config")
-        });
-    base.join("autostart").join(format!("{APP_ID}.desktop"))
+    big_os_kit::settings::config_home().join("autostart").join(format!("{APP_ID}.desktop"))
 }
 
 #[cfg(target_os = "linux")]

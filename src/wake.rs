@@ -141,7 +141,7 @@ fn send_magic(mac: [u8; 6], from: &Lan) -> std::io::Result<()> {
 // ─── What we know about the others ──────────────────────────────────────────
 
 fn known_path() -> PathBuf {
-    gtk4::glib::user_cache_dir().join("biglace").join("wake.json")
+    crate::config::cache_dir().join("wake.json")
 }
 
 fn known_map() -> &'static Mutex<HashMap<String, Vec<Lan>>> {

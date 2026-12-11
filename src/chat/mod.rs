@@ -625,7 +625,7 @@ fn chat_dir() -> PathBuf {
     if let Ok(dir) = std::env::var("BIGLACE_CHAT_DIR") {
         return PathBuf::from(dir);
     }
-    gtk4::glib::user_data_dir().join("biglace").join("chat")
+    crate::config::data_dir().join("chat")
 }
 
 /// Where pasted pictures and recorded voice messages are kept (they're

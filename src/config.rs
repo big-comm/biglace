@@ -171,13 +171,25 @@ pub fn os_user() -> String {
 /// ~/Library on macOS).
 #[cfg(target_os = "linux")]
 fn path() -> PathBuf {
-    let base = std::env::var("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| {
-            let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-            PathBuf::from(home).join(".config")
-        });
-    base.join("biglace/config.toml")
+    settings_dir().join("config.toml")
+}
+
+/// BigLace's folder in the person's settings (`~/.config/biglace`).
+#[cfg(target_os = "linux")]
+pub fn settings_dir() -> PathBuf {
+    big_os_kit::settings::config_home().join("biglace")
+}
+
+/// BigLace's folder for what the person keeps (`~/.local/share/biglace`).
+#[cfg(target_os = "linux")]
+pub fn data_dir() -> PathBuf {
+    big_os_kit::settings::data_home().join("biglace")
+}
+
+/// BigLace's folder for what it can fetch again (`~/.cache/biglace`).
+#[cfg(target_os = "linux")]
+pub fn cache_dir() -> PathBuf {
+    big_os_kit::settings::cache_home().join("biglace")
 }
 
 #[cfg(target_os = "windows")]

@@ -88,22 +88,13 @@ fn now() -> u64 {
         .unwrap_or(0)
 }
 
-/// `$XDG_CONFIG_HOME` (read each time, unlike GLib's cached value).
-fn config_base() -> PathBuf {
-    std::env::var("XDG_CONFIG_HOME")
-        .ok()
-        .filter(|p| !p.is_empty())
-        .map(PathBuf::from)
-        .unwrap_or_else(|| gtk4::glib::home_dir().join(".config"))
-}
-
 fn resume_path() -> PathBuf {
-    config_base().join("biglace").join("resume.json")
+    crate::config::settings_dir().join("resume.json")
 }
 
 /// One-shot autostart, when BigLace doesn't start with the session anyway.
 fn autostart_once_path() -> PathBuf {
-    config_base().join("autostart").join("biglace-resume.desktop")
+    big_os_kit::settings::config_home().join("autostart").join("biglace-resume.desktop")
 }
 
 /// This computer can restart and come back (Linux, helper installed).

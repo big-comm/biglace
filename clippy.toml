@@ -39,6 +39,10 @@ disallowed-methods = [
     { path = "libadwaita::HeaderBar::new", reason = "its own handle maximizes the window on a double-click on an insensitive button in the bar; pass `adw::HeaderBar::builder()` to `big_gtk_kit::window_handle::header_bar`" },
     { path = "libadwaita::builders::HeaderBarBuilder::build", reason = "its own handle maximizes the window on a double-click on an insensitive button in the bar; pass the builder to `big_gtk_kit::window_handle::header_bar`" },
     # <<< big-gtk-kit bans
+    # BigLace's own owners.
+    { path = "glib::user_config_dir", reason = "BigLace's settings live in `crate::config::settings_dir`; another program's in `big_os_kit::settings::config_home`" },
+    { path = "glib::user_data_dir", reason = "BigLace's data lives in `crate::config::data_dir`; another program's in `big_os_kit::settings::data_home`" },
+    { path = "glib::user_cache_dir", reason = "BigLace's cache lives in `crate::config::cache_dir`; another program's in `big_os_kit::settings::cache_home`" },
 ]
 disallowed-types = [
     # >>> big-gtk-kit bans, written from the kit revision Cargo.lock pins

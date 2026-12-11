@@ -661,7 +661,7 @@ mod window_geometry {
     }
 
     fn path() -> std::path::PathBuf {
-        gtk4::glib::user_config_dir().join("biglace").join("window.json")
+        crate::config::settings_dir().join("window.json")
     }
 
     pub fn load() -> Geometry {

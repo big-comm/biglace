@@ -150,11 +150,7 @@ fn desktop_entry_path(desktop_id: &str) -> Option<std::path::PathBuf> {
         return None;
     }
     let mut roots: Vec<std::path::PathBuf> = Vec::new();
-    if let Ok(home) = std::env::var("XDG_DATA_HOME") {
-        roots.push(std::path::PathBuf::from(home));
-    } else if let Ok(home) = std::env::var("HOME") {
-        roots.push(std::path::PathBuf::from(home).join(".local/share"));
-    }
+    roots.extend(big_os_kit::settings::data_home_checked());
     let dirs = std::env::var("XDG_DATA_DIRS")
         .unwrap_or_else(|_| "/usr/local/share:/usr/share".to_string());
     roots.extend(dirs.split(':').filter(|d| !d.is_empty()).map(Into::into));
@@ -439,11 +435,7 @@ fn program_name(program: &str) -> String {
 #[cfg(unix)]
 fn xdg_terminals_list_entry() -> Option<String> {
     let mut roots: Vec<std::path::PathBuf> = Vec::new();
-    if let Ok(home) = std::env::var("XDG_CONFIG_HOME") {
-        roots.push(std::path::PathBuf::from(home));
-    } else if let Ok(home) = std::env::var("HOME") {
-        roots.push(std::path::PathBuf::from(home).join(".config"));
-    }
+    roots.extend(big_os_kit::settings::config_home_checked());
     let dirs = std::env::var("XDG_CONFIG_DIRS").unwrap_or_else(|_| "/etc/xdg".to_string());
     roots.extend(dirs.split(':').filter(|d| !d.is_empty()).map(Into::into));
 
