@@ -53,6 +53,11 @@ A GTK4 / libadwaita app for Linux and Windows that drives the system
 - **SSH and SFTP in one click** — opens the terminal and file manager you
   actually use (Ashyterm, Konsole, GNOME Console, Dolphin, Nautilus, …;
   WinSCP on Windows).
+- **See and control another computer's screen**, once the person there
+  allows it: pixel for pixel in a window big enough for it, and filling the
+  monitor in full screen, where the pointer resting at the top edge brings
+  the header bar back. Linux computers share theirs on X11, and on Wayland
+  through the desktop's screen-sharing portal.
 - **Sign in with a panel account** — BigLace requests a fresh pre-auth key
   for you; no copy-pasting.
 - **Tray icon** with quick connect / disconnect; optional start with the

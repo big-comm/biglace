@@ -530,15 +530,32 @@ thread_local! {
 /// (vah264enc) — no readback, no CPU conversion. What gnome-remote-desktop
 /// does on GPUs; None when this machine has no working VA-API encoder.
 #[cfg(target_os = "linux")]
-fn wayland_zero_copy(capture: &str, rate: RateMode) -> Option<String> {
+fn wayland_zero_copy(capture: &str, sizes: &[(u32, u32)], rate: RateMode) -> Option<String> {
     use gstreamer as gst;
     let enc = encoder::usable().iter().find(|e| **e == Encoder::VaH264)?.description(rate);
     gst::ElementFactory::find("vapostproc")?;
     Some(format!(
-        "{capture} ! video/x-raw(memory:DMABuf) ! vapostproc \
+        "{capture} ! {} ! vapostproc \
          ! video/x-raw(memory:VAMemory),format=NV12 ! {}",
+        screen_size_first("video/x-raw(memory:DMABuf)", sizes),
         encode_tail(&enc)
     ))
+}
+
+/// Caps right after `pipewiresrc`, asking for the shared screen's own sizes
+/// before any other. A compositor that can also scale its cast offers a size
+/// range, and pipewiresrc's default for a range is its minimum: a 16x16
+/// screen. A compositor that can make none of them gets the open caps.
+#[cfg(target_os = "linux")]
+fn screen_size_first(media: &str, sizes: &[(u32, u32)]) -> String {
+    let mut caps = String::new();
+    for (width, height) in sizes.iter().filter(|(width, height)| *width > 0 && *height > 0) {
+        caps.push_str(&format!("{media},width={width},height={height}; "));
+    }
+    if caps.is_empty() {
+        return media.to_string();
+    }
+    format!("capsfilter caps=\"{caps}{media}\"")
 }
 
 /// `pipewiresrc` on the stream the portal shared, by its serial where the
@@ -564,11 +581,16 @@ pub(crate) fn open_source(want: Pointer, rate: RateMode) -> anyhow::Result<Sourc
         let portal = super::portal::start(want == Pointer::Embedded)?;
         let pointer = if portal.cursor_embedded { Pointer::Embedded } else { Pointer::Local };
         let capture = pipewire_capture(portal.fd.as_raw_fd(), portal.node, portal.serial);
+        // big-compositor's portal leaves the stream's size out and names its screen.
+        let sizes = match portal.size.and_then(|(width, height)| Some((u32::try_from(width).ok()?, u32::try_from(height).ok()?))) {
+            Some(size) => vec![size],
+            None => portal.output.as_deref().map(super::display::cast_sizes).unwrap_or_default(),
+        };
         // Copy path, for compositors or GPUs without DMA-BUF/VA-API.
-        let copy = each_encoder(&format!("{capture} use-bufferpool=false ! {WAYLAND_TAIL}"), rate)?;
+        let copy = each_encoder(&format!("{capture} use-bufferpool=false ! {} ! {WAYLAND_TAIL}", screen_size_first("video/x-raw", &sizes)), rate)?;
         Ok(Source {
             pointer,
-            pipelines: wayland_zero_copy(&capture, rate).into_iter().chain(copy).collect(),
+            pipelines: wayland_zero_copy(&capture, &sizes, rate).into_iter().chain(copy).collect(),
             dirty: None,
             sink: InputSink::portal(portal.input, portal.handled),
             _fd: Some(portal.fd),
@@ -1577,5 +1599,29 @@ mod tests {
             assert_eq!(caps.name(), "video/x-h264");
             assert_eq!(caps.get::<i32>("width").unwrap(), 320);
         }
+    }
+
+    /// A source that can make the asked size gives it, though its own
+    /// default differs; one that can't falls back to the open caps.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn capture_asks_for_the_screen_size_first() {
+        gst::init().unwrap();
+        let negotiated = |source: &str, sizes: &[(u32, u32)]| {
+            let desc = format!("{source} ! {} ! appsink name=sink", screen_size_first("video/x-raw", sizes));
+            let pipeline = crate::pipeline::parse(&desc).unwrap_or_else(|e| panic!("{desc}: {e}"));
+            let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&pipeline, "sink").unwrap();
+            pipeline.set_state(gst::State::Playing).unwrap();
+            let sample = sink.try_pull_sample(gst::ClockTime::from_seconds(10));
+            pipeline.set_state(gst::State::Null).unwrap();
+            let caps = sample.unwrap_or_else(|| panic!("no frame from: {desc}")).caps().unwrap().structure(0).unwrap().to_owned();
+            (caps.get::<i32>("width").unwrap(), caps.get::<i32>("height").unwrap())
+        };
+        let any_size = "videotestsrc num-buffers=1";
+        let fixed = "videotestsrc num-buffers=1 ! capsfilter caps=video/x-raw,width=320,height=240";
+        assert_eq!(negotiated(any_size, &[(1280, 720)]), (1280, 720));
+        assert_eq!(negotiated(fixed, &[(1280, 720), (640, 480)]), (320, 240));
+        assert_eq!(negotiated(fixed, &[(1280, 720), (320, 240)]), (320, 240));
+        assert_eq!(negotiated(fixed, &[]), (320, 240));
     }
 }
