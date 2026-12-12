@@ -15,6 +15,9 @@
 //!   peer's address, as its connection gives it, and its advertised port
 //!   are listened to, and nothing is ever sent in answer to a datagram that
 //!   did not open.
+//! - A voice packet to a peer that takes them carries the one before it as
+//!   well, when that one is recent enough to still be played: a single
+//!   datagram lost then costs nothing, where Opus concealment alone is heard.
 //! - A keepalive every heartbeat keeps a firewall's way in open, also while
 //!   a side sends nothing (muted, silent, no camera).
 
@@ -33,6 +36,13 @@ const VIDEO: u8 = 3;
 /// RTP sequences of the camera to send again (big-endian u16s).
 const RESEND: u8 = 4;
 const KEYFRAME: u8 = 5;
+/// A voice packet and the one before it: `[timestamp][previous timestamp]
+/// [previous length (u16)][previous opus][opus]`, the previous one being
+/// sequence - 1.
+const VOICE_REDUNDANT: u8 = 6;
+/// The previous packet goes along only within this many 48 kHz ticks (60
+/// ms, the jitter buffer's wait): an older one would arrive too late.
+const REDUNDANT_SPAN: u32 = 3 * 960;
 /// Kind and sequence, in the clear.
 const HEADER: usize = 5;
 const TAG: usize = 16;
@@ -149,10 +159,20 @@ fn open(key: &[u8; 32], datagram: &[u8]) -> Option<(u8, u32, Vec<u8>)> {
     Some((kind, sequence, body))
 }
 
+/// One Opus packet of a voice, as the room numbered and stamped it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VoiceFrame {
+    pub sequence: u32,
+    /// 48 kHz ticks on the sender's encoder clock.
+    pub timestamp: u32,
+    pub opus: Vec<u8>,
+}
+
 /// What a peer's datagram held.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Datagram {
-    Voice { sequence: u32, timestamp: u32, opus: Vec<u8> },
+    /// Voice packets not taken before, oldest first.
+    Voice(Vec<VoiceFrame>),
     /// One RTP packet of its camera.
     Video(Vec<u8>),
     /// It asks for these RTP sequences of our camera again.
@@ -174,6 +194,7 @@ pub struct PeerLink {
     port: AtomicU16,
     open_key: Mutex<Option<[u8; 32]>>,
     takes_video: AtomicBool,
+    takes_redundant_voice: AtomicBool,
     voice_seen: Mutex<Seen<1>>,
     video_seen: Mutex<Seen<8>>,
     requests_seen: Mutex<Seen<1>>,
@@ -194,6 +215,7 @@ impl PeerLink {
             port: AtomicU16::new(0),
             open_key: Mutex::new(None),
             takes_video: AtomicBool::new(false),
+            takes_redundant_voice: AtomicBool::new(false),
             voice_seen: Mutex::new(Seen::new()),
             video_seen: Mutex::new(Seen::new()),
             requests_seen: Mutex::new(Seen::new()),
@@ -208,7 +230,8 @@ impl PeerLink {
     }
 
     /// What goes in our room state to this peer, as `datagrams`: our port, the
-    /// key we seal with, and that we take the camera in datagrams. Port 0
+    /// key we seal with, and that we take the camera and redundant voice in
+    /// datagrams. Port 0
     /// (no socket) is refused by the peer, which keeps to the connection.
     pub fn advert(&self) -> serde_json::Value {
         let port = self.socket.as_ref().and_then(|s| s.local_addr().ok()).map_or(0, |a| a.port());
@@ -216,6 +239,7 @@ impl PeerLink {
             "port": port,
             "key": base64::engine::general_purpose::STANDARD.encode(self.seal_key),
             "video": true,
+            "redundant_voice": true,
         })
     }
 
@@ -230,6 +254,8 @@ impl PeerLink {
         let (Some(port), Some(key)) = (port.filter(|&p| p != 0), key) else { return false };
         self.port.store(port, Ordering::Relaxed);
         self.takes_video.store(advert.get("video").and_then(serde_json::Value::as_bool) == Some(true), Ordering::Relaxed);
+        self.takes_redundant_voice
+            .store(advert.get("redundant_voice").and_then(serde_json::Value::as_bool) == Some(true), Ordering::Relaxed);
         if let Ok(mut k) = self.open_key.lock() {
             *k = Some(key);
         }
@@ -254,12 +280,28 @@ impl PeerLink {
         }
     }
 
-    /// Send voice packet `sequence` (the room's count).
-    pub fn send_voice(&self, sequence: u32, timestamp: u32, opus: &[u8]) {
-        let mut body = Vec::with_capacity(4 + opus.len());
-        body.extend_from_slice(&timestamp.to_be_bytes());
-        body.extend_from_slice(opus);
-        self.send(VOICE, sequence, &body);
+    /// Send voice packet `frame`, with `previous` (the room's packet before
+    /// it) when the peer takes it and it can still be played.
+    pub fn send_voice(&self, frame: &VoiceFrame, previous: Option<&VoiceFrame>) {
+        let previous = previous.filter(|p| {
+            self.takes_redundant_voice.load(Ordering::Relaxed)
+                && p.sequence.wrapping_add(1) == frame.sequence
+                && frame.timestamp.wrapping_sub(p.timestamp) <= REDUNDANT_SPAN
+        });
+        let previous = previous.and_then(|p| Some((p, u16::try_from(p.opus.len()).ok()?)));
+        let mut body = Vec::with_capacity(10 + frame.opus.len() + previous.map_or(0, |(p, _)| p.opus.len()));
+        body.extend_from_slice(&frame.timestamp.to_be_bytes());
+        let kind = match previous {
+            Some((p, length)) => {
+                body.extend_from_slice(&p.timestamp.to_be_bytes());
+                body.extend_from_slice(&length.to_be_bytes());
+                body.extend_from_slice(&p.opus);
+                VOICE_REDUNDANT
+            }
+            None => VOICE,
+        };
+        body.extend_from_slice(&frame.opus);
+        self.send(kind, frame.sequence, &body);
     }
 
     /// Send camera RTP packet `rtp` as datagram `sequence` (the room's count;
@@ -300,8 +342,9 @@ impl PeerLink {
         match kind {
             VOICE if body.len() >= 4 && fresh(&self.voice_seen, sequence) => {
                 let timestamp = u32::from_be_bytes(body[..4].try_into().ok()?);
-                Some(Datagram::Voice { sequence, timestamp, opus: body[4..].to_vec() })
+                Some(Datagram::Voice(vec![VoiceFrame { sequence, timestamp, opus: body[4..].to_vec() }]))
             }
+            VOICE_REDUNDANT => self.redundant_voice(sequence, &body),
             VIDEO if body.len() >= 12 && fresh(&self.video_seen, sequence) => Some(Datagram::Video(body)),
             RESEND if body.len() % 2 == 0 && body.len() <= 2 * MAX_RESEND && fresh(&self.requests_seen, sequence) => {
                 Some(Datagram::Resend(body.as_chunks::<2>().0.iter().map(|s| u16::from_be_bytes(*s)).collect()))
@@ -310,6 +353,27 @@ impl PeerLink {
             KEEPALIVE if fresh(&self.keepalives_seen, sequence) => Some(Datagram::Keepalive),
             _ => None,
         }
+    }
+
+    /// The packets of a `VOICE_REDUNDANT` body not taken before.
+    fn redundant_voice(&self, sequence: u32, body: &[u8]) -> Option<Datagram> {
+        let (timestamp, rest) = body.split_first_chunk::<4>()?;
+        let (previous_timestamp, rest) = rest.split_first_chunk::<4>()?;
+        let (length, rest) = rest.split_first_chunk::<2>()?;
+        let (previous, opus) = rest.split_at_checked(usize::from(u16::from_be_bytes(*length)))?;
+        let mut frames = Vec::with_capacity(2);
+        let previous_sequence = sequence.checked_sub(1).filter(|&s| s > 0);
+        if let Some(previous_sequence) = previous_sequence.filter(|&s| fresh(&self.voice_seen, s)) {
+            frames.push(VoiceFrame {
+                sequence: previous_sequence,
+                timestamp: u32::from_be_bytes(*previous_timestamp),
+                opus: previous.to_vec(),
+            });
+        }
+        if fresh(&self.voice_seen, sequence) {
+            frames.push(VoiceFrame { sequence, timestamp: u32::from_be_bytes(*timestamp), opus: opus.to_vec() });
+        }
+        (!frames.is_empty()).then_some(Datagram::Voice(frames))
     }
 }
 
@@ -336,6 +400,10 @@ mod tests {
         (a, b, b_sock)
     }
 
+    fn frame(sequence: u32, opus: &[u8]) -> VoiceFrame {
+        VoiceFrame { sequence, timestamp: 960 * sequence, opus: opus.to_vec() }
+    }
+
     fn recv(sock: &UdpSocket) -> (SocketAddr, Vec<u8>) {
         let mut buf = [0u8; MAX_DATAGRAM + 1];
         let (n, from) = sock.recv_from(&mut buf).unwrap();
@@ -347,7 +415,7 @@ mod tests {
     fn datagrams_round_trip() {
         let (a, b, b_sock) = pair();
         let rtp = [0x80u8, 97, 0, 7, 0, 0, 0, 9, 1, 2, 3, 4, 0xaa];
-        a.send_voice(7, 960 * 7, b"opus frame");
+        a.send_voice(&frame(7, b"opus frame"), None);
         a.send_video(1, &rtp);
         a.send_resend(&[5, 6, 65535]);
         a.send_keyframe_request();
@@ -356,7 +424,7 @@ mod tests {
         assert_eq!(
             got,
             [
-                Datagram::Voice { sequence: 7, timestamp: 960 * 7, opus: b"opus frame".to_vec() },
+                Datagram::Voice(vec![frame(7, b"opus frame")]),
                 Datagram::Video(rtp.to_vec()),
                 Datagram::Resend(vec![5, 6, 65535]),
                 Datagram::Keyframe,
@@ -371,7 +439,7 @@ mod tests {
     #[test]
     fn foreign_and_altered_datagrams_are_refused() {
         let (a, b, b_sock) = pair();
-        a.send_voice(100, 0, b"x");
+        a.send_voice(&frame(100, b"x"), None);
         let (from, d) = recv(&b_sock);
         let mut flipped = d.clone();
         flipped[HEADER] ^= 1;
@@ -389,7 +457,7 @@ mod tests {
         assert!(b.receive(from, &d).is_some());
         assert_eq!(b.receive(from, &d), None, "the same datagram again");
         let voice = |sequence| {
-            a.send_voice(sequence, 0, b"x");
+            a.send_voice(&frame(sequence, b"x"), None);
             recv(&b_sock).1
         };
         let (late, behind, newest) = (voice(99), voice(36), voice(99 + 63));
@@ -402,6 +470,65 @@ mod tests {
         assert_eq!(b.receive(from, &request), None, "a request again");
         let oversized_request = seal(&a.seal_key, RESEND, 9, &[0u8; 2 * MAX_RESEND + 2]);
         assert_eq!(b.receive(from, &oversized_request), None, "a resend request past its cap");
+    }
+
+    /// A packet lost on the way is played from the next one, which carries
+    /// it; its own datagram arriving late is then a replay. A packet before
+    /// a pause, or to a peer that did not ask, is not carried again.
+    #[test]
+    fn redundant_voice_replaces_a_lost_packet() {
+        let (a, b, b_sock) = pair();
+        let (one, two, three) = (frame(1, b"one"), frame(2, b"two"), frame(3, b"three"));
+        a.send_voice(&one, None);
+        a.send_voice(&two, Some(&one));
+        a.send_voice(&three, Some(&two));
+        let (from, d1) = recv(&b_sock);
+        let (_, lost) = recv(&b_sock);
+        let (_, d3) = recv(&b_sock);
+        assert_eq!(b.receive(from, &d1), Some(Datagram::Voice(vec![one.clone()])));
+        assert_eq!(b.receive(from, &d3), Some(Datagram::Voice(vec![two.clone(), three.clone()])));
+        assert_eq!(b.receive(from, &lost), None, "the lost packet's own datagram, late");
+        assert_eq!(b.receive(from, &d3), None, "the same datagram again");
+
+        let after_pause = VoiceFrame { sequence: 4, timestamp: three.timestamp + REDUNDANT_SPAN + 960, opus: b"four".to_vec() };
+        a.send_voice(&after_pause, Some(&three));
+        let (_, d4) = recv(&b_sock);
+        assert_eq!(d4[0], VOICE, "a packet from before the pause went along");
+
+        let older = PeerLink::new(from.ip(), Some(Arc::new(UdpSocket::bind("127.0.0.1:0").unwrap())));
+        let mut advert = b.advert();
+        advert.as_object_mut().unwrap().remove("redundant_voice");
+        assert!(older.learn(&advert));
+        older.send_voice(&two, Some(&one));
+        assert_eq!(recv(&b_sock).1[0], VOICE, "a peer that did not ask got redundant voice");
+    }
+
+    /// Guards: persisted format: the redundant voice body the phone shares,
+    /// written out by hand from the layout.
+    #[test]
+    fn redundant_voice_layout() {
+        let (a, _, b_sock) = pair();
+        let two = VoiceFrame { sequence: 2, timestamp: 1920, opus: b"two".to_vec() };
+        a.send_voice(&two, Some(&VoiceFrame { sequence: 1, timestamp: 960, opus: b"one".to_vec() }));
+        let (kind, sequence, body) = open(&a.seal_key, &recv(&b_sock).1).unwrap();
+        assert_eq!((kind, sequence), (VOICE_REDUNDANT, 2));
+        let expected = "00000780".to_owned() + "000003c0" + "0003" + "6f6e65" + "74776f";
+        assert_eq!(body.iter().map(|b| format!("{b:02x}")).collect::<String>(), expected);
+    }
+
+    /// Guards: security refusal: a redundant voice body whose previous
+    /// length runs past its end is refused whole.
+    #[test]
+    fn truncated_redundant_voice_is_refused() {
+        let (a, b, b_sock) = pair();
+        a.send_voice(&frame(1, b"x"), None);
+        let (from, _) = recv(&b_sock);
+        let mut body = 960u32.to_be_bytes().to_vec();
+        body.extend_from_slice(&0u32.to_be_bytes());
+        body.extend_from_slice(&10u16.to_be_bytes());
+        body.extend_from_slice(b"short");
+        assert_eq!(b.receive(from, &seal(&a.seal_key, VOICE_REDUNDANT, 2, &body)), None);
+        assert_eq!(b.receive(from, &seal(&a.seal_key, VOICE_REDUNDANT, 2, &body[..9])), None);
     }
 
     /// Each sequence is taken once, in any order within the window, as

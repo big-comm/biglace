@@ -1,8 +1,9 @@
 //! A room's voices, played through a jitter buffer: each microphone packet
 //! travels in a datagram (see `datagram`) with a sequence number and an RTP
 //! timestamp from the encoder's clock; the receiver rebuilds RTP from them,
-//! so `rtpjitterbuffer` reorders packets and drops duplicates, and a lost
-//! one costs a 20 ms frame that Opus concealment fills.
+//! so `rtpjitterbuffer` reorders packets and drops duplicates. A lost one
+//! usually comes again in the next datagram; otherwise it costs a 20 ms
+//! frame that Opus concealment fills.
 
 /// A peer's voice → the speakers, as RTP rebuilt from the sequence and
 /// timestamp each packet carries. The jitter buffer waits up to 60 ms for a

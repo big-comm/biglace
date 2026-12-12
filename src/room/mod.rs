@@ -203,6 +203,8 @@ struct Room {
     sockets: Mutex<HashMap<std::net::IpAddr, Arc<std::net::UdpSocket>>>,
     /// The sequence of our last microphone packet.
     voice_sequence: AtomicU64,
+    /// Our last voice packet, which the next one carries again.
+    previous_voice: Mutex<Option<datagram::VoiceFrame>>,
     /// Our camera's recent RTP packets, and the sequence of our last
     /// camera datagram.
     camera_history: Mutex<resend::ResendHistory>,
@@ -508,9 +510,12 @@ impl Room {
         });
         let Some((ip, link, voice_in, camera_in, camera_on, resends)) = peer else { return };
         match link.receive(from, datagram) {
-            Some(datagram::Datagram::Voice { sequence, timestamp, opus }) => {
+            Some(datagram::Datagram::Voice(frames)) => {
                 if let Some(voice) = voice_in.lock().ok().as_mut().and_then(|slot| slot.as_mut()) {
-                    voice.push(sequence, timestamp, &opus, std::time::Instant::now());
+                    let now = std::time::Instant::now();
+                    for frame in &frames {
+                        voice.push(frame.sequence, frame.timestamp, &frame.opus, now);
+                    }
                 }
             }
             Some(datagram::Datagram::Video(packet)) => {
@@ -669,10 +674,12 @@ impl Room {
         }
         let peers = self.links();
         let Some(sequence) = datagram::next_sequence(&self.voice_sequence) else { return };
-        let timestamp = voice::rtp_timestamp(pts_ns);
+        let frame = datagram::VoiceFrame { sequence, timestamp: voice::rtp_timestamp(pts_ns), opus: packet.to_vec() };
+        let Ok(mut previous) = self.previous_voice.lock() else { return };
         for link in peers {
-            link.send_voice(sequence, timestamp, packet);
+            link.send_voice(&frame, previous.as_ref());
         }
+        *previous = Some(frame);
     }
 
     /// What `peer` needs to know about us.
@@ -891,6 +898,7 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         wake,
         sockets: Mutex::default(),
         voice_sequence: AtomicU64::new(0),
+        previous_voice: Mutex::new(None),
         camera_history: Mutex::new(resend::ResendHistory::new()),
         camera_sequence: AtomicU64::new(0),
     });
@@ -1100,6 +1108,7 @@ mod tests {
             wake,
             sockets: Mutex::default(),
             voice_sequence: AtomicU64::new(0),
+            previous_voice: Mutex::new(None),
             camera_history: Mutex::new(resend::ResendHistory::new()),
             camera_sequence: AtomicU64::new(0),
         };
@@ -1397,6 +1406,7 @@ mod tests {
             wake,
             sockets: Mutex::default(),
             voice_sequence: AtomicU64::new(0),
+            previous_voice: Mutex::new(None),
             camera_history: Mutex::new(resend::ResendHistory::new()),
             camera_sequence: AtomicU64::new(0),
         })
