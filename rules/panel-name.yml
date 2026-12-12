@@ -1,0 +1,17 @@
+id: panel-name
+language: Rust
+severity: error
+message: Check an account or group name with crate::chat::name_ok, one of its characters with crate::chat::name_char
+note: One rule for the names the panel spells and BigLace uses as path segments and file names.
+rule:
+  kind: binary_expression
+  regex: "is_ascii_alphanumeric\\(\\)\\s*\\|\\|\\s*\\w+\\s*==\\s*b?'-'\\s*\\|\\|\\s*\\w+\\s*==\\s*b?'_'"
+  not:
+    inside:
+      kind: binary_expression
+ignores:
+  - src/chat/mod.rs
+  # The same alphabet for another reason: base64url tokens, not names.
+  - src/device_key.rs
+  - src/lan/handshake.rs
+  - src/invite.rs

@@ -42,7 +42,7 @@ pub fn build() -> Content {
     let toolbar = libadwaita::ToolbarView::new();
 
     // ─── Header ───────────────────────────────────────────────────────────
-    let header = libadwaita::HeaderBar::new();
+    let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
     header.set_show_start_title_buttons(false);
 
     let title_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
@@ -67,12 +67,9 @@ pub fn build() -> Content {
     header.pack_end(&btn_menu);
 
     // Filter the device list as you type (name, address, system, owner).
-    let search = gtk4::SearchEntry::builder()
-        .placeholder_text(tr!("Search devices"))
-        .width_chars(22)
-        .visible(false)
-        .build();
-    search.update_property(&[gtk4::accessible::Property::Label(&tr!("Search devices"))]);
+    let search = super::search_entry(&tr!("Search devices"));
+    search.set_width_chars(22);
+    search.set_visible(false);
     header.pack_start(&search);
 
     // Refresh used to be the first item inside the hamburger menu; bringing it
@@ -215,8 +212,8 @@ pub fn build() -> Content {
         btn_start_service,
         self_row,
         btn_copy_self_ip,
-        peers_list: peers_list.clone(),
-        search: search.clone(),
+        peers_list,
+        search,
         bottom_label,
         lan_list,
         lan_qr,
@@ -344,9 +341,8 @@ fn build_connecting_page() -> gtk4::Box {
     bx.set_valign(gtk4::Align::Center);
     bx.set_halign(gtk4::Align::Center);
     bx.set_vexpand(true);
-    let spinner = gtk4::Spinner::new();
+    let spinner = libadwaita::Spinner::new();
     spinner.set_size_request(48, 48);
-    spinner.start();
     let lbl = gtk4::Label::new(Some(&tr!("Connecting…")));
     lbl.add_css_class("title-3");
     bx.append(&spinner);

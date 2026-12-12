@@ -27,17 +27,11 @@ pub fn send_files(
     name: &str,
     send: impl FnOnce(&[PathBuf]) -> Result<usize, String> + Send + 'static,
 ) {
-    let dialog = gtk4::FileDialog::builder()
-        .title(trf!("Send files to {name}", "name" => name))
-        .modal(true)
-        .build();
+    let request =
+        big_gtk_kit::file_dialog::FileRequest::open_files().titled(trf!("Send files to {name}", "name" => name));
     let (name, toast) = (name.to_string(), toast.clone());
-    dialog.open_multiple(Some(win), gio::Cancellable::NONE, move |result| {
-        let Ok(list) = result else { return };
-        let paths: Vec<PathBuf> = (0..list.n_items())
-            .filter_map(|i| list.item(i).and_downcast::<gio::File>())
-            .filter_map(|f| f.path())
-            .collect();
+    big_gtk_kit::file_dialog::present_multiple(Some(win.upcast_ref()), request, move |result| {
+        let paths = big_gtk_kit::file_dialog::local_paths(result);
         if paths.is_empty() {
             return;
         }
@@ -195,9 +189,9 @@ fn add_actions(app: &gtk4::Application, win: &libadwaita::ApplicationWindow) {
         let (Some(id), Some(win)) = (p.and_then(|p| p.get::<String>()), weak.upgrade()) else {
             return;
         };
-        let dialog = gtk4::FileDialog::builder().title(tr!("Save the files in")).modal(true).build();
-        dialog.select_folder(Some(&win), gio::Cancellable::NONE, move |result| {
-            if let Some(dir) = result.ok().and_then(|f| f.path()) {
+        let request = big_gtk_kit::file_dialog::FileRequest::select_folder().titled(tr!("Save the files in"));
+        big_gtk_kit::file_dialog::present(Some(win.upcast_ref()), request, move |result| {
+            if let Some(dir) = big_gtk_kit::file_dialog::local_path(result) {
                 transfer::accept(&id, Some(dir));
             }
         });

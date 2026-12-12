@@ -59,10 +59,7 @@ fn controls(btn: &gtk4::Button, video: bool, toast: &libadwaita::ToastOverlay) {
     let list = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
     let popover = gtk4::Popover::builder().child(&list).build();
     popover.set_parent(btn);
-    popover.connect_closed(|p| {
-        let p = p.clone();
-        gtk4::glib::idle_add_local_once(move || p.unparent());
-    });
+    big_gtk_kit::popover::auto_unparent_on_close(&popover);
     let item = |label: String| gtk4::Button::builder().label(label).css_classes(["flat"]).build();
     if video {
         let switch = item(tr!("Switch camera"));
@@ -91,7 +88,7 @@ fn controls(btn: &gtk4::Button, video: bool, toast: &libadwaita::ToastOverlay) {
 
 /// What to take from the phone, then ask it.
 fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, target: &str, name: &str) {
-    let dlg = libadwaita::MessageDialog::new(
+    let dlg = big_gtk_kit::alert::Alert::new(
         Some(win),
         Some(&trf!("Use {name} as a webcam?", "name" => name)),
         Some(&tr!("Pick what this computer gets. The phone asks before it starts, and either side can stop it.")),
@@ -124,8 +121,7 @@ fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, ta
         });
     }
     let (toast, target, name) = (toast.clone(), target.to_string(), name.to_string());
-    dlg.connect_response(None, move |d, r| {
-        d.close();
+    dlg.connect_response(None, move |_, r| {
         if r != "start" {
             return;
         }

@@ -12,7 +12,7 @@ use super::{emit, read_frame, write_frame, ConsentRequest, HostEvent, HostSessio
 use crate::device_key;
 use crate::tailscale::{self, Identity};
 
-mod encoder;
+pub(crate) mod encoder;
 
 pub(crate) use encoder::{Encoder, RateMode};
 
@@ -277,7 +277,7 @@ pub fn serve(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>,
 /// for, so the person here is asked each time.
 #[cfg(target_os = "linux")]
 pub fn serve_lan(tls: openssl::ssl::SslStream<TcpStream>, name: &str, address: &str, ask_for: &crate::lan::pairing::ScreenAsk) {
-    use crate::lan::pairing::answer;
+    use crate::lan::pairing::{answer, Handed};
     if !super::can_host() {
         answer(tls, Some("unavailable"));
         return;
@@ -292,7 +292,7 @@ pub fn serve_lan(tls: openssl::ssl::SslStream<TcpStream>, name: &str, address: &
         return;
     }
     super::limit_send_queue(tls.get_ref());
-    if let Some(stream) = answer(tls, None) {
+    if let Some(Handed { stream, .. }) = answer(tls, None) {
         share(stream, ask_for.screen, ask_for.chroma.as_deref() == Some("420"), &identity);
     }
 }
@@ -917,15 +917,9 @@ pub(crate) fn stream_audio_to(send: &dyn Fn(&[u8]) -> anyhow::Result<()>, stop: 
     use gstreamer::prelude::*;
     use gstreamer_app as gst_app;
 
-    gst::init()?;
-    let pipeline = gst::parse::launch(desc)?
-        .downcast::<gst::Pipeline>()
-        .map_err(|_| anyhow::anyhow!("not a pipeline"))?;
-    let sink = pipeline
-        .by_name("asink")
-        .and_then(|e| e.downcast::<gst_app::AppSink>().ok())
-        .ok_or_else(|| anyhow::anyhow!("no appsink"))?;
-    pipeline.set_state(gst::State::Playing)?;
+    let pipeline = crate::pipeline::parse(desc)?;
+    let sink: gst_app::AppSink = crate::pipeline::element(&pipeline, "asink")?;
+    crate::pipeline::play(&pipeline)?;
     let result = (|| -> anyhow::Result<()> {
         while !stop.stopped() {
             let Some(sample) = sink.try_pull_sample(gst::ClockTime::from_mseconds(200)) else {
@@ -957,13 +951,8 @@ fn start_pipeline(
     use gstreamer::prelude::*;
     use gstreamer_app as gst_app;
 
-    let pipeline = gst::parse::launch(desc)?
-        .downcast::<gst::Pipeline>()
-        .map_err(|_| anyhow::anyhow!("not a pipeline"))?;
-    let sink = pipeline
-        .by_name("sink")
-        .and_then(|e| e.downcast::<gst_app::AppSink>().ok())
-        .ok_or_else(|| anyhow::anyhow!("no appsink"))?;
+    let pipeline = crate::pipeline::parse(desc)?;
+    let sink: gst_app::AppSink = crate::pipeline::element(&pipeline, "sink")?;
     stamp_and_gate(&pipeline, dirty);
     match first_sample(&pipeline, &sink) {
         Ok(sample) => Ok((pipeline, sink, sample)),
@@ -978,25 +967,14 @@ fn start_pipeline(
 /// pipeline's first error instead of at the deadline.
 fn first_sample(pipeline: &gstreamer::Pipeline, sink: &gstreamer_app::AppSink) -> anyhow::Result<gstreamer::Sample> {
     use gstreamer as gst;
-    use gstreamer::prelude::*;
-    let bus = pipeline.bus().ok_or_else(|| anyhow::anyhow!("no bus"))?;
-    let error = || {
-        let msg = bus.pop_filtered(&[gst::MessageType::Error])?;
-        match msg.view() {
-            gst::MessageView::Error(e) => Some(anyhow::anyhow!("{}", e.error())),
-            _ => None,
-        }
-    };
-    if pipeline.set_state(gst::State::Playing).is_err() {
-        return Err(error().unwrap_or_else(|| anyhow::anyhow!("could not start")));
-    }
+    crate::pipeline::play(pipeline)?;
     let deadline = Instant::now() + FIRST_FRAME_WITHIN;
     while Instant::now() < deadline {
         if let Some(sample) = sink.try_pull_sample(gst::ClockTime::from_mseconds(100)) {
             return Ok(sample);
         }
-        if let Some(e) = error() {
-            return Err(e);
+        if let Some(e) = crate::pipeline::error(pipeline, gst::ClockTime::ZERO) {
+            return Err(e.into());
         }
     }
     anyhow::bail!("no frame within {FIRST_FRAME_WITHIN:?}")
@@ -1344,8 +1322,8 @@ mod tests {
              ! video/x-raw(memory:VAMemory),format=NV12 ! {}",
             encode_tail(enc)
         );
-        let pipeline = gst::parse::launch(&desc).unwrap().downcast::<gst::Pipeline>().unwrap();
-        let sink = pipeline.by_name("sink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+        let pipeline = crate::pipeline::parse(&desc).unwrap();
+        let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&pipeline, "sink").unwrap();
         pipeline.set_state(gst::State::Playing).unwrap();
         let sample = sink.try_pull_sample(gst::ClockTime::from_seconds(10));
         pipeline.set_state(gst::State::Null).unwrap();
@@ -1364,7 +1342,6 @@ mod tests {
         let _turn = crate::remote::heavy_test();
         gst::init().unwrap();
         let Some(enc) = encoder() else {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("no H.264 encoder here; skipping");
             return;
         };
@@ -1535,7 +1512,6 @@ mod tests {
         assert!(gate.admit(), "a change goes out");
         assert!(gate.admit(), "and the grab after it");
         let raiser = {
-            let damage = damage.clone();
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_millis(100));
                 damage.raise();
@@ -1550,7 +1526,7 @@ mod tests {
         assert!(gate.admit());
         let start = Instant::now();
         assert!(gate.admit(), "a still screen still sends its keepalive");
-        assert!(start.elapsed() >= IDLE_FRAME_EVERY - Duration::from_millis(50), "{:?}", start.elapsed());
+        assert!(start.elapsed() >= IDLE_FRAME_EVERY.saturating_sub(Duration::from_millis(50)), "{:?}", start.elapsed());
     }
 
     /// Deprecated `pipewiresrc` properties (`path`, `always-copy`) go away
@@ -1565,6 +1541,7 @@ mod tests {
         let serial = u64::from(u32::MAX) + 7;
         let desc = format!("{} use-bufferpool=false", pipewire_capture(3, 42, Some(serial)));
         assert!(desc.contains(&format!("target-object={serial}")), "{desc}");
+        #[expect(clippy::disallowed_methods, reason = "kept: the description is one element, whose own properties are checked")]
         let element = gst::parse::launch(&desc).unwrap();
         for setting in desc.split_whitespace().filter_map(|w| w.split_once('=')) {
             let spec = element.find_property(setting.0).unwrap_or_else(|| panic!("{}: no such property", setting.0));
@@ -1590,15 +1567,8 @@ mod tests {
             let enc = (description.as_str(), kind.format());
             let head = format!("videotestsrc num-buffers=20 ! video/x-raw,width=320,height=240 ! videoconvert ! {tail}");
             let desc = pipeline_desc(&head, enc);
-            let pipeline = gst::parse::launch(&desc)
-                .unwrap_or_else(|e| panic!("{desc}: {e}"))
-                .downcast::<gst::Pipeline>()
-                .unwrap();
-            let sink = pipeline
-                .by_name("sink")
-                .unwrap()
-                .downcast::<gstreamer_app::AppSink>()
-                .unwrap();
+            let pipeline = crate::pipeline::parse(&desc).unwrap_or_else(|e| panic!("{desc}: {e}"));
+            let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&pipeline, "sink").unwrap();
             pipeline.set_state(gst::State::Playing).unwrap();
             let sample = sink.try_pull_sample(gst::ClockTime::from_seconds(10));
             pipeline.set_state(gst::State::Null).unwrap();

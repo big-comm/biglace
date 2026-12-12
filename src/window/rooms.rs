@@ -91,7 +91,7 @@ struct MemberRow {
 impl RoomsPage {
     pub fn build(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) -> Self {
         let toolbar = libadwaita::ToolbarView::new();
-        let header = libadwaita::HeaderBar::new();
+        let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
         header.set_title_widget(Some(&libadwaita::WindowTitle::new(&tr!("Rooms"), "")));
         let btn_refresh = gtk4::Button::builder()
             .icon_name("view-refresh-symbolic")
@@ -213,7 +213,7 @@ impl RoomsPage {
         set_share_look(&btn_share, false);
         let btn_camera = gtk4::ToggleButton::builder().css_classes(["pill"]).build();
         set_camera_look(&btn_camera);
-        let camera_pick = gtk4::DropDown::builder().visible(false).valign(gtk4::Align::Center).build();
+        let camera_pick = big_gtk_kit::dropdown::build_drop_down(gtk4::DropDown::builder().visible(false).valign(gtk4::Align::Center));
         camera_pick.set_tooltip_text(Some(&tr!("Which camera")));
         controls.append(&btn_mute);
         controls.append(&btn_camera);
@@ -239,13 +239,7 @@ impl RoomsPage {
             .child(&in_room)
             .build();
 
-        let loading = gtk4::Spinner::builder()
-            .spinning(true)
-            .width_request(32)
-            .height_request(32)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
+        let loading = libadwaita::Spinner::new();
         let error_page = libadwaita::StatusPage::builder()
             .icon_name("audio-input-microphone-symbolic")
             .title(tr!("Rooms unavailable"))
@@ -271,7 +265,7 @@ impl RoomsPage {
             libadwaita::BreakpointCondition::parse("max-width: 1500sp").expect("valid breakpoint"),
         );
         narrow.add_setter(&chat_split, "collapsed", Some(&true.to_value()));
-        win.add_breakpoint(narrow);
+        big_gtk_kit::breakpoint::add(win, narrow);
         let room_with_chat = chat_split.clone();
 
         let stack = gtk4::Stack::new();
@@ -337,7 +331,6 @@ impl RoomsPage {
             });
         }
         {
-            let stage = stage.clone();
             btn_speaker.connect_toggled(move |b| {
                 if b.is_active() {
                     stage.set_layout(super::room_stage::Layout::Speaker);
@@ -359,10 +352,9 @@ impl RoomsPage {
         }
         {
             // Over the room (narrow window), a click outside closes it.
-            let btn = btn_chat.clone();
             page.chat_split.connect_show_sidebar_notify(move |s| {
-                if btn.is_active() != s.shows_sidebar() {
-                    btn.set_active(s.shows_sidebar());
+                if btn_chat.is_active() != s.shows_sidebar() {
+                    btn_chat.set_active(s.shows_sidebar());
                 }
             });
         }
@@ -491,9 +483,7 @@ impl RoomsPage {
                 }
             }
             Err(e) => {
-                page.error_page.set_description(Some(
-                    glib::markup_escape_text(&trf!("Could not reach the panel: {error}", "error" => format!("{e:?}"))).as_str(),
-                ));
+                page.error_page.set_description(Some(glib::markup_escape_text(&super::groups::explain(&e)).as_str()));
                 page.stack.set_visible_child_name("error");
             }
         });
@@ -530,7 +520,7 @@ impl RoomsPage {
                 super::run_in_background(move || room::join(&g), move |r| {
                     b.set_sensitive(true);
                     if let Err(e) = r {
-                        super::show_toast(&page.toast, &trf!("Could not join {group}: {error}", "group" => group, "error" => e), 6);
+                        super::show_toast(&page.toast, &trf!("Could not join {group}: {error}", "group" => group, "error" => super::groups::explain(&e)), 6);
                     }
                 });
             });
@@ -797,9 +787,7 @@ impl RoomsPage {
     /// A viewer asks to control our screen.
     fn ask_control(&self, viewer: u64, user: &str) {
         let Some(win) = self.toolbar.root().and_downcast::<gtk4::Window>() else { return };
-        let dlg = libadwaita::MessageDialog::builder()
-            .transient_for(&win)
-            .modal(true)
+        let dlg = big_gtk_kit::alert::Alert::builder(Some(&super::raise_for_unprompted(&win)))
             .heading(trf!("{user} asks to control your screen", "user" => user))
             .body(tr!("They'll be able to use your mouse and keyboard. You can take control back at any time."))
             .build();
@@ -815,9 +803,13 @@ impl RoomsPage {
                 std::thread::spawn(move || room::stage::deny(viewer));
             }
         });
-        // Unanswered for a while: no.
-        let d = dlg.clone();
-        glib::timeout_add_seconds_local_once(60, move || d.close());
+        // Unanswered for a while: no. An answered alert has already left its window.
+        let d = dlg.downgrade();
+        glib::timeout_add_seconds_local_once(60, move || {
+            if let Some(d) = d.upgrade().filter(|d| d.parent().is_some()) {
+                d.close();
+            }
+        });
         dlg.present();
     }
 }

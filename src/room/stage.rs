@@ -193,7 +193,7 @@ pub fn start(with_sound: bool) -> Result<(), String> {
                     let damage = dirty.as_ref().and_then(|d| crate::remote::damage_x11::watch(d.clone(), pointer));
                     (dirty.clone().filter(|_| damage.is_some()), damage)
                 };
-                match host::stream_screen(&send, &pipelines, dirty.clone(), &stage.stop, true, &stage.want_key, &stage.no_viewers) {
+                match host::stream_screen(&send, &pipelines, dirty, &stage.stop, true, &stage.want_key, &stage.no_viewers) {
                     Ok(true) if stage.restart.swap(false, Ordering::AcqRel) => continue 'source,
                     Ok(true) => tailscale::dbg("stage: nobody watching, capture paused"),
                     Ok(false) => break,
@@ -517,14 +517,14 @@ fn in_room(ip: &str) -> bool {
 /// A paired device on the local network in this call or room starts watching (see `crate::lan`).
 #[cfg(target_os = "linux")]
 pub fn accept_lan(tls: openssl::ssl::SslStream<TcpStream>, key: &str, name: &str, group: &str) {
-    use crate::lan::pairing::answer;
+    use crate::lan::pairing::{answer, Handed};
     let ip = crate::chat::lan_address(key);
     let Some(stage) = stage().filter(|s| s.group == group && in_room(&ip)) else {
         answer(tls, Some("unavailable"));
         return;
     };
     crate::remote::limit_send_queue(tls.get_ref());
-    if let Some(stream) = answer(tls, None) {
+    if let Some(Handed { stream, .. }) = answer(tls, None) {
         let identity = Identity { login: name.to_string(), display_name: name.to_string(), device: name.to_string() };
         watch(stream, &stage, ip, &identity);
     }
@@ -554,7 +554,7 @@ fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity)
     if let Ok(mut v) = stage.viewers.lock() {
         v.push(Viewer {
             id,
-            ip: ip.clone(),
+            ip,
             who: identity.login.clone(),
             tx: tx.clone(),
             video_queued: video_queued.clone(),

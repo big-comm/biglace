@@ -19,7 +19,7 @@ pub mod voice;
 
 pub use files::{Attachment, FileKind, FileState, Offer};
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{BufReader, Write};
 use std::net::{IpAddr, TcpStream};
 use std::path::{Path, PathBuf};
@@ -80,9 +80,15 @@ impl ConvId {
     }
 }
 
-/// Account and group names as the panel spells them.
+/// Account and group names as the panel spells them: also safe as one path
+/// segment or file name.
 pub fn name_ok(s: &str) -> bool {
-    !s.is_empty() && s.len() <= 64 && s.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+    !s.is_empty() && s.len() <= 64 && s.chars().all(name_char)
+}
+
+/// A character of such a name: letters, digits, "-" and "_".
+pub fn name_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || c == '-' || c == '_'
 }
 
 /// One message, as kept in the history.
@@ -231,6 +237,23 @@ struct Wire {
     relayed: Option<Relayed>,
 }
 
+impl Wire {
+    /// Something done in `conv` now, with no text of its own.
+    fn op(conv: ConvId, op: Op) -> Result<Self, String> {
+        Ok(Wire {
+            id: new_id()?,
+            conv,
+            text: String::new(),
+            at: now_ms(),
+            file: None,
+            reply_to: None,
+            forwarded_from: None,
+            op: Some(op),
+            relayed: None,
+        })
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct Relayed {
     from: String,
@@ -356,9 +379,6 @@ impl Store {
         let parked_old = crate::network::parked(&live, old);
         if !leaving.is_empty() {
             leaving.extend(read(&parked_old));
-            if let Some(dir) = parked_old.parent() {
-                let _ = std::fs::create_dir_all(dir);
-            }
             if let Ok(json) = serde_json::to_vec(&leaving) {
                 write_private(&parked_old, &json);
             }
@@ -485,20 +505,8 @@ impl Store {
 }
 
 fn write_private(path: &Path, data: &[u8]) {
-    use std::os::unix::fs::OpenOptionsExt;
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    let tmp = path.with_extension("tmp");
-    let ok = std::fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .mode(0o600)
-        .open(&tmp)
-        .and_then(|mut f| f.write_all(data));
-    if ok.is_ok() {
-        let _ = std::fs::rename(&tmp, path);
+    if let Err(e) = big_os_kit::storage::atomic_write_private(path, data) {
+        crate::tailscale::dbg(&format!("chat: {} not saved: {e}", path.display()));
     }
 }
 
@@ -625,7 +633,7 @@ fn chat_dir() -> PathBuf {
     if let Ok(dir) = std::env::var("BIGLACE_CHAT_DIR") {
         return PathBuf::from(dir);
     }
-    gtk4::glib::user_data_dir().join("biglace").join("chat")
+    crate::config::data_dir().join("chat")
 }
 
 /// Where pasted pictures and recorded voice messages are kept (they're
@@ -695,8 +703,7 @@ pub fn seed_preview() -> Option<ConvId> {
         let voice_path = dir.join("voice-preview.ogg");
         if !voice_path.exists() {
             use gstreamer::prelude::*;
-            let _ = gstreamer::init();
-            if let Ok(p) = gstreamer::parse::launch(&format!(
+            if let Ok(p) = crate::pipeline::parse(&format!(
                 "audiotestsrc num-buffers=300 freq=330 ! audioconvert ! opusenc ! oggmux ! filesink location={}",
                 voice_path.display()
             )) {
@@ -906,16 +913,9 @@ pub fn mark_read(id: &ConvId) -> bool {
 /// Queue `op` in `conv` for our own other devices alone.
 fn post_own(conv: &ConvId, op: Op) {
     let Some(me) = me(Duration::from_secs(300)) else { return };
-    let wire = Wire {
-        id: new_id(),
-        conv: conv.clone(),
-        text: String::new(),
-        at: now_ms(),
-        file: None,
-        reply_to: None,
-        forwarded_from: None,
-        op: Some(op),
-        relayed: None,
+    let wire = match Wire::op(conv.clone(), op) {
+        Ok(wire) => wire,
+        Err(e) => return crate::tailscale::dbg(&format!("chat: {e}")),
     };
     queue(&wire, &[], &me.user, true);
 }
@@ -998,10 +998,9 @@ pub fn open(id: &ConvId) {
     }
 }
 
-pub(crate) fn new_id() -> String {
-    let mut b = [0u8; 12];
-    let _ = getrandom::getrandom(&mut b);
-    b.iter().map(|x| format!("{x:02x}")).collect()
+/// An id for a message, call or transfer, from the kernel's random source.
+pub(crate) fn new_id() -> Result<String, String> {
+    big_os_kit::random::random_hex_id().map_err(|e| format!("no random id: {e}"))
 }
 
 pub(crate) fn now_ms() -> u64 {
@@ -1077,8 +1076,12 @@ pub fn record_call(user: &str, outgoing: bool, record: CallRecord) {
     let Some(me) = me else { return };
     let user = conv.name.as_str();
     let missed = record.outcome == CallOutcome::Missed;
+    let id = match new_id() {
+        Ok(id) => id,
+        Err(e) => return crate::tailscale::dbg(&format!("chat: {e}")),
+    };
     let message = Message {
-        id: new_id(),
+        id,
         from: if outgoing { me } else { user.to_string() },
         device: String::new(),
         text: String::new(),
@@ -1105,17 +1108,7 @@ pub fn record_call(user: &str, outgoing: bool, record: CallRecord) {
 /// Send `op` to `user`'s device at `ip` now (not queued, not kept): a call
 /// or transfer step. Ok once it took it.
 pub(crate) fn send_op_now(ip: &str, user: &str, op: Op) -> Result<(), String> {
-    let wire = Wire {
-        id: new_id(),
-        conv: ConvId::direct(user),
-        text: String::new(),
-        at: now_ms(),
-        file: None,
-        reply_to: None,
-        forwarded_from: None,
-        op: Some(op),
-        relayed: None,
-    };
+    let wire = Wire::op(ConvId::direct(user), op)?;
     let id = wire.id.clone();
     let acked = deliver_to(ip, &[Pending { wire, to_user: user.to_string(), node: String::new() }])?;
     if acked.contains(&id) {
@@ -1128,17 +1121,7 @@ pub(crate) fn send_op_now(ip: &str, user: &str, op: Op) -> Result<(), String> {
 /// [`send_op_now`] to the device `key` paired on the local network.
 #[cfg(target_os = "linux")]
 pub(crate) fn send_op_lan(key: &str, op: Op) -> Result<(), String> {
-    let wire = Wire {
-        id: new_id(),
-        conv: ConvId::lan(key),
-        text: String::new(),
-        at: now_ms(),
-        file: None,
-        reply_to: None,
-        forwarded_from: None,
-        op: Some(op),
-        relayed: None,
-    };
+    let wire = Wire::op(ConvId::lan(key), op)?;
     let payload = serde_json::to_vec(&wire).map_err(|e| e.to_string())?;
     let acked = crate::lan::pairing::deliver(key, &[payload]).map_err(|_| crate::trf!(
         "{name} can't be reached on the local network — try again when it's nearby",
@@ -1178,7 +1161,7 @@ fn post_with(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: E
     let me = me(Duration::from_secs(300)).ok_or_else(|| crate::tr!("not signed in to a BigScale network"))?;
     let recipients = recipients(conv, &me).ok_or_else(|| crate::tr!("you are not in that group"))?;
     let wire = Wire {
-        id: new_id(),
+        id: new_id()?,
         conv: conv.clone(),
         text: text.to_string(),
         at: now_ms(),
@@ -1265,14 +1248,14 @@ fn post_lan(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: Ex
     }
     let me = crate::device_key::public_key().ok_or("no device key")?;
     let wire = Wire {
-        id: new_id(),
+        id: new_id()?,
         conv: conv.clone(),
         text: text.to_string(),
         at: now_ms(),
         file: file.as_ref().map(|(o, _)| o.clone()),
         reply_to: extra.reply_to.clone(),
         forwarded_from: extra.forwarded_from.clone(),
-        op: extra.op.clone(),
+        op: extra.op,
         relayed: None,
     };
     let message = own_lan_message(&wire, &me, file.as_ref());
@@ -1556,16 +1539,9 @@ pub fn typing(conv: &ConvId) {
         }
         last.insert(conv.clone(), Instant::now());
     }
-    let wire = Wire {
-        id: new_id(),
-        conv: conv.clone(),
-        text: String::new(),
-        at: now_ms(),
-        file: None,
-        reply_to: None,
-        forwarded_from: None,
-        op: Some(Op::Typing),
-        relayed: None,
+    let wire = match Wire::op(conv.clone(), Op::Typing) {
+        Ok(wire) => wire,
+        Err(e) => return crate::tailscale::dbg(&format!("chat: {e}")),
     };
     let conv = conv.clone();
     let _ = std::thread::Builder::new().name("biglace-typing".into()).spawn(move || {
@@ -1628,6 +1604,10 @@ pub fn start() {
 }
 
 fn deliver_pending() {
+    // Nothing waits: no need to ask tailscaled who is online.
+    if store().lock().map_or(true, |s| s.outbox.is_empty()) {
+        return;
+    }
     let peers = tailscale::get_peers();
     let outbox = store()
         .lock()
@@ -1671,7 +1651,21 @@ fn deliver_node(node: &str, items: Vec<Pending>, peers: &[tailscale::Peer]) {
     if items.is_empty() {
         return;
     }
-    match deliver_to(&peer.ipv4, &items) {
+    // Devices whose last delivery failed (taken alone, never across I/O): the
+    // failure is logged once, not every retry.
+    static UNREACHABLE: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+    let result = deliver_to(&peer.ipv4, &items);
+    let newly_unreachable = {
+        let mut unreachable = UNREACHABLE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        match &result {
+            Ok(_) => {
+                unreachable.remove(node);
+                false
+            }
+            Err(_) => unreachable.insert(node.to_string()),
+        }
+    };
+    match result {
         Ok(acked) => {
             let mut changed = HashSet::new();
             if let Ok(mut s) = store().lock() {
@@ -1688,7 +1682,8 @@ fn deliver_node(node: &str, items: Vec<Pending>, peers: &[tailscale::Peer]) {
                 emit(ChatEvent::Changed(c));
             }
         }
-        Err(e) => tailscale::dbg(&format!("chat: {} unreachable: {e}", peer.hostname)),
+        Err(e) if newly_unreachable => tailscale::dbg(&format!("chat: {} unreachable: {e}", peer.hostname)),
+        Err(_) => {}
     }
 }
 
@@ -1916,6 +1911,16 @@ mod tests {
         assert_eq!(ConvId::from_key("dm-../x"), None);
     }
 
+    #[test]
+    fn names_stay_one_path_segment() {
+        for good in ["bruna", "Big_Rato-2", &"x".repeat(64)] {
+            assert!(name_ok(good), "{good}");
+        }
+        for bad in ["", "../x", "a/b", "a b", "joão", &"x".repeat(65)] {
+            assert!(!name_ok(bad), "{bad}");
+        }
+    }
+
     fn me() -> Me {
         Me {
             user: "tales".into(),
@@ -1980,7 +1985,7 @@ mod tests {
     /// once: the file goes aside (kept), and opening again adds nothing.
     #[test]
     fn json_history_moves_into_the_database() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-migrate-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-migrate-{}", new_id().unwrap()));
         std::fs::create_dir_all(&dir).unwrap();
         let conv = ConvId::direct("bruna");
         let old = serde_json::json!({
@@ -2013,7 +2018,7 @@ mod tests {
     /// Pages follow the conversation's order, across messages written at the same time.
     #[test]
     fn history_reads_in_pages() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-pages-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-pages-{}", new_id().unwrap()));
         let conv = ConvId::direct("bruna");
         let mut s = Store::open(&dir);
         for (i, at) in [1, 2, 2, 2, 3, 4].into_iter().enumerate() {
@@ -2035,7 +2040,7 @@ mod tests {
     /// A removed conversation leaves the list with its messages; a new one starts it again.
     #[test]
     fn removed_conversation_comes_back_empty() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-remove-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-remove-{}", new_id().unwrap()));
         let (gone, kept) = (ConvId::direct("thiago"), ConvId::direct("bruna"));
         let mut s = Store::open(&dir);
         assert!(s.add(&gone, plain("old", 1), true));
@@ -2052,7 +2057,7 @@ mod tests {
     /// A message to someone with no device in sight waits, then goes to each of theirs once they show up.
     #[test]
     fn unplaced_message_waits_for_devices() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-unplaced-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-unplaced-{}", new_id().unwrap()));
         let mut s = Store::open(&dir);
         let wire = Wire { id: "w".into(), conv: ConvId::direct("tales"), text: "x".into(), at: 1, file: None, reply_to: None, forwarded_from: None, op: None, relayed: None };
         s.outbox.push(Pending { wire, to_user: "tales".into(), node: String::new() });
@@ -2072,7 +2077,7 @@ mod tests {
     /// Another network's conversations and outbox go away and come back as they were; the local network's stay.
     #[test]
     fn networks_keep_their_own_chats() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-networks-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-networks-{}", new_id().unwrap()));
         let (dm, lan) = (ConvId::direct("tales"), ConvId::lan("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
         let mut s = Store::open(&dir);
         s.add(&dm, plain("from-a", 1), true);
@@ -2104,7 +2109,7 @@ mod tests {
     /// A renamed group keeps its history, merged without repeats, and its outbox.
     #[test]
     fn renamed_group_keeps_history() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-rename-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-rename-{}", new_id().unwrap()));
         let (old, new) = (ConvId::group("familia"), ConvId::group("familia-silva"));
         let mut s = Store::open(&dir);
         let msg = |id: &str, at: u64| Message {
@@ -2146,7 +2151,7 @@ mod tests {
     /// pins follow what's there.
     #[test]
     fn ops_change_messages_by_the_rules() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-ops-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-ops-{}", new_id().unwrap()));
         let conv = ConvId::group("familia");
         let mut s = Store::open(&dir);
         let msg = |id: &str, from: &str| Message {
@@ -2220,7 +2225,7 @@ mod tests {
 
     #[test]
     fn history_is_kept_in_order_without_duplicates() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-test-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-test-{}", new_id().unwrap()));
         let conv = ConvId::direct("bruna");
         let m = |id: &str, at: u64| Message {
             id: id.into(),
@@ -2267,7 +2272,7 @@ mod tests {
 
     #[test]
     fn read_elsewhere_keeps_later_unread() {
-        let dir = std::env::temp_dir().join(format!("biglace-chat-test-{}", new_id()));
+        let dir = std::env::temp_dir().join(format!("biglace-chat-test-{}", new_id().unwrap()));
         let conv = ConvId::direct("bruna");
         let mut s = Store::open(&dir);
         for (id, at) in [("a", 10), ("b", 20), ("c", 30)] {

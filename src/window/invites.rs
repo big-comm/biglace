@@ -53,11 +53,9 @@ pub fn qr_texture(text: &str) -> Option<gdk::MemoryTexture> {
 /// once, for a few minutes; "New code" when it runs out. It closes by itself
 /// once a new device of this account shows up on the network, and on Esc.
 pub fn pair_phone(parent: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) {
-    let dlg = libadwaita::Window::builder()
-        .transient_for(parent)
-        .modal(true)
+    let dlg = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(tr!("Connect a phone"))
-        .default_width(420)
+        .content_width(420)
         .build();
     let body = gtk4::Box::new(gtk4::Orientation::Vertical, 14);
     body.set_margin_top(18);
@@ -81,14 +79,13 @@ pub fn pair_phone(parent: &libadwaita::ApplicationWindow, toast: &libadwaita::To
     body.append(&status);
     body.append(&again);
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    outer.append(&libadwaita::HeaderBar::new());
+    outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
     outer.append(&body);
-    dlg.set_content(Some(&outer));
-    super::dialogs::close_on_escape(&dlg);
+    dlg.set_child(Some(&outer));
     watch_for_new_device(&dlg, toast);
 
     let generation = Rc::new(std::cell::Cell::new(0u32));
-    let (again2, dlg2) = (again.clone(), dlg.clone());
+    let (again2, dlg2) = (again.clone(), dlg.downgrade());
     let fetch = Rc::new(move || show_pair_code(&picture, &status, &again2, &generation, &dlg2));
     {
         let fetch = fetch.clone();
@@ -100,7 +97,7 @@ pub fn pair_phone(parent: &libadwaita::ApplicationWindow, toast: &libadwaita::To
 
 /// Ask the panel for a pairing code and show it, counting down to its end.
 /// `generation` stops the countdown of an earlier code.
-fn show_pair_code(picture: &gtk4::Picture, status: &gtk4::Label, again: &gtk4::Button, generation: &Rc<std::cell::Cell<u32>>, dlg: &libadwaita::Window) {
+fn show_pair_code(picture: &gtk4::Picture, status: &gtk4::Label, again: &gtk4::Button, generation: &Rc<std::cell::Cell<u32>>, dlg: &big_gtk_kit::dialog::WeakDialog) {
     let gen = generation.get() + 1;
     generation.set(gen);
     again.set_visible(false);
@@ -112,7 +109,7 @@ fn show_pair_code(picture: &gtk4::Picture, status: &gtk4::Label, again: &gtk4::B
             picture.set_paintable(qr_texture(&p.link).as_ref());
             // Count down to the end, then offer a new one.
             let tick = move || {
-                if generation.get() != gen || !dlg.is_visible() {
+                if generation.get() != gen || dlg.upgrade().is_none() {
                     return glib::ControlFlow::Break;
                 }
                 let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0);
@@ -148,12 +145,14 @@ fn my_devices() -> std::collections::HashSet<String> {
 /// While `dlg` is open, look every few seconds for a device of our account
 /// that wasn't there when it opened: the phone that just paired. Then close
 /// and say so.
-fn watch_for_new_device(dlg: &libadwaita::Window, toast: &libadwaita::ToastOverlay) {
+fn watch_for_new_device(dlg: &big_gtk_kit::dialog::Dialog, toast: &libadwaita::ToastOverlay) {
     let (dlg, toast) = (dlg.downgrade(), toast.clone());
     super::run_in_background(my_devices, move |before| {
         glib::timeout_add_seconds_local(3, move || {
-            let Some(d) = dlg.upgrade().filter(|d| d.is_visible()) else { return glib::ControlFlow::Break };
-            let (d, toast, before) = (d.downgrade(), toast.clone(), before.clone());
+            if dlg.upgrade().is_none() {
+                return glib::ControlFlow::Break;
+            }
+            let (d, toast, before) = (dlg.clone(), toast.clone(), before.clone());
             super::run_in_background(
                 move || {
                     let me = crate::chat::my_user().unwrap_or_default();
@@ -230,7 +229,7 @@ pub struct InvitesPage {
 impl InvitesPage {
     pub fn build(btn_invite: &gtk4::Button) -> Self {
         let toolbar = libadwaita::ToolbarView::new();
-        let header = libadwaita::HeaderBar::new();
+        let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
         header.set_title_widget(Some(&libadwaita::WindowTitle::new(&tr!("Invites"), "")));
         let btn_refresh = gtk4::Button::builder()
             .icon_name("view-refresh-symbolic")
@@ -304,13 +303,7 @@ impl InvitesPage {
             .child(&clamp)
             .build();
 
-        let loading = gtk4::Spinner::builder()
-            .spinning(true)
-            .width_request(32)
-            .height_request(32)
-            .halign(gtk4::Align::Center)
-            .valign(gtk4::Align::Center)
-            .build();
+        let loading = libadwaita::Spinner::new();
         let error_page = libadwaita::StatusPage::builder()
             .icon_name("mail-send-symbolic")
             .title(tr!("Invites unavailable"))
@@ -504,15 +497,12 @@ impl InvitesPage {
 /// "Invite someone": pick an optional group and a note, then show the QR
 /// code and link to share.
 pub fn show_dialog(parent: &libadwaita::ApplicationWindow, page: &InvitesPage, preselect: Option<&str>) {
-    let dlg = libadwaita::Window::builder()
-        .transient_for(parent)
-        .modal(true)
+    let dlg = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(tr!("Invite someone"))
-        .default_width(480)
+        .content_width(480)
         .build();
-    super::dialogs::close_on_escape(&dlg);
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    outer.append(&libadwaita::HeaderBar::new());
+    outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
 
     let steps = gtk4::Stack::new();
     steps.set_transition_type(gtk4::StackTransitionType::SlideLeft);
@@ -576,12 +566,13 @@ pub fn show_dialog(parent: &libadwaita::ApplicationWindow, page: &InvitesPage, p
     // How long, for that last choice: hours the panel accepts.
     const SUPPORT_HOURS: [u32; 3] = [1, 24, 168];
     let durations = gtk4::StringList::new(&[&tr!("1 hour"), &tr!("1 day"), &tr!("1 week")]);
-    let row_duration = libadwaita::ComboRow::builder()
-        .title(tr!("For how long"))
-        .model(&durations)
-        .selected(1)
-        .sensitive(false)
-        .build();
+    let row_duration = big_gtk_kit::dropdown::build(
+        libadwaita::ComboRow::builder()
+            .title(tr!("For how long"))
+            .model(&durations)
+            .selected(1)
+            .sensitive(false),
+    );
     // Always there, so the dialog is sized for it; it only counts for that choice.
     grp_access.add(&row_duration);
     {
@@ -657,12 +648,9 @@ pub fn show_dialog(parent: &libadwaita::ApplicationWindow, page: &InvitesPage, p
     steps.add_named(&step2, Some("share"));
 
     outer.append(&steps);
-    dlg.set_content(Some(&outer));
+    dlg.set_child(Some(&outer));
 
-    {
-        let dlg = dlg.clone();
-        btn_done.connect_clicked(move |_| dlg.close());
-    }
+    super::dialogs::close_on_click(&btn_done, &dlg);
     {
         let link_label = link_label.clone();
         btn_copy.connect_clicked(move |b| {
@@ -672,8 +660,7 @@ pub fn show_dialog(parent: &libadwaita::ApplicationWindow, page: &InvitesPage, p
     }
     {
         let (page, steps, picture, link_label, lbl_err, hint) =
-            (page.clone(), steps.clone(), picture.clone(), link_label.clone(), lbl_err.clone(), hint.clone());
-        let row_note = row_note.clone();
+            (page.clone(), steps, picture, link_label, lbl_err, hint);
         btn_create.connect_clicked(move |btn| {
             lbl_err.set_text("");
             let idx = radios.iter().position(|r| r.is_active()).unwrap_or(0);

@@ -339,9 +339,6 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
         });
         row.add_suffix(&btn_term);
 
-        let host_files = host.clone();
-        let ip_files = ip_fallback.clone();
-        let ssh_user_files = ssh_user.clone();
         let btn_files = gtk4::Button::builder()
             .icon_name("folder-symbolic")
             .css_classes(["flat"])
@@ -350,9 +347,9 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
             .build();
         let toast_files = ctx.toast.clone();
         btn_files.connect_clicked(move |_| {
-            let host = host_files.clone();
-            let ip = ip_files.clone();
-            let user = ssh_user_files.clone();
+            let host = host.clone();
+            let ip = ip_fallback.clone();
+            let user = ssh_user.clone();
             let toast = toast_files.clone();
             spawn_launcher(toast, move || {
                 let target = tailscale::pick_target(&host, &ip);

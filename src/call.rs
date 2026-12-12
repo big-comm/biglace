@@ -154,7 +154,7 @@ pub fn start(user: &str, video: bool) -> Result<(), String> {
     if crate::room::active_group().is_some() {
         return Err(crate::tr!("Leave the room you're in first."));
     }
-    let id = chat::new_id();
+    let id = chat::new_id()?;
     let mut ringing = Vec::new();
     for ip in devices_of(user) {
         match step(&ip, user, &id, Action::Ring, video) {

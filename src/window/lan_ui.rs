@@ -24,7 +24,7 @@ pub fn wire(
     let events = pairing::events();
     let on = cfg.borrow().lan_enabled;
     crate::chat::set_local_only(on);
-    sidebar.switch_lan.set_active(on);
+    big_gtk_kit::switch::set_active(&sidebar.switch_lan, on);
     if on {
         start(toast, &content.lan_qr);
     }
@@ -82,7 +82,7 @@ fn wire_switch(
             let (switch, qr, toast, cfg, connect, refresh) = (switch.clone(), qr.clone(), toast.clone(), cfg.clone(), connect.clone(), refresh.clone());
             confirm_local_only(&win, move |yes| {
                 if !yes {
-                    switch.set_active(false);
+                    big_gtk_kit::switch::set_active(&switch, false);
                     return;
                 }
                 connect.emit_clicked();
@@ -120,7 +120,7 @@ fn ask_if_both_on(win: &libadwaita::ApplicationWindow, sidebar: &super::sidebar:
                 drop(c);
                 connect.emit_clicked();
             } else {
-                switch.set_active(false);
+                big_gtk_kit::switch::set_active(&switch, false);
             }
         });
     });
@@ -149,7 +149,7 @@ fn turn(cfg: &Rc<RefCell<config::Config>>, qr: &gtk4::Box, toast: &libadwaita::T
 /// "Switch to the local network?": BigScale stays off while it is on.
 /// `answer` gets whether the person agreed.
 fn confirm_local_only(win: &libadwaita::ApplicationWindow, answer: impl Fn(bool) + 'static) {
-    let dlg = libadwaita::MessageDialog::new(
+    let dlg = big_gtk_kit::alert::Alert::new(
         Some(win),
         Some(&tr!("Switch to the local network?")),
         Some(&tr!(
@@ -199,14 +199,9 @@ fn show_pairing_code(from: &gtk4::Button, link: &str) {
     page.append(&how);
     page.append(&code);
     let view = libadwaita::ToolbarView::new();
-    view.add_top_bar(&libadwaita::HeaderBar::new());
+    view.add_top_bar(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
     view.set_content(Some(&page));
-    let window = libadwaita::Window::builder().title(tr!("Pair a phone")).modal(true).resizable(false).content(&view).build();
-    if let Some(parent) = from.root().and_downcast::<gtk4::Window>() {
-        window.set_transient_for(Some(&parent));
-    }
-    super::dialogs::close_on_escape(&window);
-    window.present();
+    big_gtk_kit::dialog::Dialog::builder(Some(from)).title(tr!("Pair a phone")).child(&view).build().present();
 }
 
 /// The devices nearby, each with Pair, and the paired ones, each with Forget.
@@ -376,8 +371,8 @@ fn add_send_button(row: &libadwaita::ActionRow, device: &Nearby, toast: &libadwa
 /// The code both people compare; our person's answer goes back to the pairing.
 fn ask_code(win: &libadwaita::ApplicationWindow, name: &str, code: &str, answer: std::sync::mpsc::SyncSender<bool>) {
     let spaced = format!("{} {}", code.get(..3).unwrap_or(code), code.get(3..).unwrap_or(""));
-    let dialog = libadwaita::MessageDialog::new(
-        Some(win),
+    let dialog = big_gtk_kit::alert::Alert::new(
+        Some(&super::raise_for_unprompted(win)),
         Some(&trf!("Pair with {name}?", "name" => name)),
         Some(&trf!("Check that {name} shows the same code:", "name" => name)),
     );
@@ -389,6 +384,13 @@ fn ask_code(win: &libadwaita::ApplicationWindow, name: &str, code: &str, answer:
     dialog.set_default_response(Some("cancel"));
     dialog.connect_response(None, move |_, response| {
         let _ = answer.try_send(response == "pair");
+    });
+    // Unanswered when the pairing stops waiting: nobody reads the answer any more.
+    let open = dialog.downgrade();
+    glib::timeout_add_local_once(crate::lan::pairing::ANSWER_WAIT, move || {
+        if let Some(open) = open.upgrade().filter(|open| open.parent().is_some()) {
+            open.close();
+        }
     });
     dialog.present();
 }

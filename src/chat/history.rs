@@ -144,7 +144,7 @@ impl History {
                 target = aside.join(format!("{}.{n}", name.to_string_lossy()));
                 n += 1;
             }
-            let _ = std::fs::rename(&path, target);
+            let _ = big_os_kit::file_io::rename_no_replace(&path, &target);
         }
         Ok(())
     }

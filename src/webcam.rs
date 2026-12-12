@@ -21,6 +21,8 @@ const FRAME_WIDTH: u32 = 1280;
 const FRAME_HEIGHT: u32 = 720;
 /// Adds and removes the `/dev/video` camera named "BigLace" (v4l2loopback), as root through polkit.
 const CAMERA_HELPER: &str = "/usr/lib/biglace/biglace-camera";
+/// pkexec waits for the person to type their password.
+const PASSWORD_TIME: std::time::Duration = std::time::Duration::from_secs(120);
 
 /// What changed, for the window: the webcam started (`true`) or ended.
 #[derive(Clone, Debug)]
@@ -138,7 +140,7 @@ fn connect(target: &str, name: &str, video: bool, audio: bool, back: bool) -> Re
     #[cfg(target_os = "linux")]
     if let Some(key) = crate::chat::lan_key(target) {
         let ask = WebcamAsk { webcam: Want { video, audio, camera: camera(back) } };
-        let stream = crate::lan::pairing::take_over(key, &ask).map_err(|_| crate::tr!("The phone isn't reachable on the local network."))?;
+        let stream = crate::lan::pairing::take_over(key, &ask).map_err(|_| crate::tr!("The phone isn't reachable on the local network."))?.stream;
         let reader = stream.try_clone().map_err(|e| e.to_string())?;
         return Ok((stream, BufReader::new(reader)));
     }
@@ -167,14 +169,9 @@ impl Drop for Playing {
 
 /// A PipeWire node of `class` ("Video/Source", "Audio/Source") fed by `desc`'s appsrc.
 fn source(desc: &str, class: &str, name: &str) -> Result<(Playing, gst_app::AppSrc), String> {
-    let pipeline = Playing(
-        gst::parse::launch(desc)
-            .map_err(|e| e.to_string())?
-            .downcast::<gst::Pipeline>()
-            .map_err(|_| "not a pipeline".to_string())?,
-    );
-    let src = pipeline.0.by_name("src").and_then(|e| e.downcast::<gst_app::AppSrc>().ok()).ok_or("no appsrc")?;
-    let sink = pipeline.0.by_name("sink").ok_or("no sink")?;
+    let pipeline = Playing(crate::pipeline::parse(desc).map_err(|e| e.to_string())?);
+    let src: gst_app::AppSrc = crate::pipeline::element(&pipeline.0, "src").map_err(|e| e.to_string())?;
+    let sink: gst::Element = crate::pipeline::element(&pipeline.0, "sink").map_err(|e| e.to_string())?;
     let video = class.starts_with("Video");
     let mut props = gst::Structure::builder("props")
         .field("media.class", class)
@@ -186,7 +183,7 @@ fn source(desc: &str, class: &str, name: &str) -> Result<(Playing, gst_app::AppS
         props.set("media.role", "Camera");
     }
     sink.set_property("stream-properties", props);
-    pipeline.0.set_state(gst::State::Playing).map_err(|e| e.to_string())?;
+    crate::pipeline::play(&pipeline.0).map_err(|e| e.to_string())?;
     Ok((pipeline, src))
 }
 
@@ -210,9 +207,9 @@ fn add_loopback() -> Option<Loopback> {
         return None;
     }
     let mut users = LOOPBACK_USERS.lock().unwrap_or_else(PoisonError::into_inner);
-    match std::process::Command::new("pkexec").args([CAMERA_HELPER, "add"]).output() {
-        Ok(out) if out.status.success() => {
-            let dev = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+    match crate::subprocess::stdout("pkexec", [CAMERA_HELPER, "add"], PASSWORD_TIME) {
+        Ok(out) => {
+            let dev = out.trim().to_owned();
             let valid = dev.strip_prefix("/dev/video").is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
             if valid {
                 *users += 1;
@@ -221,10 +218,6 @@ fn add_loopback() -> Option<Loopback> {
                 crate::tailscale::dbg(&format!("webcam: the camera helper answered {dev:?}"));
                 None
             }
-        }
-        Ok(out) => {
-            crate::tailscale::dbg(&format!("webcam: no /dev/video camera: {}", String::from_utf8_lossy(&out.stderr).trim()));
-            None
         }
         Err(e) => {
             crate::tailscale::dbg(&format!("webcam: no /dev/video camera: {e}"));
@@ -240,10 +233,8 @@ fn remove_loopback() {
     if *users > 0 {
         return;
     }
-    match std::process::Command::new("pkexec").args([CAMERA_HELPER, "remove"]).output() {
-        Ok(out) if out.status.success() => {}
-        Ok(out) => crate::tailscale::dbg(&format!("webcam: the /dev/video camera stays: {}", String::from_utf8_lossy(&out.stderr).trim())),
-        Err(e) => crate::tailscale::dbg(&format!("webcam: the /dev/video camera stays: {e}")),
+    if let Err(e) = crate::subprocess::stdout("pkexec", [CAMERA_HELPER, "remove"], PASSWORD_TIME) {
+        crate::tailscale::dbg(&format!("webcam: the /dev/video camera stays: {e}"));
     }
 }
 

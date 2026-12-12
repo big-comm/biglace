@@ -8,7 +8,6 @@
 //! Everything is put back when it ends (or at the next start, after a
 //! crash).
 
-use std::process::Command;
 use std::sync::{Mutex, OnceLock};
 
 use serde::Deserialize;
@@ -27,8 +26,10 @@ fn active() -> &'static Mutex<Option<Active>> {
 }
 
 fn pactl(args: &[&str]) -> Option<String> {
-    let out = Command::new("pactl").args(args).output().ok()?;
-    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+    crate::subprocess::stdout("pactl", args, std::time::Duration::from_secs(5))
+        .map_err(|e| crate::tailscale::dbg(&format!("room: {e}")))
+        .ok()
+        .map(|out| out.trim().to_string())
 }
 
 #[derive(Deserialize)]

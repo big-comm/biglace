@@ -27,7 +27,7 @@ use windows as imp;
 /// of an icon-theme name (Windows). Rasterized from
 /// `usr/share/icons/hicolor/scalable/apps/org.communitybig.biglace.svg`:
 /// `rsvg-convert -w 32 -h 32 … | magick - -depth 8 rgba:src/tray/icon-32.rgba`
-#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+#[cfg_attr(not(target_os = "windows"), allow(dead_code, reason = "used by the Windows build only"))]
 pub(crate) const ICON_RGBA_32: &[u8] = include_bytes!("tray/icon-32.rgba");
 
 /// User-initiated actions emitted by the tray menu / icon clicks.

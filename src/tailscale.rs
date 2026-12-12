@@ -1,11 +1,14 @@
 use anyhow::{bail, Context, Result};
 use serde::Deserialize;
-use std::io::{self, Read};
-use std::process::{Command, Output, Stdio};
+use std::io;
+use big_os_kit::subprocess::BigSubprocessSpec;
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use crate::{tr, trf};
+
+#[cfg(all(unix, not(target_os = "macos")))]
+mod local_api;
 
 /// TTL for the parsed-status cache. 500 ms is short enough that the UI never
 /// shows visibly stale data (each `refresh_state` tick is at least 30 s
@@ -14,9 +17,12 @@ use crate::{tr, trf};
 /// badly with the post-connect verification loop in `connect()` — which
 /// already explicitly invalidates the cache via `invalidate_status_cache()`.
 const STATUS_CACHE_TTL: Duration = Duration::from_millis(500);
+/// How old a status may be to find the panel's address in it: the room
+/// presence asks every few seconds, and the address stays put.
+const PANEL_ADDRESS_TTL: Duration = Duration::from_secs(60);
 
 /// How old a cached status may be and still stand in for a fetch that failed.
-/// The fallback smooths over a single slow or failed `tailscale status`; it
+/// The fallback smooths over a single slow or failed status fetch; it
 /// must not keep painting "Connected" with live-looking peers for as long as a
 /// wedged daemon (the classic post-suspend hang) keeps timing out.
 const STATUS_STALE_LIMIT: Duration = Duration::from_secs(30);
@@ -43,24 +49,24 @@ fn status_cache() -> &'static (Mutex<StatusCache>, Condvar) {
     CACHE.get_or_init(|| (Mutex::new(StatusCache::default()), Condvar::new()))
 }
 
-/// Run `tailscale status --json` and return the parsed payload, reusing the
-/// last result when it's younger than `STATUS_CACHE_TTL`. Returns None when
-/// tailscale isn't installed, the call fails, or the JSON is unparseable.
-///
-/// Important: this is the *only* path that should shell out to `tailscale
-/// status --json`. Multiple workers (latency, panel, health, refresh) hit it
-/// in overlapping windows; routing them through this cache collapses an
-/// occasional 4-5x burst of subprocesses into a single one.
+/// tailscaled's parsed status, reusing one younger than `STATUS_CACHE_TTL`;
+/// None when tailscaled can't be asked or its JSON doesn't parse. The only
+/// path to the status, so overlapping workers share one request.
 fn cached_ts_status() -> Option<Arc<TsStatus>> {
+    ts_status_within(STATUS_CACHE_TTL)
+}
+
+/// The status, reusing one fetched less than `max_age` ago.
+fn ts_status_within(max_age: Duration) -> Option<Arc<TsStatus>> {
     let (lock, ready) = status_cache();
     let mut state = lock.lock().ok()?;
     if let Some((when, ts)) = state.value.as_ref() {
-        if when.elapsed() < STATUS_CACHE_TTL {
+        if when.elapsed() < max_age {
             return Some(ts.clone());
         }
     }
 
-    // Collapse concurrent misses into one subprocess. Waiters reuse the fresh
+    // Collapse concurrent misses into one request. Waiters reuse the fresh
     // value, or the stale value if the fetch failed or exceeded five seconds.
     if state.fetching {
         let deadline = Instant::now() + Duration::from_secs(5);
@@ -79,13 +85,7 @@ fn cached_ts_status() -> Option<Arc<TsStatus>> {
     state.fetching = true;
     drop(state);
 
-    let mut command = Command::new(tailscale_cmd());
-    command.args(["status", "--json"]);
-    let fetched = command_output_timeout(&mut command, Duration::from_secs(10))
-        .ok()
-        .filter(|out| out.status.success())
-        .and_then(|out| serde_json::from_slice::<TsStatus>(&out.stdout).ok())
-        .map(Arc::new);
+    let fetched = fetch_status().map(Arc::new);
 
     let mut state = lock.lock().ok()?;
     state.fetching = false;
@@ -96,68 +96,34 @@ fn cached_ts_status() -> Option<Arc<TsStatus>> {
     fetched.or_else(|| usable_stale(state.value.as_ref()))
 }
 
-pub(crate) fn command_output_timeout(command: &mut Command, timeout: Duration) -> io::Result<Output> {
-    let mut child = command
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
-    let stdout = child
-        .stdout
-        .take()
-        .map(|mut pipe| std::thread::spawn(move || read_capped(&mut pipe)));
-    let stderr = child
-        .stderr
-        .take()
-        .map(|mut pipe| std::thread::spawn(move || read_capped(&mut pipe)));
-    let deadline = Instant::now() + timeout;
-    let status = loop {
-        if let Some(status) = child.try_wait()? {
-            break status;
+/// tailscaled's status, as `tailscale status --json` prints it.
+#[cfg(all(unix, not(target_os = "macos")))]
+fn fetch_status() -> Option<TsStatus> {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    // Logged when it starts failing, not on every refresh while it does.
+    static FAILING: AtomicBool = AtomicBool::new(false);
+    let fetched = local_api::call("GET", "/localapi/v0/status", Duration::from_secs(10))
+        .map_err(|e| e.to_string())
+        .and_then(|body| serde_json::from_slice(&body).map_err(|e| e.to_string()));
+    match fetched {
+        Ok(status) => {
+            FAILING.store(false, Ordering::Relaxed);
+            Some(status)
         }
-        if Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
-            if let Some(reader) = stdout {
-                let _ = reader.join();
+        Err(e) => {
+            if !FAILING.swap(true, Ordering::Relaxed) {
+                dbg(&format!("tailscaled status: {e}"));
             }
-            if let Some(reader) = stderr {
-                let _ = reader.join();
-            }
-            return Err(io::Error::new(io::ErrorKind::TimedOut, "command timed out"));
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    };
-    Ok(Output {
-        status,
-        stdout: stdout
-            .and_then(|reader| reader.join().ok())
-            .unwrap_or_default(),
-        stderr: stderr
-            .and_then(|reader| reader.join().ok())
-            .unwrap_or_default(),
-    })
-}
-
-fn read_capped(reader: &mut impl Read) -> Vec<u8> {
-    const MAX_CAPTURE: usize = 16 * 1024 * 1024;
-    let mut captured = Vec::new();
-    let mut buffer = [0_u8; 8192];
-    loop {
-        match reader.read(&mut buffer) {
-            Ok(0) => break,
-            Ok(read) => {
-                let keep = read.min(MAX_CAPTURE.saturating_sub(captured.len()));
-                captured.extend_from_slice(&buffer[..keep]);
-            }
-            // A signal delivered mid-read is not end-of-output. Treating EINTR
-            // as EOF (which `while let Ok(..)` did) silently truncated the
-            // captured stderr, so a failing `tailscale up` could surface to the
-            // user as an empty error message.
-            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
-            Err(_) => break,
+            None
         }
     }
-    captured
+}
+
+/// tailscaled's status, from the CLI where its socket lives elsewhere.
+#[cfg(not(all(unix, not(target_os = "macos"))))]
+fn fetch_status() -> Option<TsStatus> {
+    let out = tailscale(["status", "--json"], Duration::from_secs(10)).ok().filter(|out| out.status.success())?;
+    serde_json::from_slice(&out.stdout).ok()
 }
 
 /// Drop the cached status so the next read does a fresh fetch. Called after
@@ -533,6 +499,14 @@ struct TsUser {
 // (Windows) — same JSON wire format on both, so all the parsing in this file
 // is platform-independent.
 
+/// The tailscale CLI run with `args`, killed once `timeout` has passed.
+fn tailscale<S: Into<std::ffi::OsString>>(
+    args: impl IntoIterator<Item = S>,
+    timeout: Duration,
+) -> Result<big_os_kit::subprocess::BigSubprocessOutput, big_os_kit::subprocess::BigSubprocessError> {
+    BigSubprocessSpec::builder().program(tailscale_cmd()).args(args).timeout(timeout).build().run()
+}
+
 /// Absolute path / command name to invoke the tailscale CLI. Used everywhere
 /// we shell out so the Windows-installer path is found without the user
 /// having to add it to PATH manually.
@@ -575,10 +549,7 @@ fn detect_installed() -> bool {
     // A false negative here would wrongly claim "tailscale not installed" and
     // is memoized for the whole session, so the probe must not depend on an
     // optional helper binary.
-    let mut command = Command::new(tailscale_cmd());
-    command.arg("version");
-    command_output_timeout(&mut command, Duration::from_secs(5))
-        .is_ok_and(|out| out.status.success())
+    tailscale(["version"], Duration::from_secs(5)).is_ok_and(|out| out.status.success())
 }
 
 #[cfg(windows)]
@@ -592,10 +563,7 @@ fn detect_installed() -> bool {
     {
         return true;
     }
-    let mut command = Command::new(tailscale_cmd());
-    command.arg("version");
-    command_output_timeout(&mut command, Duration::from_secs(5))
-        .is_ok_and(|out| out.status.success())
+    tailscale(["version"], Duration::from_secs(5)).is_ok_and(|out| out.status.success())
 }
 
 /// TTL for the service-active probe. Unlike `is_installed`, the daemon's running
@@ -634,39 +602,11 @@ pub fn is_service_active() -> bool {
     active
 }
 
+/// tailscaled runs when its socket takes a connection, whoever started it
+/// (systemd or not) and whether or not it is logged in.
 #[cfg(all(unix, not(target_os = "macos")))]
 fn detect_service_active() -> bool {
-    let mut command = Command::new("systemctl");
-    command.args(["is-active", "--quiet", "tailscaled"]);
-    let systemctl = command_output_timeout(&mut command, Duration::from_secs(5))
-        .map(|out| out.status.success());
-    service_active_from(systemctl, daemon_reachable)
-}
-
-/// Interpret `systemctl is-active`. Without systemd at all (Artix, Void,
-/// Alpine, containers) the command doesn't exist; asking it pinned the UI to
-/// "Service stopped" forever there, so fall back to whether the CLI can reach
-/// the daemon — the same test macOS uses.
-#[cfg(all(unix, not(target_os = "macos")))]
-fn service_active_from(
-    systemctl: io::Result<bool>,
-    daemon_reachable: impl FnOnce() -> bool,
-) -> bool {
-    match systemctl {
-        Ok(active) => active,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => daemon_reachable(),
-        Err(_) => false,
-    }
-}
-
-/// `tailscale status` connects to the daemon and exits 0 even while logged
-/// out or stopped; it only fails when the daemon itself isn't running.
-#[cfg(all(unix, not(target_os = "macos")))]
-fn daemon_reachable() -> bool {
-    let mut command = Command::new(tailscale_cmd());
-    command.args(["status", "--json"]);
-    command_output_timeout(&mut command, Duration::from_secs(10))
-        .is_ok_and(|out| out.status.success())
+    local_api::reachable()
 }
 
 #[cfg(target_os = "macos")]
@@ -677,19 +617,19 @@ fn detect_service_active() -> bool {
     // exits 0 even while logged out or stopped, and only fails when the daemon
     // itself isn't running. Without this branch the whole UI would be pinned to
     // the "service stopped" screen on macOS regardless of the real state.
-    let mut command = Command::new(tailscale_cmd());
-    command.args(["status", "--json"]);
-    command_output_timeout(&mut command, Duration::from_secs(10))
-        .is_ok_and(|out| out.status.success())
+    tailscale(["status", "--json"], Duration::from_secs(10)).is_ok_and(|out| out.status.success())
 }
 
 #[cfg(windows)]
 fn detect_service_active() -> bool {
     // `sc query Tailscale` always exits 0 if the service is *defined* — we
     // need to look at the STATE line. "RUNNING" is what we want.
-    let mut command = Command::new("sc");
-    command.args(["query", "Tailscale"]);
-    let out = command_output_timeout(&mut command, Duration::from_secs(5));
+    let command = BigSubprocessSpec::builder()
+        .program("sc")
+        .args(["query", "Tailscale"])
+        .timeout(Duration::from_secs(5))
+        .build();
+    let out = command.run();
     match out {
         Ok(o) if o.status.success() => {
             let s = String::from_utf8_lossy(&o.stdout);
@@ -711,7 +651,9 @@ fn detect_service_active() -> bool {
 /// containerized userspace, etc). Asking tailscaled directly bypasses
 /// /etc/resolv.conf entirely and works as long as the tunnel is up.
 pub fn panel_peer_ip() -> Option<String> {
-    let ts = cached_ts_status()?;
+    // The panel's address outlives many status reads; connecting or leaving
+    // clears the cache (`invalidate_status_cache`).
+    let ts = ts_status_within(PANEL_ADDRESS_TTL)?;
     let suffix = ts
         .magic_dns_suffix
         .clone()
@@ -810,10 +752,8 @@ const RESERVED_OWNERS: &[&str] = &["_panel"];
 /// happened to be named "panel" on a different tailnet.
 const RESERVED_FIRST_LABELS: &[&str] = &["panel"];
 
-/// Single-shot variant that returns both the local status and the peer list
-/// from one `tailscale status --json` subprocess. The window's refresh path
-/// is the hot caller — using this in place of separate `get_status()` +
-/// `get_peers()` halves the subprocess + JSON-parse cost per tick, which
+/// The local status and the peer list from one status read, for the window's
+/// refresh: separate `get_status()` and `get_peers()` would parse twice, which
 /// matters because the periodic refresh fires every ~20s and Status's JSON
 /// can run a few hundred KB on busy tailnets.
 pub fn get_status_and_peers() -> (Status, Vec<Peer>) {
@@ -986,10 +926,7 @@ fn build_peers(ts: &TsStatus) -> Vec<Peer> {
 #[cfg(unix)]
 fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
     dbg(&format!("running: tailscale {}", redact_args(args)));
-    let mut command = Command::new(tailscale_cmd());
-    command.args(args);
-    let out = command_output_timeout(&mut command, Duration::from_secs(30))
-        .with_context(|| tr!("Failed to run tailscale"))?;
+    let out = tailscale(args, Duration::from_secs(30)).with_context(|| tr!("Failed to run tailscale"))?;
 
     let stderr = String::from_utf8_lossy(&out.stderr);
     let stdout = String::from_utf8_lossy(&out.stdout);
@@ -1036,10 +973,12 @@ fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
         user,
         redact_args(args)
     ));
-    let mut command = Command::new("pkexec");
-    command.args(&sh_args);
-    let pk = command_output_timeout(&mut command, Duration::from_secs(120))
-        .with_context(|| tr!("Failed to run pkexec tailscale"))?;
+    let command = BigSubprocessSpec::builder()
+        .program("pkexec")
+        .args(&sh_args)
+        .timeout(Duration::from_secs(120))
+        .build();
+    let pk = command.run().with_context(|| tr!("Failed to run pkexec tailscale"))?;
 
     let pk_err = String::from_utf8_lossy(&pk.stderr);
     let pk_out = String::from_utf8_lossy(&pk.stdout);
@@ -1074,10 +1013,7 @@ fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
 #[cfg(windows)]
 fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
     dbg(&format!("running: tailscale {}", redact_args(args)));
-    let mut command = Command::new(tailscale_cmd());
-    command.args(args);
-    let out = command_output_timeout(&mut command, Duration::from_secs(30))
-        .with_context(|| tr!("Failed to run tailscale"))?;
+    let out = tailscale(args, Duration::from_secs(30)).with_context(|| tr!("Failed to run tailscale"))?;
 
     let stderr = String::from_utf8_lossy(&out.stderr);
     let stdout = String::from_utf8_lossy(&out.stdout);
@@ -1258,9 +1194,7 @@ struct DaemonPrefs {
 /// An unreadable answer counts as nothing on disk: the key path then decides,
 /// as before the daemon's state was read.
 fn daemon_prefs() -> DaemonPrefs {
-    let mut command = Command::new(tailscale_cmd());
-    command.args(["debug", "prefs"]);
-    match command_output_timeout(&mut command, Duration::from_secs(5)) {
+    match tailscale(["debug", "prefs"], Duration::from_secs(5)) {
         Ok(out) if out.status.success() => parse_daemon_prefs(&out.stdout),
         _ => DaemonPrefs::default(),
     }
@@ -1501,9 +1435,7 @@ fn reopen_server_session() -> Result<()> {
 
 /// A tailscale command from a background thread: never asks for a password.
 fn run_unattended(args: &[&str]) -> Result<()> {
-    let mut command = Command::new(tailscale_cmd());
-    command.args(args);
-    let out = command_output_timeout(&mut command, Duration::from_secs(30))?;
+    let out = tailscale(args, Duration::from_secs(30))?;
     if !out.status.success() {
         bail!("tailscale {}: {}", args.join(" "), String::from_utf8_lossy(&out.stderr).trim());
     }
@@ -1557,10 +1489,12 @@ pub fn set_operator_current_user() -> Result<()> {
         bail!(tr!("Could not determine the current user."));
     }
     let arg = format!("--operator={user}");
-    let mut command = Command::new("pkexec");
-    command.args(["tailscale", "set", &arg]);
-    let st = command_output_timeout(&mut command, Duration::from_secs(120))
-        .with_context(|| tr!("Failed to run pkexec tailscale set"))?;
+    let command = BigSubprocessSpec::builder()
+        .program("pkexec")
+        .args(["tailscale", "set", &arg])
+        .timeout(Duration::from_secs(120))
+        .build();
+    let st = command.run().with_context(|| tr!("Failed to run pkexec tailscale set"))?;
     if !st.status.success() {
         bail!(tr!("Failed to set tailscale operator."));
     }
@@ -1732,9 +1666,7 @@ fn parse_whois(json: &[u8]) -> Option<Identity> {
 /// our tailnet (or when the daemon is unreachable) — callers must treat that
 /// as "unauthenticated".
 pub fn whois(ip: std::net::IpAddr) -> Option<Identity> {
-    let mut command = Command::new(tailscale_cmd());
-    command.args(["whois", "--json", &ip.to_string()]);
-    let out = command_output_timeout(&mut command, Duration::from_secs(3)).ok()?;
+    let out = tailscale(["whois", "--json", &ip.to_string()], Duration::from_secs(3)).ok()?;
     if !out.status.success() {
         return None;
     }
@@ -1773,19 +1705,29 @@ pub fn set_exit_node(host: Option<&str>) -> Result<()> {
 
 // ─── Latency ─────────────────────────────────────────────────────────────────
 
-/// One-shot ping to `target` (IP or hostname). Returns the round-trip time in
+/// One-shot ping to `target` (an IP address). Returns the round-trip time in
 /// milliseconds on the first reply, or None on timeout / unreachable. Caps at
 /// ~2s so a dead peer doesn't hang the periodic refresh.
+#[cfg(all(unix, not(target_os = "macos")))]
 pub fn ping_ms(target: &str) -> Option<f64> {
-    let mut command = Command::new(tailscale_cmd());
-    command.args([
-        "ping",
-        "--c=1",
-        "--timeout=2s",
-        "--until-direct=false",
-        target,
-    ]);
-    let out = command_output_timeout(&mut command, Duration::from_secs(5)).ok()?;
+    #[derive(Deserialize)]
+    struct Pong {
+        #[serde(rename = "LatencySeconds", default)]
+        latency_seconds: f64,
+        #[serde(rename = "Err", default)]
+        err: String,
+    }
+    let ip: std::net::IpAddr = target.parse().ok()?;
+    // tailscaled keeps pinging until the caller hangs up: the read timeout is the 2 s cap.
+    let body = local_api::call("POST", &format!("/localapi/v0/ping?ip={ip}&type=disco"), Duration::from_secs(2)).ok()?;
+    let pong: Pong = serde_json::from_slice(&body).ok()?;
+    (pong.err.is_empty() && pong.latency_seconds > 0.0).then_some(pong.latency_seconds * 1000.0)
+}
+
+#[cfg(not(all(unix, not(target_os = "macos"))))]
+pub fn ping_ms(target: &str) -> Option<f64> {
+    let args = ["ping", "--c=1", "--timeout=2s", "--until-direct=false", target];
+    let out = tailscale(args, Duration::from_secs(5)).ok()?;
     if !out.status.success() {
         return None;
     }
@@ -1857,19 +1799,6 @@ mod tests {
         );
     }
 
-    #[cfg(all(unix, not(target_os = "macos")))]
-    #[test]
-    fn service_state_falls_back_to_the_daemon_without_systemd() {
-        assert!(service_active_from(Ok(true), || panic!("not consulted")));
-        assert!(!service_active_from(Ok(false), || panic!("not consulted")));
-        let missing = || Err(io::Error::from(io::ErrorKind::NotFound));
-        assert!(service_active_from(missing(), || true));
-        assert!(!service_active_from(missing(), || false));
-        // A systemctl that exists but misbehaves is not "no systemd".
-        let timed_out = Err(io::Error::from(io::ErrorKind::TimedOut));
-        assert!(!service_active_from(timed_out, || panic!("not consulted")));
-    }
-
     #[test]
     fn a_failed_fetch_only_falls_back_to_a_recent_status() {
         let ts = Arc::new(serde_json::from_str::<TsStatus>("{}").unwrap());
@@ -1902,7 +1831,7 @@ mod tests {
         let start = Instant::now();
         let mut watch = SessionWatch::default();
         assert!(!watch.due(&silent, start));
-        assert!(!watch.due(&silent, start + STALE_SESSION - Duration::from_secs(1)));
+        assert!(!watch.due(&silent, start + STALE_SESSION.saturating_sub(Duration::from_secs(1))));
         assert!(watch.due(&silent, start + STALE_SESSION));
         // Not reopened (the server did not answer): the same wait again.
         let again = start + STALE_SESSION;
@@ -2022,19 +1951,5 @@ mod tests {
         // The file form carries no secret and its path is worth logging.
         let with_file = redact_args(&["up", "--authkey=file:/run/user/1000/biglace-authkey-7-0"]);
         assert!(with_file.contains("file:/run/user/1000/biglace-authkey-7-0"));
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn command_runner_captures_output_and_enforces_timeout() {
-        let mut command = Command::new("sh");
-        command.args(["-c", "printf ok"]);
-        let output = command_output_timeout(&mut command, Duration::from_secs(1)).unwrap();
-        assert_eq!(output.stdout, b"ok");
-
-        let mut command = Command::new("sleep");
-        command.arg("2");
-        let error = command_output_timeout(&mut command, Duration::from_millis(50)).unwrap_err();
-        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
     }
 }

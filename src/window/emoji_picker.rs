@@ -137,7 +137,7 @@ pub fn build(on_pick: impl Fn(&str) + 'static) -> gtk4::Popover {
     let built = Rc::new(std::cell::Cell::new(false));
     let on_pick: Rc<dyn Fn(&str)> = Rc::new(on_pick);
     {
-        let (built, on_pick) = (built.clone(), on_pick.clone());
+        let (built, on_pick) = (built, on_pick.clone());
         // Built on first open: ~2000 emoji don't slow the app's start.
         popover.connect_show(move |p| {
             if !built.replace(true) {
@@ -174,7 +174,7 @@ fn cell(text: &str) -> gtk4::FlowBoxChild {
 fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
     outer.set_size_request(380, 420);
-    let search = gtk4::SearchEntry::builder().placeholder_text(tr!("Search emoji")).build();
+    let search = super::search_entry(&tr!("Search emoji"));
     search.set_margin_start(8);
     search.set_margin_end(8);
     search.set_margin_top(8);
@@ -263,11 +263,10 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
         let (body_parts, results, results_title, recent_title, recent_grid) = (
             headers.iter().cloned().zip(grids.iter().cloned()).collect::<Vec<_>>(),
             results.clone(),
-            results_title.clone(),
-            recent_title.clone(),
-            recent_grid.clone(),
+            results_title,
+            recent_title,
+            recent_grid,
         );
-        let recent = recent.clone();
         search.connect_search_changed(move |s| {
             let q = fold(s.text().trim());
             let searching = !q.is_empty();
@@ -292,7 +291,7 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
         });
     }
     {
-        let (results, pick) = (results.clone(), pick.clone());
+        let (results, pick) = (results, pick.clone());
         search.connect_activate(move |_| {
             if let Some(first) = results.child_at_index(0) {
                 pick(&first.widget_name());

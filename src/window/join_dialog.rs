@@ -2,7 +2,7 @@
 //! open) the invite link, type your name, done — the panel creates the
 //! account and BigLace connects right away.
 
-use gtk4::{glib, prelude::*};
+use gtk4::prelude::*;
 use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -95,7 +95,7 @@ pub(super) fn apply_joined(
 /// After a join: refresh, and connect — a newcomer shouldn't need to find
 /// the Connect button.
 pub(super) fn start_connecting(win: &libadwaita::ApplicationWindow, sidebar: &Sidebar) {
-    gtk4::prelude::WidgetExt::activate_action(win, "win.refresh", None).ok();
+    super::refresh_now(win);
     sidebar.btn_connect.emit_clicked();
 }
 
@@ -106,16 +106,13 @@ pub fn show(
     sidebar: &Sidebar,
     link: Option<String>,
 ) {
-    let dlg = libadwaita::Window::builder()
-        .transient_for(parent)
-        .modal(true)
+    let dlg = big_gtk_kit::dialog::Dialog::builder(Some(parent))
         .title(tr!("Join with an invite"))
-        .default_width(480)
+        .content_width(480)
         .build();
-    super::dialogs::close_on_escape(&dlg);
 
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-    outer.append(&libadwaita::HeaderBar::new());
+    outer.append(&big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder()));
 
     let page = libadwaita::PreferencesPage::new();
     let grp = libadwaita::PreferencesGroup::builder()
@@ -176,7 +173,7 @@ pub fn show(
         });
     }
     {
-        let (touched, syncing) = (device_touched.clone(), syncing.clone());
+        let (touched, syncing) = (device_touched, syncing.clone());
         er_device.connect_changed(move |e| {
             if syncing.get() {
                 return;
@@ -215,8 +212,7 @@ pub fn show(
     let btn_cancel = gtk4::Button::with_label(&tr!("Cancel"));
     let ok_idle = gtk4::Label::new(Some(&tr!("Join")));
     let ok_busy = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-    let spinner = gtk4::Spinner::new();
-    ok_busy.append(&spinner);
+    ok_busy.append(&libadwaita::Spinner::new());
     ok_busy.append(&gtk4::Label::new(Some(&tr!("Joining…"))));
     let btn_ok = gtk4::Button::builder()
         .css_classes(["suggested-action"])
@@ -225,43 +221,27 @@ pub fn show(
     btn_box.append(&btn_cancel);
     btn_box.append(&btn_ok);
     outer.append(&btn_box);
-    dlg.set_content(Some(&outer));
+    dlg.set_child(Some(&outer));
+    super::dialogs::close_on_click(&btn_cancel, &dlg);
 
-    // Don't let the window close mid-request (same reason as panel login).
-    let busy = Rc::new(Cell::new(false));
-    {
-        let busy = busy.clone();
-        dlg.connect_close_request(move |_| {
-            if busy.get() {
-                glib::Propagation::Stop
-            } else {
-                glib::Propagation::Proceed
-            }
-        });
-    }
-    {
-        let dlg = dlg.clone();
-        btn_cancel.connect_clicked(move |_| dlg.close());
-    }
-
+    // No closing mid-request (same reason as panel login).
     let set_busy = {
-        let (btn_ok, btn_cancel, ok_idle, ok_busy, spinner, busy) = (
+        let (btn_ok, btn_cancel, ok_idle, ok_busy, dlg) = (
             btn_ok.clone(),
-            btn_cancel.clone(),
-            ok_idle.clone(),
-            ok_busy.clone(),
-            spinner.clone(),
-            busy.clone(),
+            btn_cancel,
+            ok_idle,
+            ok_busy,
+            dlg.downgrade(),
         );
         move |on: bool| {
-            busy.set(on);
+            if let Some(dlg) = dlg.upgrade() {
+                dlg.set_can_close(!on);
+            }
             btn_ok.set_sensitive(!on);
             btn_cancel.set_sensitive(!on);
             if on {
                 btn_ok.set_child(Some(&ok_busy));
-                spinner.start();
             } else {
-                spinner.stop();
                 btn_ok.set_child(Some(&ok_idle));
             }
         }
@@ -269,10 +249,9 @@ pub fn show(
 
     {
         let (dlg, win, overlay, cfg, sidebar) =
-            (dlg.clone(), parent.clone(), overlay.clone(), cfg.clone(), sidebar.clone());
+            (dlg.downgrade(), parent.clone(), overlay.clone(), cfg.clone(), sidebar.clone());
         let (er_link, er_name, er_device, lbl_err) =
-            (er_link.clone(), er_name.clone(), er_device.clone(), lbl_err.clone());
-        let syncing = syncing.clone();
+            (er_link.clone(), er_name.clone(), er_device, lbl_err);
         btn_ok.connect_clicked(move |_| {
             lbl_err.set_text("");
             let invite = match invite::parse(&er_link.text()) {
@@ -338,17 +317,19 @@ pub fn show(
                         lbl_err.set_text(&trf!("Error: {error}", "error" => e));
                         return;
                     }
-                    dlg.close();
+                    if let Some(dlg) = dlg.upgrade() {
+                        dlg.close();
+                    }
                     start_connecting(&win, &sidebar);
                 },
             );
         });
     }
 
-    dlg.present();
     if link.is_some() {
-        er_name.grab_focus();
+        dlg.set_focus(Some(&er_name));
     } else {
-        er_link.grab_focus();
+        dlg.set_focus(Some(&er_link));
     }
+    dlg.present();
 }

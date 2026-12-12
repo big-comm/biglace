@@ -43,17 +43,19 @@ pub fn start_host_listener(win: &libadwaita::ApplicationWindow, banner: &libadwa
         });
     }
     let refresh = {
-        let (banner, sessions) = (banner.clone(), sessions.clone());
+        let (banner, sessions) = (banner, sessions.clone());
         move || {
             let list = sessions.borrow();
             let names: Vec<String> = list.iter().map(|s| format!("{} ({})", s.who, s.device)).collect();
             if names.is_empty() {
                 banner.set_revealed(false);
+                banner.remove_css_class("pulsing");
             } else {
                 banner.set_title(&trf!(
                     "{who} is seeing and controlling this screen",
                     "who" => names.join(", ")
                 ));
+                banner.add_css_class("pulsing");
                 banner.set_revealed(true);
             }
         }
@@ -109,10 +111,7 @@ fn notify_ended(win: &libadwaita::ApplicationWindow, session: &remote::HostSessi
 }
 
 fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest) {
-    // Bring BigLace forward: the question must not wait behind other windows.
-    win.present();
-    let dlg = libadwaita::MessageDialog::new(Some(win), None::<&str>, None::<&str>);
-    dlg.add_css_class("consent-dialog");
+    let dlg = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(win)), None, None);
     let body = consent_body(&req.who, &req.device);
     let remember = gtk4::CheckButton::builder()
         .label(trf!("Always allow {user} (no more asking)", "user" => req.who))
@@ -133,22 +132,21 @@ fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest)
     {
         let answered = answered.clone();
         let reply = reply.clone();
-        dlg.connect_response(None, move |d, r| {
+        dlg.connect_response(None, move |_, r| {
             answered.set(true);
             let allow = r == "allow";
             let _ = reply.send((allow, allow && remember.is_active()));
-            d.close();
         });
     }
     // The host gives up after a minute; don't leave a dead question up. The
     // bar shows how long is left.
     {
-        let dlg = dlg.clone();
+        let dlg = dlg.downgrade();
         let left = Rc::new(Cell::new(CONSENT_SECONDS));
         glib::timeout_add_seconds_local(1, move || {
-            if answered.get() {
+            let Some(dlg) = dlg.upgrade().filter(|_| !answered.get()) else {
                 return glib::ControlFlow::Break;
-            }
+            };
             let now = left.get().saturating_sub(1);
             left.set(now);
             if now == 0 {
@@ -260,8 +258,7 @@ fn consent_body(who: &str, device: &str) -> gtk4::Box {
 
 /// "Denied automatically in N s", and the bar shrinking with it.
 fn update_countdown(body: &gtk4::Widget, left: u32) {
-    let mut child = body.first_child();
-    while let Some(w) = child {
+    for w in big_gtk_kit::widget_tree::children(body) {
         if let Some(bar) = w.downcast_ref::<gtk4::ProgressBar>() {
             bar.set_fraction(f64::from(left) / f64::from(CONSENT_SECONDS));
         } else if w.widget_name() == "consent-left" {
@@ -269,7 +266,6 @@ fn update_countdown(body: &gtk4::Widget, left: u32) {
                 l.set_text(&trf!("Denied automatically in {seconds} s", "seconds" => left.to_string()));
             }
         }
-        child = w.next_sibling();
     }
 }
 
@@ -331,7 +327,7 @@ fn confirm_power(win: &libadwaita::Window, action: &'static str, name: &str, ses
             tr!("Shut Down"),
         )
     };
-    let dlg = libadwaita::MessageDialog::builder().transient_for(win).modal(true).heading(heading).body(body).build();
+    let dlg = big_gtk_kit::alert::Alert::builder(Some(win)).heading(heading).body(body).build();
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("go", &label);
     dlg.set_response_appearance("go", libadwaita::ResponseAppearance::Destructive);
@@ -362,7 +358,7 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
         .default_height(700)
         .build();
     let toolbar = libadwaita::ToolbarView::new();
-    let header = libadwaita::HeaderBar::new();
+    let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
     // Title + live numbers (latency, fps, bitrate), like a game streamer's
     // overlay: what this session really does, not a guess.
     let title = libadwaita::WindowTitle::new(&trf!("Screen of {name}", "name" => name), "");
@@ -457,7 +453,6 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
     }
     {
         // Fullscreen hides the header bar; keep a way back.
-        let toolbar = toolbar.clone();
         win.connect_fullscreened_notify(move |w| toolbar.set_reveal_top_bars(!w.is_fullscreen()));
     }
 
@@ -554,16 +549,15 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
     }
     {
         let (win, session, stack, picture, video, title) =
-            (win.clone(), session.clone(), stack.clone(), picture.clone(), video.clone(), title.clone());
+            (win.clone(), session.clone(), stack, picture.clone(), video, title);
         let (waiting, connect, closed, restarting, shutting_down, first_wait) = (
-            waiting.clone(),
-            connect.clone(),
+            waiting,
+            connect,
             closed.clone(),
-            restarting.clone(),
-            shutting_down.clone(),
-            first_wait.clone(),
+            restarting,
+            shutting_down,
+            first_wait,
         );
-        let (btn_control, control_state, live) = (btn_control.clone(), control_state.clone(), live.clone());
         let sized = Cell::new(false);
         // Decoded → drawn by GTK, added to the latency shown: the last frame
         // set and not drawn yet, and the (sum in ms, count) since the stats.
@@ -796,7 +790,7 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
                 }
             }
         });
-        let (session, picture, btn, closed) = (session.clone(), picture.clone(), btn_fit.clone(), closed.clone());
+        let (session, picture, btn, closed) = (session.clone(), picture, btn_fit, closed);
         let (sent, seen) = (Cell::new((0u32, 0u32)), Cell::new((0u32, 0u32)));
         glib::timeout_add_local(std::time::Duration::from_millis(500), move || {
             if closed.get() {
@@ -838,7 +832,6 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
         });
     }
     {
-        let session = session.clone();
         win.connect_close_request(move |_| {
             if let Some(s) = session.borrow_mut().take() {
                 s.close();
@@ -1007,17 +1000,14 @@ fn wire_input(
             send(Input::Key { keysym, pressed: false });
         });
     }
-    // Leaving the window (Alt+Tab, a dialog) with keys down: let them go
-    // there too, or they stay pressed on the remote screen.
-    {
-        let (send, held) = (send.clone(), held.clone());
-        win.connect_is_active_notify(move |w| {
-            if !w.is_active() {
-                for (_, keysym) in held.borrow_mut().drain() {
-                    send(Input::Key { keysym, pressed: false });
-                }
-            }
-        });
-    }
+    // Keys down when the picture loses the focus (Alt+Tab, a dialog inside the
+    // window): let them go there too, or they stay pressed on the remote screen.
+    let focus = gtk4::EventControllerFocus::new();
+    focus.connect_leave(move |_| {
+        for (_, keysym) in held.borrow_mut().drain() {
+            send(Input::Key { keysym, pressed: false });
+        }
+    });
+    picture.add_controller(focus);
     picture.add_controller(keys);
 }

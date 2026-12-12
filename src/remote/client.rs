@@ -244,7 +244,8 @@ fn take_over_lan(key: &str, name: &str, stage: Option<&str>) -> Result<(TcpStrea
             "{name} can't be reached on the local network — try again when it's nearby",
             "name" => name
         )),
-    })?;
+    })?
+    .stream;
     let _ = stream.set_nodelay(true);
     let reader = BufReader::new(stream.try_clone().map_err(|e| OpenError::Other(e.to_string()))?);
     Ok((stream, reader))
@@ -419,16 +420,14 @@ fn va_colors_right() -> bool {
     use gstreamer::prelude::*;
     use gstreamer_app as gst_app;
     let check = || -> anyhow::Result<bool> {
-        let pipeline = gst::parse::launch(
+        let pipeline = crate::pipeline::parse(
             "appsrc name=src caps=video/x-h264,stream-format=byte-stream,alignment=au \
              ! h264parse ! vah264dec ! vapostproc ! video/x-raw,format=RGBA \
              ! appsink name=sink sync=false",
-        )?
-        .downcast::<gst::Pipeline>()
-        .map_err(|_| anyhow::anyhow!("not a pipeline"))?;
-        let src = pipeline.by_name("src").and_then(|e| e.downcast::<gst_app::AppSrc>().ok()).ok_or_else(|| anyhow::anyhow!("no appsrc"))?;
-        let sink = pipeline.by_name("sink").and_then(|e| e.downcast::<gst_app::AppSink>().ok()).ok_or_else(|| anyhow::anyhow!("no appsink"))?;
-        pipeline.set_state(gst::State::Playing)?;
+        )?;
+        let src: gst_app::AppSrc = crate::pipeline::element(&pipeline, "src")?;
+        let sink: gst_app::AppSink = crate::pipeline::element(&pipeline, "sink")?;
+        crate::pipeline::play(&pipeline)?;
         let pulled = src
             .push_buffer(gst::Buffer::from_slice(COLOR_CHECK))
             .ok()
@@ -516,17 +515,9 @@ fn start_decoder(gpu: bool, events: &async_channel::Sender<Event>, shared: &Arc<
         None => decode_desc(decoder()),
     };
     let gpu = gpu && gpu_decoder().is_some();
-    let pipeline = gst::parse::launch(&desc)?
-        .downcast::<gst::Pipeline>()
-        .map_err(|_| anyhow::anyhow!("not a pipeline"))?;
-    let src = pipeline
-        .by_name("src")
-        .and_then(|e| e.downcast::<gst_app::AppSrc>().ok())
-        .ok_or_else(|| anyhow::anyhow!("no appsrc"))?;
-    let sink = pipeline
-        .by_name("sink")
-        .and_then(|e| e.downcast::<gst_app::AppSink>().ok())
-        .ok_or_else(|| anyhow::anyhow!("no appsink"))?;
+    let pipeline = crate::pipeline::parse(&desc)?;
+    let src: gst_app::AppSrc = crate::pipeline::element(&pipeline, "src")?;
+    let sink: gst_app::AppSink = crate::pipeline::element(&pipeline, "sink")?;
     shared.gpu.store(gpu, Ordering::Relaxed);
 
     // A stream that stopped leaves the appsrc full: ending it wakes a reader
@@ -593,19 +584,13 @@ fn start_decoder(gpu: bool, events: &async_channel::Sender<Event>, shared: &Arc<
             })
             .build(),
     );
-    pipeline.set_state(gst::State::Playing)?;
+    crate::pipeline::play(&pipeline)?;
     Ok(Decoder { pipeline, src, gpu })
 }
 
 /// Did the decoder fail (driver refusing the stream, …)?
 fn decoder_failed(dec: &Decoder) -> Option<String> {
-    use gstreamer as gst;
-    use gstreamer::prelude::*;
-    let msg = dec.pipeline.bus()?.pop_filtered(&[gst::MessageType::Error])?;
-    match msg.view() {
-        gst::MessageView::Error(e) => Some(e.error().to_string()),
-        _ => Some("decoder error".into()),
-    }
+    crate::pipeline::error(&dec.pipeline, gstreamer::ClockTime::ZERO).map(|e| e.to_string())
 }
 
 /// The host's sound, played here.
@@ -635,17 +620,11 @@ pub(crate) const AUDIO_OUT_DESC: &str = "appsrc name=asrc is-live=true format=ti
 
 fn start_audio(desc: &str) -> anyhow::Result<AudioOut> {
     use gstreamer as gst;
-    use gstreamer::prelude::*;
     use gstreamer_app as gst_app;
-    let pipeline = gst::parse::launch(desc)?
-        .downcast::<gst::Pipeline>()
-        .map_err(|_| anyhow::anyhow!("not a pipeline"))?;
-    let src = pipeline
-        .by_name("asrc")
-        .and_then(|e| e.downcast::<gst_app::AppSrc>().ok())
-        .ok_or_else(|| anyhow::anyhow!("no appsrc"))?;
-    let volume = pipeline.by_name("vol").ok_or_else(|| anyhow::anyhow!("no volume"))?;
-    pipeline.set_state(gst::State::Playing)?;
+    let pipeline = crate::pipeline::parse(desc)?;
+    let src: gst_app::AppSrc = crate::pipeline::element(&pipeline, "asrc")?;
+    let volume: gst::Element = crate::pipeline::element(&pipeline, "vol")?;
+    crate::pipeline::play(&pipeline)?;
     Ok(AudioOut { pipeline, src, volume, muted: false })
 }
 
@@ -880,25 +859,21 @@ mod tests {
         use std::time::Instant;
         gst::init().unwrap();
         let (Some(enc), Some(_)) = (crate::remote::host::encoder(), gst::ElementFactory::find("avdec_h264")) else {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("no H.264 encoder or avdec_h264 here; skipping");
             return;
         };
         let measure = |dec: &str, enc: (&str, &str), fps: u64| -> f64 {
-            let host = gst::parse::launch(&crate::remote::host::pipeline_desc(
+            let host = crate::pipeline::parse(&crate::remote::host::pipeline_desc(
                 &format!("videotestsrc is-live=true num-buffers={} pattern=ball ! video/x-raw,width=1280,height=720,framerate={fps}/1 ! videoconvert", fps * 4),
                 enc,
-            ))
-            .unwrap()
-            .downcast::<gst::Pipeline>()
-            .unwrap();
-            let hsink = host.by_name("sink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
-            let viewer = gst::parse::launch(&decode_desc(dec)).unwrap().downcast::<gst::Pipeline>().unwrap();
-            let src = viewer.by_name("src").unwrap().downcast::<gstreamer_app::AppSrc>().unwrap();
+            )).unwrap();
+            let hsink = crate::pipeline::element::<gstreamer_app::AppSink>(&host, "sink").unwrap();
+            let viewer = crate::pipeline::parse(&decode_desc(dec)).unwrap();
+            let src = crate::pipeline::element::<gstreamer_app::AppSrc>(&viewer, "src").unwrap();
             // Our own timestamps (frame index) so each decoded frame can be
             // matched with the moment it was captured.
             src.set_property("do-timestamp", false);
-            let vsink = viewer.by_name("sink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+            let vsink = crate::pipeline::element::<gstreamer_app::AppSink>(&viewer, "sink").unwrap();
             viewer.set_state(gst::State::Playing).unwrap();
             let collector = std::thread::spawn(move || {
                 let mut lat = Vec::new();
@@ -925,7 +900,7 @@ mod tests {
                     .and_then(|(seg, pts)| seg.to_running_time(pts))
                     .expect("the encoder keeps capture timestamps");
                 let running = host.current_running_time().expect("the host pipeline runs");
-                captured_at.push(Instant::now() - Duration::from_nanos(running.nseconds().saturating_sub(taken.nseconds())));
+                captured_at.push(Instant::now().checked_sub(Duration::from_nanos(running.nseconds().saturating_sub(taken.nseconds()))).unwrap());
                 let mut buf = gst::Buffer::from_mut_slice(s.buffer().unwrap().map_readable().unwrap().as_slice().to_vec());
                 buf.get_mut().unwrap().set_pts(gst::ClockTime::from_nseconds(frame * 1_000_000_000 / fps + 1_000_000));
                 src.push_buffer(buf).unwrap();
@@ -959,16 +934,13 @@ mod tests {
 
     /// `count` H.264 access units of a 320x240 test pattern, a keyframe every 10.
     fn h264_units(count: u32) -> Vec<Vec<u8>> {
-        let pipeline = gst::parse::launch(&format!(
+        let pipeline = crate::pipeline::parse(&format!(
             "videotestsrc num-buffers={count} ! video/x-raw,width=320,height=240,framerate=30/1 ! videoconvert \
              ! video/x-raw,format=I420 ! x264enc tune=zerolatency speed-preset=ultrafast key-int-max=10 \
              ! h264parse config-interval=-1 ! video/x-h264,stream-format=byte-stream,alignment=au \
              ! appsink name=sink sync=false"
-        ))
-        .unwrap()
-        .downcast::<gst::Pipeline>()
-        .unwrap();
-        let sink = pipeline.by_name("sink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+        )).unwrap();
+        let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&pipeline, "sink").unwrap();
         pipeline.set_state(gst::State::Playing).unwrap();
         let mut units = Vec::new();
         while let Some(s) = sink.try_pull_sample(gst::ClockTime::from_seconds(5)) {
@@ -982,7 +954,6 @@ mod tests {
         gst::init().unwrap();
         let available = gst::ElementFactory::find("x264enc").is_some() && gst::ElementFactory::find("avdec_h264").is_some();
         if !available {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("x264enc/avdec_h264 missing; skipping");
         }
         available
@@ -997,9 +968,9 @@ mod tests {
             return;
         }
         let units = h264_units(40);
-        let pipeline = gst::parse::launch(&decode_desc(decoder())).unwrap().downcast::<gst::Pipeline>().unwrap();
-        let src = pipeline.by_name("src").unwrap().downcast::<gstreamer_app::AppSrc>().unwrap();
-        let sink = pipeline.by_name("sink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+        let pipeline = crate::pipeline::parse(&decode_desc(decoder())).unwrap();
+        let src = crate::pipeline::element::<gstreamer_app::AppSrc>(&pipeline, "src").unwrap();
+        let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&pipeline, "sink").unwrap();
         let (open_gate, gate) = mpsc::channel::<()>();
         let gate = std::sync::Mutex::new(gate);
         sink.set_callbacks(
@@ -1014,7 +985,7 @@ mod tests {
         pipeline.set_state(gst::State::Playing).unwrap();
         let pushed = Arc::new(AtomicU64::new(0));
         let pusher = {
-            let (src, pushed, total) = (src.clone(), pushed.clone(), units.len());
+            let (src, pushed, total) = (src, pushed.clone(), units.len());
             std::thread::spawn(move || {
                 for (n, u) in units.into_iter().enumerate() {
                     let mut buf = gst::Buffer::from_slice(u);
@@ -1040,18 +1011,14 @@ mod tests {
     fn late_sound_keeps_only_60_ms() {
         gst::init().unwrap();
         if gst::ElementFactory::find("opusenc").is_none() {
-            // allow-noisy-log: a test run must say this test was skipped, not passed.
             eprintln!("opusenc missing; skipping");
             return;
         }
-        let enc = gst::parse::launch(
+        let enc = crate::pipeline::parse(
             "audiotestsrc num-buffers=50 samplesperbuffer=480 ! audio/x-raw,rate=48000,channels=2 \
              ! opusenc frame-size=10 ! appsink name=sink sync=false",
-        )
-        .unwrap()
-        .downcast::<gst::Pipeline>()
-        .unwrap();
-        let sink = enc.by_name("sink").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+        ).unwrap();
+        let sink = crate::pipeline::element::<gstreamer_app::AppSink>(&enc, "sink").unwrap();
         enc.set_state(gst::State::Playing).unwrap();
         let mut packets = Vec::new();
         while let Some(s) = sink.try_pull_sample(gst::ClockTime::from_seconds(5)) {
@@ -1063,7 +1030,7 @@ mod tests {
         let desc = AUDIO_OUT_DESC.replace("autoaudiosink name=out", "appsink name=out");
         assert_ne!(desc, AUDIO_OUT_DESC);
         let out = start_audio(&desc).unwrap();
-        let stalled = out.pipeline.by_name("out").unwrap().downcast::<gstreamer_app::AppSink>().unwrap();
+        let stalled = crate::pipeline::element::<gstreamer_app::AppSink>(&out.pipeline, "out").unwrap();
         let (open_gate, gate) = mpsc::channel::<()>();
         let gate = std::sync::Mutex::new(gate);
         stalled.set_callbacks(

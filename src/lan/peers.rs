@@ -107,5 +107,5 @@ pub fn seen_at(key: &str, address: &str) {
 }
 
 fn save(all: &[Paired]) -> std::io::Result<()> {
-    crate::config::write_private_file(FILE, &serde_json::to_vec_pretty(all)?)
+    crate::config::write_durable_private_file(FILE, &serde_json::to_vec_pretty(all)?)
 }

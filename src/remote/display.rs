@@ -6,8 +6,6 @@
 //! ours to change. Through the desktop's own tool: `xrandr` (X11),
 //! `kscreen-doctor` (KDE), `gdctl` (GNOME), `big-screens` (big-compositor).
 
-use std::process::Command;
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mode {
     pub width: u32,
@@ -65,19 +63,13 @@ pub fn available() -> bool {
 }
 
 /// Runs a display tool for at most five seconds: its stdout, or why it failed.
-fn run(cmd: &mut Command) -> Result<String, String> {
-    let program = cmd.get_program().to_string_lossy().into_owned();
-    let out = crate::tailscale::command_output_timeout(cmd, std::time::Duration::from_secs(5)).map_err(|e| format!("{program}: {e}"))?;
-    if out.status.success() {
-        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
-    } else {
-        Err(format!("{program}: {} ({})", String::from_utf8_lossy(&out.stderr).trim(), out.status))
-    }
+fn run<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoIterator<Item = S>) -> Result<String, String> {
+    crate::subprocess::stdout(program, args, std::time::Duration::from_secs(5))
 }
 
 /// `run`, for a query whose failure means "unknown"; the reason goes to the log.
-fn output(cmd: &mut Command) -> Option<String> {
-    run(cmd).map_err(|e| crate::tailscale::dbg(&format!("display: {e}"))).ok()
+fn output<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoIterator<Item = S>) -> Option<String> {
+    run(program, args).map_err(|e| crate::tailscale::dbg(&format!("display: {e}"))).ok()
 }
 
 fn parse_size(s: &str) -> Option<(u32, u32)> {
@@ -263,25 +255,25 @@ fn big_screens_mode_option(screen: &Screen, mode: &Mode) -> &'static str {
 /// `option` is `--mode` (a listed mode) or `--custom-mode`. Never
 /// `--persistent`: the change lasts for this session only.
 fn big_screens_set(output: &str, option: &str, mode: &str) -> Result<(), String> {
-    run(Command::new("big-screens").args(["set", output, option, mode])).map(drop)
+    run("big-screens", ["set", output, option, mode]).map(drop)
 }
 
 /// The screen as it is now (None: no tool, several monitors…).
 pub fn query() -> Option<Screen> {
     match tool()? {
-        Tool::Xrandr => parse_xrandr(&output(Command::new("xrandr").arg("--query"))?),
-        Tool::Kscreen => parse_kscreen(&output(Command::new("kscreen-doctor").arg("-j"))?),
+        Tool::Xrandr => parse_xrandr(&output("xrandr", ["--query"])?),
+        Tool::Kscreen => parse_kscreen(&output("kscreen-doctor", ["-j"])?),
         Tool::Gdctl => {
             // The modes list leaves out the current one; plain "show" has it.
-            let mut screen = parse_gdctl(&output(Command::new("gdctl").args(["show", "--modes"]))?)?;
-            let now = parse_gdctl(&output(Command::new("gdctl").arg("show"))?)?;
+            let mut screen = parse_gdctl(&output("gdctl", ["show", "--modes"])?)?;
+            let now = parse_gdctl(&output("gdctl", ["show"])?)?;
             screen.current = now.current;
             if screen.scale.is_none() {
                 screen.scale = now.scale;
             }
             Some(screen)
         }
-        Tool::BigScreens => parse_big_screens(&output(Command::new("big-screens").args(["list", "--json"]))?),
+        Tool::BigScreens => parse_big_screens(&output("big-screens", ["list", "--json"])?),
     }
 }
 
@@ -297,28 +289,18 @@ pub fn pick(modes: &[Mode], width: u32, height: u32) -> Option<&Mode> {
 }
 
 pub fn apply(screen: &Screen, mode: &Mode) -> Result<(), String> {
-    let mut cmd = match screen.tool {
-        Tool::BigScreens => return big_screens_set(&screen.output, big_screens_mode_option(screen, mode), &mode.id),
-        Tool::Xrandr => {
-            let mut c = Command::new("xrandr");
-            c.args(["--output", &screen.output, "--mode", &mode.id]);
-            c
-        }
-        Tool::Kscreen => {
-            let mut c = Command::new("kscreen-doctor");
-            c.arg(format!("output.{}.mode.{}", screen.output, mode.id));
-            c
-        }
+    match screen.tool {
+        Tool::BigScreens => big_screens_set(&screen.output, big_screens_mode_option(screen, mode), &mode.id),
+        Tool::Xrandr => run("xrandr", ["--output", &screen.output, "--mode", &mode.id]).map(drop),
+        Tool::Kscreen => run("kscreen-doctor", [format!("output.{}.mode.{}", screen.output, mode.id)]).map(drop),
         Tool::Gdctl => {
-            let mut c = Command::new("gdctl");
-            c.args(["set", "--logical-monitor", "--primary", "--monitor", &screen.output, "--mode", &mode.id]);
+            let mut args = vec!["set", "--logical-monitor", "--primary", "--monitor", &screen.output, "--mode", &mode.id];
             if let Some(scale) = &screen.scale {
-                c.args(["--scale", scale]);
+                args.extend(["--scale", scale]);
             }
-            c
+            run("gdctl", args).map(drop)
         }
-    };
-    run(&mut cmd).map(drop)
+    }
 }
 
 /// X11: a mode made to measure (`cvt`), for screens that list few modes
@@ -326,20 +308,20 @@ pub fn apply(screen: &Screen, mode: &Mode) -> Result<(), String> {
 fn xrandr_custom(output: &str, width: u32, height: u32) -> Result<String, String> {
     // Widths are kept to multiples of 8 (what drivers expect).
     let width = (width / 8) * 8;
-    let text = run(Command::new("cvt").args([width.to_string(), height.to_string(), "60".into()]))?;
+    let text = run("cvt", [width.to_string(), height.to_string(), "60".into()])?;
     let modeline = text.lines().find_map(|l| l.trim().strip_prefix("Modeline ")).ok_or("cvt: no modeline")?;
     let mut parts = modeline.split_whitespace();
     let name = parts.next().ok_or("cvt: empty modeline")?.trim_matches('"').to_string();
     // A mode left from an earlier session is still there to add.
-    if let Err(e) = run(Command::new("xrandr").arg("--newmode").arg(&name).args(parts)) {
+    if let Err(e) = run("xrandr", ["--newmode", name.as_str()].into_iter().chain(parts)) {
         crate::tailscale::dbg(&format!("display: {e}"));
     }
-    run(Command::new("xrandr").args(["--addmode", output, &name]))?;
+    run("xrandr", ["--addmode", output, &name])?;
     Ok(name)
 }
 
 fn xrandr_forget(output: &str, name: &str) {
-    for result in [run(Command::new("xrandr").args(["--delmode", output, name])), run(Command::new("xrandr").args(["--rmmode", name]))] {
+    for result in [run("xrandr", ["--delmode", output, name]), run("xrandr", ["--rmmode", name])] {
         if let Err(e) = result {
             crate::tailscale::dbg(&format!("display: {e}"));
         }
@@ -423,14 +405,6 @@ impl Drop for Fitter {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_failing_tool_says_why() {
-        assert_eq!(run(Command::new("sh").args(["-c", "echo 1920x1080"])).as_deref(), Ok("1920x1080\n"));
-        let failed = run(Command::new("sh").args(["-c", "echo no such mode >&2; exit 3"])).unwrap_err();
-        assert!(failed.starts_with("sh: no such mode"), "{failed}");
-        assert!(run(&mut Command::new("biglace-no-such-tool")).is_err());
-    }
 
     const XRANDR: &str = "Screen 0: minimum 320 x 200, current 1280 x 800, maximum 8192 x 8192
 Virtual-1 connected primary 1280x800+0+0 0mm x 0mm
