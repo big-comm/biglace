@@ -363,10 +363,11 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
     // overlay: what this session really does, not a guess.
     let title = libadwaita::WindowTitle::new(&trf!("Screen of {name}", "name" => name), "");
     header.set_title_widget(Some(&title));
-    let btn_full = gtk4::Button::builder()
+    let btn_full = gtk4::ToggleButton::builder()
         .icon_name("view-fullscreen-symbolic")
         .tooltip_text(tr!("Full screen (F11)"))
         .build();
+    win.bind_property("fullscreened", &btn_full, "active").bidirectional().sync_create().build();
     header.pack_end(&btn_full);
     // The host's sound plays here; one click to silence it.
     let btn_mute = gtk4::ToggleButton::builder()
@@ -414,8 +415,9 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
     let pointer_in_video = Rc::new(Cell::new(false));
     toolbar.add_top_bar(&header);
 
-    // Pixel for pixel whenever the window is big enough (scaling is what
-    // makes text blurry); only a screen larger than the window is reduced.
+    // In a window, pixel for pixel whenever it is big enough (scaling is what
+    // makes text blurry) and only a larger screen is reduced; full screen
+    // fills the monitor, enlarging a smaller remote screen.
     let picture = gtk4::Picture::builder()
         .content_fit(gtk4::ContentFit::ScaleDown)
         .can_shrink(true)
@@ -442,19 +444,40 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
     win.set_content(Some(&toolbar));
 
     {
-        let win = win.clone();
-        btn_full.connect_clicked(move |_| {
-            if win.is_fullscreen() {
-                win.unfullscreen();
-            } else {
-                win.fullscreen();
+        let (toolbar, picture) = (toolbar.clone(), picture.clone());
+        win.connect_fullscreened_notify(move |w| {
+            let full = w.is_fullscreen();
+            picture.set_content_fit(if full { gtk4::ContentFit::Contain } else { gtk4::ContentFit::ScaleDown });
+            toolbar.set_extend_content_to_top_edge(full);
+            toolbar.set_reveal_top_bars(!full);
+            btn_full.set_icon_name(if full { "view-restore-symbolic" } else { "view-fullscreen-symbolic" });
+        });
+    }
+    // Full screen hides the header bar. The pointer resting at the top edge
+    // brings it back over the picture (passing there is for the remote
+    // screen's own top edge), and it leaves with the pointer. The header's
+    // natural height: its allocation grows during the reveal animation.
+    let top_edge = gtk4::EventControllerMotion::new();
+    let reveal_at_rest = big_gtk_kit::timer::OnceTimer::new();
+    {
+        let (bar, reveal_at_rest) = (header.clone(), reveal_at_rest.clone());
+        top_edge.connect_motion(move |c, _, y| {
+            let Some(toolbar) = c.widget().and_downcast::<libadwaita::ToolbarView>() else { return };
+            if !toolbar.root().and_downcast::<gtk4::Window>().is_some_and(|w| w.is_fullscreen()) {
+                return;
+            }
+            if y >= 1.0 {
+                reveal_at_rest.cancel();
+                if y > f64::from(bar.measure(gtk4::Orientation::Vertical, -1).1) {
+                    toolbar.set_reveal_top_bars(false);
+                }
+            } else if !toolbar.reveals_top_bars() && !reveal_at_rest.is_pending() {
+                reveal_at_rest.arm(std::time::Duration::from_millis(400), move || toolbar.set_reveal_top_bars(true));
             }
         });
     }
-    {
-        // Fullscreen hides the header bar; keep a way back.
-        win.connect_fullscreened_notify(move |w| toolbar.set_reveal_top_bars(!w.is_fullscreen()));
-    }
+    top_edge.connect_leave(move |_| reveal_at_rest.cancel());
+    toolbar.add_controller(top_edge);
 
     let session: Rc<RefCell<Option<client::Session>>> = Rc::default();
     let video = Rc::new(Cell::new((0u32, 0u32)));
@@ -548,8 +571,8 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
         }
     }
     {
-        let (win, session, stack, picture, video, title) =
-            (win.clone(), session.clone(), stack, picture.clone(), video, title);
+        let (win, header, session, stack, picture, video, title) =
+            (win.clone(), header, session.clone(), stack, picture.clone(), video, title);
         let (waiting, connect, closed, restarting, shutting_down, first_wait) = (
             waiting,
             connect,
@@ -681,7 +704,8 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
                         client::Event::Info(info) => {
                             video.set((info.width, info.height));
                             if !sized.replace(true) {
-                                fit_window_to(&win, info.width, info.height);
+                                let header_height = header.measure(gtk4::Orientation::Vertical, -1).1;
+                                fit_window_to(&win, info.width, info.height, header_height);
                             }
                         }
                         client::Event::Stats(st) => {
@@ -859,13 +883,12 @@ fn set_control_look(b: &gtk4::Button, state: u8, name: &str) {
 
 /// Open the viewer at the remote screen's size (1:1 pixels) when it fits on
 /// this monitor; otherwise maximized, reduced as little as possible.
-fn fit_window_to(win: &libadwaita::Window, width: u32, height: u32) {
+fn fit_window_to(win: &libadwaita::Window, width: u32, height: u32, header_height: i32) {
     let monitor = win
         .surface()
         .and_then(|surface| gtk4::prelude::WidgetExt::display(win).monitor_at_surface(&surface))
         .map(|m| m.geometry());
-    // Header bar and borders.
-    let (w, h) = (width as i32, height as i32 + 48);
+    let (w, h) = (width as i32, height as i32 + header_height);
     match monitor {
         Some(g) if w <= g.width() && h <= g.height() - 32 => {
             win.unmaximize();
@@ -875,16 +898,19 @@ fn fit_window_to(win: &libadwaita::Window, width: u32, height: u32) {
     }
 }
 
-/// Pointer position over the picture → 0..1 of the remote screen, taking
-/// "scale down" (1:1 when it fits, reduced otherwise, centered) into account.
-/// None outside the image.
+/// Pointer position over the picture → 0..1 of the remote screen, as the
+/// picture's content fit draws it centered: "scale down" (1:1 when it fits)
+/// or "contain" (enlarged too). None outside the image.
 fn normalize(picture: &gtk4::Picture, video: (u32, u32), x: f64, y: f64) -> Option<(f64, f64)> {
     let (vw, vh) = (f64::from(video.0), f64::from(video.1));
     let (ww, wh) = (f64::from(picture.width()), f64::from(picture.height()));
     if vw <= 0.0 || vh <= 0.0 || ww <= 0.0 || wh <= 0.0 {
         return None;
     }
-    let scale = (ww / vw).min(wh / vh).min(1.0);
+    let mut scale = (ww / vw).min(wh / vh);
+    if picture.content_fit() == gtk4::ContentFit::ScaleDown {
+        scale = scale.min(1.0);
+    }
     let (dw, dh) = (vw * scale, vh * scale);
     let (ox, oy) = ((ww - dw) / 2.0, (wh - dh) / 2.0);
     let (nx, ny) = ((x - ox) / dw, (y - oy) / dh);
