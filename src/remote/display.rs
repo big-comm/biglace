@@ -277,6 +277,36 @@ pub fn query() -> Option<Screen> {
     }
 }
 
+/// The sizes screen `name` may be cast at, likeliest first: its current mode
+/// and, when it is scaled, its size in logical pixels, both turned with the
+/// screen. For portals that leave the stream's size out (big-compositor's);
+/// empty when big-screens can't tell.
+pub fn cast_sizes(name: &str) -> Vec<(u32, u32)> {
+    if tool() != Some(Tool::BigScreens) {
+        return Vec::new();
+    }
+    output("big-screens", ["list", "--json"]).map(|json| parse_big_screens_cast_sizes(&json, name)).unwrap_or_default()
+}
+
+fn parse_big_screens_cast_sizes(json: &str, name: &str) -> Vec<(u32, u32)> {
+    let sizes = || -> Option<Vec<(u32, u32)>> {
+        let v: serde_json::Value = serde_json::from_str(json).ok()?;
+        let screen = v.get("outputs")?.as_array()?.iter().find(|o| o.get("name").and_then(serde_json::Value::as_str) == Some(name))?;
+        let mode = screen.get("current_mode")?;
+        let width = u32::try_from(mode.get("width")?.as_u64()?).ok()?;
+        let height = u32::try_from(mode.get("height")?.as_u64()?).ok()?;
+        let quarter_turn = matches!(screen.get("transform").and_then(serde_json::Value::as_str), Some("90" | "270" | "flipped-90" | "flipped-270"));
+        let (width, height) = if quarter_turn { (height, width) } else { (width, height) };
+        let mut sizes = vec![(width, height)];
+        if let Some(scale) = screen.get("scale").and_then(serde_json::Value::as_f64).filter(|s| s.is_finite() && *s > 1.0) {
+            let logical = |pixels: u32| (f64::from(pixels) / scale).round() as u32;
+            sizes.push((logical(width), logical(height)));
+        }
+        Some(sizes)
+    };
+    sizes().unwrap_or_default()
+}
+
 /// The mode for a `width`×`height` window: the largest that fits in it
 /// (else the smallest there is).
 pub fn pick(modes: &[Mode], width: u32, height: u32) -> Option<&Mode> {
@@ -500,6 +530,20 @@ Logical monitors:
         let s = parse_big_screens(&format!(r#"{{"outputs":[{off},{on}]}}"#)).unwrap();
         assert_eq!(s.output, "HDMI-A-1");
         assert!(parse_big_screens(&format!(r#"{{"outputs":[{off}]}}"#)).is_none());
+    }
+
+    #[test]
+    fn big_screens_cast_sizes() {
+        let laptop = big_screens_output("eDP-1", true, r#"{"width":1920,"height":1080,"refresh_mhz":60052,"preferred":true}"#);
+        let turned = big_screens_output("HDMI-A-1", true, BIG_CURRENT).replace(r#""transform":"normal""#, r#""transform":"90""#);
+        let scaled = big_screens_output("DP-2", true, BIG_CURRENT).replace(r#""scale":1.0"#, r#""scale":1.5"#);
+        let off = big_screens_output("DP-1", false, "null");
+        let json = format!(r#"{{"outputs":[{laptop},{turned},{scaled},{off}]}}"#);
+        assert_eq!(parse_big_screens_cast_sizes(&json, "eDP-1"), [(1920, 1080)]);
+        assert_eq!(parse_big_screens_cast_sizes(&json, "HDMI-A-1"), [(720, 1280)]);
+        assert_eq!(parse_big_screens_cast_sizes(&json, "DP-2"), [(1280, 720), (853, 480)]);
+        assert!(parse_big_screens_cast_sizes(&json, "DP-1").is_empty());
+        assert!(parse_big_screens_cast_sizes(&json, "DP-3").is_empty());
     }
 
     #[test]

@@ -75,6 +75,11 @@ pub struct Portal {
     pub handled: std::sync::Arc<std::sync::atomic::AtomicU64>,
     /// The pointer is drawn into the frames.
     pub cursor_embedded: bool,
+    /// The shared screen's size, in the compositor's coordinates.
+    pub size: Option<(i32, i32)>,
+    /// The stream's `mapping_id`: big-compositor's portal names the screen's
+    /// connector (`eDP-1`) there.
+    pub output: Option<String>,
 }
 
 fn saved_token() -> Option<String> {
@@ -168,7 +173,7 @@ pub fn start(embed_cursor: bool) -> anyhow::Result<Portal> {
                 let size = stream.size();
                 let place = StreamPlace { mapping_id: stream.mapping_id().map(str::to_owned), position: stream.position() };
                 let handled = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
-                let _ = ready_tx.send(Ok(Portal { fd, node, serial, input: input_tx, handled: handled.clone(), cursor_embedded }));
+                let _ = ready_tx.send(Ok(Portal { fd, node, serial, input: input_tx, handled: handled.clone(), cursor_embedded, size, output: place.mapping_id.clone() }));
 
                 let mut libei = match connect_libei(&rd, &session, place).await {
                     Ok(libei) => {
