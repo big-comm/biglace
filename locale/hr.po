@@ -3757,3 +3757,109 @@ msgstr "Otvorena i na računalu"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Ljuska"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Blokirano, jer ste odabrali Nikad ne dopusti."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Terminal bez lozinke"
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "Opozvati i ključ korisnika {user}?"
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Zadrži ključ"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Opozovi"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Nije moguće pročitati ključeve"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Nijedan ključ ne otvara ovaj račun bez lozinke."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "Dodao BigLace · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Ključ bez imena"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} trebat će lozinku ovog računa da ponovno otvori terminal ili datoteke "
+"ovog računala. Ono što je sada otvoreno završava."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"To računalo trebat će lozinku ovog računa da ponovno otvori terminal ili "
+"datoteke ovog računala."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Tko ima „{name}” trebat će lozinku ovog računa da se ponovno prijavi putem "
+"SSH-a. Ako je ključ vaš, s drugog računala ili usluge, i vi gubite taj "
+"pristup."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Opozvati ovaj ključ?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Nije moguće opozvati ključ: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "Računalo s BigLaceom"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Ovi ključevi otvaraju terminal i datoteke ovog računa s drugog računala bez "
+"traženja njegove lozinke. Opozivom ključa lozinka se ponovno traži. Nikad ne "
+"dopusti gore također prekida, dok BigLace radi, ono što ta osoba otvori "
+"lozinkom."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Dok BigLace radi, prekida ono što ta osoba otvori. Njezin ključ i dalje "
+"otvara ovaj račun bez lozinke, čak i kad je BigLace zatvoren."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user} je pokušao/la otvoriti terminal ili datoteke na ovom računalu"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Terminal ili datoteke"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Nije moguće pročitati ključeve: {error}"

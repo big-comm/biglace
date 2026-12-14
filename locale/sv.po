@@ -3764,3 +3764,109 @@ msgstr "Öppen även på datorn"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Skal"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Blockerad, eftersom du valde Tillåt aldrig."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Terminal utan lösenord"
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "Återkalla även nyckeln från {user}?"
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Behåll nyckeln"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Återkalla"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Det gick inte att läsa nycklarna"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Ingen nyckel öppnar det här kontot utan lösenord."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "Tillagd av BigLace · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Nyckel utan namn"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} behöver det här kontots lösenord för att öppna terminalen eller "
+"filerna på den här datorn igen. Det som är öppet nu avslutas."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"Den datorn behöver det här kontots lösenord för att öppna terminalen eller "
+"filerna på den här datorn igen."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Den som har ”{name}” behöver det här kontots lösenord för att logga in via "
+"SSH igen. Om nyckeln är din egen, från en annan dator eller en tjänst, "
+"förlorar du också den åtkomsten."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Återkalla den här nyckeln?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Det gick inte att återkalla nyckeln: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "En dator med BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"De här nycklarna öppnar terminalen och filerna för det här kontot från en "
+"annan dator utan att fråga efter dess lösenord. Om du återkallar en frågas "
+"lösenordet igen. Tillåt aldrig ovan avslutar dessutom, medan BigLace körs, "
+"det som personen öppnar med lösenordet."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Medan BigLace körs avslutar det det som personen öppnar. Personens nyckel "
+"öppnar ändå det här kontot utan lösenordet, även när BigLace är stängt."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user} försökte öppna terminalen eller filerna på den här datorn"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Terminal eller filer"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Det gick inte att läsa nycklarna: {error}"

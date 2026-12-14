@@ -3795,3 +3795,111 @@ msgstr "Ook open op de computer"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Shell"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Geblokkeerd, omdat u voor Nooit toestaan hebt gekozen."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Terminal zonder wachtwoord"
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "Ook de sleutel van {user} intrekken?"
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Sleutel behouden"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Intrekken"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Kan de sleutels niet lezen"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Geen enkele sleutel opent dit account zonder wachtwoord."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "Toegevoegd door BigLace · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Sleutel zonder naam"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} heeft het wachtwoord van dit account nodig om de terminal of de "
+"bestanden van deze computer weer te openen. Wat nu open is, wordt beëindigd."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"Die computer heeft het wachtwoord van dit account nodig om de terminal of de "
+"bestanden van deze computer weer te openen."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Wie „{name}” heeft, heeft het wachtwoord van dit account nodig om weer via "
+"SSH in te loggen. Is de sleutel van uzelf, vanaf een andere computer of een "
+"dienst, dan verliest u die toegang ook."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Deze sleutel intrekken?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Kan de sleutel niet intrekken: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "Een computer met BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Deze sleutels openen de terminal en de bestanden van dit account vanaf een "
+"andere computer zonder om het wachtwoord te vragen. Als u er een intrekt, "
+"wordt het wachtwoord weer gevraagd. Nooit toestaan hierboven beëindigt "
+"bovendien, zolang BigLace draait, wat die persoon met het wachtwoord opent."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Zolang BigLace draait, beëindigt het wat die persoon opent. De sleutel van "
+"die persoon opent dit account nog steeds zonder wachtwoord, ook als BigLace "
+"gesloten is."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr ""
+"{user} probeerde de terminal of de bestanden te openen op deze computer"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Terminal of bestanden"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Kan de sleutels niet lezen: {error}"

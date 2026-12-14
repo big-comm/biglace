@@ -3742,3 +3742,109 @@ msgstr "Bilgisayarda da açık"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Kabuk"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Engellendi, çünkü Asla izin verme seçeneğini seçtiniz."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Parolasız terminal"
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "{user} kullanıcısının anahtarı da iptal edilsin mi?"
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Anahtarı tut"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "İptal et"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Anahtarlar okunamadı"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Hiçbir anahtar bu hesabı parolasız açmıyor."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "BigLace tarafından eklendi · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Adsız anahtar"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user}, bu bilgisayarın terminalini veya dosyalarını yeniden açmak için bu "
+"hesabın parolasına ihtiyaç duyacak. Şu anda açık olanlar sonlandırılır."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"O bilgisayar, bu bilgisayarın terminalini veya dosyalarını yeniden açmak "
+"için bu hesabın parolasına ihtiyaç duyacak."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"“{name}” anahtarına sahip olan kişi, SSH ile yeniden oturum açmak için bu "
+"hesabın parolasına ihtiyaç duyacak. Anahtar sizinse, başka bir bilgisayardan "
+"veya bir hizmetten, siz de bu erişimi kaybedersiniz."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Bu anahtar iptal edilsin mi?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Anahtar iptal edilemedi: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "BigLace yüklü bir bilgisayar"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Bu anahtarlar, bu hesabın terminalini ve dosyalarını başka bir bilgisayardan "
+"parolasını sormadan açar. Birini iptal ederseniz parola yeniden sorulur. "
+"Yukarıdaki Asla izin verme ayrıca, BigLace çalıştığı sürece, o kişinin "
+"parolayla açtığı şeyleri kapatır."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"BigLace çalıştığı sürece o kişinin açtıklarını kapatır. Ancak anahtarı, "
+"BigLace kapalıyken bile bu hesabı parolasız açmaya devam eder."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user} bu bilgisayarda terminali veya dosyaları açmaya çalıştı"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Terminal veya dosyalar"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Anahtarlar okunamadı: {error}"

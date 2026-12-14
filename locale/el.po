@@ -3843,3 +3843,113 @@ msgstr "Ανοιχτή και στον υπολογιστή"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Κέλυφος"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Αποκλείστηκε, επειδή επιλέξατε «Να μην επιτρέπεται ποτέ»."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Τερματικό χωρίς κωδικό πρόσβασης"
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "Ανάκληση και του κλειδιού του/της {user};"
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Διατήρηση του κλειδιού"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Ανάκληση"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Δεν ήταν δυνατή η ανάγνωση των κλειδιών"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Κανένα κλειδί δεν ανοίγει αυτόν τον λογαριασμό χωρίς κωδικό."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "Προστέθηκε από το BigLace · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Κλειδί χωρίς όνομα"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"Ο/Η {user} θα χρειαστεί τον κωδικό αυτού του λογαριασμού για να ανοίξει ξανά "
+"το τερματικό ή τα αρχεία αυτού του υπολογιστή. Ό,τι έχει ανοιχτό τώρα "
+"τερματίζεται."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"Εκείνος ο υπολογιστής θα χρειαστεί τον κωδικό αυτού του λογαριασμού για να "
+"ανοίξει ξανά το τερματικό ή τα αρχεία αυτού του υπολογιστή."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Όποιος έχει το «{name}» θα χρειαστεί τον κωδικό αυτού του λογαριασμού για να "
+"συνδεθεί ξανά μέσω SSH. Αν το κλειδί είναι δικό σας, από άλλον υπολογιστή ή "
+"υπηρεσία, χάνετε κι εσείς αυτή την πρόσβαση."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Ανάκληση αυτού του κλειδιού;"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Δεν ήταν δυνατή η ανάκληση του κλειδιού: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "Ένας υπολογιστής με BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Αυτά τα κλειδιά ανοίγουν το τερματικό και τα αρχεία αυτού του λογαριασμού "
+"από άλλον υπολογιστή χωρίς να ζητούν τον κωδικό του. Αν ανακαλέσετε ένα, ο "
+"κωδικός ζητείται ξανά. Το «Να μην επιτρέπεται ποτέ» παραπάνω επίσης "
+"τερματίζει, όσο τρέχει το BigLace, ό,τι ανοίγει αυτό το άτομο με τον κωδικό."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Όσο τρέχει το BigLace, τερματίζει ό,τι ανοίγει αυτό το άτομο. Το κλειδί του "
+"όμως εξακολουθεί να ανοίγει αυτόν τον λογαριασμό χωρίς κωδικό, ακόμη και με "
+"το BigLace κλειστό."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr ""
+"Ο/Η {user} προσπάθησε να ανοίξει το τερματικό ή τα αρχεία σε αυτόν τον "
+"υπολογιστή"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Τερματικό ή αρχεία"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Δεν ήταν δυνατή η ανάγνωση των κλειδιών: {error}"

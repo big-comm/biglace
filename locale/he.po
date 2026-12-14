@@ -3640,3 +3640,107 @@ msgstr "פתוחה גם במחשב"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "מעטפת"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "נחסם, כי בחרת לעולם לא לאפשר."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "מסוף בלי סיסמה"
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "לבטל גם את המפתח של {user}?"
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "להשאיר את המפתח"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "ביטול המפתח"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "לא ניתן לקרוא את המפתחות"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "אין מפתח שפותח את החשבון הזה בלי סיסמה."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "נוסף על ידי BigLace · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "מפתח ללא שם"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} יצטרך את הסיסמה של החשבון הזה כדי לפתוח שוב את המסוף או את הקבצים של "
+"המחשב הזה. מה שפתוח עכשיו ייסגר."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"המחשב ההוא יצטרך את הסיסמה של החשבון הזה כדי לפתוח שוב את המסוף או את הקבצים "
+"של המחשב הזה."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"מי שמחזיק ב־„{name}” יצטרך את הסיסמה של החשבון הזה כדי להתחבר שוב דרך SSH. "
+"אם המפתח שלך, ממחשב אחר או משירות, גם אתה תאבד את הגישה הזאת."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "לבטל את המפתח הזה?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "לא ניתן לבטל את המפתח: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "מחשב עם BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"המפתחות האלה פותחים את המסוף ואת הקבצים של החשבון הזה ממחשב אחר בלי לבקש את "
+"הסיסמה שלו. ביטול מפתח יגרום לבקשת הסיסמה שוב. „לעולם לא לאפשר” למעלה גם "
+"סוגר, כל עוד BigLace פועל, את מה שהאדם הזה פותח עם הסיסמה."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"כל עוד BigLace פועל, הוא סוגר את מה שהאדם הזה פותח. המפתח שלו עדיין פותח את "
+"החשבון הזה בלי הסיסמה, גם כש־BigLace סגור."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user} ניסה לפתוח את המסוף או את הקבצים במחשב הזה"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "מסוף או קבצים"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "לא ניתן לקרוא את המפתחות: {error}"

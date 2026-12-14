@@ -3768,3 +3768,110 @@ msgstr "Відкритий і на комп'ютері"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Оболонка"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Заблоковано, бо ви вибрали «Ніколи не дозволяти»."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Термінал без пароля"
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "Відкликати також ключ {user}?"
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Залишити ключ"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Відкликати"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Не вдалося прочитати ключі"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Жоден ключ не відкриває цей обліковий запис без пароля."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "Додано BigLace · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Ключ без назви"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} знадобиться пароль цього облікового запису, щоб знову відкрити "
+"термінал або файли цього комп'ютера. Усе, що відкрито зараз, буде завершено."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"Тому комп'ютеру знадобиться пароль цього облікового запису, щоб знову "
+"відкрити термінал або файли цього комп'ютера."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Власнику «{name}» знадобиться пароль цього облікового запису, щоб знову "
+"ввійти через SSH. Якщо це ваш ключ, з іншого комп'ютера чи сервісу, ви теж "
+"утратите цей доступ."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Відкликати цей ключ?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Не вдалося відкликати ключ: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "Комп'ютер із BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Ці ключі відкривають термінал і файли цього облікового запису з іншого "
+"комп'ютера, не питаючи його пароль. Після відкликання ключа пароль знову "
+"запитуватиметься. «Ніколи не дозволяти» вище також закриває, поки працює "
+"BigLace, те, що ця людина відкриває з паролем."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Поки BigLace працює, він закриває те, що відкриває ця людина. Але її ключ і "
+"далі відкриває цей обліковий запис без пароля, навіть коли BigLace закрито."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr ""
+"{user} намагався(-лась) відкрити термінал або файли на цьому комп'ютері"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Термінал або файли"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Не вдалося прочитати ключі: {error}"
