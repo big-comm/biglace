@@ -3739,3 +3739,104 @@ msgstr "コンピューターでも開いています"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "シェル"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open a terminal on this computer"
+msgstr "{user} がこのコンピューターでターミナルを開こうとしました"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to browse the files on this computer"
+msgstr "{user} がこのコンピューターのファイルを閲覧しようとしました"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "「許可しない」を選んだため、ブロックしました。"
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "パスワードなしのターミナル"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again; to keep someone out even with it, choose Never allow above."
+msgstr ""
+"これらの鍵を使うと、別のコンピューターからこのアカウントのパスワードを聞かれ"
+"ずにターミナルとファイルを開けます。鍵を取り消すと再びパスワードが求められま"
+"す。パスワードがあっても入れないようにするには、上で「許可しない」を選んでく"
+"ださい。"
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "{user} の鍵も取り消しますか?"
+
+#: src/window/access_page.rs
+msgid ""
+"They are blocked from now on. If you let them in again later, their key "
+"would still skip the password."
+msgstr ""
+"今後はブロックされます。後で再び許可すると、その鍵では引き続きパスワードなし"
+"で入れてしまいます。"
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "鍵を残す"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "取り消す"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "鍵を読み込めませんでした"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "パスワードなしでこのアカウントを開ける鍵はありません。"
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "BigLace が追加 · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "名前のない鍵"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} がこのコンピューターのターミナルやファイルを再び開くには、このアカウン"
+"トのパスワードが必要になります。いま開いているものは終了します。"
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"そのコンピューターがこのコンピューターのターミナルやファイルを再び開くには、"
+"このアカウントのパスワードが必要になります。"
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"「{name}」を持っている人が再び SSH でログインするには、このアカウントのパス"
+"ワードが必要になります。自分の鍵(別のコンピューターやサービスのもの)の場合"
+"は、そのアクセスも失われます。"
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "この鍵を取り消しますか?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "鍵を取り消せませんでした: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "BigLace のあるコンピューター"

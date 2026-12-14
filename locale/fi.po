@@ -3755,3 +3755,104 @@ msgstr "Auki myös tietokoneella"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Komentotulkki"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open a terminal on this computer"
+msgstr "{user} yritti avata päätteen tällä tietokoneella"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to browse the files on this computer"
+msgstr "{user} yritti selata tämän tietokoneen tiedostoja"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Estetty, koska valitsit Älä koskaan salli."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Pääte ilman salasanaa"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again; to keep someone out even with it, choose Never allow above."
+msgstr ""
+"Nämä avaimet avaavat tämän tilin päätteen ja tiedostot toiselta "
+"tietokoneelta kysymättä sen salasanaa. Kun perut avaimen, salasana kysytään "
+"taas; jos haluat pitää jonkun ulkona salasanastakin huolimatta, valitse yltä "
+"Älä koskaan salli."
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "Perutaanko myös käyttäjän {user} avain?"
+
+#: src/window/access_page.rs
+msgid ""
+"They are blocked from now on. If you let them in again later, their key "
+"would still skip the password."
+msgstr ""
+"Hänet on nyt estetty. Jos sallit pääsyn myöhemmin uudelleen, hänen avaimensa "
+"ohittaisi yhä salasanan."
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Säilytä avain"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Peru"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Avaimia ei voitu lukea"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Mikään avain ei avaa tätä tiliä ilman salasanaa."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "BigLacen lisäämä · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Nimetön avain"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} tarvitsee tämän tilin salasanan avatakseen tämän tietokoneen päätteen "
+"tai tiedostot uudelleen. Nyt auki oleva suljetaan."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"Se tietokone tarvitsee tämän tilin salasanan avatakseen tämän tietokoneen "
+"päätteen tai tiedostot uudelleen."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Avaimen ”{name}” haltija tarvitsee tämän tilin salasanan kirjautuakseen "
+"uudelleen SSH:lla. Jos avain on omasi, toiselta tietokoneelta tai "
+"palvelusta, menetät myös sen pääsyn."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Perutaanko tämä avain?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Avaimen peruminen epäonnistui: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "Tietokone, jossa on BigLace"

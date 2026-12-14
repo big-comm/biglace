@@ -3730,3 +3730,103 @@ msgstr "Otevřená i na počítači"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Shell"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open a terminal on this computer"
+msgstr "{user} se pokusil(a) otevřít terminál na tomto počítači"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to browse the files on this computer"
+msgstr "{user} se pokusil(a) procházet soubory na tomto počítači"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Zablokováno, protože jste zvolili Nikdy nepovolit."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Terminál bez hesla"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again; to keep someone out even with it, choose Never allow above."
+msgstr ""
+"Tyto klíče otevírají terminál a soubory tohoto účtu z jiného počítače bez "
+"zadání jeho hesla. Po odvolání klíče se heslo bude opět vyžadovat; chcete-li "
+"někoho nepustit ani s heslem, zvolte výše Nikdy nepovolit."
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "Odvolat také klíč uživatele {user}?"
+
+#: src/window/access_page.rs
+msgid ""
+"They are blocked from now on. If you let them in again later, their key "
+"would still skip the password."
+msgstr ""
+"Od teď je zablokován(a). Pokud ho/ji později znovu pustíte, jeho/její klíč "
+"by heslo stále obcházel."
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Ponechat klíč"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Odvolat"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Klíče se nepodařilo přečíst"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Žádný klíč neotevírá tento účet bez hesla."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "Přidáno aplikací BigLace · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Klíč bez názvu"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} bude potřebovat heslo tohoto účtu, aby znovu otevřel(a) terminál nebo "
+"soubory tohoto počítače. Co má teď otevřené, se ukončí."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"Ten počítač bude potřebovat heslo tohoto účtu, aby znovu otevřel terminál "
+"nebo soubory tohoto počítače."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Kdo má „{name}“, bude potřebovat heslo tohoto účtu, aby se znovu přihlásil "
+"přes SSH. Pokud je klíč váš, z jiného počítače nebo služby, ztratíte tento "
+"přístup také."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Odvolat tento klíč?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Klíč se nepodařilo odvolat: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "Počítač s BigLace"

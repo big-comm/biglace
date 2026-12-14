@@ -3772,3 +3772,104 @@ msgstr "Открыт и на компьютере"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Оболочка"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open a terminal on this computer"
+msgstr "{user} пытался(-ась) открыть терминал на этом компьютере"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to browse the files on this computer"
+msgstr "{user} пытался(-ась) просматривать файлы на этом компьютере"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Заблокировано, потому что вы выбрали «Никогда не разрешать»."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Терминал без пароля"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again; to keep someone out even with it, choose Never allow above."
+msgstr ""
+"Эти ключи открывают терминал и файлы этой учётной записи с другого "
+"компьютера, не спрашивая её пароль. После отзыва ключа пароль снова будет "
+"запрашиваться; чтобы не пускать кого-то даже с паролем, выберите выше "
+"«Никогда не разрешать»."
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "Отозвать и ключ {user}?"
+
+#: src/window/access_page.rs
+msgid ""
+"They are blocked from now on. If you let them in again later, their key "
+"would still skip the password."
+msgstr ""
+"С этого момента доступ заблокирован. Если позже вы снова разрешите вход, "
+"ключ по-прежнему позволял бы обойтись без пароля."
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Оставить ключ"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Отозвать"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Не удалось прочитать ключи"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Ни один ключ не открывает эту учётную запись без пароля."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "Добавлен BigLace · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Ключ без имени"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} понадобится пароль этой учётной записи, чтобы снова открыть терминал "
+"или файлы этого компьютера. Всё, что открыто сейчас, будет завершено."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"Тому компьютеру понадобится пароль этой учётной записи, чтобы снова открыть "
+"терминал или файлы этого компьютера."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Владельцу «{name}» понадобится пароль этой учётной записи, чтобы снова войти "
+"по SSH. Если это ваш ключ, с другого компьютера или сервиса, вы тоже "
+"потеряете этот доступ."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Отозвать этот ключ?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Не удалось отозвать ключ: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "Компьютер с BigLace"

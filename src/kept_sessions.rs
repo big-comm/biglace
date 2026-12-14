@@ -17,10 +17,11 @@ const KEY_REFUSED: i32 = 98;
 const SSH_FAILED: i32 = 255;
 const LIST: &str =
     "command -v ashyterm-attach >/dev/null || exit 97; ashyterm-attach --list --json";
-/// What ssh-copy-id does: append the key read from stdin to the account's
-/// `authorized_keys` once, with the modes sshd accepts. The shell never parses the key.
+/// What ssh-copy-id does: append the key line read from stdin to the account's
+/// `authorized_keys` unless its key is there already, under any comment, with
+/// the modes sshd accepts. The shell never parses the key.
 const INSTALL_KEY: &str = "umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && k=$(cat) && \
-     { grep -qxF \"$k\" ~/.ssh/authorized_keys || \
+     b=${k#* } && b=${b%% *} && { grep -qF -- \" $b\" ~/.ssh/authorized_keys || \
      { [ -z \"$(tail -c1 ~/.ssh/authorized_keys)\" ] || echo >> ~/.ssh/authorized_keys; \
      printf \"%s\\n\" \"$k\" >> ~/.ssh/authorized_keys; }; } && \
      chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys";
@@ -154,7 +155,8 @@ fn last_line(text: &str) -> String {
         .to_owned()
 }
 
-/// This computer's public SSH key, the one line `authorized_keys` takes; an
+/// This computer's public SSH key, the one line `authorized_keys` takes, named
+/// for this account and device so the other computer can tell whose it is; an
 /// Ed25519 key is made when the account has none, as ssh-copy-id needs one.
 fn public_key() -> std::io::Result<String> {
     let ssh_dir = gtk4::glib::home_dir().join(".ssh");
@@ -167,7 +169,11 @@ fn public_key() -> std::io::Result<String> {
         None => make_key(&ssh_dir)?,
     };
     let text = std::fs::read_to_string(private.with_added_extension("pub"))?;
-    authorized_line(&text).ok_or_else(|| std::io::Error::other("not a public key"))
+    // Off the tailnet (the local network) the account here names the person.
+    let who = crate::tailscale::self_login()
+        .unwrap_or_else(|| gtk4::glib::user_name().to_string_lossy().into_owned());
+    let comment = crate::authorized_keys::tag(Some(&who), &gtk4::glib::host_name());
+    authorized_line(&text, &comment).ok_or_else(|| std::io::Error::other("not a public key"))
 }
 
 fn make_key(ssh_dir: &Path) -> std::io::Result<PathBuf> {
@@ -187,9 +193,9 @@ fn make_key(ssh_dir: &Path) -> std::io::Result<PathBuf> {
     Ok(private)
 }
 
-/// The key type and its base64 from a `.pub` file, with its comment when that
-/// is plain: one line for `authorized_keys`, nothing an option could hide in.
-fn authorized_line(text: &str) -> Option<String> {
+/// The key type and its base64 from a `.pub` file, followed by `comment`:
+/// one line for `authorized_keys`, nothing an option could hide in.
+fn authorized_line(text: &str, comment: &str) -> Option<String> {
     let mut fields = text.lines().next()?.split_whitespace();
     let kind = fields.next()?;
     let key = fields.next()?;
@@ -209,14 +215,7 @@ fn authorized_line(text: &str) -> Option<String> {
     {
         return None;
     }
-    let comment = fields.next().filter(|c| {
-        c.bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b"._@-".contains(&b))
-    });
-    Some(match comment {
-        Some(comment) => format!("{kind} {key} {comment}"),
-        None => format!("{kind} {key}"),
-    })
+    Some(format!("{kind} {key} {comment}"))
 }
 
 /// Whether `id` names a session `ashyterm-attach` can join: one it listed, or "new".
@@ -274,12 +273,12 @@ mod tests {
         let cases = [
             (
                 "ssh-ed25519 AAAAC3Nza+/= me@pc\n",
-                Some("ssh-ed25519 AAAAC3Nza+/= me@pc"),
+                Some("ssh-ed25519 AAAAC3Nza+/= biglace:a@pc"),
             ),
-            ("ssh-rsa AAAAB3 two words", Some("ssh-rsa AAAAB3 two")),
+            ("ssh-rsa AAAAB3 two words", Some("ssh-rsa AAAAB3 biglace:a@pc")),
             (
                 "ecdsa-sha2-nistp256 AAAAE2 x$(id)",
-                Some("ecdsa-sha2-nistp256 AAAAE2"),
+                Some("ecdsa-sha2-nistp256 AAAAE2 biglace:a@pc"),
             ),
             ("command=\"sh\" ssh-ed25519 AAAA", None),
             ("ssh-ed25519 AA;AA", None),
@@ -287,7 +286,7 @@ mod tests {
             ("", None),
         ];
         for (text, expected) in cases {
-            assert_eq!(authorized_line(text).as_deref(), expected, "{text:?}");
+            assert_eq!(authorized_line(text, "biglace:a@pc").as_deref(), expected, "{text:?}");
         }
     }
 

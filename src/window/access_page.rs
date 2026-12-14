@@ -1,16 +1,21 @@
 //! Preferences → "This computer": who may use it remotely (ask / always /
-//! never, per person) and the history of accesses.
+//! never, per person), the keys that open its terminal without a password,
+//! and the history of accesses.
 
 use gtk4::{glib, prelude::*};
 use libadwaita::prelude::*;
 
 use crate::access::{self, Rule};
+#[cfg(unix)]
+use crate::authorized_keys::{self, AuthorizedKey};
 use crate::tr;
 use crate::trf;
 
 pub struct AccessPage {
     pub page: libadwaita::PreferencesPage,
     people: libadwaita::PreferencesGroup,
+    #[cfg(unix)]
+    keys: libadwaita::PreferencesGroup,
     history: libadwaita::PreferencesGroup,
     /// Rows added by the last refresh (removed by the next).
     rows: std::cell::RefCell<Vec<(libadwaita::PreferencesGroup, gtk4::Widget)>>,
@@ -28,6 +33,13 @@ impl AccessPage {
                 "Anyone you're connected to can ask to see and control this screen. Choose who is let in without asking, and who is never let in."
             ))
             .build();
+        #[cfg(unix)]
+        let keys = libadwaita::PreferencesGroup::builder()
+            .title(tr!("Terminal without a password"))
+            .description(tr!(
+                "These keys open the terminal and the files of this account from another computer without asking for its password. Revoking one asks for the password again; to keep someone out even with it, choose Never allow above."
+            ))
+            .build();
         let history = libadwaita::PreferencesGroup::builder()
             .title(tr!("History of accesses"))
             .description(tr!("Kept on this computer only."))
@@ -39,8 +51,17 @@ impl AccessPage {
             .build();
         history.set_header_suffix(Some(&clear));
         page.add(&people);
+        #[cfg(unix)]
+        page.add(&keys);
         page.add(&history);
-        let this = std::rc::Rc::new(Self { page, people, history, rows: Default::default() });
+        let this = std::rc::Rc::new(Self {
+            page,
+            people,
+            #[cfg(unix)]
+            keys,
+            history,
+            rows: Default::default(),
+        });
         {
             let weak = std::rc::Rc::downgrade(&this);
             clear.connect_clicked(move |_| {
@@ -59,8 +80,8 @@ impl AccessPage {
         self.rows.borrow_mut().push((group.clone(), row.clone().upcast()));
     }
 
-    /// Read the rules and the history again.
-    pub fn refresh(&self) {
+    /// Read the rules, the keys and the history again.
+    pub fn refresh(self: &std::rc::Rc<Self>) {
         for (g, w) in self.rows.borrow_mut().drain(..) {
             g.remove(&w);
         }
@@ -91,6 +112,7 @@ impl AccessPage {
                 Rule::Always => 1,
                 Rule::Never => 2,
             });
+            let weak = std::rc::Rc::downgrade(self);
             row.connect_selected_notify(move |r| {
                 let rule = match r.selected() {
                     1 => Rule::Always,
@@ -98,9 +120,17 @@ impl AccessPage {
                     _ => Rule::Ask,
                 };
                 access::set_rule(&who, rule);
+                if rule != Rule::Never {
+                    return;
+                }
+                if let Some(page) = weak.upgrade() {
+                    page.shut_out(r, &who);
+                }
             });
             self.add(&self.people, &row);
         }
+        #[cfg(unix)]
+        self.refresh_keys();
 
         if history.is_empty() {
             let row = libadwaita::ActionRow::builder().title(tr!("No accesses yet.")).build();
@@ -146,5 +176,198 @@ impl AccessPage {
             row.add_prefix(&img);
             self.add(&self.history, &row);
         }
+    }
+
+    /// `who` was just set to never: what they have open ends, and their keys
+    /// may go too.
+    fn shut_out(self: &std::rc::Rc<Self>, row: &libadwaita::ComboRow, who: &str) {
+        #[cfg(target_os = "linux")]
+        if let Some(app) = gtk4::gio::Application::default().and_downcast::<gtk4::Application>() {
+            super::visits_ui::end_from(&app, who);
+        }
+        #[cfg(unix)]
+        {
+            let theirs: Vec<AuthorizedKey> = authorized_keys::list()
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|key| key.owner.as_ref().is_some_and(|owner| owner.who == who))
+                .collect();
+            if theirs.is_empty() {
+                return;
+            }
+            let alert = big_gtk_kit::alert::Alert::new(
+                Some(row),
+                Some(&trf!("Also revoke {user}'s key?", "user" => who)),
+                Some(&tr!(
+                    "They are blocked from now on. If you let them in again later, their key would still skip the password."
+                )),
+            );
+            alert.add_response("keep", &tr!("Keep the key"));
+            alert.add_response("revoke", &tr!("Revoke"));
+            alert.set_response_appearance("revoke", libadwaita::ResponseAppearance::Destructive);
+            alert.set_close_response("keep");
+            let weak = std::rc::Rc::downgrade(self);
+            alert.connect_response(None, move |_, response| {
+                if response != "revoke" {
+                    return;
+                }
+                if let Some(page) = weak.upgrade() {
+                    page.revoke(theirs.clone());
+                }
+            });
+            alert.present();
+        }
+    }
+
+    #[cfg(unix)]
+    fn refresh_keys(self: &std::rc::Rc<Self>) {
+        let keys = match authorized_keys::list() {
+            Ok(keys) => keys,
+            Err(e) => {
+                let row = libadwaita::ActionRow::builder()
+                    .title(tr!("Couldn't read the keys"))
+                    .subtitle(e.to_string())
+                    .use_markup(false)
+                    .build();
+                self.add(&self.keys, &row);
+                return;
+            }
+        };
+        if keys.is_empty() {
+            let row = libadwaita::ActionRow::builder()
+                .title(tr!("No key opens this account without a password."))
+                .build();
+            self.add(&self.keys, &row);
+        }
+        for key in keys {
+            // The fingerprint on a line of its own, never split by a hyphen
+            // Pango would add: it is read character by character.
+            let fingerprint = format!(
+                "\n<span insert_hyphens=\"false\">{}</span>",
+                glib::markup_escape_text(&key.fingerprint)
+            );
+            let row = libadwaita::ActionRow::new();
+            match &key.owner {
+                Some(owner) => {
+                    row.set_title(&glib::markup_escape_text(&key_owner_name(owner)));
+                    let added = trf!("Added by BigLace · {details}", "details" => key.kind);
+                    row.set_subtitle(&format!("{}{fingerprint}", glib::markup_escape_text(&added)));
+                    if owner.who.is_empty() {
+                        row.add_prefix(&icon_avatar("computer-symbolic"));
+                    } else {
+                        let avatar = libadwaita::Avatar::new(32, Some(&owner.who), true);
+                        crate::avatars::bind(&avatar, &owner.who);
+                        row.add_prefix(&avatar);
+                    }
+                }
+                None => {
+                    let title = if key.comment.is_empty() { tr!("Key without a name") } else { key.comment.clone() };
+                    row.set_title(&glib::markup_escape_text(&title));
+                    row.set_subtitle(&format!("{}{fingerprint}", glib::markup_escape_text(&key.kind)));
+                    row.add_prefix(&icon_avatar("dialog-password-symbolic"));
+                }
+            }
+            let revoke = gtk4::Button::builder().label(tr!("Revoke")).valign(gtk4::Align::Center).build();
+            let weak = std::rc::Rc::downgrade(self);
+            revoke.connect_clicked(move |button| {
+                if let Some(page) = weak.upgrade() {
+                    page.confirm_revoke(button, key.clone());
+                }
+            });
+            row.add_suffix(&revoke);
+            self.add(&self.keys, &row);
+        }
+    }
+
+    #[cfg(unix)]
+    fn confirm_revoke(self: &std::rc::Rc<Self>, button: &gtk4::Button, key: AuthorizedKey) {
+        let body = match &key.owner {
+            Some(owner) if !owner.who.is_empty() => glib::markup_escape_text(&trf!(
+                "{user} will need this account's password to open the terminal or the files of this computer again. What they have open now ends.",
+                "user" => key_owner_name(owner)
+            ))
+            .to_string(),
+            Some(_) => glib::markup_escape_text(&tr!(
+                "That computer will need this account's password to open the terminal or the files of this computer again."
+            ))
+            .to_string(),
+            None => {
+                // A fingerprint is read character by character: no hyphen Pango would add.
+                const NAME: &str = "\u{E000}";
+                let name = if key.comment.is_empty() { &key.fingerprint } else { &key.comment };
+                let text = trf!(
+                    "Whoever holds “{name}” will need this account's password to log in over SSH again. If the key is yours, from another computer or a service, you lose that access too.",
+                    "name" => NAME
+                );
+                glib::markup_escape_text(&text).replace(
+                    NAME,
+                    &format!("<span insert_hyphens=\"false\">{}</span>", glib::markup_escape_text(name)),
+                )
+            }
+        };
+        let alert = big_gtk_kit::alert::Alert::new(Some(button), Some(&tr!("Revoke this key?")), Some(&body));
+        alert.set_body_use_markup(true);
+        alert.add_response("cancel", &tr!("Cancel"));
+        alert.add_response("revoke", &tr!("Revoke"));
+        alert.set_response_appearance("revoke", libadwaita::ResponseAppearance::Destructive);
+        alert.set_close_response("cancel");
+        let weak = std::rc::Rc::downgrade(self);
+        alert.connect_response(None, move |_, response| {
+            if response != "revoke" {
+                return;
+            }
+            if let Some(page) = weak.upgrade() {
+                page.revoke(vec![key.clone()]);
+            }
+        });
+        alert.present();
+    }
+
+    /// Take `keys` out of the file, end what their people have open, and show the list again.
+    #[cfg(unix)]
+    fn revoke(self: &std::rc::Rc<Self>, keys: Vec<AuthorizedKey>) {
+        #[cfg(target_os = "linux")]
+        if let Some(app) = gtk4::gio::Application::default().and_downcast::<gtk4::Application>() {
+            for owner in keys.iter().filter_map(|key| key.owner.as_ref()).filter(|owner| !owner.who.is_empty()) {
+                super::visits_ui::end_from(&app, &owner.who);
+            }
+        }
+        let weak = std::rc::Rc::downgrade(self);
+        super::run_in_background(
+            move || keys.iter().try_for_each(|key| authorized_keys::revoke(key).map(drop)),
+            move |result| {
+                let Some(page) = weak.upgrade() else { return };
+                if let Err(e) = result {
+                    let dialog = page
+                        .page
+                        .ancestor(libadwaita::PreferencesDialog::static_type())
+                        .and_downcast::<libadwaita::PreferencesDialog>();
+                    if let Some(dialog) = dialog {
+                        let toast = libadwaita::Toast::new(&trf!("Couldn't revoke the key: {error}", "error" => e));
+                        dialog.add_toast(toast);
+                    }
+                }
+                page.refresh();
+            },
+        );
+    }
+}
+
+/// An icon in the avatars' circle, so every key's name starts at one column;
+/// its color comes from the icon's name, the same at every refresh.
+#[cfg(unix)]
+fn icon_avatar(icon: &str) -> libadwaita::Avatar {
+    let avatar = libadwaita::Avatar::new(32, Some(icon), false);
+    avatar.set_icon_name(Some(icon));
+    avatar
+}
+
+/// "tales (bigrato)", or what is known of it.
+#[cfg(unix)]
+fn key_owner_name(owner: &authorized_keys::Owner) -> String {
+    match (owner.who.is_empty(), owner.device.is_empty()) {
+        (true, _) => tr!("A computer with BigLace"),
+        (false, true) => owner.who.clone(),
+        (false, false) => trf!("{user} ({device})", "user" => owner.who, "device" => owner.device),
     }
 }

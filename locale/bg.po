@@ -3770,3 +3770,104 @@ msgstr "Отворена и на компютъра"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Обвивка"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open a terminal on this computer"
+msgstr "{user} опита да отвори терминал на този компютър"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to browse the files on this computer"
+msgstr "{user} опита да разгледа файловете на този компютър"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Блокирано, защото избрахте „Никога не разрешаване“."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Терминал без парола"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again; to keep someone out even with it, choose Never allow above."
+msgstr ""
+"Тези ключове отварят терминала и файловете на този акаунт от друг компютър, "
+"без да питат за паролата му. Ако отмените някой, паролата се изисква отново; "
+"за да не допуснете някого дори с паролата, изберете „Никога не разрешаване“ "
+"по-горе."
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "Да се отмени ли и ключът на {user}?"
+
+#: src/window/access_page.rs
+msgid ""
+"They are blocked from now on. If you let them in again later, their key "
+"would still skip the password."
+msgstr ""
+"Отсега нататък е блокиран(а). Ако по-късно отново го/я допуснете, ключът му/"
+"ѝ пак би заобикалял паролата."
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Запазване на ключа"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Отмяна"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Ключовете не могат да бъдат прочетени"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Няма ключ, който отваря този акаунт без парола."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "Добавен от BigLace · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Ключ без име"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} ще има нужда от паролата на този акаунт, за да отвори отново "
+"терминала или файловете на този компютър. Отвореното в момента се прекратява."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"Онзи компютър ще има нужда от паролата на този акаунт, за да отвори отново "
+"терминала или файловете на този компютър."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Който притежава „{name}“, ще има нужда от паролата на този акаунт, за да "
+"влезе отново през SSH. Ако ключът е ваш, от друг компютър или услуга, вие "
+"също губите този достъп."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Да се отмени ли този ключ?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Ключът не може да бъде отменен: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "Компютър с BigLace"

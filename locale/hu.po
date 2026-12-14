@@ -3787,3 +3787,105 @@ msgstr "A számítógépen is nyitva"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Parancsértelmező"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open a terminal on this computer"
+msgstr "{user} megpróbált terminált nyitni ezen a számítógépen"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to browse the files on this computer"
+msgstr "{user} megpróbálta böngészni a fájlokat ezen a számítógépen"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Letiltva, mert a Soha nem engedélyez lehetőséget választotta."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Terminál jelszó nélkül"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again; to keep someone out even with it, choose Never allow above."
+msgstr ""
+"Ezek a kulcsok egy másik számítógépről jelszó kérése nélkül nyitják meg "
+"ennek a fióknak a terminálját és fájljait. Ha visszavon egyet, a jelszót "
+"újra kérni fogja; ha valakit a jelszóval együtt is kint akar tartani, "
+"válassza fent a Soha nem engedélyez lehetőséget."
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "{user} kulcsát is visszavonja?"
+
+#: src/window/access_page.rs
+msgid ""
+"They are blocked from now on. If you let them in again later, their key "
+"would still skip the password."
+msgstr ""
+"Mostantól le van tiltva. Ha később újra beengedi, a kulcsa továbbra is "
+"kihagyná a jelszót."
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Kulcs megtartása"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Visszavonás"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Nem sikerült beolvasni a kulcsokat"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Egyetlen kulcs sem nyitja meg ezt a fiókot jelszó nélkül."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "A BigLace adta hozzá · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Név nélküli kulcs"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} felhasználónak szüksége lesz ennek a fióknak a jelszavára, hogy újra "
+"megnyissa a számítógép terminálját vagy fájljait. Ami most nyitva van, "
+"bezárul."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"Annak a számítógépnek szüksége lesz ennek a fióknak a jelszavára, hogy újra "
+"megnyissa a számítógép terminálját vagy fájljait."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Aki birtokolja a(z) „{name}” kulcsot, annak szüksége lesz ennek a fióknak a "
+"jelszavára az újbóli SSH-bejelentkezéshez. Ha a kulcs az öné, egy másik "
+"számítógépről vagy szolgáltatásból, akkor ezt a hozzáférést is elveszíti."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Visszavonja ezt a kulcsot?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Nem sikerült visszavonni a kulcsot: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "Egy számítógép BigLace-szel"

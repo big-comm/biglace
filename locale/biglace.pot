@@ -4177,3 +4177,91 @@ msgstr ""
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr ""
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open a terminal on this computer"
+msgstr ""
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to browse the files on this computer"
+msgstr ""
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again; to keep someone out even with it, choose Never allow above."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid ""
+"They are blocked from now on. If you let them in again later, their key "
+"would still skip the password."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr ""
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr ""

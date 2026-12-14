@@ -85,6 +85,19 @@ pub fn screen_ended(stop: &crate::remote::host::StopHandle) {
 
 fn started(app: &gtk4::Application, v: Visit) {
     let who = person(&v);
+    if crate::access::rule(&v.who) == crate::access::Rule::Never {
+        let title = match v.kind {
+            Kind::Terminal => trf!("{user} tried to open a terminal on this computer", "user" => who),
+            Kind::Files => trf!("{user} tried to browse the files on this computer", "user" => who),
+        };
+        let n = gio::Notification::new(&title);
+        n.set_body(Some(&tr!("Blocked, as you chose to never let them in.")));
+        n.set_icon(&gio::ThemedIcon::new(icon(v.kind)));
+        app.send_notification(Some(&notification_id(&v.id)), &n);
+        crate::access::log(&v.who, &v.device, v.kind.what(), "blocked");
+        end_visit(app, v.id);
+        return;
+    }
     let title = match v.kind {
         Kind::Terminal => trf!("{user} opened a terminal on this computer", "user" => who),
         Kind::Files => trf!("{user} is browsing the files on this computer", "user" => who),
@@ -125,6 +138,15 @@ fn end_visit(app: &gtk4::Application, id: String) {
             }
         },
     );
+}
+
+/// End the terminals and file browsing `who` has open here.
+pub fn end_from(app: &gtk4::Application, who: &str) {
+    let ids: Vec<String> =
+        VISITS.with(|m| m.borrow().values().filter(|v| v.who == who).map(|v| v.id.clone()).collect());
+    for id in ids {
+        end_visit(app, id);
+    }
 }
 
 /// End everyone's access (the tray's End remote access).

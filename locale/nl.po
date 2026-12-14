@@ -3795,3 +3795,104 @@ msgstr "Ook open op de computer"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Shell"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open a terminal on this computer"
+msgstr "{user} probeerde een terminal te openen op deze computer"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to browse the files on this computer"
+msgstr "{user} probeerde de bestanden op deze computer te bekijken"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "Geblokkeerd, omdat u voor Nooit toestaan hebt gekozen."
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "Terminal zonder wachtwoord"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again; to keep someone out even with it, choose Never allow above."
+msgstr ""
+"Deze sleutels openen de terminal en de bestanden van dit account vanaf een "
+"andere computer zonder om het wachtwoord te vragen. Als u er een intrekt, "
+"wordt het wachtwoord weer gevraagd; om iemand ook met het wachtwoord buiten "
+"te houden, kiest u hierboven Nooit toestaan."
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "Ook de sleutel van {user} intrekken?"
+
+#: src/window/access_page.rs
+msgid ""
+"They are blocked from now on. If you let them in again later, their key "
+"would still skip the password."
+msgstr ""
+"Deze persoon is vanaf nu geblokkeerd. Als u later weer toegang geeft, zou de "
+"sleutel het wachtwoord nog steeds overslaan."
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "Sleutel behouden"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "Intrekken"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "Kan de sleutels niet lezen"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "Geen enkele sleutel opent dit account zonder wachtwoord."
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "Toegevoegd door BigLace · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "Sleutel zonder naam"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} heeft het wachtwoord van dit account nodig om de terminal of de "
+"bestanden van deze computer weer te openen. Wat nu open is, wordt beëindigd."
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr ""
+"Die computer heeft het wachtwoord van dit account nodig om de terminal of de "
+"bestanden van deze computer weer te openen."
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"Wie „{name}” heeft, heeft het wachtwoord van dit account nodig om weer via "
+"SSH in te loggen. Is de sleutel van uzelf, vanaf een andere computer of een "
+"dienst, dan verliest u die toegang ook."
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "Deze sleutel intrekken?"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "Kan de sleutel niet intrekken: {error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "Een computer met BigLace"

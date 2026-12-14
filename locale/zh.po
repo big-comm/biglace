@@ -3594,3 +3594,98 @@ msgstr "在电脑上也打开着"
 #: src/window/terminal_sessions.rs
 msgid "Shell"
 msgstr "Shell"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open a terminal on this computer"
+msgstr "{user} 试图在这台计算机上打开终端"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to browse the files on this computer"
+msgstr "{user} 试图浏览这台计算机上的文件"
+
+#: src/window/visits_ui.rs
+msgid "Blocked, as you chose to never let them in."
+msgstr "已阻止，因为你选择了永不允许。"
+
+#: src/window/access_page.rs
+msgid "Terminal without a password"
+msgstr "无需密码的终端"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again; to keep someone out even with it, choose Never allow above."
+msgstr ""
+"这些密钥可以从另一台计算机打开此帐户的终端和文件，而无需输入其密码。撤销一个"
+"密钥后，将再次要求输入密码；若要即使有密码也拒绝某人，请在上方选择“永不允"
+"许”。"
+
+#: src/window/access_page.rs
+msgid "Also revoke {user}'s key?"
+msgstr "同时撤销 {user} 的密钥？"
+
+#: src/window/access_page.rs
+msgid ""
+"They are blocked from now on. If you let them in again later, their key "
+"would still skip the password."
+msgstr "从现在起已被阻止。如果以后再次允许，其密钥仍会跳过密码。"
+
+#: src/window/access_page.rs
+msgid "Keep the key"
+msgstr "保留密钥"
+
+#: src/window/access_page.rs
+msgid "Revoke"
+msgstr "撤销"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys"
+msgstr "无法读取密钥"
+
+#: src/window/access_page.rs
+msgid "No key opens this account without a password."
+msgstr "没有密钥可以无密码打开此帐户。"
+
+#: src/window/access_page.rs
+msgid "Added by BigLace · {details}"
+msgstr "由 BigLace 添加 · {details}"
+
+#: src/window/access_page.rs
+msgid "Key without a name"
+msgstr "未命名的密钥"
+
+#: src/window/access_page.rs
+msgid ""
+"{user} will need this account's password to open the terminal or the files "
+"of this computer again. What they have open now ends."
+msgstr ""
+"{user} 需要此帐户的密码才能再次打开这台计算机的终端或文件。当前打开的会话将结"
+"束。"
+
+#: src/window/access_page.rs
+msgid ""
+"That computer will need this account's password to open the terminal or the "
+"files of this computer again."
+msgstr "那台计算机需要此帐户的密码才能再次打开这台计算机的终端或文件。"
+
+#: src/window/access_page.rs
+msgid ""
+"Whoever holds “{name}” will need this account's password to log in over SSH "
+"again. If the key is yours, from another computer or a service, you lose "
+"that access too."
+msgstr ""
+"持有“{name}”的人需要此帐户的密码才能再次通过 SSH 登录。如果这是你自己的密钥"
+"（来自另一台计算机或某项服务），你也会失去该访问权限。"
+
+#: src/window/access_page.rs
+msgid "Revoke this key?"
+msgstr "撤销此密钥？"
+
+#: src/window/access_page.rs
+msgid "Couldn't revoke the key: {error}"
+msgstr "无法撤销密钥：{error}"
+
+#: src/window/access_page.rs
+msgid "A computer with BigLace"
+msgstr "一台装有 BigLace 的计算机"
