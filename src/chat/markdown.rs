@@ -310,8 +310,9 @@ fn bare_urls(t: &str) -> Vec<(std::ops::Range<usize>, String)> {
         let (start, prefix) = found;
         let word_start = !t[..start].chars().last().is_some_and(|c| c.is_alphanumeric() || "/.@_-".contains(c));
         let mut end = t[start..].find(|c: char| c.is_whitespace() || "<>\"'`".contains(c)).map_or(t.len(), |n| start + n);
-        // Trailing punctuation, and a ")" or "]" the address didn't open.
-        while let Some(c) = t[start..end].chars().last() {
+        // Trailing punctuation, and a ")" or "]" the address didn't open;
+        // never into the prefix ("www." alone is no address).
+        while let Some(c) = t[start + prefix.len()..end].chars().last() {
             let unbalanced = |open, close| c == close && t[start..end].matches(open).count() < t[start..end].matches(close).count();
             if ".,;:!?".contains(c) || unbalanced('(', ')') || unbalanced('[', ']') {
                 end -= c.len_utf8();
@@ -495,7 +496,7 @@ mod tests {
         // An @ inside the address is the address's, not a mention.
         let ch = "https://youtube.com/@canal";
         assert_eq!(to_pango(ch), link(ch, ch));
-        for text in ["https://", "www.x", "ahttps://a.b", "`https://a.b`", "```\nhttps://a.b\n```", "e-mail a@www.b.c"] {
+        for text in ["https://", "www.", "veja www. ok", "www.?", "https://.", "www.x", "ahttps://a.b", "`https://a.b`", "```\nhttps://a.b\n```", "e-mail a@www.b.c"] {
             assert!(!to_pango(text).contains("<a "), "{text:?}");
         }
         assert!(markup_ok(&to_pango("**https://a.b/x\"y** e @bruno")));

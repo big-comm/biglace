@@ -99,6 +99,16 @@ struct DragSelect {
     tick: RefCell<Option<gtk4::TickCallbackId>>,
 }
 
+impl DragSelect {
+    /// Stop scrolling and forget the drag; what it had pressed on.
+    fn end(&self) -> Option<(String, bool)> {
+        if let Some(tick) = self.tick.take() {
+            tick.remove();
+        }
+        self.anchor.take()
+    }
+}
+
 /// Height of the band at the top and bottom of the view where a drag
 /// selection scrolls, and the speed (pixels per second) at its far side.
 const EDGE_BAND: f32 = 48.0;
@@ -115,6 +125,17 @@ fn edge_speed(y: f32, height: f32) -> f64 {
         0.0
     };
     EDGE_SPEED * f64::from((depth / EDGE_BAND).clamp(-1.0, 1.0))
+}
+
+impl Rendered {
+    /// What stands in the message list for this message: its holder, or the
+    /// revealer a message that arrived while open slid in with.
+    fn row(&self) -> gtk4::Widget {
+        match self.holder.parent().and_downcast::<gtk4::Revealer>() {
+            Some(rev) => rev.upcast(),
+            None => self.holder.clone().upcast(),
+        }
+    }
 }
 
 /// What a bubble shows (besides delivery and downloads).
@@ -707,7 +728,13 @@ impl ChatPage {
                         page.end_selection();
                         return glib::Propagation::Stop;
                     }
-                    if !page.composer.view.buffer().has_selection() {
+                    // A text field with its own selection copies that.
+                    let focus = gtk4::prelude::GtkWindowExt::focus(&page.win);
+                    let field_selection = focus.as_ref().is_some_and(|w| {
+                        w.downcast_ref::<gtk4::TextView>().is_some_and(|v| v.buffer().has_selection())
+                            || w.dynamic_cast_ref::<gtk4::Editable>().is_some_and(|e| e.selection_bounds().is_some())
+                    });
+                    if !field_selection {
                         if let Some(text) = page.selected_text() {
                             page.win.clipboard().set_text(&text);
                             return glib::Propagation::Stop;
@@ -760,6 +787,11 @@ impl ChatPage {
                         let Some((from, taken)) = drag.anchor.borrow().clone() else { return glib::Propagation::Proceed };
                         let Some(p) = pointer(event) else { return glib::Propagation::Proceed };
                         drag.pointer.set(p);
+                        if taken && !page.state.selecting.get() {
+                            // Esc ended the selection mid-drag: the drag is over too.
+                            drag.end();
+                            return glib::Propagation::Stop;
+                        }
                         match page.message_in_view(p) {
                             Some(to) if taken || to != from => {
                                 if !taken {
@@ -772,19 +804,18 @@ impl ChatPage {
                                 page.scroll_while_at_edge(&drag);
                                 glib::Propagation::Stop
                             }
-                            _ if taken => glib::Propagation::Stop,
+                            _ if taken => {
+                                // Over a gap (a day's heading): still scrolls at an edge.
+                                page.scroll_while_at_edge(&drag);
+                                glib::Propagation::Stop
+                            }
                             _ => glib::Propagation::Proceed,
                         }
                     }
-                    gtk4::gdk::EventType::ButtonRelease => {
-                        if let Some(tick) = drag.tick.take() {
-                            tick.remove();
-                        }
-                        match drag.anchor.borrow_mut().take() {
-                            Some((_, true)) => glib::Propagation::Stop,
-                            _ => glib::Propagation::Proceed,
-                        }
-                    }
+                    gtk4::gdk::EventType::ButtonRelease | gtk4::gdk::EventType::GrabBroken => match drag.end() {
+                        Some((_, true)) => glib::Propagation::Stop,
+                        _ => glib::Propagation::Proceed,
+                    },
                     _ => glib::Propagation::Proceed,
                 }
             });
@@ -1302,10 +1333,7 @@ impl ChatPage {
             let gone: Vec<String> = rendered.keys().filter(|k| !present.contains(k.as_str())).cloned().collect();
             for k in gone {
                 if let Some(r) = rendered.remove(&k) {
-                    let widget: gtk4::Widget = match r.holder.parent().and_downcast::<gtk4::Revealer>() {
-                        Some(rev) => rev.upcast(),
-                        None => r.holder.upcast(),
-                    };
+                    let widget = r.row();
                     if widget.parent().as_ref() == Some(self.messages.upcast_ref()) {
                         self.messages.remove(&widget);
                     }
@@ -2510,12 +2538,13 @@ impl ChatPage {
         while widget.parent().as_ref() != Some(self.messages.upcast_ref()) {
             widget = widget.parent()?;
         }
-        self.state.rendered.borrow().iter().find(|(_, r)| r.holder.upcast_ref::<gtk4::Widget>() == &widget).map(|(id, _)| id.clone())
+        self.state.rendered.borrow().iter().find(|(_, r)| r.row() == widget).map(|(id, _)| id.clone())
     }
 
-    /// The message under point `p` of the scrolled view; a point above or
-    /// below it counts as its top or bottom row.
+    /// The message under point `p` of the scrolled view; a point outside it
+    /// counts as the nearest point inside.
     fn message_in_view(&self, (x, y): (f32, f32)) -> Option<String> {
+        let x = x.clamp(1.0, (self.scroll.width() - 1).max(1) as f32);
         let y = y.clamp(1.0, (self.scroll.height() - 1).max(1) as f32);
         let p = self.scroll.compute_point(&self.messages, &gtk4::graphene::Point::new(x, y))?;
         self.message_at(f64::from(p.x()), f64::from(p.y()))
@@ -2525,7 +2554,7 @@ impl ChatPage {
     /// that way (faster the closer to the edge) and extend the selection to
     /// the message coming under the pointer.
     fn scroll_while_at_edge(&self, drag: &Rc<DragSelect>) {
-        if drag.tick.borrow().is_some() {
+        if drag.tick.borrow().is_some() || edge_speed(drag.pointer.get().1, self.scroll.height() as f32) == 0.0 {
             return;
         }
         let (page, drag2) = (self.clone(), drag.clone());
@@ -2533,14 +2562,16 @@ impl ChatPage {
         let tick = self.scroll.add_tick_callback(move |scroll, clock| {
             let speed = edge_speed(drag2.pointer.get().1, scroll.height() as f32);
             let from = drag2.anchor.borrow().as_ref().filter(|(_, taken)| *taken).map(|(id, _)| id.clone());
-            let (Some(from), true) = (from, speed != 0.0) else {
+            // Ended meanwhile: away from the edge, or the selection left (Esc).
+            let (Some(from), true) = (from, speed != 0.0 && page.state.selecting.get()) else {
                 drag2.tick.take();
                 return glib::ControlFlow::Break;
             };
             let now = clock.frame_time();
             let seconds = last_frame.replace(Some(now)).map_or(0.0, |before| (now - before) as f64 / 1e6);
             let adj = scroll.vadjustment();
-            adj.set_value((adj.value() + speed * seconds).clamp(adj.lower(), adj.upper() - adj.page_size()));
+            let max = (adj.upper() - adj.page_size()).max(adj.lower());
+            adj.set_value((adj.value() + speed * seconds).clamp(adj.lower(), max));
             if let Some(to) = page.message_in_view(drag2.pointer.get()) {
                 page.select_range(&from, &to);
             }
@@ -2586,8 +2617,11 @@ impl ChatPage {
         }
         {
             let rendered = self.state.rendered.borrow();
-            let holders: HashMap<gtk4::Widget, &str> =
-                rendered.iter().map(|(id, r)| (r.holder.clone().upcast(), id.as_str())).collect();
+            // One end gone (deleted meanwhile): the range has no end to stop at.
+            if !rendered.contains_key(from) || !rendered.contains_key(to) {
+                return;
+            }
+            let holders: HashMap<gtk4::Widget, &str> = rendered.iter().map(|(id, r)| (r.row(), id.as_str())).collect();
             let mut sel = self.state.selected.borrow_mut();
             sel.clear();
             let mut inside = false;
