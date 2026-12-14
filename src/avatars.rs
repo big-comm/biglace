@@ -322,7 +322,7 @@ fn fetch(keys: &[String]) {
     if keys.is_empty() {
         return;
     }
-    let me = crate::chat::my_user();
+    let me = crate::chat::my_user().or_else(crate::chat::my_groups_refresh);
     let peers = crate::tailscale::get_peers();
     let _ = std::fs::create_dir_all(cache_dir());
     for key in keys {
@@ -330,6 +330,12 @@ fn fetch(keys: &[String]) {
             take_lan(key, device);
             continue;
         }
+        // Until the panel names our account any key may be ours, and our
+        // other devices would answer for it with their own photo.
+        let Some(me) = me.as_deref() else {
+            retry_soon(key);
+            continue;
+        };
         // Whose devices hold the photo, and where on their agent.
         let (holder, local, photo_path) = match key.strip_prefix(GROUP_KEY) {
             Some(group) => {
@@ -342,7 +348,7 @@ fn fetch(keys: &[String]) {
             }
             None => (key.clone(), own_path(), PATH.to_string()),
         };
-        if me.as_deref() == Some(holder.as_str()) {
+        if me == holder {
             take_local(key, &local);
         } else {
             take_remote(key, &holder, &photo_path, &peers);
