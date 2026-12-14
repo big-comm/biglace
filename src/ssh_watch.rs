@@ -109,13 +109,15 @@ async fn visit(conn: &Connection, id: &str, path: &OwnedObjectPath, fresh: bool)
         return None;
     }
     let leader = props.get("Leader").and_then(|v| u32::try_from(v.clone()).ok())?;
-    let kind = kind_of(leader, fresh).await;
     let host = text("RemoteHost");
     let (who, device) = match crate::tailscale::get_peers().into_iter().find(|p| p.ipv4 == host || p.ipv6 == host) {
         Some(p) if !p.user.is_empty() => (p.user, p.hostname),
         Some(p) => (p.hostname, String::new()),
         None => (host, String::new()),
     };
+    // Someone shut out is ended at once, not after the wait for an SFTP server.
+    let fresh = fresh && crate::access::rule(&who) != crate::access::Rule::Never;
+    let kind = kind_of(leader, fresh).await;
     Some(Visit { id: id.to_string(), who, device, kind })
 }
 

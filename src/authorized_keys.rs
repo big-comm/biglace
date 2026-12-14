@@ -45,14 +45,14 @@ pub fn list() -> std::io::Result<Vec<AuthorizedKey>> {
     }
 }
 
-/// Take `key` out of the file, every line equal to it, leaving the rest as
-/// they were. False when it was no longer there.
-pub fn revoke(key: &AuthorizedKey) -> std::io::Result<bool> {
+/// Take `keys` out of the file in one rewrite, every line equal to one of
+/// them, leaving the rest as they were. False when none was there any more.
+pub fn revoke(keys: &[AuthorizedKey]) -> std::io::Result<bool> {
     // Through a link, the file it points to: replacing the link would leave
     // the key in place.
     let file = std::fs::canonicalize(path())?;
     let text = std::fs::read_to_string(&file)?;
-    let Some(kept) = without(&text, &key.line) else {
+    let Some(kept) = without(&text, keys) else {
         return Ok(false);
     };
     // sshd refuses a file others can write; a power cut must not bring the key back.
@@ -60,12 +60,13 @@ pub fn revoke(key: &AuthorizedKey) -> std::io::Result<bool> {
     Ok(true)
 }
 
-/// `text` without the lines equal to `line`, or `None` when it has none.
-fn without(text: &str, line: &str) -> Option<String> {
+/// `text` without the lines equal to one of `keys`, or `None` when it has none.
+fn without(text: &str, keys: &[AuthorizedKey]) -> Option<String> {
     let mut found = false;
     let mut kept = String::with_capacity(text.len());
     for piece in text.split_inclusive('\n') {
-        if piece.trim() == line {
+        let line = piece.trim();
+        if keys.iter().any(|key| key.line == line) {
             found = true;
         } else {
             kept.push_str(piece);
@@ -212,9 +213,12 @@ mod tests {
 
     #[test]
     fn revoking_keeps_other_lines() {
-        let text = "a\r\nssh-ed25519 X biglace\nb\nssh-ed25519 X biglace";
-        assert_eq!(without(text, "ssh-ed25519 X biglace").as_deref(), Some("a\r\nb\n"));
-        assert_eq!(without(text, "ssh-ed25519 Y"), None);
+        let text = "a\r\nssh-ed25519 AAAA biglace\nb\nssh-ed25519 AAAA biglace\nssh-rsa CCCC me\n";
+        let x = parse_line("ssh-ed25519 AAAA biglace").unwrap();
+        let y = parse_line("ssh-ed25519 BBBB").unwrap();
+        let z = parse_line("ssh-rsa CCCC me").unwrap();
+        assert_eq!(without(text, &[x, z]).as_deref(), Some("a\r\nb\n"));
+        assert_eq!(without(text, &[y]), None);
     }
 
     #[test]

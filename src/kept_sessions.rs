@@ -18,10 +18,12 @@ const SSH_FAILED: i32 = 255;
 const LIST: &str =
     "command -v ashyterm-attach >/dev/null || exit 97; ashyterm-attach --list --json";
 /// What ssh-copy-id does: append the key line read from stdin to the account's
-/// `authorized_keys` unless its key is there already, under any comment, with
-/// the modes sshd accepts. The shell never parses the key.
+/// `authorized_keys` unless a line not commented out holds its key as a whole
+/// field, under any comment, with the modes sshd accepts. The shell never
+/// parses the key.
 const INSTALL_KEY: &str = "umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && k=$(cat) && \
-     b=${k#* } && b=${b%% *} && { grep -qF -- \" $b\" ~/.ssh/authorized_keys || \
+     b=${k#* } && b=${b%% *} && { grep -v \"^[[:space:]]*#\" ~/.ssh/authorized_keys | \
+     tr \"\\t\" \" \" | sed \"s/\\$/ /\" | grep -qF -- \" $b \" || \
      { [ -z \"$(tail -c1 ~/.ssh/authorized_keys)\" ] || echo >> ~/.ssh/authorized_keys; \
      printf \"%s\\n\" \"$k\" >> ~/.ssh/authorized_keys; }; } && \
      chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys";
@@ -232,6 +234,38 @@ mod tests {
         assert!(!LIST.contains('\''));
         assert!(!INSTALL_KEY.contains('\''));
         assert!(!INSTALL_KEY.contains("\\\\"));
+    }
+
+    /// Guards: persisted format: the key is added once, and only where sshd would not read it already.
+    #[test]
+    #[expect(clippy::disallowed_types, reason = "kept: the test runs the remote script in a local sh, as ssh would")]
+    fn key_installed_once() {
+        let home = std::env::temp_dir().join(format!("biglace-install-key-{}", std::process::id()));
+        let file = home.join(".ssh/authorized_keys");
+        let install = |existing: &str| -> String {
+            std::fs::create_dir_all(home.join(".ssh")).unwrap();
+            std::fs::write(&file, existing).unwrap();
+            let mut child = std::process::Command::new("sh")
+                .args(["-c", INSTALL_KEY])
+                .env("HOME", &home)
+                .stdin(std::process::Stdio::piped())
+                .spawn()
+                .unwrap();
+            std::io::Write::write_all(child.stdin.as_mut().unwrap(), b"ssh-ed25519 AAAAkey biglace:a@pc\n").unwrap();
+            drop(child.stdin.take());
+            assert!(child.wait().unwrap().success());
+            std::fs::read_to_string(&file).unwrap()
+        };
+        let added = "ssh-ed25519 AAAAkey biglace:a@pc\n";
+        assert_eq!(install(""), added);
+        assert_eq!(install("ssh-rsa B me"), format!("ssh-rsa B me\n{added}"));
+        for present in ["ssh-ed25519 AAAAkey\n", "ssh-ed25519\tAAAAkey old\n", "from=\"10.0.0.1\" ssh-ed25519 AAAAkey x\n"] {
+            assert_eq!(install(present), present);
+        }
+        // A key turned off by hand, or another key that only starts the same.
+        assert_eq!(install("# ssh-ed25519 AAAAkey old\n"), format!("# ssh-ed25519 AAAAkey old\n{added}"));
+        assert_eq!(install("ssh-ed25519 AAAAkeyX\n"), format!("ssh-ed25519 AAAAkeyX\n{added}"));
+        std::fs::remove_dir_all(&home).unwrap();
     }
 
     #[test]

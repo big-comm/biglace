@@ -332,18 +332,25 @@ impl AccessPage {
                 super::visits_ui::end_from(&app, &owner.who);
             }
         }
+        // One rewrite at a time: a second Revoke while the first writes would
+        // read the old file and bring the first key back.
+        self.keys.set_sensitive(false);
         let weak = std::rc::Rc::downgrade(self);
         super::run_in_background(
-            move || keys.iter().try_for_each(|key| authorized_keys::revoke(key).map(drop)),
+            move || authorized_keys::revoke(&keys),
             move |result| {
                 let Some(page) = weak.upgrade() else { return };
+                page.keys.set_sensitive(true);
                 if let Err(e) = result {
                     let dialog = page
                         .page
                         .ancestor(libadwaita::PreferencesDialog::static_type())
                         .and_downcast::<libadwaita::PreferencesDialog>();
                     if let Some(dialog) = dialog {
-                        let toast = libadwaita::Toast::new(&trf!("Couldn't revoke the key: {error}", "error" => e));
+                        let toast = libadwaita::Toast::new(&glib::markup_escape_text(&trf!(
+                            "Couldn't revoke the key: {error}",
+                            "error" => e
+                        )));
                         dialog.add_toast(toast);
                     }
                 }
