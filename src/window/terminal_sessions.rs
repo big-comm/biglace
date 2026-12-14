@@ -160,6 +160,7 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
         };
         let row = libadwaita::ActionRow::builder()
             .title(program.as_str())
+            .title_lines(1)
             .subtitle(short_path(&session.cwd))
             .subtitle_lines(1)
             .tooltip_text(session.cwd.as_str())
@@ -191,13 +192,17 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
         .propagate_natural_height(true)
         .child(&list)
         .build();
-    // Rows are one line each, so the first one's height sizes the view; it is
-    // measured before the dialog opens, which takes its size then.
-    if let Some(first) = list.row_at_index(0) {
-        let rows = kept.len().min(VISIBLE_SESSIONS) as i32;
-        let (_, row_height, _, _) = first.measure(gtk4::Orientation::Vertical, -1);
-        // Each row also draws a one-pixel separator.
-        scrolled.set_max_content_height((row_height + 1) * rows);
+    // Measured before the dialog opens, which takes its size then; a shorter
+    // list keeps its natural height.
+    if kept.len() > VISIBLE_SESSIONS {
+        let mut height = 0;
+        for index in 0..VISIBLE_SESSIONS as i32 {
+            if let Some(row) = list.row_at_index(index) {
+                // Each row also draws a one-pixel separator.
+                height += row.measure(gtk4::Orientation::Vertical, -1).1 + 1;
+            }
+        }
+        scrolled.set_max_content_height(height);
     }
     open.add(&scrolled);
     page.add(&open);

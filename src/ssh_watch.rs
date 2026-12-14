@@ -122,23 +122,29 @@ async fn visit(conn: &Connection, id: &str, path: &OwnedObjectPath, fresh: bool)
 /// Files when the session runs the SFTP server, else a terminal. A new
 /// session gets a few seconds for it to start.
 async fn kind_of(leader: u32, fresh: bool) -> Kind {
+    let Some(scope) = scope_dir(leader) else { return Kind::Terminal };
     let tries = if fresh { 6 } else { 1 };
     for _ in 0..tries {
         if fresh {
             async_io::Timer::after(Duration::from_millis(500)).await;
         }
-        if session_processes(leader).iter().any(|(_, name)| name == "sftp-server") {
+        if processes_in(&scope).iter().any(|(_, name)| name == "sftp-server") {
             return Kind::Files;
         }
     }
     Kind::Terminal
 }
 
-/// The processes in the session leader's cgroup (its scope), with their names.
-fn session_processes(leader: u32) -> Vec<(i32, String)> {
-    let Ok(cgroup) = std::fs::read_to_string(format!("/proc/{leader}/cgroup")) else { return Vec::new() };
-    let Some(scope) = cgroup.lines().find_map(|l| l.strip_prefix("0::")) else { return Vec::new() };
-    let Ok(procs) = std::fs::read_to_string(format!("/sys/fs/cgroup{scope}/cgroup.procs")) else { return Vec::new() };
+/// The cgroup directory of the session scope `pid` runs in.
+fn scope_dir(pid: impl std::fmt::Display) -> Option<String> {
+    let cgroup = std::fs::read_to_string(format!("/proc/{pid}/cgroup")).ok()?;
+    let scope = cgroup.lines().find_map(|l| l.strip_prefix("0::"))?;
+    scope.ends_with(".scope").then(|| format!("/sys/fs/cgroup{scope}"))
+}
+
+/// The processes in cgroup `dir`, with their names; none once it is gone.
+fn processes_in(dir: &str) -> Vec<(i32, String)> {
+    let Ok(procs) = std::fs::read_to_string(format!("{dir}/cgroup.procs")) else { return Vec::new() };
     procs
         .lines()
         .filter_map(|pid| {
@@ -156,20 +162,15 @@ fn session_processes(leader: u32) -> Vec<(i32, String)> {
 pub fn end(id: &str) -> Result<(), String> {
     async_io::block_on(async {
         let conn = Connection::system().await.map_err(|e| e.to_string())?;
-        if let Some(leader) = session_leader(&conn, id).await {
-            let programs = || {
-                session_processes(leader)
-                    .into_iter()
-                    .filter(|(_, name)| !name.starts_with("sshd"))
-                    .collect::<Vec<_>>()
-            };
-            for (pid, _) in programs() {
-                if let Some(pid) = rustix::process::Pid::from_raw(pid) {
-                    let _ = rustix::process::kill_process(pid, rustix::process::Signal::HUP);
+        if let Some(scope) = session_scope(&conn, id).await {
+            let mut hung_up = false;
+            for (pid, name) in processes_in(&scope) {
+                if !name.starts_with("sshd") && hang_up(pid, &scope) {
+                    hung_up = true;
                 }
             }
             for _ in 0..20 {
-                if session_processes(leader).is_empty() {
+                if !hung_up || processes_in(&scope).is_empty() {
                     break;
                 }
                 async_io::Timer::after(Duration::from_millis(100)).await;
@@ -184,16 +185,29 @@ pub fn end(id: &str) -> Result<(), String> {
     })
 }
 
-async fn session_leader(conn: &Connection, id: &str) -> Option<u32> {
+/// The cgroup directory of session `id`, taken from its leader and checked
+/// against the scope logind names, so a reused leader pid points nowhere.
+async fn session_scope(conn: &Connection, id: &str) -> Option<String> {
     let path: OwnedObjectPath =
         conn.call_method(Some(LOGIND), MANAGER_PATH, Some(MANAGER), "GetSession", &(id,)).await.ok()?.body().deserialize().ok()?;
-    let leader: OwnedValue = conn
-        .call_method(Some(LOGIND), path.as_str(), Some("org.freedesktop.DBus.Properties"), "Get", &(SESSION, "Leader"))
+    let props: std::collections::HashMap<String, OwnedValue> = conn
+        .call_method(Some(LOGIND), path.as_str(), Some("org.freedesktop.DBus.Properties"), "GetAll", &(SESSION,))
         .await
         .ok()?
         .body()
         .deserialize()
         .ok()?;
-    u32::try_from(leader).ok()
+    let leader = props.get("Leader").and_then(|v| u32::try_from(v.clone()).ok())?;
+    let name = props.get("Scope").and_then(|v| String::try_from(v.clone()).ok()).filter(|n| !n.is_empty())?;
+    let dir = scope_dir(leader)?;
+    dir.ends_with(&format!("/{name}")).then_some(dir)
 }
 
+/// SIGHUP to `pid` if it is still in cgroup `scope`. The pidfd holds that
+/// process, so a pid reused after the check is never signaled.
+fn hang_up(pid: i32, scope: &str) -> bool {
+    use rustix::process::{pidfd_open, pidfd_send_signal, Pid, PidfdFlags, Signal};
+    let Some(raw) = Pid::from_raw(pid) else { return false };
+    let Ok(fd) = pidfd_open(raw, PidfdFlags::empty()) else { return false };
+    scope_dir(pid).as_deref() == Some(scope) && pidfd_send_signal(&fd, Signal::HUP).is_ok()
+}
