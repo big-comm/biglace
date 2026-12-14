@@ -122,12 +122,13 @@ async fn visit(conn: &Connection, id: &str, path: &OwnedObjectPath, fresh: bool)
 /// Files when the session runs the SFTP server, else a terminal. A new
 /// session gets a few seconds for it to start.
 async fn kind_of(leader: u32, fresh: bool) -> Kind {
-    let Some(scope) = scope_dir(leader) else { return Kind::Terminal };
     let tries = if fresh { 6 } else { 1 };
     for _ in 0..tries {
         if fresh {
             async_io::Timer::after(Duration::from_millis(500)).await;
         }
+        // A new session's leader moves into its scope once that unit starts.
+        let Some(scope) = scope_dir(leader) else { continue };
         if processes_in(&scope).iter().any(|(_, name)| name == "sftp-server") {
             return Kind::Files;
         }

@@ -190,6 +190,8 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
     let scrolled = gtk4::ScrolledWindow::builder()
         .hscrollbar_policy(gtk4::PolicyType::Never)
         .propagate_natural_height(true)
+        .css_classes(["card", "scrolling-list"])
+        .overflow(gtk4::Overflow::Hidden)
         .child(&list)
         .build();
     // Measured before the dialog opens, which takes its size then; a shorter
@@ -198,8 +200,7 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
         let mut height = 0;
         for index in 0..VISIBLE_SESSIONS as i32 {
             if let Some(row) = list.row_at_index(index) {
-                // Each row also draws a one-pixel separator.
-                height += row.measure(gtk4::Orientation::Vertical, -1).1 + 1;
+                height += row.measure(gtk4::Orientation::Vertical, -1).1;
             }
         }
         scrolled.set_max_content_height(height);
@@ -318,11 +319,11 @@ mod tests {
     #[test]
     fn short_path_keeps_last_two_folders() {
         assert_eq!(
-            short_path("/home/talesam/Servidor/GitHub/BigCommunity/ashyterm"),
-            "…/BigCommunity/ashyterm"
+            short_path("/home/user/projects/app/ashyterm"),
+            "…/app/ashyterm"
         );
-        assert_eq!(short_path("/home/talesam/a/b/"), "/home/talesam/a/b/");
-        assert_eq!(short_path("/home/talesam"), "/home/talesam");
+        assert_eq!(short_path("/home/user/a/b/"), "/home/user/a/b/");
+        assert_eq!(short_path("/home/user"), "/home/user");
         assert_eq!(short_path("/tmp/a"), "/tmp/a");
         assert_eq!(short_path(""), "");
     }
