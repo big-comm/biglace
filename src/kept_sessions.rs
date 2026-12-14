@@ -13,12 +13,13 @@ use crate::askpass::AskpassFile;
 const NO_ATTACH: i32 = 97;
 /// The exit status when the key could not be added to `authorized_keys`.
 const KEY_REFUSED: i32 = 98;
+/// ssh's own exit status for a connection or authentication failure.
+const SSH_FAILED: i32 = 255;
 const LIST: &str =
     "command -v ashyterm-attach >/dev/null || exit 97; ashyterm-attach --list --json";
 /// What ssh-copy-id does: append the key read from stdin to the account's
 /// `authorized_keys` once, with the modes sshd accepts. The shell never parses the key.
-const INSTALL_KEY: &str =
-    "umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && k=$(cat) && \
+const INSTALL_KEY: &str = "umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && k=$(cat) && \
      { grep -qxF \"$k\" ~/.ssh/authorized_keys || \
      { [ -z \"$(tail -c1 ~/.ssh/authorized_keys)\" ] || echo >> ~/.ssh/authorized_keys; \
      printf '%s\\n' \"$k\" >> ~/.ssh/authorized_keys; }; } && \
@@ -124,9 +125,25 @@ pub fn list(target: &str, password: Option<&str>) -> Listing {
         },
         Some(NO_ATTACH) => Listing::NoAshyTerm,
         Some(KEY_REFUSED) => Listing::Failed(format!("authorized_keys: {}", last_line(&stderr))),
-        _ if stderr.contains("Permission denied") => Listing::Refused,
-        _ => Listing::Failed(last_line(&stderr)),
+        // ssh's own refusal, when the account takes a password: anything else
+        // a password can't fix.
+        Some(SSH_FAILED) if refuses_but_takes_password(&stderr) => Listing::Refused,
+        // The terminal opened next shows ssh's own words.
+        _ => Listing::Failed(String::new()),
     }
+}
+
+/// `Permission denied (publickey,password).`, the methods the server offers.
+fn refuses_but_takes_password(stderr: &str) -> bool {
+    stderr.lines().any(|line| {
+        line.split_once("Permission denied (")
+            .is_some_and(|(_, methods)| {
+                methods
+                    .trim_end_matches(").")
+                    .split(',')
+                    .any(|method| matches!(method, "password" | "keyboard-interactive"))
+            })
+    })
 }
 
 fn last_line(text: &str) -> String {
@@ -211,6 +228,23 @@ pub fn is_session_id(id: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn password_asked_only_when_server_takes_one() {
+        assert!(refuses_but_takes_password(
+            "u@h: Permission denied (publickey,password).\n"
+        ));
+        assert!(refuses_but_takes_password(
+            "Permission denied (publickey,keyboard-interactive).\n"
+        ));
+        assert!(!refuses_but_takes_password(
+            "u@h: Permission denied (publickey).\n"
+        ));
+        // ashyterm-attach's own traceback, not ssh's refusal.
+        assert!(!refuses_but_takes_password(
+            "PermissionError: [Errno 13] Permission denied: '/run/user/1000/ashyterm/ptyd.sock'\n"
+        ));
+    }
 
     #[test]
     fn listing_parses_ashyterm_json() {

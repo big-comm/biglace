@@ -721,9 +721,13 @@ pub fn open_kept_session(host: &str, user: &str, session: &str) -> Result<(), St
     let Some(target) = ssh_target(host, user) else {
         return Err(tr!("Invalid device address."));
     };
-    debug_assert!(crate::kept_sessions::is_session_id(session), "{session}");
+    // The id reaches the host's shell.
+    if !crate::kept_sessions::is_session_id(session) {
+        return Err(tr!("Invalid device address."));
+    }
     let emulator = configured_terminal().map(|t| t.emulator).unwrap_or_default();
     if (emulator == "ashyterm" || (emulator.is_empty() && program_exists("ashyterm")))
+        && ashyterm_runs_host_command()
         && spawn_and_settle("ashyterm", ["--ssh", &target, "-e", "ashyterm-attach", session])
     {
         return Ok(());
@@ -734,6 +738,29 @@ pub fn open_kept_session(host: &str, user: &str, session: &str) -> Result<(), St
     Err(tr!(
         "No terminal emulator found. Install one (Konsole, GNOME Terminal, xterm…) and try again."
     ))
+}
+
+/// AshyTerm runs `-e` on the host of `--ssh` from 1.20; older ones drop it and
+/// open a plain shell there.
+#[cfg(unix)]
+fn ashyterm_runs_host_command() -> bool {
+    let spec = BigSubprocessSpec::builder()
+        .program("ashyterm")
+        .args(["--version"])
+        .timeout(Duration::from_secs(5))
+        .build();
+    let Ok(out) = spec.run() else {
+        return false;
+    };
+    let stdout = out.stdout_lossy();
+    let Some(version) = stdout.trim().strip_prefix("ashyterm ") else {
+        return false;
+    };
+    let mut parts = version.split('.').map(str::parse::<u32>);
+    matches!(
+        (parts.next(), parts.next()),
+        (Some(Ok(major)), Some(Ok(minor))) if (major, minor) >= (1, 20)
+    )
 }
 
 /// Windows variant. Preference order:
@@ -784,7 +811,9 @@ pub fn open_terminal(host: &str, user: &str) -> Result<(), String> {
 /// commands. Tailscale DNS names, IP literals and normal OS users fit this set.
 pub(crate) fn ssh_target(host: &str, user: &str) -> Option<String> {
     fn safe(value: &str, is_host: bool) -> bool {
+        // A leading '-' would reach ssh as an option.
         !value.is_empty()
+            && !value.starts_with('-')
             && value.len() <= 255
             && value.chars().all(|c| {
                 c.is_ascii_alphanumeric()
@@ -885,6 +914,8 @@ mod tests {
         // A colon is legal in an IPv6 host but never in the login: on the user
         // side it would split the URL's userinfo into `user:password`.
         assert_eq!(ssh_target("host.example", "alice:secret"), None);
+        assert_eq!(ssh_target("-Elog", ""), None);
+        assert_eq!(ssh_target("host.example", "-oProxyCommand"), None);
     }
 
     #[cfg(unix)]

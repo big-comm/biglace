@@ -73,8 +73,7 @@ fn set_busy(button: &gtk4::Button, busy: bool) {
 fn ask(remote: &Remote, password: Option<&str>) -> Listing {
     match crate::launchers::ssh_target(&remote.host, &remote.login) {
         Some(target) => crate::kept_sessions::list(&target, password),
-        // The plain terminal says why the address can't be used.
-        None => Listing::Failed(String::new()),
+        None => Listing::Failed(tr!("Invalid device address.")),
     }
 }
 
@@ -88,15 +87,25 @@ fn answer(
 ) {
     match listing {
         Listing::Kept(kept) if kept.is_empty() => join(toast, &remote, "new"),
-        Listing::Kept(kept) => pick(button, toast, remote, &kept),
+        Listing::Kept(kept) => pick(toast, remote, &kept),
         Listing::Refused => ask_password(button, toast, remote, retried),
-        // The terminal shows ssh's own words, or is an ordinary shell there.
-        Listing::NoAshyTerm | Listing::Failed(_) => {
-            super::peer_row::spawn_launcher(toast.clone(), move || {
-                crate::launchers::open_terminal(&remote.host, &remote.login)
-            });
+        // An empty reason is ssh's, which the terminal shows in its own words.
+        Listing::Failed(reason) => {
+            if !reason.is_empty() {
+                super::show_toast(toast, &trf!("Error: {error}", "error" => reason), 6);
+            }
+            open_plain(toast, remote);
         }
+        Listing::NoAshyTerm => open_plain(toast, remote),
     }
+}
+
+/// An ordinary ssh terminal there.
+#[cfg(unix)]
+fn open_plain(toast: &libadwaita::ToastOverlay, remote: Remote) {
+    super::peer_row::spawn_launcher(toast.clone(), move || {
+        crate::launchers::open_terminal(&remote.host, &remote.login)
+    });
 }
 
 #[cfg(unix)]
@@ -109,13 +118,8 @@ fn join(toast: &libadwaita::ToastOverlay, remote: &Remote, session: &str) {
 
 /// "New session", or one of the sessions AshyTerm keeps open there.
 #[cfg(unix)]
-fn pick(
-    button: &gtk4::Button,
-    toast: &libadwaita::ToastOverlay,
-    remote: Remote,
-    kept: &[KeptSession],
-) {
-    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(button))
+fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) {
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(toast))
         .title(trf!("Terminal sessions on {name}", "name" => remote.name))
         .content_width(480)
         .build();
@@ -223,7 +227,7 @@ fn ask_password(
         )
     };
     let alert = big_gtk_kit::alert::Alert::new(
-        Some(button),
+        Some(toast),
         Some(&trf!("Sign in to {name}", "name" => remote.name)),
         Some(&body),
     );
