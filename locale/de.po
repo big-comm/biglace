@@ -3797,7 +3797,7 @@ msgstr "Neue Sitzung"
 
 #: src/window/terminal_sessions.rs
 msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
-msgstr "AshyTerm hält sie offen. Setz eine dort fort, wo sie aufgehört hat, oder starte eine neue."
+msgstr "AshyTerm hält sie offen. Setz eine dort fort, wo du aufgehört hast, oder starte eine neue."
 
 #: src/window/terminal_sessions.rs
 msgid "{time} · open on the computer too"
