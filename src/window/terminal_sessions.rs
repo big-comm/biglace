@@ -11,6 +11,9 @@ use crate::{tr, trf};
 
 #[cfg(unix)]
 const TERMINAL_ICON: &str = "utilities-terminal-symbolic";
+/// Sessions in view at once; the list scrolls past them.
+#[cfg(unix)]
+const VISIBLE_SESSIONS: usize = 7;
 
 /// The computer whose terminal opens: `name` for people, `host` and `login` for ssh.
 #[cfg(unix)]
@@ -139,6 +142,10 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
             "AshyTerm keeps these open. Continue one where it was, or start a new one."
         ))
         .build();
+    let list = gtk4::ListBox::builder()
+        .selection_mode(gtk4::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
     for session in kept {
         let started = started(session.created);
         let when = match (session.clients > 0, started.is_empty()) {
@@ -153,7 +160,9 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
         };
         let row = libadwaita::ActionRow::builder()
             .title(program.as_str())
-            .subtitle(session.cwd.as_str())
+            .subtitle(short_path(&session.cwd))
+            .subtitle_lines(1)
+            .tooltip_text(session.cwd.as_str())
             .use_markup(false)
             .activatable(true)
             .build();
@@ -175,8 +184,22 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
             }
             join(&toast, &remote, &id);
         });
-        open.add(&row);
+        list.append(&row);
     }
+    let scrolled = gtk4::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk4::PolicyType::Never)
+        .propagate_natural_height(true)
+        .child(&list)
+        .build();
+    // Rows are one line each, so the first one's height sizes the view; it is
+    // measured before the dialog opens, which takes its size then.
+    if let Some(first) = list.row_at_index(0) {
+        let rows = kept.len().min(VISIBLE_SESSIONS) as i32;
+        let (_, row_height, _, _) = first.measure(gtk4::Orientation::Vertical, -1);
+        // Each row also draws a one-pixel separator.
+        scrolled.set_max_content_height((row_height + 1) * rows);
+    }
+    open.add(&scrolled);
     page.add(&open);
 
     let (weak, toast) = (dialog.downgrade(), toast.clone());
@@ -194,6 +217,16 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
     view.set_content(Some(&page));
     dialog.dialog().set_child(Some(&view));
     dialog.present();
+}
+
+/// A long path keeps its last two folders, which tell sessions apart.
+#[cfg(unix)]
+fn short_path(path: &str) -> String {
+    let parts: Vec<&str> = path.trim_end_matches('/').split('/').collect();
+    match parts.as_slice() {
+        [_, _, _, _, .., parent, last] => format!("…/{parent}/{last}"),
+        _ => path.to_owned(),
+    }
 }
 
 /// When a session started: the clock today, the date before.
@@ -271,4 +304,21 @@ fn ask_password(
         );
     });
     entry.grab_focus();
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::short_path;
+
+    #[test]
+    fn short_path_keeps_last_two_folders() {
+        assert_eq!(
+            short_path("/home/talesam/Servidor/GitHub/BigCommunity/ashyterm"),
+            "…/BigCommunity/ashyterm"
+        );
+        assert_eq!(short_path("/home/talesam/a/b/"), "/home/talesam/a/b/");
+        assert_eq!(short_path("/home/talesam"), "/home/talesam");
+        assert_eq!(short_path("/tmp/a"), "/tmp/a");
+        assert_eq!(short_path(""), "");
+    }
 }
