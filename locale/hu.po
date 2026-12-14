@@ -3789,14 +3789,6 @@ msgid "Shell"
 msgstr "Parancsértelmező"
 
 #: src/window/visits_ui.rs
-msgid "{user} tried to open a terminal on this computer"
-msgstr "{user} megpróbált terminált nyitni ezen a számítógépen"
-
-#: src/window/visits_ui.rs
-msgid "{user} tried to browse the files on this computer"
-msgstr "{user} megpróbálta böngészni a fájlokat ezen a számítógépen"
-
-#: src/window/visits_ui.rs
 msgid "Blocked, as you chose to never let them in."
 msgstr "Letiltva, mert a Soha nem engedélyez lehetőséget választotta."
 
@@ -3805,27 +3797,8 @@ msgid "Terminal without a password"
 msgstr "Terminál jelszó nélkül"
 
 #: src/window/access_page.rs
-msgid ""
-"These keys open the terminal and the files of this account from another "
-"computer without asking for its password. Revoking one asks for the password "
-"again; to keep someone out even with it, choose Never allow above."
-msgstr ""
-"Ezek a kulcsok egy másik számítógépről jelszó kérése nélkül nyitják meg "
-"ennek a fióknak a terminálját és fájljait. Ha visszavon egyet, a jelszót "
-"újra kérni fogja; ha valakit a jelszóval együtt is kint akar tartani, "
-"válassza fent a Soha nem engedélyez lehetőséget."
-
-#: src/window/access_page.rs
 msgid "Also revoke {user}'s key?"
 msgstr "{user} kulcsát is visszavonja?"
-
-#: src/window/access_page.rs
-msgid ""
-"They are blocked from now on. If you let them in again later, their key "
-"would still skip the password."
-msgstr ""
-"Mostantól le van tiltva. Ha később újra beengedi, a kulcsa továbbra is "
-"kihagyná a jelszót."
 
 #: src/window/access_page.rs
 msgid "Keep the key"
@@ -3889,3 +3862,37 @@ msgstr "Nem sikerült visszavonni a kulcsot: {error}"
 #: src/window/access_page.rs
 msgid "A computer with BigLace"
 msgstr "Egy számítógép BigLace-szel"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Ezek a kulcsok egy másik számítógépről jelszó kérése nélkül nyitják meg "
+"ennek a fióknak a terminálját és fájljait. Ha visszavon egyet, a jelszót "
+"újra kérni fogja. A fenti Soha nem engedélyez emellett, amíg a BigLace fut, "
+"bezárja azt, amit az illető a jelszóval megnyit."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Amíg a BigLace fut, bezárja, amit az illető megnyit. A kulcsa azonban "
+"továbbra is jelszó nélkül nyitja meg ezt a fiókot, akkor is, ha a BigLace be "
+"van zárva."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr ""
+"{user} megpróbálta megnyitni a terminált vagy a fájlokat ezen a számítógépen"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Terminál vagy fájlok"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Nem sikerült beolvasni a kulcsokat: {error}"

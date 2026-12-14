@@ -174,7 +174,7 @@ fn public_key() -> std::io::Result<String> {
     // Off the tailnet (the local network) the account here names the person.
     let who = crate::tailscale::self_login()
         .unwrap_or_else(|| gtk4::glib::user_name().to_string_lossy().into_owned());
-    let comment = crate::authorized_keys::tag(Some(&who), &gtk4::glib::host_name());
+    let comment = crate::authorized_keys::tag(&who, &gtk4::glib::host_name());
     authorized_line(&text, &comment).ok_or_else(|| std::io::Error::other("not a public key"))
 }
 

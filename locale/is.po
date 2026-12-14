@@ -3755,14 +3755,6 @@ msgid "Shell"
 msgstr "Skel"
 
 #: src/window/visits_ui.rs
-msgid "{user} tried to open a terminal on this computer"
-msgstr "{user} reyndi að opna skipanalínu á þessari tölvu"
-
-#: src/window/visits_ui.rs
-msgid "{user} tried to browse the files on this computer"
-msgstr "{user} reyndi að skoða skrárnar á þessari tölvu"
-
-#: src/window/visits_ui.rs
 msgid "Blocked, as you chose to never let them in."
 msgstr "Lokað á, því þú valdir Leyfa aldrei."
 
@@ -3771,27 +3763,8 @@ msgid "Terminal without a password"
 msgstr "Skipanalína án lykilorðs"
 
 #: src/window/access_page.rs
-msgid ""
-"These keys open the terminal and the files of this account from another "
-"computer without asking for its password. Revoking one asks for the password "
-"again; to keep someone out even with it, choose Never allow above."
-msgstr ""
-"Þessir lyklar opna skipanalínuna og skrár þessa aðgangs úr annarri tölvu án "
-"þess að biðja um lykilorð hans. Ef þú afturkallar einn er beðið um "
-"lykilorðið aftur; til að halda einhverjum úti jafnvel með lykilorðinu skaltu "
-"velja Leyfa aldrei hér að ofan."
-
-#: src/window/access_page.rs
 msgid "Also revoke {user}'s key?"
 msgstr "Afturkalla líka lykil {user}?"
-
-#: src/window/access_page.rs
-msgid ""
-"They are blocked from now on. If you let them in again later, their key "
-"would still skip the password."
-msgstr ""
-"Lokað er á viðkomandi héðan í frá. Ef þú hleypir viðkomandi inn aftur síðar "
-"myndi lykillinn enn sleppa lykilorðinu."
 
 #: src/window/access_page.rs
 msgid "Keep the key"
@@ -3854,3 +3827,35 @@ msgstr "Ekki tókst að afturkalla lykilinn: {error}"
 #: src/window/access_page.rs
 msgid "A computer with BigLace"
 msgstr "Tölva með BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Þessir lyklar opna skipanalínuna og skrár þessa aðgangs úr annarri tölvu án "
+"þess að biðja um lykilorð hans. Ef þú afturkallar einn er beðið um "
+"lykilorðið aftur. Leyfa aldrei hér að ofan lokar líka, á meðan BigLace "
+"keyrir, því sem viðkomandi opnar með lykilorðinu."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Á meðan BigLace keyrir lokar það því sem viðkomandi opnar. Lykill hans opnar "
+"samt þennan aðgang án lykilorðsins, líka þegar BigLace er lokað."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user} reyndi að opna skipanalínuna eða skrárnar á þessari tölvu"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Skipanalína eða skrár"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Ekki tókst að lesa lyklana: {error}"

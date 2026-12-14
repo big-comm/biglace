@@ -37,7 +37,7 @@ impl AccessPage {
         let keys = libadwaita::PreferencesGroup::builder()
             .title(tr!("Terminal without a password"))
             .description(tr!(
-                "These keys open the terminal and the files of this account from another computer without asking for its password. Revoking one asks for the password again; to keep someone out even with it, choose Never allow above."
+                "These keys open the terminal and the files of this account from another computer without asking for its password. Revoking one asks for the password again. Never allow above also ends, while BigLace runs, what that person opens with the password."
             ))
             .build();
         let history = libadwaita::PreferencesGroup::builder()
@@ -112,6 +112,7 @@ impl AccessPage {
                 Rule::Always => 1,
                 Rule::Never => 2,
             });
+            #[cfg(unix)]
             let weak = std::rc::Rc::downgrade(self);
             row.connect_selected_notify(move |r| {
                 let rule = match r.selected() {
@@ -120,11 +121,11 @@ impl AccessPage {
                     _ => Rule::Ask,
                 };
                 access::set_rule(&who, rule);
-                if rule != Rule::Never {
-                    return;
-                }
-                if let Some(page) = weak.upgrade() {
-                    page.shut_out(r, &who);
+                #[cfg(unix)]
+                if rule == Rule::Never {
+                    if let Some(page) = weak.upgrade() {
+                        page.shut_out(r, &who);
+                    }
                 }
             });
             self.add(&self.people, &row);
@@ -143,6 +144,7 @@ impl AccessPage {
                 "control" => tr!("Got control of the shared screen"),
                 "terminal" => tr!("Opened a terminal"),
                 "files" => tr!("Browsed the files"),
+                "ssh" => tr!("Terminal or files"),
                 "restart" => tr!("Restarted the computer"),
                 "relogin" => tr!("Restarted the session"),
                 "shutdown" => tr!("Shut down the computer"),
@@ -180,43 +182,47 @@ impl AccessPage {
 
     /// `who` was just set to never: what they have open ends, and their keys
     /// may go too.
+    #[cfg(unix)]
     fn shut_out(self: &std::rc::Rc<Self>, row: &libadwaita::ComboRow, who: &str) {
         #[cfg(target_os = "linux")]
         if let Some(app) = gtk4::gio::Application::default().and_downcast::<gtk4::Application>() {
             super::visits_ui::end_from(&app, who);
         }
-        #[cfg(unix)]
-        {
-            let theirs: Vec<AuthorizedKey> = authorized_keys::list()
-                .unwrap_or_default()
-                .into_iter()
-                .filter(|key| key.owner.as_ref().is_some_and(|owner| owner.who == who))
-                .collect();
-            if theirs.is_empty() {
+        let keys = match authorized_keys::list() {
+            Ok(keys) => keys,
+            Err(e) => {
+                self.toast(&trf!("Couldn't read the keys: {error}", "error" => e));
                 return;
             }
-            let alert = big_gtk_kit::alert::Alert::new(
-                Some(row),
-                Some(&trf!("Also revoke {user}'s key?", "user" => who)),
-                Some(&tr!(
-                    "They are blocked from now on. If you let them in again later, their key would still skip the password."
-                )),
-            );
-            alert.add_response("keep", &tr!("Keep the key"));
-            alert.add_response("revoke", &tr!("Revoke"));
-            alert.set_response_appearance("revoke", libadwaita::ResponseAppearance::Destructive);
-            alert.set_close_response("keep");
-            let weak = std::rc::Rc::downgrade(self);
-            alert.connect_response(None, move |_, response| {
-                if response != "revoke" {
-                    return;
-                }
-                if let Some(page) = weak.upgrade() {
-                    page.revoke(theirs.clone());
-                }
-            });
-            alert.present();
+        };
+        let theirs: Vec<AuthorizedKey> = keys
+            .into_iter()
+            .filter(|key| key.owner.as_ref().is_some_and(|owner| owner.who == who))
+            .collect();
+        if theirs.is_empty() {
+            return;
         }
+        let alert = big_gtk_kit::alert::Alert::new(
+            Some(row),
+            Some(&trf!("Also revoke {user}'s key?", "user" => who)),
+            Some(&tr!(
+                "While BigLace runs, it ends what they open. Their key still opens this account without the password, even with BigLace closed."
+            )),
+        );
+        alert.add_response("keep", &tr!("Keep the key"));
+        alert.add_response("revoke", &tr!("Revoke"));
+        alert.set_response_appearance("revoke", libadwaita::ResponseAppearance::Destructive);
+        alert.set_close_response("keep");
+        let weak = std::rc::Rc::downgrade(self);
+        alert.connect_response(None, move |_, response| {
+            if response != "revoke" {
+                return;
+            }
+            if let Some(page) = weak.upgrade() {
+                page.revoke(theirs.clone());
+            }
+        });
+        alert.present();
     }
 
     #[cfg(unix)]
@@ -332,31 +338,29 @@ impl AccessPage {
                 super::visits_ui::end_from(&app, &owner.who);
             }
         }
-        // One rewrite at a time: a second Revoke while the first writes would
-        // read the old file and bring the first key back.
-        self.keys.set_sensitive(false);
         let weak = std::rc::Rc::downgrade(self);
         super::run_in_background(
             move || authorized_keys::revoke(&keys),
             move |result| {
                 let Some(page) = weak.upgrade() else { return };
-                page.keys.set_sensitive(true);
                 if let Err(e) = result {
-                    let dialog = page
-                        .page
-                        .ancestor(libadwaita::PreferencesDialog::static_type())
-                        .and_downcast::<libadwaita::PreferencesDialog>();
-                    if let Some(dialog) = dialog {
-                        let toast = libadwaita::Toast::new(&glib::markup_escape_text(&trf!(
-                            "Couldn't revoke the key: {error}",
-                            "error" => e
-                        )));
-                        dialog.add_toast(toast);
-                    }
+                    page.toast(&trf!("Couldn't revoke the key: {error}", "error" => e));
                 }
                 page.refresh();
             },
         );
+    }
+
+    /// `text` at the foot of the preferences, as plain text.
+    #[cfg(unix)]
+    fn toast(&self, text: &str) {
+        let dialog = self
+            .page
+            .ancestor(libadwaita::PreferencesDialog::static_type())
+            .and_downcast::<libadwaita::PreferencesDialog>();
+        if let Some(dialog) = dialog {
+            dialog.add_toast(libadwaita::Toast::new(&glib::markup_escape_text(text)));
+        }
     }
 }
 

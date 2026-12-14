@@ -3796,14 +3796,6 @@ msgid "Shell"
 msgstr "Shell"
 
 #: src/window/visits_ui.rs
-msgid "{user} tried to open a terminal on this computer"
-msgstr "{user} a încercat să deschidă un terminal pe acest computer"
-
-#: src/window/visits_ui.rs
-msgid "{user} tried to browse the files on this computer"
-msgstr "{user} a încercat să răsfoiască fișierele de pe acest computer"
-
-#: src/window/visits_ui.rs
 msgid "Blocked, as you chose to never let them in."
 msgstr "Blocat, pentru că ai ales Nu permite niciodată."
 
@@ -3812,27 +3804,8 @@ msgid "Terminal without a password"
 msgstr "Terminal fără parolă"
 
 #: src/window/access_page.rs
-msgid ""
-"These keys open the terminal and the files of this account from another "
-"computer without asking for its password. Revoking one asks for the password "
-"again; to keep someone out even with it, choose Never allow above."
-msgstr ""
-"Aceste chei deschid terminalul și fișierele acestui cont de pe alt computer "
-"fără să ceară parola contului. Dacă revoci una, parola este cerută din nou; "
-"ca să ții pe cineva departe chiar și cu parola, alege Nu permite niciodată "
-"mai sus."
-
-#: src/window/access_page.rs
 msgid "Also revoke {user}'s key?"
 msgstr "Revoci și cheia lui {user}?"
-
-#: src/window/access_page.rs
-msgid ""
-"They are blocked from now on. If you let them in again later, their key "
-"would still skip the password."
-msgstr ""
-"De acum este blocat. Dacă îi permiți din nou accesul mai târziu, cheia lui "
-"ar ocoli în continuare parola."
 
 #: src/window/access_page.rs
 msgid "Keep the key"
@@ -3895,3 +3868,37 @@ msgstr "Cheia nu a putut fi revocată: {error}"
 #: src/window/access_page.rs
 msgid "A computer with BigLace"
 msgstr "Un computer cu BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Aceste chei deschid terminalul și fișierele acestui cont de pe alt computer "
+"fără să ceară parola contului. Dacă revoci una, parola este cerută din nou. "
+"Nu permite niciodată, mai sus, închide în plus, cât timp BigLace rulează, ce "
+"deschide acea persoană cu parola."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Cât timp BigLace rulează, închide ce deschide acea persoană. Cheia ei "
+"deschide însă în continuare acest cont fără parolă, chiar și cu BigLace "
+"închis."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr ""
+"{user} a încercat să deschidă terminalul sau fișierele pe acest computer"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Terminal sau fișiere"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Nu s-au putut citi cheile: {error}"

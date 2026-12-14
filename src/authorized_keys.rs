@@ -50,6 +50,10 @@ pub fn list() -> std::io::Result<Vec<AuthorizedKey>> {
 pub fn revoke(keys: &[AuthorizedKey]) -> std::io::Result<bool> {
     // Through a link, the file it points to: replacing the link would leave
     // the key in place.
+    // Two rewrites at once would each start from the old file, and the
+    // second would bring back what the first took out.
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = LOCK.lock();
     let file = std::fs::canonicalize(path())?;
     let text = std::fs::read_to_string(&file)?;
     let Some(kept) = without(&text, keys) else {
@@ -161,17 +165,19 @@ fn owner(comment: &str) -> Option<Owner> {
 }
 
 /// The comment BigLace writes after its key on another computer, from
-/// `who` and `device` kept to the characters the comment allows.
-pub fn tag(who: Option<&str>, device: &str) -> String {
+/// `who` and `device` without blanks, control characters or `@`, which
+/// would split it.
+pub fn tag(who: &str, device: &str) -> String {
     let plain = |text: &str| -> String {
         text.chars()
-            .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+            .filter(|c| !c.is_whitespace() && !c.is_control() && *c != '@')
             .collect()
     };
-    match who.map(plain).filter(|who| !who.is_empty()) {
-        Some(who) => format!("{TAG}:{who}@{}", plain(device)),
-        None => TAG.to_owned(),
+    let who = plain(who);
+    if who.is_empty() {
+        return TAG.to_owned();
     }
+    format!("{TAG}:{who}@{}", plain(device))
 }
 
 #[cfg(test)]
@@ -223,12 +229,12 @@ mod tests {
 
     #[test]
     fn tag_names_the_person() {
-        assert_eq!(tag(Some("tales"), "big-rato"), "biglace:tales@big-rato");
-        assert_eq!(tag(Some("a b$(x)"), "pc;1"), "biglace:abx@pc1");
-        assert_eq!(tag(None, "pc"), "biglace");
+        assert_eq!(tag("tales", "big-rato"), "biglace:tales@big-rato");
+        assert_eq!(tag("a b\tc@d\n", "pc 1@x"), "biglace:abcd@pc1x");
+        assert_eq!(tag(" ", "pc"), "biglace");
         assert_eq!(
-            owner(&tag(Some("tales"), "big-rato")),
-            Some(Owner { who: "tales".into(), device: "big-rato".into() })
+            owner(&tag("joão", "big-rato")),
+            Some(Owner { who: "joão".into(), device: "big-rato".into() })
         );
     }
 }

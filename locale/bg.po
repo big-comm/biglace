@@ -3772,14 +3772,6 @@ msgid "Shell"
 msgstr "Обвивка"
 
 #: src/window/visits_ui.rs
-msgid "{user} tried to open a terminal on this computer"
-msgstr "{user} опита да отвори терминал на този компютър"
-
-#: src/window/visits_ui.rs
-msgid "{user} tried to browse the files on this computer"
-msgstr "{user} опита да разгледа файловете на този компютър"
-
-#: src/window/visits_ui.rs
 msgid "Blocked, as you chose to never let them in."
 msgstr "Блокирано, защото избрахте „Никога не разрешаване“."
 
@@ -3788,27 +3780,8 @@ msgid "Terminal without a password"
 msgstr "Терминал без парола"
 
 #: src/window/access_page.rs
-msgid ""
-"These keys open the terminal and the files of this account from another "
-"computer without asking for its password. Revoking one asks for the password "
-"again; to keep someone out even with it, choose Never allow above."
-msgstr ""
-"Тези ключове отварят терминала и файловете на този акаунт от друг компютър, "
-"без да питат за паролата му. Ако отмените някой, паролата се изисква отново; "
-"за да не допуснете някого дори с паролата, изберете „Никога не разрешаване“ "
-"по-горе."
-
-#: src/window/access_page.rs
 msgid "Also revoke {user}'s key?"
 msgstr "Да се отмени ли и ключът на {user}?"
-
-#: src/window/access_page.rs
-msgid ""
-"They are blocked from now on. If you let them in again later, their key "
-"would still skip the password."
-msgstr ""
-"Отсега нататък е блокиран(а). Ако по-късно отново го/я допуснете, ключът му/"
-"ѝ пак би заобикалял паролата."
 
 #: src/window/access_page.rs
 msgid "Keep the key"
@@ -3871,3 +3844,36 @@ msgstr "Ключът не може да бъде отменен: {error}"
 #: src/window/access_page.rs
 msgid "A computer with BigLace"
 msgstr "Компютър с BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Тези ключове отварят терминала и файловете на този акаунт от друг компютър, "
+"без да питат за паролата му. Ако отмените някой, паролата се изисква отново. "
+"„Никога не разрешаване“ по-горе също прекратява, докато BigLace работи, "
+"това, което човекът отвори с паролата."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Докато BigLace работи, той прекратява това, което човекът отвори. Ключът му "
+"обаче все още отваря този акаунт без паролата, дори когато BigLace е "
+"затворен."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user} опита да отвори терминала или файловете на този компютър"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Терминал или файлове"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Ключовете не могат да бъдат прочетени: {error}"

@@ -3774,14 +3774,6 @@ msgid "Shell"
 msgstr "Skall"
 
 #: src/window/visits_ui.rs
-msgid "{user} tried to open a terminal on this computer"
-msgstr "{user} prøvde å åpne en terminal på denne datamaskinen"
-
-#: src/window/visits_ui.rs
-msgid "{user} tried to browse the files on this computer"
-msgstr "{user} prøvde å bla gjennom filene på denne datamaskinen"
-
-#: src/window/visits_ui.rs
 msgid "Blocked, as you chose to never let them in."
 msgstr "Blokkert, fordi du valgte Tillat aldri."
 
@@ -3790,27 +3782,8 @@ msgid "Terminal without a password"
 msgstr "Terminal uten passord"
 
 #: src/window/access_page.rs
-msgid ""
-"These keys open the terminal and the files of this account from another "
-"computer without asking for its password. Revoking one asks for the password "
-"again; to keep someone out even with it, choose Never allow above."
-msgstr ""
-"Disse nøklene åpner terminalen og filene til denne kontoen fra en annen "
-"datamaskin uten å spørre om passordet. Trekker du tilbake en, blir passordet "
-"spurt om igjen; velg Tillat aldri ovenfor for å holde noen ute selv med "
-"passordet."
-
-#: src/window/access_page.rs
 msgid "Also revoke {user}'s key?"
 msgstr "Trekke tilbake nøkkelen til {user} også?"
-
-#: src/window/access_page.rs
-msgid ""
-"They are blocked from now on. If you let them in again later, their key "
-"would still skip the password."
-msgstr ""
-"Personen er blokkert fra nå av. Hvis du slipper vedkommende inn igjen "
-"senere, ville nøkkelen fortsatt hoppe over passordet."
 
 #: src/window/access_page.rs
 msgid "Keep the key"
@@ -3873,3 +3846,35 @@ msgstr "Kunne ikke trekke tilbake nøkkelen: {error}"
 #: src/window/access_page.rs
 msgid "A computer with BigLace"
 msgstr "En datamaskin med BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Disse nøklene åpner terminalen og filene til denne kontoen fra en annen "
+"datamaskin uten å spørre om passordet. Trekker du tilbake en, blir passordet "
+"spurt om igjen. Tillat aldri ovenfor avslutter også, mens BigLace kjører, "
+"det personen åpner med passordet."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Mens BigLace kjører, avslutter det det personen åpner. Nøkkelen til personen "
+"åpner likevel denne kontoen uten passordet, også når BigLace er lukket."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user} prøvde å åpne terminalen eller filene på denne datamaskinen"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Terminal eller filer"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Kunne ikke lese nøklene: {error}"

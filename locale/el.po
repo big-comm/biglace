@@ -3845,14 +3845,6 @@ msgid "Shell"
 msgstr "Κέλυφος"
 
 #: src/window/visits_ui.rs
-msgid "{user} tried to open a terminal on this computer"
-msgstr "Ο/Η {user} προσπάθησε να ανοίξει τερματικό σε αυτόν τον υπολογιστή"
-
-#: src/window/visits_ui.rs
-msgid "{user} tried to browse the files on this computer"
-msgstr "Ο/Η {user} προσπάθησε να περιηγηθεί στα αρχεία αυτού του υπολογιστή"
-
-#: src/window/visits_ui.rs
 msgid "Blocked, as you chose to never let them in."
 msgstr "Αποκλείστηκε, επειδή επιλέξατε «Να μην επιτρέπεται ποτέ»."
 
@@ -3861,27 +3853,8 @@ msgid "Terminal without a password"
 msgstr "Τερματικό χωρίς κωδικό πρόσβασης"
 
 #: src/window/access_page.rs
-msgid ""
-"These keys open the terminal and the files of this account from another "
-"computer without asking for its password. Revoking one asks for the password "
-"again; to keep someone out even with it, choose Never allow above."
-msgstr ""
-"Αυτά τα κλειδιά ανοίγουν το τερματικό και τα αρχεία αυτού του λογαριασμού "
-"από άλλον υπολογιστή χωρίς να ζητούν τον κωδικό του. Αν ανακαλέσετε ένα, ο "
-"κωδικός ζητείται ξανά· για να κρατήσετε κάποιον έξω ακόμη και με τον κωδικό, "
-"επιλέξτε παραπάνω «Να μην επιτρέπεται ποτέ»."
-
-#: src/window/access_page.rs
 msgid "Also revoke {user}'s key?"
 msgstr "Ανάκληση και του κλειδιού του/της {user};"
-
-#: src/window/access_page.rs
-msgid ""
-"They are blocked from now on. If you let them in again later, their key "
-"would still skip the password."
-msgstr ""
-"Από τώρα έχει αποκλειστεί. Αν του/της επιτρέψετε ξανά την είσοδο αργότερα, "
-"το κλειδί του/της θα παρέκαμπτε ακόμη τον κωδικό."
 
 #: src/window/access_page.rs
 msgid "Keep the key"
@@ -3945,3 +3918,38 @@ msgstr "Δεν ήταν δυνατή η ανάκληση του κλειδιού
 #: src/window/access_page.rs
 msgid "A computer with BigLace"
 msgstr "Ένας υπολογιστής με BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Αυτά τα κλειδιά ανοίγουν το τερματικό και τα αρχεία αυτού του λογαριασμού "
+"από άλλον υπολογιστή χωρίς να ζητούν τον κωδικό του. Αν ανακαλέσετε ένα, ο "
+"κωδικός ζητείται ξανά. Το «Να μην επιτρέπεται ποτέ» παραπάνω επίσης "
+"τερματίζει, όσο τρέχει το BigLace, ό,τι ανοίγει αυτό το άτομο με τον κωδικό."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Όσο τρέχει το BigLace, τερματίζει ό,τι ανοίγει αυτό το άτομο. Το κλειδί του "
+"όμως εξακολουθεί να ανοίγει αυτόν τον λογαριασμό χωρίς κωδικό, ακόμη και με "
+"το BigLace κλειστό."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr ""
+"Ο/Η {user} προσπάθησε να ανοίξει το τερματικό ή τα αρχεία σε αυτόν τον "
+"υπολογιστή"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Τερματικό ή αρχεία"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Δεν ήταν δυνατή η ανάγνωση των κλειδιών: {error}"

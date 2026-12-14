@@ -3774,14 +3774,6 @@ msgid "Shell"
 msgstr "Оболочка"
 
 #: src/window/visits_ui.rs
-msgid "{user} tried to open a terminal on this computer"
-msgstr "{user} пытался(-ась) открыть терминал на этом компьютере"
-
-#: src/window/visits_ui.rs
-msgid "{user} tried to browse the files on this computer"
-msgstr "{user} пытался(-ась) просматривать файлы на этом компьютере"
-
-#: src/window/visits_ui.rs
 msgid "Blocked, as you chose to never let them in."
 msgstr "Заблокировано, потому что вы выбрали «Никогда не разрешать»."
 
@@ -3790,27 +3782,8 @@ msgid "Terminal without a password"
 msgstr "Терминал без пароля"
 
 #: src/window/access_page.rs
-msgid ""
-"These keys open the terminal and the files of this account from another "
-"computer without asking for its password. Revoking one asks for the password "
-"again; to keep someone out even with it, choose Never allow above."
-msgstr ""
-"Эти ключи открывают терминал и файлы этой учётной записи с другого "
-"компьютера, не спрашивая её пароль. После отзыва ключа пароль снова будет "
-"запрашиваться; чтобы не пускать кого-то даже с паролем, выберите выше "
-"«Никогда не разрешать»."
-
-#: src/window/access_page.rs
 msgid "Also revoke {user}'s key?"
 msgstr "Отозвать и ключ {user}?"
-
-#: src/window/access_page.rs
-msgid ""
-"They are blocked from now on. If you let them in again later, their key "
-"would still skip the password."
-msgstr ""
-"С этого момента доступ заблокирован. Если позже вы снова разрешите вход, "
-"ключ по-прежнему позволял бы обойтись без пароля."
 
 #: src/window/access_page.rs
 msgid "Keep the key"
@@ -3873,3 +3846,36 @@ msgstr "Не удалось отозвать ключ: {error}"
 #: src/window/access_page.rs
 msgid "A computer with BigLace"
 msgstr "Компьютер с BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Эти ключи открывают терминал и файлы этой учётной записи с другого "
+"компьютера, не спрашивая её пароль. После отзыва ключа пароль снова будет "
+"запрашиваться. «Никогда не разрешать» выше также закрывает, пока работает "
+"BigLace, то, что этот человек открывает с паролем."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Пока BigLace работает, он закрывает то, что открывает этот человек. Но его "
+"ключ по-прежнему открывает эту учётную запись без пароля, даже когда BigLace "
+"закрыт."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user} пытался(-ась) открыть терминал или файлы на этом компьютере"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Терминал или файлы"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Не удалось прочитать ключи: {error}"

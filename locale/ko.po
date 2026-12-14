@@ -3701,14 +3701,6 @@ msgid "Shell"
 msgstr "셸"
 
 #: src/window/visits_ui.rs
-msgid "{user} tried to open a terminal on this computer"
-msgstr "{user}님이 이 컴퓨터에서 터미널을 열려고 했습니다"
-
-#: src/window/visits_ui.rs
-msgid "{user} tried to browse the files on this computer"
-msgstr "{user}님이 이 컴퓨터의 파일을 탐색하려고 했습니다"
-
-#: src/window/visits_ui.rs
 msgid "Blocked, as you chose to never let them in."
 msgstr "허용 안 함을 선택했기 때문에 차단했습니다."
 
@@ -3717,26 +3709,8 @@ msgid "Terminal without a password"
 msgstr "암호 없는 터미널"
 
 #: src/window/access_page.rs
-msgid ""
-"These keys open the terminal and the files of this account from another "
-"computer without asking for its password. Revoking one asks for the password "
-"again; to keep someone out even with it, choose Never allow above."
-msgstr ""
-"이 키들은 다른 컴퓨터에서 이 계정의 암호를 묻지 않고 터미널과 파일을 엽니다. "
-"키를 취소하면 다시 암호를 묻습니다. 암호가 있어도 들어오지 못하게 하려면 위에"
-"서 허용 안 함을 선택하세요."
-
-#: src/window/access_page.rs
 msgid "Also revoke {user}'s key?"
 msgstr "{user}님의 키도 취소할까요?"
-
-#: src/window/access_page.rs
-msgid ""
-"They are blocked from now on. If you let them in again later, their key "
-"would still skip the password."
-msgstr ""
-"이제부터 차단됩니다. 나중에 다시 허용하면 그 키로는 여전히 암호 없이 들어올 "
-"수 있습니다."
 
 #: src/window/access_page.rs
 msgid "Keep the key"
@@ -3798,3 +3772,34 @@ msgstr "키를 취소할 수 없습니다: {error}"
 #: src/window/access_page.rs
 msgid "A computer with BigLace"
 msgstr "BigLace가 있는 컴퓨터"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"이 키들은 다른 컴퓨터에서 이 계정의 암호를 묻지 않고 터미널과 파일을 엽니다. "
+"키를 취소하면 다시 암호를 묻습니다. 위의 허용 안 함은 BigLace가 실행 중인 동"
+"안 그 사람이 암호로 연 것도 종료합니다."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"BigLace가 실행 중인 동안 그 사람이 여는 것을 종료합니다. 하지만 그 사람의 키"
+"는 BigLace가 닫혀 있어도 여전히 암호 없이 이 계정을 엽니다."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user}님이 이 컴퓨터에서 터미널이나 파일을 열려고 했습니다"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "터미널 또는 파일"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "키를 읽을 수 없습니다: {error}"

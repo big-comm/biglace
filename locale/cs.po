@@ -3732,14 +3732,6 @@ msgid "Shell"
 msgstr "Shell"
 
 #: src/window/visits_ui.rs
-msgid "{user} tried to open a terminal on this computer"
-msgstr "{user} se pokusil(a) otevřít terminál na tomto počítači"
-
-#: src/window/visits_ui.rs
-msgid "{user} tried to browse the files on this computer"
-msgstr "{user} se pokusil(a) procházet soubory na tomto počítači"
-
-#: src/window/visits_ui.rs
 msgid "Blocked, as you chose to never let them in."
 msgstr "Zablokováno, protože jste zvolili Nikdy nepovolit."
 
@@ -3748,26 +3740,8 @@ msgid "Terminal without a password"
 msgstr "Terminál bez hesla"
 
 #: src/window/access_page.rs
-msgid ""
-"These keys open the terminal and the files of this account from another "
-"computer without asking for its password. Revoking one asks for the password "
-"again; to keep someone out even with it, choose Never allow above."
-msgstr ""
-"Tyto klíče otevírají terminál a soubory tohoto účtu z jiného počítače bez "
-"zadání jeho hesla. Po odvolání klíče se heslo bude opět vyžadovat; chcete-li "
-"někoho nepustit ani s heslem, zvolte výše Nikdy nepovolit."
-
-#: src/window/access_page.rs
 msgid "Also revoke {user}'s key?"
 msgstr "Odvolat také klíč uživatele {user}?"
-
-#: src/window/access_page.rs
-msgid ""
-"They are blocked from now on. If you let them in again later, their key "
-"would still skip the password."
-msgstr ""
-"Od teď je zablokován(a). Pokud ho/ji později znovu pustíte, jeho/její klíč "
-"by heslo stále obcházel."
 
 #: src/window/access_page.rs
 msgid "Keep the key"
@@ -3830,3 +3804,35 @@ msgstr "Klíč se nepodařilo odvolat: {error}"
 #: src/window/access_page.rs
 msgid "A computer with BigLace"
 msgstr "Počítač s BigLace"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"Tyto klíče otevírají terminál a soubory tohoto účtu z jiného počítače bez "
+"zadání jeho hesla. Po odvolání klíče se heslo bude opět vyžadovat. Volba "
+"Nikdy nepovolit výše navíc ukončí, dokud BigLace běží, to, co daná osoba "
+"otevře s heslem."
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"Dokud BigLace běží, ukončuje vše, co tato osoba otevře. Její klíč však tento "
+"účet stále otevírá bez hesla, i když je BigLace zavřený."
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user} se pokusil(a) otevřít terminál nebo soubory na tomto počítači"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "Terminál nebo soubory"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "Klíče se nepodařilo přečíst: {error}"

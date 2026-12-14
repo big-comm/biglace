@@ -86,15 +86,15 @@ pub fn screen_ended(stop: &crate::remote::host::StopHandle) {
 fn started(app: &gtk4::Application, v: Visit) {
     let who = person(&v);
     if crate::access::rule(&v.who) == crate::access::Rule::Never {
-        let title = match v.kind {
-            Kind::Terminal => trf!("{user} tried to open a terminal on this computer", "user" => who),
-            Kind::Files => trf!("{user} tried to browse the files on this computer", "user" => who),
-        };
-        let n = gio::Notification::new(&title);
+        // Ended before its SFTP server could start, so which it was is unknown.
+        let n = gio::Notification::new(&trf!(
+            "{user} tried to open the terminal or the files on this computer",
+            "user" => who
+        ));
         n.set_body(Some(&tr!("Blocked, as you chose to never let them in.")));
         n.set_icon(&gio::ThemedIcon::new(icon(v.kind)));
         app.send_notification(Some(&notification_id(&v.id)), &n);
-        crate::access::log(&v.who, &v.device, v.kind.what(), "blocked");
+        crate::access::log(&v.who, &v.device, "ssh", "blocked");
         end_visit(app, v.id);
         return;
     }

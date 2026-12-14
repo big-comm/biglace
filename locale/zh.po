@@ -3596,14 +3596,6 @@ msgid "Shell"
 msgstr "Shell"
 
 #: src/window/visits_ui.rs
-msgid "{user} tried to open a terminal on this computer"
-msgstr "{user} 试图在这台计算机上打开终端"
-
-#: src/window/visits_ui.rs
-msgid "{user} tried to browse the files on this computer"
-msgstr "{user} 试图浏览这台计算机上的文件"
-
-#: src/window/visits_ui.rs
 msgid "Blocked, as you chose to never let them in."
 msgstr "已阻止，因为你选择了永不允许。"
 
@@ -3612,24 +3604,8 @@ msgid "Terminal without a password"
 msgstr "无需密码的终端"
 
 #: src/window/access_page.rs
-msgid ""
-"These keys open the terminal and the files of this account from another "
-"computer without asking for its password. Revoking one asks for the password "
-"again; to keep someone out even with it, choose Never allow above."
-msgstr ""
-"这些密钥可以从另一台计算机打开此帐户的终端和文件，而无需输入其密码。撤销一个"
-"密钥后，将再次要求输入密码；若要即使有密码也拒绝某人，请在上方选择“永不允"
-"许”。"
-
-#: src/window/access_page.rs
 msgid "Also revoke {user}'s key?"
 msgstr "同时撤销 {user} 的密钥？"
-
-#: src/window/access_page.rs
-msgid ""
-"They are blocked from now on. If you let them in again later, their key "
-"would still skip the password."
-msgstr "从现在起已被阻止。如果以后再次允许，其密钥仍会跳过密码。"
 
 #: src/window/access_page.rs
 msgid "Keep the key"
@@ -3689,3 +3665,34 @@ msgstr "无法撤销密钥：{error}"
 #: src/window/access_page.rs
 msgid "A computer with BigLace"
 msgstr "一台装有 BigLace 的计算机"
+
+#: src/window/access_page.rs
+msgid ""
+"These keys open the terminal and the files of this account from another "
+"computer without asking for its password. Revoking one asks for the password "
+"again. Never allow above also ends, while BigLace runs, what that person "
+"opens with the password."
+msgstr ""
+"这些密钥可以从另一台计算机打开此帐户的终端和文件，而无需输入其密码。撤销一个"
+"密钥后，将再次要求输入密码。上方的“永不允许”还会在 BigLace 运行期间关闭此人用"
+"密码打开的内容。"
+
+#: src/window/access_page.rs
+msgid ""
+"While BigLace runs, it ends what they open. Their key still opens this "
+"account without the password, even with BigLace closed."
+msgstr ""
+"BigLace 运行期间，会关闭此人打开的内容。但即使关闭 BigLace，此人的密钥仍可无"
+"需密码打开此帐户。"
+
+#: src/window/visits_ui.rs
+msgid "{user} tried to open the terminal or the files on this computer"
+msgstr "{user} 试图在这台计算机上打开终端或文件"
+
+#: src/window/access_page.rs
+msgid "Terminal or files"
+msgstr "终端或文件"
+
+#: src/window/access_page.rs
+msgid "Couldn't read the keys: {error}"
+msgstr "无法读取密钥：{error}"
