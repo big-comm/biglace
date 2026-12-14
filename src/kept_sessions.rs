@@ -59,14 +59,10 @@ pub enum Listing {
 /// computer's keys, or with `password`, in which case this computer's public
 /// key is added to that account first so the next login needs none.
 pub fn list(target: &str, password: Option<&str>) -> Listing {
-    // The terminal opened next asks about a new host key itself; this
-    // listing, which can't ask, takes it as that one will.
-    let mut options = vec![
-        "-o",
-        "StrictHostKeyChecking=accept-new",
-        "-o",
-        "ConnectTimeout=10",
-    ];
+    // Only a host whose key the person already accepted: an unknown one fails
+    // here, and the plain terminal opened next shows its fingerprint to check
+    // before any password goes there.
+    let mut options = vec!["-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=10"];
     let mut askpass = None;
     let mut stdin = None;
     let remote = match password {
@@ -93,8 +89,9 @@ pub fn list(target: &str, password: Option<&str>) -> Listing {
         .args(options)
         .arg("--")
         .arg(target)
-        // sh, whatever the account's login shell (fish, csh); the scripts hold
-        // no single quote, which fish would read as an escape.
+        // sh, whatever the account's login shell (fish, csh). The scripts hold
+        // no single quote and no doubled backslash, which fish reads as
+        // escapes inside quotes.
         .arg(format!("exec sh -c '{remote}'"));
     if let Some(file) = &askpass {
         match file.env() {
@@ -235,6 +232,7 @@ mod tests {
     fn remote_scripts_fit_single_quotes() {
         assert!(!LIST.contains('\''));
         assert!(!INSTALL_KEY.contains('\''));
+        assert!(!INSTALL_KEY.contains("\\\\"));
     }
 
     #[test]
