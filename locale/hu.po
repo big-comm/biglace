@@ -3751,3 +3751,39 @@ msgstr "A BigLace elfelejti ezt a hálózatot. A Tailscale bejelentkezve és csa
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Használat befejezése"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "Terminálmunkamenetek itt: {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "Új munkamenet"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "Az AshyTerm nyitva tartja őket. Folytasson egyet ott, ahol tartott, vagy indítson újat."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · a számítógépen is nyitva"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "Bejelentkezés ide: {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "A BigLace az ssh-copy-id-hoz hasonlóan hozzáadja ennek a számítógépnek a kulcsát a(z) {name} gépen lévő {user} fiókhoz. Legközelebb kulccsal lép be, jelszó nélkül."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "{name} nem fogadta el a jelszót."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "A számítógépen is nyitva"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Parancsértelmező"

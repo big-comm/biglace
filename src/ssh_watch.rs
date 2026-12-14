@@ -14,6 +14,7 @@ const LOGIND: &str = "org.freedesktop.login1";
 const MANAGER_PATH: &str = "/org/freedesktop/login1";
 const MANAGER: &str = "org.freedesktop.login1.Manager";
 const SESSION: &str = "org.freedesktop.login1.Session";
+const NO_SUCH_SESSION: &str = "org.freedesktop.login1.NoSuchSession";
 
 /// What the visitor is doing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -126,33 +127,88 @@ async fn kind_of(leader: u32, fresh: bool) -> Kind {
         if fresh {
             async_io::Timer::after(Duration::from_millis(500)).await;
         }
-        if session_programs(leader).iter().any(|c| c == "sftp-server") {
+        // A new session's leader moves into its scope once that unit starts.
+        let Some(scope) = scope_dir(leader) else { continue };
+        if processes_in(&scope).iter().any(|(_, name)| name == "sftp-server") {
             return Kind::Files;
         }
     }
     Kind::Terminal
 }
 
-/// The program names running in the session leader's cgroup (its scope).
-fn session_programs(leader: u32) -> Vec<String> {
-    let Ok(cgroup) = std::fs::read_to_string(format!("/proc/{leader}/cgroup")) else { return Vec::new() };
-    let Some(scope) = cgroup.lines().find_map(|l| l.strip_prefix("0::")) else { return Vec::new() };
-    let Ok(procs) = std::fs::read_to_string(format!("/sys/fs/cgroup{scope}/cgroup.procs")) else { return Vec::new() };
+/// The cgroup directory of the session scope `pid` runs in.
+fn scope_dir(pid: impl std::fmt::Display) -> Option<String> {
+    let cgroup = std::fs::read_to_string(format!("/proc/{pid}/cgroup")).ok()?;
+    let scope = cgroup.lines().find_map(|l| l.strip_prefix("0::"))?;
+    scope.ends_with(".scope").then(|| format!("/sys/fs/cgroup{scope}"))
+}
+
+/// The processes in cgroup `dir`, with their names; none once it is gone.
+fn processes_in(dir: &str) -> Vec<(i32, String)> {
+    let Ok(procs) = std::fs::read_to_string(format!("{dir}/cgroup.procs")) else { return Vec::new() };
     procs
         .lines()
-        .filter_map(|pid| std::fs::read_to_string(format!("/proc/{pid}/comm")).ok())
-        .map(|c| c.trim_end().to_string())
+        .filter_map(|pid| {
+            let name = std::fs::read_to_string(format!("/proc/{pid}/comm")).ok()?;
+            Some((pid.parse().ok()?, name.trim_end().to_string()))
+        })
         .collect()
 }
 
-/// End session `id`: logind lets its own user do it, and asks anyone else to
+/// End session `id`. What runs in it hangs up first, so ssh closes the channel
+/// with an exit status: a client that reconnects after a dropped connection
+/// (the phone's terminal) takes that as the end. What stays is ended with the
+/// session by logind, which lets its own user do it and asks anyone else to
 /// authenticate. Blocking.
 pub fn end(id: &str) -> Result<(), String> {
     async_io::block_on(async {
         let conn = Connection::system().await.map_err(|e| e.to_string())?;
-        conn.call_method(Some(LOGIND), MANAGER_PATH, Some(MANAGER), "TerminateSession", &(id,))
-            .await
-            .map(|_| ())
-            .map_err(|e| e.to_string())
+        if let Some(scope) = session_scope(&conn, id).await {
+            let mut hung_up = false;
+            for (pid, name) in processes_in(&scope) {
+                if !name.starts_with("sshd") && hang_up(pid, &scope) {
+                    hung_up = true;
+                }
+            }
+            for _ in 0..20 {
+                if !hung_up || processes_in(&scope).is_empty() {
+                    break;
+                }
+                async_io::Timer::after(Duration::from_millis(100)).await;
+            }
+        }
+        match conn.call_method(Some(LOGIND), MANAGER_PATH, Some(MANAGER), "TerminateSession", &(id,)).await {
+            Ok(_) => Ok(()),
+            // It ended by itself once its programs hung up.
+            Err(zbus::Error::MethodError(name, ..)) if name.as_str() == NO_SUCH_SESSION => Ok(()),
+            Err(e) => Err(e.to_string()),
+        }
     })
+}
+
+/// The cgroup directory of session `id`, taken from its leader and checked
+/// against the scope logind names, so a reused leader pid points nowhere.
+async fn session_scope(conn: &Connection, id: &str) -> Option<String> {
+    let path: OwnedObjectPath =
+        conn.call_method(Some(LOGIND), MANAGER_PATH, Some(MANAGER), "GetSession", &(id,)).await.ok()?.body().deserialize().ok()?;
+    let props: std::collections::HashMap<String, OwnedValue> = conn
+        .call_method(Some(LOGIND), path.as_str(), Some("org.freedesktop.DBus.Properties"), "GetAll", &(SESSION,))
+        .await
+        .ok()?
+        .body()
+        .deserialize()
+        .ok()?;
+    let leader = props.get("Leader").and_then(|v| u32::try_from(v.clone()).ok())?;
+    let name = props.get("Scope").and_then(|v| String::try_from(v.clone()).ok()).filter(|n| !n.is_empty())?;
+    let dir = scope_dir(leader)?;
+    dir.ends_with(&format!("/{name}")).then_some(dir)
+}
+
+/// SIGHUP to `pid` if it is still in cgroup `scope`. The pidfd holds that
+/// process, so a pid reused after the check is never signaled.
+fn hang_up(pid: i32, scope: &str) -> bool {
+    use rustix::process::{pidfd_open, pidfd_send_signal, Pid, PidfdFlags, Signal};
+    let Some(raw) = Pid::from_raw(pid) else { return false };
+    let Ok(fd) = pidfd_open(raw, PidfdFlags::empty()) else { return false };
+    scope_dir(pid).as_deref() == Some(scope) && pidfd_send_signal(&fd, Signal::HUP).is_ok()
 }

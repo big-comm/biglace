@@ -104,6 +104,9 @@ const CSS: &str = r#"
     font-size: 0.8em;
 }
 .chat-list row { border-radius: 12px; margin: 2px 4px; }
+/* A boxed list that scrolls: its card is the scrolled window, since the
+   viewport would clip the list's own edge. */
+.scrolling-list > viewport > list.boxed-list { background: none; box-shadow: none; }
 .room-chat { background-color: @window_bg_color; }
 /* New message in the room's conversation while it is closed. */
 .room-chat-badge { margin: -6px -10px 0 0; font-size: 0.7em; min-width: 16px; padding: 0 5px; }

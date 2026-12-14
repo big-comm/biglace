@@ -3604,3 +3604,39 @@ msgstr "BigLace שוכח את הרשת הזו. Tailscale נשאר מחובר ל�
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "הפסק להשתמש"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "הפעלות מסוף ב־{name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "הפעלה חדשה"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm שומר אותן פתוחות. המשך אחת מהמקום שבו הייתה, או התחל חדשה."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · פתוחה גם במחשב"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "כניסה אל {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace מוסיף את המפתח של המחשב הזה ל־{user} ב־{name}, כמו ש־ssh-copy-id עושה. בפעם הבאה הוא יתחבר עם המפתח, בלי סיסמה."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "{name} לא קיבל את הסיסמה."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "פתוחה גם במחשב"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "מעטפת"

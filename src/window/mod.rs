@@ -22,6 +22,7 @@ mod room_stage;
 mod rooms;
 mod sidebar;
 mod support_ui;
+mod terminal_sessions;
 mod transfer_ui;
 mod clipboard_ui;
 #[cfg(target_os = "linux")]

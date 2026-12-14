@@ -1,0 +1,303 @@
+//! Terminal sessions AshyTerm keeps open on another computer
+//! (`ashyterm-attach --list --json`), read over the system's OpenSSH before
+//! that computer's terminal opens, so the person can join one.
+
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use big_os_kit::subprocess::BigSubprocessSpec;
+
+use crate::askpass::AskpassFile;
+
+/// The exit status of the listing when the computer has no `ashyterm-attach`.
+const NO_ATTACH: i32 = 97;
+/// The exit status when the key could not be added to `authorized_keys`.
+const KEY_REFUSED: i32 = 98;
+/// ssh's own exit status for a connection or authentication failure.
+const SSH_FAILED: i32 = 255;
+const LIST: &str =
+    "command -v ashyterm-attach >/dev/null || exit 97; ashyterm-attach --list --json";
+/// What ssh-copy-id does: append the key read from stdin to the account's
+/// `authorized_keys` once, with the modes sshd accepts. The shell never parses the key.
+const INSTALL_KEY: &str = "umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && k=$(cat) && \
+     { grep -qxF \"$k\" ~/.ssh/authorized_keys || \
+     { [ -z \"$(tail -c1 ~/.ssh/authorized_keys)\" ] || echo >> ~/.ssh/authorized_keys; \
+     printf \"%s\\n\" \"$k\" >> ~/.ssh/authorized_keys; }; } && \
+     chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys";
+
+/// One session AshyTerm keeps open, as `ashyterm-attach --list --json` reports it.
+#[derive(Debug, PartialEq, serde::Deserialize)]
+pub struct KeptSession {
+    pub id: String,
+    #[serde(default)]
+    pub cwd: String,
+    /// The program in the foreground; empty while only the shell runs.
+    #[serde(default)]
+    pub running: String,
+    /// Unix time, in seconds, the session started.
+    #[serde(default)]
+    pub created: f64,
+    /// Terminals showing it now, anywhere.
+    #[serde(default)]
+    pub clients: u32,
+}
+
+/// What asking the computer for its kept sessions gave.
+#[derive(Debug, PartialEq)]
+pub enum Listing {
+    /// The sessions its AshyTerm keeps, none included.
+    Kept(Vec<KeptSession>),
+    /// No `ashyterm-attach` there: its terminal is an ordinary shell.
+    NoAshyTerm,
+    /// The account took neither this computer's keys nor the password given.
+    Refused,
+    /// Anything else, in ssh's or the computer's own words.
+    Failed(String),
+}
+
+/// Ask `target` (`user@host`) for its kept sessions, logging in with this
+/// computer's keys, or with `password`, in which case this computer's public
+/// key is added to that account first so the next login needs none.
+pub fn list(target: &str, password: Option<&str>) -> Listing {
+    // Only a host whose key the person already accepted: an unknown one fails
+    // here, and the plain terminal opened next shows its fingerprint to check
+    // before any password goes there.
+    let mut options = vec!["-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=10"];
+    let mut askpass = None;
+    let mut stdin = None;
+    let remote = match password {
+        None => {
+            options.extend(["-o", "BatchMode=yes"]);
+            LIST.to_owned()
+        }
+        Some(password) => {
+            let key = match public_key() {
+                Ok(key) => key,
+                Err(e) => return Listing::Failed(format!("ssh-keygen: {e}")),
+            };
+            match AskpassFile::write(password) {
+                Ok(file) => askpass = Some(file),
+                Err(e) => return Listing::Failed(e.to_string()),
+            }
+            options.extend(crate::askpass::PASSWORD_OPTIONS);
+            stdin = Some(format!("{key}\n").into_bytes());
+            format!("{INSTALL_KEY} || exit {KEY_REFUSED}; {LIST}")
+        }
+    };
+    let mut ssh = BigSubprocessSpec::builder()
+        .program("ssh")
+        .args(options)
+        .arg("--")
+        .arg(target)
+        // sh, whatever the account's login shell (fish, csh). The scripts hold
+        // no single quote and no doubled backslash, which fish reads as
+        // escapes inside quotes.
+        .arg(format!("exec sh -c '{remote}'"));
+    if let Some(file) = &askpass {
+        match file.env() {
+            Ok(env) => {
+                for (name, value) in env {
+                    ssh = ssh.env(name, value);
+                }
+            }
+            Err(e) => return Listing::Failed(e.to_string()),
+        }
+    }
+    let out = match ssh
+        .maybe_stdin(stdin)
+        .timeout(Duration::from_secs(30))
+        .build()
+        .run()
+    {
+        Ok(out) => out,
+        Err(e) => return Listing::Failed(format!("ssh: {e}")),
+    };
+    let stderr = out.stderr_lossy();
+    match out.status.code() {
+        Some(0) => match serde_json::from_str::<Vec<KeptSession>>(&out.stdout_lossy()) {
+            // The ids go to the terminal's command line: only those AshyTerm makes.
+            Ok(mut kept) => {
+                kept.retain(|session| is_session_id(&session.id));
+                Listing::Kept(kept)
+            }
+            Err(e) => Listing::Failed(format!("ashyterm-attach: {e}")),
+        },
+        Some(NO_ATTACH) => Listing::NoAshyTerm,
+        Some(KEY_REFUSED) => Listing::Failed(format!("authorized_keys: {}", last_line(&stderr))),
+        // ssh's own refusal, when the account takes a password: anything else
+        // a password can't fix.
+        Some(SSH_FAILED) if refuses_but_takes_password(&stderr) => Listing::Refused,
+        // The terminal opened next shows ssh's own words.
+        _ => Listing::Failed(String::new()),
+    }
+}
+
+/// `Permission denied (publickey,password).`, the methods the server offers.
+fn refuses_but_takes_password(stderr: &str) -> bool {
+    stderr.lines().any(|line| {
+        line.split_once("Permission denied (")
+            .is_some_and(|(_, methods)| {
+                methods
+                    .trim_end_matches(").")
+                    .split(',')
+                    .any(|method| matches!(method, "password" | "keyboard-interactive"))
+            })
+    })
+}
+
+fn last_line(text: &str) -> String {
+    text.lines()
+        .rev()
+        .find(|line| !line.trim().is_empty())
+        .unwrap_or("")
+        .trim()
+        .to_owned()
+}
+
+/// This computer's public SSH key, the one line `authorized_keys` takes; an
+/// Ed25519 key is made when the account has none, as ssh-copy-id needs one.
+fn public_key() -> std::io::Result<String> {
+    let ssh_dir = gtk4::glib::home_dir().join(".ssh");
+    let existing = ["id_ed25519", "id_ecdsa", "id_rsa"]
+        .iter()
+        .map(|name| ssh_dir.join(name))
+        .find(|private| private.exists() && private.with_added_extension("pub").exists());
+    let private = match existing {
+        Some(private) => private,
+        None => make_key(&ssh_dir)?,
+    };
+    let text = std::fs::read_to_string(private.with_added_extension("pub"))?;
+    authorized_line(&text).ok_or_else(|| std::io::Error::other("not a public key"))
+}
+
+fn make_key(ssh_dir: &Path) -> std::io::Result<PathBuf> {
+    let mut dir = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut dir, 0o700);
+    dir.recursive(true).create(ssh_dir)?;
+    let private = ssh_dir.join("id_ed25519");
+    let args =
+        ["-q", "-t", "ed25519", "-N", "", "-C", "biglace", "-f"].map(std::ffi::OsString::from);
+    crate::subprocess::stdout(
+        "ssh-keygen",
+        args.into_iter().chain([private.clone().into_os_string()]),
+        Duration::from_secs(10),
+    )
+    .map_err(std::io::Error::other)?;
+    Ok(private)
+}
+
+/// The key type and its base64 from a `.pub` file, with its comment when that
+/// is plain: one line for `authorized_keys`, nothing an option could hide in.
+fn authorized_line(text: &str) -> Option<String> {
+    let mut fields = text.lines().next()?.split_whitespace();
+    let kind = fields.next()?;
+    let key = fields.next()?;
+    let known =
+        kind.starts_with("ssh-") || kind.starts_with("ecdsa-sha2-") || kind.starts_with("sk-");
+    if !known
+        || !kind
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"-.@".contains(&c))
+    {
+        return None;
+    }
+    if key.is_empty()
+        || !key
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"+/=".contains(&c))
+    {
+        return None;
+    }
+    let comment = fields.next().filter(|c| {
+        c.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._@-".contains(&b))
+    });
+    Some(match comment {
+        Some(comment) => format!("{kind} {key} {comment}"),
+        None => format!("{kind} {key}"),
+    })
+}
+
+/// Whether `id` names a session `ashyterm-attach` can join: one it listed, or "new".
+pub fn is_session_id(id: &str) -> bool {
+    id == "new" || (!id.is_empty() && id.len() <= 32 && id.bytes().all(|c| c.is_ascii_hexdigit()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn remote_scripts_fit_single_quotes() {
+        assert!(!LIST.contains('\''));
+        assert!(!INSTALL_KEY.contains('\''));
+        assert!(!INSTALL_KEY.contains("\\\\"));
+    }
+
+    #[test]
+    fn password_asked_only_when_server_takes_one() {
+        assert!(refuses_but_takes_password(
+            "u@h: Permission denied (publickey,password).\n"
+        ));
+        assert!(refuses_but_takes_password(
+            "Permission denied (publickey,keyboard-interactive).\n"
+        ));
+        assert!(!refuses_but_takes_password(
+            "u@h: Permission denied (publickey).\n"
+        ));
+        // ashyterm-attach's own traceback, not ssh's refusal.
+        assert!(!refuses_but_takes_password(
+            "PermissionError: [Errno 13] Permission denied: '/run/user/1000/ashyterm/ptyd.sock'\n"
+        ));
+    }
+
+    #[test]
+    fn listing_parses_ashyterm_json() {
+        // Shape from ashyterm's ptyd `Session.describe`.
+        let json = r#"[{"id": "1fa07ad9", "title": "", "pid": 14733, "cwd": "/home/a", "running": "claude", "created": 1796952584.23, "clients": 1, "owners": 1}]"#;
+        let kept: Vec<KeptSession> = serde_json::from_str(json).unwrap();
+        assert_eq!(
+            kept,
+            [KeptSession {
+                id: "1fa07ad9".into(),
+                cwd: "/home/a".into(),
+                running: "claude".into(),
+                created: 1796952584.23,
+                clients: 1
+            }]
+        );
+    }
+
+    #[test]
+    fn authorized_line_keeps_only_a_key() {
+        let cases = [
+            (
+                "ssh-ed25519 AAAAC3Nza+/= me@pc\n",
+                Some("ssh-ed25519 AAAAC3Nza+/= me@pc"),
+            ),
+            ("ssh-rsa AAAAB3 two words", Some("ssh-rsa AAAAB3 two")),
+            (
+                "ecdsa-sha2-nistp256 AAAAE2 x$(id)",
+                Some("ecdsa-sha2-nistp256 AAAAE2"),
+            ),
+            ("command=\"sh\" ssh-ed25519 AAAA", None),
+            ("ssh-ed25519 AA;AA", None),
+            ("ssh-ed25519", None),
+            ("", None),
+        ];
+        for (text, expected) in cases {
+            assert_eq!(authorized_line(text).as_deref(), expected, "{text:?}");
+        }
+    }
+
+    #[test]
+    fn session_ids() {
+        for id in ["new", "1fa07ad9"] {
+            assert!(is_session_id(id), "{id}");
+        }
+        for id in ["", "-h", "1fa0 7ad9", "x; rm", "NEW", &"a".repeat(33)] {
+            assert!(!is_session_id(id), "{id}");
+        }
+    }
+}

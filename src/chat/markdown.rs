@@ -3,7 +3,7 @@
 //! links, lists, quotes. Everything the sender typed is escaped first — a
 //! message can format text, never inject markup of its own.
 
-use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag, TagEnd};
+use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag, TagEnd, TextMergeStream};
 
 /// Pango markup for a Markdown message.
 pub fn to_pango(text: &str) -> String {
@@ -53,8 +53,9 @@ fn render(text: &str, underline: bool) -> String {
     let mut lists: Vec<Option<u64>> = Vec::new();
     let mut pending_break = false;
     let mut quote_depth = 0usize;
-    // Inside a link nothing else becomes one (no @mentions there).
+    // Inside a link or a code block nothing else becomes one.
     let mut in_link = 0usize;
+    let mut in_code = false;
 
     let paragraph_break = |out: &mut String| {
         if !out.is_empty() && !out.ends_with("\n\n") {
@@ -62,7 +63,7 @@ fn render(text: &str, underline: bool) -> String {
         }
     };
 
-    for event in Parser::new_ext(text, opts) {
+    for event in TextMergeStream::new(Parser::new_ext(text, opts)) {
         match event {
             Event::Start(tag) => match tag {
                 Tag::Paragraph => {
@@ -96,6 +97,7 @@ fn render(text: &str, underline: bool) -> String {
                         paragraph_break(&mut out);
                     }
                     let _ = kind;
+                    in_code = true;
                     out.push_str(CODE_OPEN);
                 }
                 Tag::List(start) => {
@@ -153,6 +155,7 @@ fn render(text: &str, underline: bool) -> String {
                         out.pop();
                     }
                     out.push_str(CODE_CLOSE);
+                    in_code = false;
                     pending_break = true;
                 }
                 TagEnd::List(_) => {
@@ -175,7 +178,7 @@ fn render(text: &str, underline: bool) -> String {
                 }
                 _ => {}
             },
-            Event::Text(t) if in_link == 0 => out.push_str(&with_mentions(&t)),
+            Event::Text(t) if in_link == 0 && !in_code => out.push_str(&with_links(&t)),
             Event::Text(t) => out.push_str(&escape(&t)),
             Event::Code(t) => {
                 out.push_str(CODE_OPEN);
@@ -292,6 +295,66 @@ pub fn mentions(text: &str) -> Vec<(std::ops::Range<usize>, String)> {
 /// Does `text` mention `user`?
 pub fn mentions_user(text: &str, user: &str) -> bool {
     mentions(text).iter().any(|(_, n)| n.eq_ignore_ascii_case(user))
+}
+
+/// Web addresses typed bare ("https://…", "www.…"): byte range and the
+/// address the link opens. Punctuation closing a sentence stays outside.
+fn bare_urls(t: &str) -> Vec<(std::ops::Range<usize>, String)> {
+    let mut out = Vec::new();
+    let mut from = 0;
+    while let Some(found) = ["https://", "http://", "www."]
+        .iter()
+        .filter_map(|p| t[from..].find(p).map(|i| (from + i, *p)))
+        .min_by_key(|(i, _)| *i)
+    {
+        let (start, prefix) = found;
+        let word_start = !t[..start].chars().last().is_some_and(|c| c.is_alphanumeric() || "/.@_-".contains(c));
+        let mut end = t[start..].find(|c: char| c.is_whitespace() || "<>\"'`".contains(c)).map_or(t.len(), |n| start + n);
+        // Trailing punctuation, and a ")" or "]" the address didn't open;
+        // never into the prefix ("www." alone is no address). Brackets are
+        // counted once: a run of them trims in one pass.
+        let count = |c: char| t[start..end].matches(c).count();
+        let (mut parens, mut squares) = (count('(') as isize - count(')') as isize, count('[') as isize - count(']') as isize);
+        while let Some(c) = t[start + prefix.len()..end].chars().last() {
+            let trim = match c {
+                ')' if parens < 0 => {
+                    parens += 1;
+                    true
+                }
+                ']' if squares < 0 => {
+                    squares += 1;
+                    true
+                }
+                _ => ".,;:!?".contains(c),
+            };
+            if !trim {
+                break;
+            }
+            end -= c.len_utf8();
+        }
+        let rest = &t[start + prefix.len()..end];
+        if word_start && !rest.is_empty() && (prefix != "www." || rest.contains('.')) {
+            let href = if prefix == "www." { format!("https://{}", &t[start..end]) } else { t[start..end].to_string() };
+            out.push((start..end, href));
+            from = end;
+        } else {
+            from = start + prefix.len();
+        }
+    }
+    out
+}
+
+/// Escaped text with bare web addresses and "@name"s as links.
+fn with_links(t: &str) -> String {
+    let mut out = String::with_capacity(t.len());
+    let mut at = 0;
+    for (range, href) in bare_urls(t) {
+        out.push_str(&with_mentions(&t[at..range.start]));
+        out.push_str(&format!("<a href=\"{}\">{}</a>", escape(&href), escape(&t[range.clone()])));
+        at = range.end;
+    }
+    out.push_str(&with_mentions(&t[at..]));
+    out
 }
 
 /// Escaped text with each "@name" as a link (`mention:name`): shown like
@@ -423,6 +486,37 @@ mod tests {
         // Not inside links or code.
         assert!(!to_pango("[@bruno](https://x.y)").contains("mention:"));
         assert!(!to_pango("`@bruno`").contains("mention:"));
+    }
+
+    #[test]
+    fn bare_addresses_become_links() {
+        let link = |href: &str, text: &str| format!("<a href=\"{href}\">{text}</a>");
+        let yt = "https://youtube.com/shorts/mk7ZJKVIcoM?is=r0-MLgwa-Vn5_NGl";
+        assert_eq!(to_pango(yt), link(yt, yt));
+        assert_eq!(
+            to_pango("veja www.biglinux.com.br, ok?"),
+            format!("veja {}, ok?", link("https://www.biglinux.com.br", "www.biglinux.com.br"))
+        );
+        assert_eq!(
+            to_pango("(http://a.b/x_(y)) fim."),
+            format!("({}) fim.", link("http://a.b/x_(y)", "http://a.b/x_(y)"))
+        );
+        assert_eq!(
+            to_pango("https://a.b/?x=1&y=2"),
+            link("https://a.b/?x=1&amp;y=2", "https://a.b/?x=1&amp;y=2")
+        );
+        // An @ inside the address is the address's, not a mention.
+        let ch = "https://youtube.com/@canal";
+        assert_eq!(to_pango(ch), link(ch, ch));
+        for text in ["https://", "www.", "veja www. ok", "www.?", "https://.", "www.x", "ahttps://a.b", "`https://a.b`", "```\nhttps://a.b\n```", "e-mail a@www.b.c"] {
+            assert!(!to_pango(text).contains("<a "), "{text:?}");
+        }
+        assert!(markup_ok(&to_pango("**https://a.b/x\"y** e @bruno")));
+        // A run of closing brackets trims in one pass, kept fast for any length.
+        let closers = format!("http://a{}", ")".repeat(16_000));
+        let started = std::time::Instant::now();
+        assert!(to_pango(&closers).starts_with(&link("http://a", "http://a")));
+        assert!(started.elapsed() < std::time::Duration::from_millis(50), "{:?}", started.elapsed());
     }
 
     #[test]

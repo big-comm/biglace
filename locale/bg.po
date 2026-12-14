@@ -3734,3 +3734,39 @@ msgstr "BigLace ще забрави тази мрежа. Tailscale остава 
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Спиране"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "Терминални сесии на {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "Нова сесия"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm ги държи отворени. Продължете една оттам, където е била, или започнете нова."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · отворена и на компютъра"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "Вход в {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace добавя ключа на този компютър към {user} на {name}, както прави ssh-copy-id. Следващия път ще влезе с ключа, без парола."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "{name} не прие паролата."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Отворена и на компютъра"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Обвивка"

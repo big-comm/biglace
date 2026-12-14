@@ -3697,3 +3697,39 @@ msgstr "BigLace unustab selle võrgu. Tailscale jääb selles arvutis sisselogit
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Lõpeta kasutamine"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "Terminaliseansid arvutis {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "Uus seanss"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm hoiab need lahti. Jätka üht sealt, kus see oli, või alusta uut."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · avatud ka arvutis"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "Logi sisse arvutisse {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace lisab selle arvuti võtme kasutajale {user} arvutis {name}, nagu teeb ssh-copy-id. Järgmisel korral logib see sisse võtmega, ilma paroolita."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "{name} ei võtnud parooli vastu."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Avatud ka arvutis"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Kest"

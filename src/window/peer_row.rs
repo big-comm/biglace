@@ -320,6 +320,7 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
         let host_term = host.clone();
         let ip_term = ip_fallback.clone();
         let ssh_user_term = ssh_user.clone();
+        let name_term = peer.display_name();
         let btn_term = gtk4::Button::builder()
             .icon_name("utilities-terminal-symbolic")
             .css_classes(["flat"])
@@ -327,14 +328,10 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
             .tooltip_text(tr!("Open terminal (SSH)"))
             .build();
         let toast_term = ctx.toast.clone();
-        btn_term.connect_clicked(move |_| {
-            let host = host_term.clone();
-            let ip = ip_term.clone();
-            let user = ssh_user_term.clone();
-            let toast = toast_term.clone();
-            spawn_launcher(toast, move || {
-                let target = tailscale::pick_target(&host, &ip);
-                crate::launchers::open_terminal(&target, &user)
+        btn_term.connect_clicked(move |button| {
+            let (host, ip) = (host_term.clone(), ip_term.clone());
+            super::terminal_sessions::open(button, &toast_term, name_term.clone(), ssh_user_term.clone(), move || {
+                tailscale::pick_target(&host, &ip)
             });
         });
         row.add_suffix(&btn_term);
@@ -572,7 +569,7 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
 /// Both launchers do a DNS lookup and then probe several programs, each with a
 /// settle window — up to a couple of seconds — so they can't run on the GTK
 /// thread.
-fn spawn_launcher<F>(toast: libadwaita::ToastOverlay, work: F)
+pub(super) fn spawn_launcher<F>(toast: libadwaita::ToastOverlay, work: F)
 where
     F: FnOnce() -> Result<(), String> + Send + 'static,
 {

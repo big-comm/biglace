@@ -794,23 +794,30 @@ pub fn get_peers() -> Vec<Peer> {
     }
 }
 
-fn build_peers(ts: &TsStatus) -> Vec<Peer> {
-    // Tailscale's UserMap is keyed by stringified user-id. Build a quick
-    // id → login lookup, stripping any trailing "@github" / "@bigscale.net"
-    // tail so it matches the local SSH username on the peer.
-    let empty_users = std::collections::HashMap::new();
-    let users = ts.users.as_ref().unwrap_or(&empty_users);
-    let resolve_user = |uid: Option<i64>| -> String {
-        let uid = match uid {
-            Some(v) if v > 0 => v,
-            _ => return String::new(),
-        };
-        users
-            .get(&uid.to_string())
-            .and_then(|u| u.login_name.clone())
-            .map(|l| l.split('@').next().unwrap_or("").to_string())
-            .unwrap_or_default()
+/// The account of user `uid` in Tailscale's UserMap (keyed by stringified id),
+/// without its "@github" / "@bigscale.net" tail, so it matches the SSH login on
+/// the device; empty when unknown.
+fn login_of(ts: &TsStatus, uid: Option<i64>) -> String {
+    let Some(uid) = uid.filter(|uid| *uid > 0) else {
+        return String::new();
     };
+    ts.users
+        .as_ref()
+        .and_then(|users| users.get(&uid.to_string()))
+        .and_then(|u| u.login_name.as_deref())
+        .map(|l| l.split('@').next().unwrap_or("").to_string())
+        .unwrap_or_default()
+}
+
+/// This device's account, as the tailnet knows it.
+pub fn self_login() -> Option<String> {
+    let ts = cached_ts_status()?;
+    let node = ts.self_node.as_ref()?;
+    Some(login_of(&ts, node.user_id)).filter(|login| !login.is_empty())
+}
+
+fn build_peers(ts: &TsStatus) -> Vec<Peer> {
+    let resolve_user = |uid: Option<i64>| login_of(ts, uid);
 
     // Tailnet suffix (e.g. `bigscale.net`) used to recognize the panel peer by
     // its DNS name when the engine has hidden the owning user from us.
