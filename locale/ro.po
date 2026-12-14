@@ -3758,3 +3758,31 @@ msgstr "BigLace uită această rețea. Tailscale rămâne autentificat și conec
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Opriți utilizarea"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "Sesiuni de terminal pe {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "Sesiune nouă"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm le ține deschise. Continuați una de unde a rămas sau începeți una nouă."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · deschisă și pe calculator"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "Autentificare pe {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace adaugă cheia acestui calculator la {user} pe {name}, cum face ssh-copy-id. Data viitoare se autentifică cu cheia, fără parolă."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "{name} nu a acceptat parola."

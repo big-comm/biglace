@@ -3794,3 +3794,31 @@ msgstr "BigLace oublie ce réseau. Tailscale reste connecté à son compte et au
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Ne plus utiliser"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "Sessions de terminal sur {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "Nouvelle session"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm les garde ouvertes. Reprenez-en une là où elle était, ou commencez-en une nouvelle."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · ouverte aussi sur l'ordinateur"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "Se connecter à {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace ajoute la clé de cet ordinateur à {user} sur {name}, comme le fait ssh-copy-id. La prochaine fois, il se connectera avec la clé, sans mot de passe."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "{name} n'a pas accepté le mot de passe."

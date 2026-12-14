@@ -3702,3 +3702,31 @@ msgstr "BigLace forgets this network. Tailscale stays signed in and connected on
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Stop using"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "Terminal sessions on {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "New session"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm keeps these open. Continue one where it was, or start a new one."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · open on the computer too"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "Sign in to {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "{name} didn't accept the password."

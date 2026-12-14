@@ -3663,3 +3663,31 @@ msgstr "BigLace는 이 네트워크 정보를 삭제합니다. Tailscale은 이 
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "사용 중지"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "{name}의 터미널 세션"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "새 세션"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm이 이 세션들을 열어 둡니다. 하던 곳에서 이어 가거나 새로 시작하세요."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · 컴퓨터에서도 열려 있음"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "{name}에 로그인"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace가 ssh-copy-id처럼 이 컴퓨터의 키를 {name}의 {user} 계정에 추가합니다. 다음부터는 비밀번호 없이 키로 로그인합니다."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "{name}에서 비밀번호를 받아들이지 않았습니다."

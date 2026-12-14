@@ -5,19 +5,17 @@
 //! stdin, so nothing is downloaded from the internet to run it. It reports
 //! "::step ID", "::error CODE text" and a final "::done JSON" line.
 //!
-//! SSH is the system's OpenSSH. A password, when given, reaches it through
-//! `SSH_ASKPASS`: this same binary, started by ssh with [`ASKPASS_ENV`] set,
-//! prints the password from a 0600 file that is removed as soon as ssh ends.
+//! SSH is the system's OpenSSH; a password, when given, reaches it through
+//! [`crate::askpass`].
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, PoisonError};
 
+use crate::askpass::AskpassFile;
+
 const INSTALLER: &str = include_str!("server_setup/install-bigscale.sh");
-/// Set by [`install`] for the ssh it starts; makes this binary answer as askpass.
-pub const ASKPASS_ENV: &str = "BIGLACE_ASKPASS_FILE";
 
 /// Where the person's server is and how to log in to it.
 pub struct Target {
@@ -57,21 +55,6 @@ impl SetupError {
             detail: detail.into(),
         }
     }
-}
-
-/// If this process was started by ssh as its askpass helper, print the password
-/// and return true; the caller then exits without opening any window.
-pub fn answer_askpass() -> bool {
-    let Some(path) = std::env::var_os(ASKPASS_ENV) else {
-        return false;
-    };
-    // The SSH_ASKPASS protocol: the answer is this helper's standard output,
-    // read by the ssh that started it, never shown or logged.
-    if let Ok(password) = std::fs::read(path) {
-        let mut out = std::io::stdout().lock();
-        let _ = out.write_all(&password).and_then(|()| out.write_all(b"\n"));
-    }
-    true
 }
 
 /// Lets the wizard stop an installation while it runs.
@@ -247,17 +230,10 @@ fn ssh_command(
 /// Make `ssh` ask this binary for `password` instead of a terminal.
 #[expect(clippy::disallowed_types, reason = "legacy: migrate to big_os_kit::subprocess spawn (stdin payload, take_stdout, kill from Cancel)")]
 fn log_in_with_password(ssh: &mut Command, password: &str) -> Result<AskpassFile, SetupError> {
-    let file = AskpassFile::write(password).map_err(|e| SetupError::new("local", e.to_string()))?;
-    let me = std::env::current_exe().map_err(|e| SetupError::new("local", e.to_string()))?;
-    ssh.env("SSH_ASKPASS", me)
-        .env("SSH_ASKPASS_REQUIRE", "force")
-        .env(ASKPASS_ENV, &file.0)
-        .args([
-            "-o",
-            "PubkeyAuthentication=no",
-            "-o",
-            "NumberOfPasswordPrompts=1",
-        ]);
+    let local = |e: std::io::Error| SetupError::new("local", e.to_string());
+    let file = AskpassFile::write(password).map_err(local)?;
+    ssh.envs(file.env().map_err(local)?)
+        .args(crate::askpass::PASSWORD_OPTIONS);
     Ok(file)
 }
 
@@ -349,30 +325,6 @@ fn ssh_failure(stderr: &str) -> SetupError {
         "ssh"
     };
     SetupError::new(code, last)
-}
-
-/// The password file ssh's askpass reads; removed when dropped.
-struct AskpassFile(PathBuf);
-
-impl AskpassFile {
-    fn write(password: &str) -> std::io::Result<Self> {
-        let dir =
-            std::env::var_os("XDG_RUNTIME_DIR").map_or_else(std::env::temp_dir, PathBuf::from);
-        let path = dir.join(format!("biglace-askpass-{}", std::process::id()));
-        let _ = std::fs::remove_file(&path);
-        let mut options = std::fs::OpenOptions::new();
-        options.write(true).create_new(true);
-        #[cfg(unix)]
-        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-        options.open(&path)?.write_all(password.as_bytes())?;
-        Ok(Self(path))
-    }
-}
-
-impl Drop for AskpassFile {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.0);
-    }
 }
 
 #[cfg(test)]

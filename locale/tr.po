@@ -3706,3 +3706,31 @@ msgstr "BigLace bu ağı unutur. Tailscale'in bu bilgisayardaki oturumu açık v
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Kullanmayı bırak"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "{name} üzerindeki terminal oturumları"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "Yeni oturum"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm bunları açık tutar. Birine kaldığı yerden devam edin ya da yeni bir tane başlatın."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · bilgisayarda da açık"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "{name} üzerinde oturum aç"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace, ssh-copy-id gibi, bu bilgisayarın anahtarını {name} üzerindeki {user} hesabına ekler. Bir dahaki sefere anahtarla, şifresiz girer."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "{name} şifreyi kabul etmedi."

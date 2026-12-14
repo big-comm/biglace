@@ -3721,3 +3721,31 @@ msgstr "BigLace zaboravlja ovu mrežu. Tailscale ostaje prijavljen i povezan na 
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Prestani koristiti"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "Sesije terminala na {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "Nova sesija"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm ih drži otvorenima. Nastavite jednu gdje je stala ili započnite novu."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · otvorena i na računalu"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "Prijava na {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace dodaje ključ ovog računala računu {user} na {name}, kao što radi ssh-copy-id. Sljedeći put prijavit će se ključem, bez lozinke."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "Računalo {name} nije prihvatilo lozinku."

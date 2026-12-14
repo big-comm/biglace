@@ -3807,3 +3807,31 @@ msgstr "Το BigLace ξεχνά αυτό το δίκτυο. Το Tailscale πα�
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Διακοπή χρήσης"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "Συνεδρίες τερματικού στο {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "Νέα συνεδρία"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "Το AshyTerm τις κρατά ανοιχτές. Συνεχίστε μία από εκεί που ήταν ή ξεκινήστε νέα."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · ανοιχτή και στον υπολογιστή"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "Σύνδεση στο {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "Το BigLace προσθέτει το κλειδί αυτού του υπολογιστή στον λογαριασμό {user} στο {name}, όπως κάνει το ssh-copy-id. Την επόμενη φορά συνδέεται με το κλειδί, χωρίς κωδικό πρόσβασης."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "Το {name} δεν δέχτηκε τον κωδικό πρόσβασης."

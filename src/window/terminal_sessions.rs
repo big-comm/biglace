@@ -1,0 +1,266 @@
+//! The terminal of another computer: the sessions its AshyTerm keeps open come
+//! first, to join one or start one it keeps too. A password, when the account
+//! takes none of this computer's keys, is asked once and replaced by the key.
+
+use gtk4::prelude::*;
+use libadwaita::prelude::*;
+
+#[cfg(unix)]
+use crate::kept_sessions::{KeptSession, Listing};
+use crate::{tr, trf};
+
+#[cfg(unix)]
+const TERMINAL_ICON: &str = "utilities-terminal-symbolic";
+
+/// The computer whose terminal opens: `name` for people, `host` and `login` for ssh.
+#[cfg(unix)]
+#[derive(Clone)]
+struct Remote {
+    name: String,
+    host: String,
+    login: String,
+}
+
+/// Open the terminal of `name` as `login` from `button`, which waits while the
+/// computer is asked; `address` resolves its host on a worker.
+pub(super) fn open(
+    button: &gtk4::Button,
+    toast: &libadwaita::ToastOverlay,
+    name: String,
+    login: String,
+    address: impl FnOnce() -> String + Send + 'static,
+) {
+    #[cfg(not(unix))]
+    {
+        let _ = (button, name);
+        super::peer_row::spawn_launcher(toast.clone(), move || {
+            crate::launchers::open_terminal(&address(), &login)
+        });
+    }
+    #[cfg(unix)]
+    {
+        set_busy(button, true);
+        let (button, toast) = (button.clone(), toast.clone());
+        super::run_in_background(
+            move || {
+                let remote = Remote {
+                    name,
+                    host: address(),
+                    login,
+                };
+                let listing = ask(&remote, None);
+                (remote, listing)
+            },
+            move |(remote, listing)| {
+                set_busy(&button, false);
+                answer(&button, &toast, remote, listing, false);
+            },
+        );
+    }
+}
+
+#[cfg(unix)]
+fn set_busy(button: &gtk4::Button, busy: bool) {
+    button.set_sensitive(!busy);
+    if busy {
+        button.set_child(Some(&libadwaita::Spinner::new()));
+    } else {
+        button.set_icon_name(TERMINAL_ICON);
+    }
+}
+
+#[cfg(unix)]
+fn ask(remote: &Remote, password: Option<&str>) -> Listing {
+    match crate::launchers::ssh_target(&remote.host, &remote.login) {
+        Some(target) => crate::kept_sessions::list(&target, password),
+        // The plain terminal says why the address can't be used.
+        None => Listing::Failed(String::new()),
+    }
+}
+
+#[cfg(unix)]
+fn answer(
+    button: &gtk4::Button,
+    toast: &libadwaita::ToastOverlay,
+    remote: Remote,
+    listing: Listing,
+    retried: bool,
+) {
+    match listing {
+        Listing::Kept(kept) if kept.is_empty() => join(toast, &remote, "new"),
+        Listing::Kept(kept) => pick(button, toast, remote, &kept),
+        Listing::Refused => ask_password(button, toast, remote, retried),
+        // The terminal shows ssh's own words, or is an ordinary shell there.
+        Listing::NoAshyTerm | Listing::Failed(_) => {
+            super::peer_row::spawn_launcher(toast.clone(), move || {
+                crate::launchers::open_terminal(&remote.host, &remote.login)
+            });
+        }
+    }
+}
+
+#[cfg(unix)]
+fn join(toast: &libadwaita::ToastOverlay, remote: &Remote, session: &str) {
+    let (remote, session) = (remote.clone(), session.to_owned());
+    super::peer_row::spawn_launcher(toast.clone(), move || {
+        crate::launchers::open_kept_session(&remote.host, &remote.login, &session)
+    });
+}
+
+/// "New session", or one of the sessions AshyTerm keeps open there.
+#[cfg(unix)]
+fn pick(
+    button: &gtk4::Button,
+    toast: &libadwaita::ToastOverlay,
+    remote: Remote,
+    kept: &[KeptSession],
+) {
+    let dialog = big_gtk_kit::dialog::Dialog::builder(Some(button))
+        .title(trf!("Terminal sessions on {name}", "name" => remote.name))
+        .content_width(480)
+        .build();
+    let page = libadwaita::PreferencesPage::new();
+
+    let start = libadwaita::PreferencesGroup::new();
+    let new_row = libadwaita::ButtonRow::builder()
+        .title(tr!("New session"))
+        .start_icon_name("list-add-symbolic")
+        .build();
+    start.add(&new_row);
+    page.add(&start);
+
+    let open = libadwaita::PreferencesGroup::builder()
+        .description(tr!(
+            "AshyTerm keeps these open. Continue one where it was, or start a new one."
+        ))
+        .build();
+    for session in kept {
+        let started = started(session.created);
+        let when = if session.clients > 0 {
+            trf!("{time} · open on the computer too", "time" => started)
+        } else {
+            started
+        };
+        let program = if session.running.is_empty() {
+            "shell"
+        } else {
+            session.running.as_str()
+        };
+        let row = libadwaita::ActionRow::builder()
+            .title(program)
+            .subtitle(session.cwd.as_str())
+            .use_markup(false)
+            .activatable(true)
+            .build();
+        let time = gtk4::Label::builder()
+            .label(when)
+            .css_classes(["dim-label", "caption"])
+            .build();
+        row.add_suffix(&time);
+        row.add_suffix(&gtk4::Image::from_icon_name("go-next-symbolic"));
+        let (weak, toast, remote, id) = (
+            dialog.downgrade(),
+            toast.clone(),
+            remote.clone(),
+            session.id.clone(),
+        );
+        row.connect_activated(move |_| {
+            if let Some(dialog) = weak.upgrade() {
+                dialog.close();
+            }
+            join(&toast, &remote, &id);
+        });
+        open.add(&row);
+    }
+    page.add(&open);
+
+    let (weak, toast) = (dialog.downgrade(), toast.clone());
+    new_row.connect_activated(move |_| {
+        if let Some(dialog) = weak.upgrade() {
+            dialog.close();
+        }
+        join(&toast, &remote, "new");
+    });
+
+    let view = libadwaita::ToolbarView::new();
+    view.add_top_bar(&big_gtk_kit::window_handle::header_bar(
+        libadwaita::HeaderBar::builder(),
+    ));
+    view.set_content(Some(&page));
+    dialog.dialog().set_child(Some(&view));
+    dialog.present();
+}
+
+/// When a session started: the clock today, the date before.
+#[cfg(unix)]
+fn started(created: f64) -> String {
+    let Ok(at) = gtk4::glib::DateTime::from_unix_local(created as i64) else {
+        return String::new();
+    };
+    let today = gtk4::glib::DateTime::now_local()
+        .is_ok_and(|now| (now.year(), now.day_of_year()) == (at.year(), at.day_of_year()));
+    let pattern = if today { "%H:%M" } else { "%x" };
+    at.format(pattern)
+        .map(|text| text.to_string())
+        .unwrap_or_default()
+}
+
+/// The account's password, used once to add this computer's key there.
+#[cfg(unix)]
+fn ask_password(
+    button: &gtk4::Button,
+    toast: &libadwaita::ToastOverlay,
+    remote: Remote,
+    retried: bool,
+) {
+    let body = if retried {
+        trf!("{name} didn't accept the password.", "name" => remote.name)
+    } else {
+        trf!(
+            "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password.",
+            "user" => remote.login,
+            "name" => remote.name
+        )
+    };
+    let alert = big_gtk_kit::alert::Alert::new(
+        Some(button),
+        Some(&trf!("Sign in to {name}", "name" => remote.name)),
+        Some(&body),
+    );
+    let entry = big_gtk_kit::password::password_row(
+        libadwaita::PasswordEntryRow::builder()
+            .title(tr!("Password"))
+            .activates_default(true),
+    );
+    let list = gtk4::ListBox::builder()
+        .selection_mode(gtk4::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+    list.append(&entry);
+    alert.dialog().set_extra_child(Some(&list));
+    alert.add_responses(&[("cancel", &tr!("Cancel")), ("sign-in", &tr!("Sign in"))]);
+    alert
+        .dialog()
+        .set_response_appearance("sign-in", libadwaita::ResponseAppearance::Suggested);
+    alert.set_default_response(Some("sign-in"));
+    alert.dialog().set_close_response("cancel");
+    let (button, toast, typed) = (button.clone(), toast.clone(), entry.clone());
+    alert.choose(move |response| {
+        if response != "sign-in" {
+            return;
+        }
+        let password = typed.text().to_string();
+        set_busy(&button, true);
+        super::run_in_background(
+            move || {
+                let listing = ask(&remote, Some(&password));
+                (remote, listing)
+            },
+            move |(remote, listing)| {
+                set_busy(&button, false);
+                answer(&button, &toast, remote, listing, true);
+            },
+        );
+    });
+    entry.grab_focus();
+}

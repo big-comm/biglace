@@ -713,6 +713,29 @@ pub fn open_terminal(host: &str, user: &str) -> Result<(), String> {
     ))
 }
 
+/// Open a terminal joined to `session` (an id [`crate::kept_sessions::list`]
+/// gave, or "new") of the AshyTerm on `host`. AshyTerm here runs it on the host
+/// in place of the login shell; another terminal runs `ssh -t` with it.
+#[cfg(unix)]
+pub fn open_kept_session(host: &str, user: &str, session: &str) -> Result<(), String> {
+    let Some(target) = ssh_target(host, user) else {
+        return Err(tr!("Invalid device address."));
+    };
+    debug_assert!(crate::kept_sessions::is_session_id(session), "{session}");
+    let emulator = configured_terminal().map(|t| t.emulator).unwrap_or_default();
+    if (emulator == "ashyterm" || (emulator.is_empty() && program_exists("ashyterm")))
+        && spawn_and_settle("ashyterm", ["--ssh", &target, "-e", "ashyterm-attach", session])
+    {
+        return Ok(());
+    }
+    if launch_in_terminal(&["ssh", "-t", &target, "ashyterm-attach", session]) {
+        return Ok(());
+    }
+    Err(tr!(
+        "No terminal emulator found. Install one (Konsole, GNOME Terminal, xterm…) and try again."
+    ))
+}
+
 /// Windows variant. Preference order:
 ///   1. Windows Terminal (`wt.exe`) — modern, tabbed, ships with Win11 and
 ///      is a free Store install on Win10.
@@ -759,7 +782,7 @@ pub fn open_terminal(host: &str, user: &str) -> Result<(), String> {
 
 /// Reject control/shell syntax before composing SFTP URLs or Windows fallback
 /// commands. Tailscale DNS names, IP literals and normal OS users fit this set.
-fn ssh_target(host: &str, user: &str) -> Option<String> {
+pub(crate) fn ssh_target(host: &str, user: &str) -> Option<String> {
     fn safe(value: &str, is_host: bool) -> bool {
         !value.is_empty()
             && value.len() <= 255

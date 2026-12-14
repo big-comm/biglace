@@ -29,6 +29,7 @@
 //! - `tray`, `window`: the tray indicator and the main window.
 
 mod agent;
+mod askpass;
 mod access;
 mod autostart;
 mod power;
@@ -41,6 +42,8 @@ mod config;
 mod device_key;
 mod i18n;
 mod invite;
+#[cfg(unix)]
+mod kept_sessions;
 mod server_setup;
 #[cfg(target_os = "linux")]
 mod lan;
@@ -96,7 +99,7 @@ pub static MALLOC_CONF: &[u8] = b"background_thread:true,dirty_decay_ms:1000,muz
 /// creates (feat → minor, fix/perf/docs/… → patch, breaking → major) by
 /// rewriting this assignment. Reading it from `CARGO_PKG_VERSION` hid it from
 /// gitrepo, which is how the version sat at 1.0.0 through dozens of releases.
-pub const APP_VERSION: &str = "1.87.1";
+pub const APP_VERSION: &str = "1.88.0";
 pub const APP_ID: &str = "org.communitybig.biglace";
 
 /// Date-based build stamp (`YY.MM.DD-HHMM`) — the scheme the GitHub release
@@ -167,9 +170,9 @@ fn quit_on_signals(app: &libadwaita::Application) {
 }
 
 fn main() {
-    // ssh starts this binary as its askpass helper while "Create my network"
-    // logs in to the person's server with a password: answer and leave.
-    if server_setup::answer_askpass() {
+    // ssh starts this binary as its askpass helper while BigLace logs in to
+    // another computer with a password: answer and leave.
+    if askpass::answer_askpass() {
         return;
     }
     i18n::init();

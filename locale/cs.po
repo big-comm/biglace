@@ -3694,3 +3694,31 @@ msgstr "BigLace tuto síť zapomene. Tailscale zůstane na tomto počítači př
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Přestat používat"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "Relace terminálu na {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "Nová relace"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm je drží otevřené. Pokračujte v jedné tam, kde byla, nebo začněte novou."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · otevřená i na počítači"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "Přihlášení k {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace přidá klíč tohoto počítače k účtu {user} na {name}, jako to dělá ssh-copy-id. Příště se přihlásí klíčem, bez hesla."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "Počítač {name} heslo nepřijal."

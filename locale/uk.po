@@ -3732,3 +3732,31 @@ msgstr "BigLace забуде цю мережу. На цьому комп'юте�
 #: src/window/dialogs.rs
 msgid "Stop using"
 msgstr "Припинити"
+
+#: src/window/terminal_sessions.rs
+msgid "Terminal sessions on {name}"
+msgstr "Сеанси термінала на {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "New session"
+msgstr "Новий сеанс"
+
+#: src/window/terminal_sessions.rs
+msgid "AshyTerm keeps these open. Continue one where it was, or start a new one."
+msgstr "AshyTerm тримає їх відкритими. Продовжте один з того ж місця або почніть новий."
+
+#: src/window/terminal_sessions.rs
+msgid "{time} · open on the computer too"
+msgstr "{time} · відкритий і на комп'ютері"
+
+#: src/window/terminal_sessions.rs
+msgid "Sign in to {name}"
+msgstr "Вхід на {name}"
+
+#: src/window/terminal_sessions.rs
+msgid "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id does. Next time it signs in with the key, no password."
+msgstr "BigLace додає ключ цього комп'ютера для {user} на {name}, як це робить ssh-copy-id. Наступного разу вхід буде за ключем, без пароля."
+
+#: src/window/terminal_sessions.rs
+msgid "{name} didn't accept the password."
+msgstr "Комп'ютер {name} не прийняв пароль."

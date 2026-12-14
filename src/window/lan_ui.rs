@@ -313,25 +313,24 @@ fn nobody_nearby() -> gtk4::Label {
 
 /// Terminal and files of a paired computer, over SSH to its address on this network.
 fn add_ssh_buttons(row: &libadwaita::ActionRow, address: &str, login: &str, toast: &libadwaita::ToastOverlay) {
-    type Open = fn(&str, &str) -> Result<(), String>;
-    let buttons: [(&str, String, Open); 2] = [
-        ("utilities-terminal-symbolic", tr!("Open terminal (SSH)"), crate::launchers::open_terminal),
-        ("folder-symbolic", tr!("Open files (SFTP)"), crate::launchers::open_files),
-    ];
-    for (icon, tooltip, open) in buttons {
-        let button = gtk4::Button::builder().icon_name(icon).css_classes(["flat"]).valign(gtk4::Align::Center).tooltip_text(tooltip).build();
-        let (address, login, toast) = (address.to_string(), login.to_string(), toast.clone());
-        button.connect_clicked(move |_| {
-            let (address, login) = (address.clone(), login.clone());
-            let toast = toast.clone();
-            super::run_in_background(move || open(&address, &login), move |outcome| {
-                if let Err(message) = outcome {
-                    super::show_toast(&toast, &message, 6);
-                }
-            });
-        });
-        row.add_suffix(&button);
-    }
+    let flat = |icon: &str, tooltip: String| {
+        gtk4::Button::builder().icon_name(icon).css_classes(["flat"]).valign(gtk4::Align::Center).tooltip_text(tooltip).build()
+    };
+    let terminal = flat("utilities-terminal-symbolic", tr!("Open terminal (SSH)"));
+    let (name, host, user, to) = (row.title().to_string(), address.to_string(), login.to_string(), toast.clone());
+    terminal.connect_clicked(move |button| {
+        let host = host.clone();
+        super::terminal_sessions::open(button, &to, name.clone(), user.clone(), move || host);
+    });
+    row.add_suffix(&terminal);
+
+    let files = flat("folder-symbolic", tr!("Open files (SFTP)"));
+    let (address, login, toast) = (address.to_string(), login.to_string(), toast.clone());
+    files.connect_clicked(move |_| {
+        let (address, login) = (address.clone(), login.clone());
+        super::peer_row::spawn_launcher(toast.clone(), move || crate::launchers::open_files(&address, &login));
+    });
+    row.add_suffix(&files);
 }
 
 /// See and control a paired computer's screen; the person there is asked each time.
