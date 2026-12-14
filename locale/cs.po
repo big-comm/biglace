@@ -3722,3 +3722,11 @@ msgstr "BigLace přidá klíč tohoto počítače k účtu {user} na {name}, jak
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "Počítač {name} heslo nepřijal."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Otevřená i na počítači"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Shell"

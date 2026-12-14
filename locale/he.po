@@ -3632,3 +3632,11 @@ msgstr "BigLace מוסיף את המפתח של המחשב הזה ל־{user} ב�
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} לא קיבל את הסיסמה."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "פתוחה גם במחשב"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "מעטפת"

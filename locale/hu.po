@@ -3779,3 +3779,11 @@ msgstr "A BigLace az ssh-copy-id-hoz hasonlóan hozzáadja ennek a számítógé
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} nem fogadta el a jelszót."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "A számítógépen is nyitva"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Parancsértelmező"

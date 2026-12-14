@@ -4169,3 +4169,11 @@ msgstr ""
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr ""
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr ""
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr ""

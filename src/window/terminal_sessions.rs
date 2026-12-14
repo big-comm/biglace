@@ -73,7 +73,8 @@ fn set_busy(button: &gtk4::Button, busy: bool) {
 fn ask(remote: &Remote, password: Option<&str>) -> Listing {
     match crate::launchers::ssh_target(&remote.host, &remote.login) {
         Some(target) => crate::kept_sessions::list(&target, password),
-        None => Listing::Failed(tr!("Invalid device address.")),
+        // The plain terminal says why the address can't be used.
+        None => Listing::Failed(String::new()),
     }
 }
 
@@ -140,18 +141,18 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
         .build();
     for session in kept {
         let started = started(session.created);
-        let when = if session.clients > 0 {
-            trf!("{time} · open on the computer too", "time" => started)
-        } else {
-            started
+        let when = match (session.clients > 0, started.is_empty()) {
+            (true, false) => trf!("{time} · open on the computer too", "time" => started),
+            (true, true) => tr!("Open on the computer too"),
+            (false, _) => started,
         };
         let program = if session.running.is_empty() {
-            "shell"
+            tr!("Shell")
         } else {
-            session.running.as_str()
+            session.running.clone()
         };
         let row = libadwaita::ActionRow::builder()
-            .title(program)
+            .title(program.as_str())
             .subtitle(session.cwd.as_str())
             .use_markup(false)
             .activatable(true)
@@ -198,6 +199,9 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
 /// When a session started: the clock today, the date before.
 #[cfg(unix)]
 fn started(created: f64) -> String {
+    if !created.is_finite() || created <= 0.0 {
+        return String::new();
+    }
     let Ok(at) = gtk4::glib::DateTime::from_unix_local(created as i64) else {
         return String::new();
     };

@@ -3730,3 +3730,11 @@ msgstr "BigLace adds this computer's key to {user} on {name}, as ssh-copy-id doe
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} didn't accept the password."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Open on the computer too"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Shell"

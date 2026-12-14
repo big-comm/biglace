@@ -3787,3 +3787,11 @@ msgstr "BigLace voegt de sleutel van deze computer toe aan {user} op {name}, zoa
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} heeft het wachtwoord niet geaccepteerd."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Ook open op de computer"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Shell"

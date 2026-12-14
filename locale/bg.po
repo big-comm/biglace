@@ -3762,3 +3762,11 @@ msgstr "BigLace добавя ключа на този компютър към {u
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} не прие паролата."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Отворена и на компютъра"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Обвивка"

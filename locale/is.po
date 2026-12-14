@@ -3745,3 +3745,11 @@ msgstr "BigLace bætir lykli þessarar tölvu við {user} á {name}, eins og ssh
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} samþykkti ekki lykilorðið."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Líka opin á tölvunni"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Skel"

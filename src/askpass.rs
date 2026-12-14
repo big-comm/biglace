@@ -40,8 +40,10 @@ impl AskpassFile {
     pub fn write(password: &str) -> std::io::Result<Self> {
         // Logins can overlap (a server being set up, a terminal opening).
         static NEXT: AtomicU32 = AtomicU32::new(0);
-        let dir =
-            std::env::var_os("XDG_RUNTIME_DIR").map_or_else(std::env::temp_dir, PathBuf::from);
+        let dir = std::env::var_os("XDG_RUNTIME_DIR")
+            .map(PathBuf::from)
+            .filter(|dir| dir.is_absolute())
+            .unwrap_or_else(std::env::temp_dir);
         let name = format!(
             "biglace-askpass-{}-{}",
             std::process::id(),
@@ -53,8 +55,11 @@ impl AskpassFile {
         options.write(true).create_new(true);
         #[cfg(unix)]
         std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-        options.open(&path)?.write_all(password.as_bytes())?;
-        Ok(Self(path))
+        let mut file = options.open(&path)?;
+        // Removed on drop from here on, a failed write included.
+        let written = Self(path);
+        file.write_all(password.as_bytes())?;
+        Ok(written)
     }
 
     /// The environment that makes ssh ask this binary for the password.

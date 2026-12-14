@@ -3586,3 +3586,11 @@ msgstr "BigLace 会像 ssh-copy-id 一样，把这台电脑的密钥添加到 {n
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} 未接受该密码。"
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "在电脑上也打开着"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Shell"

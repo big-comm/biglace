@@ -3734,3 +3734,11 @@ msgstr "BigLace, ssh-copy-id gibi, bu bilgisayarın anahtarını {name} üzerind
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} şifreyi kabul etmedi."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Bilgisayarda da açık"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Kabuk"

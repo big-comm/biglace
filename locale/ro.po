@@ -3786,3 +3786,11 @@ msgstr "BigLace adaugă cheia acestui calculator la {user} pe {name}, cum face s
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} nu a acceptat parola."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Deschisă și pe calculator"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Shell"

@@ -322,7 +322,10 @@ fn fetch(keys: &[String]) {
     if keys.is_empty() {
         return;
     }
-    let me = crate::chat::my_user().or_else(crate::chat::my_groups_refresh);
+    // Asked of the panel only when a key needs it: a batch of local devices doesn't.
+    let me = std::cell::LazyCell::new(|| {
+        crate::chat::my_user().or_else(crate::chat::my_groups_refresh)
+    });
     let peers = crate::tailscale::get_peers();
     let _ = std::fs::create_dir_all(cache_dir());
     for key in keys {

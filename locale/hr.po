@@ -3749,3 +3749,11 @@ msgstr "BigLace dodaje ključ ovog računala računu {user} na {name}, kao što 
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "Računalo {name} nije prihvatilo lozinku."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Otvorena i na računalu"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Ljuska"

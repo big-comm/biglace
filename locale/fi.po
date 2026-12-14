@@ -3747,3 +3747,11 @@ msgstr "BigLace lisää tämän tietokoneen avaimen käyttäjälle {user} koneel
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} ei hyväksynyt salasanaa."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Auki myös tietokoneella"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Komentotulkki"

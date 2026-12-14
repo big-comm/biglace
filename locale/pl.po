@@ -3767,3 +3767,11 @@ msgstr "BigLace dodaje klucz tego komputera do konta {user} na {name}, tak jak s
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "Komputer {name} nie przyjął hasła."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Otwarta też na komputerze"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Powłoka"

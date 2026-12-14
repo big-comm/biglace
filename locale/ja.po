@@ -3731,3 +3731,11 @@ msgstr "BigLace は、ssh-copy-id と同じように、このコンピュータ�
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} はパスワードを受け付けませんでした。"
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "コンピューターでも開いています"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "シェル"

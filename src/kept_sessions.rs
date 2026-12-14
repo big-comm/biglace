@@ -22,7 +22,7 @@ const LIST: &str =
 const INSTALL_KEY: &str = "umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && k=$(cat) && \
      { grep -qxF \"$k\" ~/.ssh/authorized_keys || \
      { [ -z \"$(tail -c1 ~/.ssh/authorized_keys)\" ] || echo >> ~/.ssh/authorized_keys; \
-     printf '%s\\n' \"$k\" >> ~/.ssh/authorized_keys; }; } && \
+     printf \"%s\\n\" \"$k\" >> ~/.ssh/authorized_keys; }; } && \
      chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys";
 
 /// One session AshyTerm keeps open, as `ashyterm-attach --list --json` reports it.
@@ -93,7 +93,9 @@ pub fn list(target: &str, password: Option<&str>) -> Listing {
         .args(options)
         .arg("--")
         .arg(target)
-        .arg(remote);
+        // sh, whatever the account's login shell (fish, csh); the scripts hold
+        // no single quote, which fish would read as an escape.
+        .arg(format!("exec sh -c '{remote}'"));
     if let Some(file) = &askpass {
         match file.env() {
             Ok(env) => {
@@ -228,6 +230,12 @@ pub fn is_session_id(id: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn remote_scripts_fit_single_quotes() {
+        assert!(!LIST.contains('\''));
+        assert!(!INSTALL_KEY.contains('\''));
+    }
 
     #[test]
     fn password_asked_only_when_server_takes_one() {

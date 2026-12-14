@@ -3725,3 +3725,11 @@ msgstr "BigLace lisab selle arvuti võtme kasutajale {user} arvutis {name}, nagu
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "{name} ei võtnud parooli vastu."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Avatud ka arvutis"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Kest"

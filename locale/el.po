@@ -3835,3 +3835,11 @@ msgstr "Το BigLace προσθέτει το κλειδί αυτού του υπ
 #: src/window/terminal_sessions.rs
 msgid "{name} didn't accept the password."
 msgstr "Το {name} δεν δέχτηκε τον κωδικό πρόσβασης."
+
+#: src/window/terminal_sessions.rs
+msgid "Open on the computer too"
+msgstr "Ανοιχτή και στον υπολογιστή"
+
+#: src/window/terminal_sessions.rs
+msgid "Shell"
+msgstr "Κέλυφος"
