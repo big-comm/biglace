@@ -14,6 +14,7 @@ const LOGIND: &str = "org.freedesktop.login1";
 const MANAGER_PATH: &str = "/org/freedesktop/login1";
 const MANAGER: &str = "org.freedesktop.login1.Manager";
 const SESSION: &str = "org.freedesktop.login1.Session";
+const NO_SUCH_SESSION: &str = "org.freedesktop.login1.NoSuchSession";
 
 /// What the visitor is doing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -126,33 +127,73 @@ async fn kind_of(leader: u32, fresh: bool) -> Kind {
         if fresh {
             async_io::Timer::after(Duration::from_millis(500)).await;
         }
-        if session_programs(leader).iter().any(|c| c == "sftp-server") {
+        if session_processes(leader).iter().any(|(_, name)| name == "sftp-server") {
             return Kind::Files;
         }
     }
     Kind::Terminal
 }
 
-/// The program names running in the session leader's cgroup (its scope).
-fn session_programs(leader: u32) -> Vec<String> {
+/// The processes in the session leader's cgroup (its scope), with their names.
+fn session_processes(leader: u32) -> Vec<(i32, String)> {
     let Ok(cgroup) = std::fs::read_to_string(format!("/proc/{leader}/cgroup")) else { return Vec::new() };
     let Some(scope) = cgroup.lines().find_map(|l| l.strip_prefix("0::")) else { return Vec::new() };
     let Ok(procs) = std::fs::read_to_string(format!("/sys/fs/cgroup{scope}/cgroup.procs")) else { return Vec::new() };
     procs
         .lines()
-        .filter_map(|pid| std::fs::read_to_string(format!("/proc/{pid}/comm")).ok())
-        .map(|c| c.trim_end().to_string())
+        .filter_map(|pid| {
+            let name = std::fs::read_to_string(format!("/proc/{pid}/comm")).ok()?;
+            Some((pid.parse().ok()?, name.trim_end().to_string()))
+        })
         .collect()
 }
 
-/// End session `id`: logind lets its own user do it, and asks anyone else to
+/// End session `id`. What runs in it hangs up first, so ssh closes the channel
+/// with an exit status: a client that reconnects after a dropped connection
+/// (the phone's terminal) takes that as the end. What stays is ended with the
+/// session by logind, which lets its own user do it and asks anyone else to
 /// authenticate. Blocking.
 pub fn end(id: &str) -> Result<(), String> {
     async_io::block_on(async {
         let conn = Connection::system().await.map_err(|e| e.to_string())?;
-        conn.call_method(Some(LOGIND), MANAGER_PATH, Some(MANAGER), "TerminateSession", &(id,))
-            .await
-            .map(|_| ())
-            .map_err(|e| e.to_string())
+        if let Some(leader) = session_leader(&conn, id).await {
+            let programs = || {
+                session_processes(leader)
+                    .into_iter()
+                    .filter(|(_, name)| !name.starts_with("sshd"))
+                    .collect::<Vec<_>>()
+            };
+            for (pid, _) in programs() {
+                if let Some(pid) = rustix::process::Pid::from_raw(pid) {
+                    let _ = rustix::process::kill_process(pid, rustix::process::Signal::HUP);
+                }
+            }
+            for _ in 0..20 {
+                if session_processes(leader).is_empty() {
+                    break;
+                }
+                async_io::Timer::after(Duration::from_millis(100)).await;
+            }
+        }
+        match conn.call_method(Some(LOGIND), MANAGER_PATH, Some(MANAGER), "TerminateSession", &(id,)).await {
+            Ok(_) => Ok(()),
+            // It ended by itself once its programs hung up.
+            Err(zbus::Error::MethodError(name, ..)) if name.as_str() == NO_SUCH_SESSION => Ok(()),
+            Err(e) => Err(e.to_string()),
+        }
     })
 }
+
+async fn session_leader(conn: &Connection, id: &str) -> Option<u32> {
+    let path: OwnedObjectPath =
+        conn.call_method(Some(LOGIND), MANAGER_PATH, Some(MANAGER), "GetSession", &(id,)).await.ok()?.body().deserialize().ok()?;
+    let leader: OwnedValue = conn
+        .call_method(Some(LOGIND), path.as_str(), Some("org.freedesktop.DBus.Properties"), "Get", &(SESSION, "Leader"))
+        .await
+        .ok()?
+        .body()
+        .deserialize()
+        .ok()?;
+    u32::try_from(leader).ok()
+}
+
