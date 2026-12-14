@@ -357,11 +357,18 @@ fn card(
         row.append(&folder);
     }
     let (conv, id, file) = (conv.clone(), m.id.clone(), local.map(std::path::Path::to_path_buf));
-    let r = row.clone();
-    icon.connect_clicked(move |_| match &file {
-        Some(p) => open(&r, p),
-        None => files::download(&conv, &id),
+    let r = row.downgrade();
+    let act = Rc::new(move || match (&file, r.upgrade()) {
+        (Some(p), Some(r)) => open(&r, p),
+        (Some(_), None) => {}
+        (None, _) => files::download(&conv, &id),
     });
+    let a = act.clone();
+    icon.connect_clicked(move |_| a());
+    // The whole card answers, not just its icon; the folder button keeps its own click.
+    if !busy {
+        on_click(&row, move || act());
+    }
     row.upcast()
 }
 
