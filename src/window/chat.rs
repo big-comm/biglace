@@ -95,6 +95,8 @@ struct DragSelect {
     anchor: RefCell<Option<(String, bool)>>,
     /// The pointer, in the scrolled view's coordinates.
     pointer: Cell<(f32, f32)>,
+    /// The other end of the selection, as last drawn.
+    to: RefCell<Option<String>>,
     /// Scrolling while the pointer is held near an edge.
     tick: RefCell<Option<gtk4::TickCallbackId>>,
 }
@@ -105,6 +107,7 @@ impl DragSelect {
         if let Some(tick) = self.tick.take() {
             tick.remove();
         }
+        self.to.take();
         self.anchor.take()
     }
 }
@@ -722,7 +725,7 @@ impl ChatPage {
                     page.search_entry.grab_focus();
                     return glib::Propagation::Stop;
                 }
-                if key == gtk4::gdk::Key::c && mods.contains(gtk4::gdk::ModifierType::CONTROL_MASK) {
+                if key.to_lower() == gtk4::gdk::Key::c && mods.contains(gtk4::gdk::ModifierType::CONTROL_MASK) {
                     if page.state.selecting.get() {
                         page.copy_messages(&page.selected_in_order());
                         page.end_selection();
@@ -800,7 +803,7 @@ impl ChatPage {
                                         a.1 = true;
                                     }
                                 }
-                                page.select_range(&from, &to);
+                                page.extend_drag(&drag, &from, to);
                                 page.scroll_while_at_edge(&drag);
                                 glib::Propagation::Stop
                             }
@@ -2435,17 +2438,17 @@ impl ChatPage {
     fn copy_messages(&self, ids: &[String]) {
         let Some(conv) = self.current() else { return };
         let picked: Vec<Message> = ids.iter().filter_map(|id| chat::message(&conv, id).filter(|m| !m.deleted)).collect();
+        // A file without a caption is named by what it is ("📎 name").
+        let shown = |m: &Message| {
+            let text = markdown::plain_text(&m.text);
+            if text.trim().is_empty() { chat_media::summary(m) } else { Some(text) }
+        };
         let text = if picked.len() == 1 {
-            markdown::plain_text(&picked[0].text)
+            shown(&picked[0]).unwrap_or_default()
         } else {
-            // A file without a caption is named by what it is ("📎 name").
             picked
                 .iter()
-                .filter_map(|m| {
-                    let text = markdown::plain_text(&m.text);
-                    let text = if text.trim().is_empty() { chat_media::summary(m)? } else { text };
-                    Some(format!("{}: {text}", m.from))
-                })
+                .filter_map(|m| Some(format!("{}: {}", m.from, shown(m)?)))
                 .collect::<Vec<_>>()
                 .join("\n\n")
         };
@@ -2550,6 +2553,14 @@ impl ChatPage {
         self.message_at(f64::from(p.x()), f64::from(p.y()))
     }
 
+    /// Move the drag selection's far end to `to`, redrawing only on a change.
+    fn extend_drag(&self, drag: &DragSelect, from: &str, to: String) {
+        if drag.to.borrow().as_deref() != Some(to.as_str()) {
+            self.select_range(from, &to);
+            *drag.to.borrow_mut() = Some(to);
+        }
+    }
+
     /// While a drag selection is held near the top or bottom edge, scroll
     /// that way (faster the closer to the edge) and extend the selection to
     /// the message coming under the pointer.
@@ -2573,7 +2584,7 @@ impl ChatPage {
             let max = (adj.upper() - adj.page_size()).max(adj.lower());
             adj.set_value((adj.value() + speed * seconds).clamp(adj.lower(), max));
             if let Some(to) = page.message_in_view(drag2.pointer.get()) {
-                page.select_range(&from, &to);
+                page.extend_drag(&drag2, &from, to);
             }
             glib::ControlFlow::Continue
         });

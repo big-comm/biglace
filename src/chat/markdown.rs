@@ -311,14 +311,26 @@ fn bare_urls(t: &str) -> Vec<(std::ops::Range<usize>, String)> {
         let word_start = !t[..start].chars().last().is_some_and(|c| c.is_alphanumeric() || "/.@_-".contains(c));
         let mut end = t[start..].find(|c: char| c.is_whitespace() || "<>\"'`".contains(c)).map_or(t.len(), |n| start + n);
         // Trailing punctuation, and a ")" or "]" the address didn't open;
-        // never into the prefix ("www." alone is no address).
+        // never into the prefix ("www." alone is no address). Brackets are
+        // counted once: a run of them trims in one pass.
+        let count = |c: char| t[start..end].matches(c).count();
+        let (mut parens, mut squares) = (count('(') as isize - count(')') as isize, count('[') as isize - count(']') as isize);
         while let Some(c) = t[start + prefix.len()..end].chars().last() {
-            let unbalanced = |open, close| c == close && t[start..end].matches(open).count() < t[start..end].matches(close).count();
-            if ".,;:!?".contains(c) || unbalanced('(', ')') || unbalanced('[', ']') {
-                end -= c.len_utf8();
-            } else {
+            let trim = match c {
+                ')' if parens < 0 => {
+                    parens += 1;
+                    true
+                }
+                ']' if squares < 0 => {
+                    squares += 1;
+                    true
+                }
+                _ => ".,;:!?".contains(c),
+            };
+            if !trim {
                 break;
             }
+            end -= c.len_utf8();
         }
         let rest = &t[start + prefix.len()..end];
         if word_start && !rest.is_empty() && (prefix != "www." || rest.contains('.')) {
@@ -500,6 +512,11 @@ mod tests {
             assert!(!to_pango(text).contains("<a "), "{text:?}");
         }
         assert!(markup_ok(&to_pango("**https://a.b/x\"y** e @bruno")));
+        // A run of closing brackets trims in one pass, kept fast for any length.
+        let closers = format!("http://a{}", ")".repeat(16_000));
+        let started = std::time::Instant::now();
+        assert!(to_pango(&closers).starts_with(&link("http://a", "http://a")));
+        assert!(started.elapsed() < std::time::Duration::from_millis(50), "{:?}", started.elapsed());
     }
 
     #[test]
