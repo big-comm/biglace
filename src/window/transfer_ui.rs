@@ -118,7 +118,7 @@ fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, of
     dlg.connect_response(None, move |_, response| {
         let (Some(win), Some(toast)) = (win.upgrade(), toast.upgrade()) else { return };
         match response {
-            "accept" => accept_or_explain(&toast, &id, None),
+            "accept" => accept_or_explain(&win, &toast, &id, None),
             "save-to" => save_to(&win, &toast, &id),
             "decline" => transfer::decline(&id),
             _ => {}
@@ -127,20 +127,30 @@ fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, of
     dlg.present();
 }
 
-fn accept_or_explain(toast: &libadwaita::ToastOverlay, id: &str, dir: Option<PathBuf>) {
+fn accept_or_explain(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, id: &str, dir: Option<PathBuf>) {
     if !transfer::accept(id, dir) {
-        super::show_toast(toast, &tr!("This offer has expired. Ask them to send the files again."), 6);
+        explain_expired(win, toast);
     }
+}
+
+/// The window comes up from the tray to say it: the click may come from a notification.
+fn explain_expired(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) {
+    win.present();
+    super::show_toast(toast, &tr!("This offer has expired. Ask them to send the files again."), 6);
 }
 
 /// Pick a folder for offer `id`, and accept it there.
 fn save_to(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, id: &str) {
+    if !transfer::waiting().iter().any(|o| o.id == id) {
+        return explain_expired(win, toast);
+    }
     let request = big_gtk_kit::file_dialog::FileRequest::select_folder().titled(tr!("Save the files in"));
-    let (id, toast) = (id.to_string(), toast.downgrade());
+    let (id, win_weak, toast) = (id.to_string(), win.downgrade(), toast.downgrade());
     big_gtk_kit::file_dialog::present(Some(win.upcast_ref()), request, move |result| {
-        if let (Some(dir), Some(toast)) = (big_gtk_kit::file_dialog::local_path(result), toast.upgrade()) {
-            accept_or_explain(&toast, &id, Some(dir));
-        }
+        let (Some(dir), Some(win), Some(toast)) = (big_gtk_kit::file_dialog::local_path(result), win_weak.upgrade(), toast.upgrade()) else {
+            return;
+        };
+        accept_or_explain(&win, &toast, &id, Some(dir));
     });
 }
 
@@ -245,10 +255,10 @@ async fn close_progress(bus: &gio::DBusConnection, shown: Option<Shown>) {
 /// Accept, Decline, Save to…, the offer itself and Open folder, for the notifications.
 fn add_actions(app: &gtk4::Application, win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) {
     let accept = gio::SimpleAction::new(ACCEPT, Some(glib::VariantTy::STRING));
-    let weak = toast.downgrade();
+    let (weak, weak_toast) = (win.downgrade(), toast.downgrade());
     accept.connect_activate(move |_, p| {
-        if let (Some(id), Some(toast)) = (p.and_then(|p| p.get::<String>()), weak.upgrade()) {
-            accept_or_explain(&toast, &id, None);
+        if let (Some(id), Some(win), Some(toast)) = (p.and_then(|p| p.get::<String>()), weak.upgrade(), weak_toast.upgrade()) {
+            accept_or_explain(&win, &toast, &id, None);
         }
     });
     app.add_action(&accept);
@@ -275,10 +285,7 @@ fn add_actions(app: &gtk4::Application, win: &libadwaita::ApplicationWindow, toa
         };
         match transfer::waiting().into_iter().find(|o| o.id == id) {
             Some(offer) => ask(&win, &toast, &offer),
-            None => {
-                win.present();
-                super::show_toast(&toast, &tr!("This offer has expired. Ask them to send the files again."), 6);
-            }
+            None => explain_expired(&win, &toast),
         }
     });
     app.add_action(&show);

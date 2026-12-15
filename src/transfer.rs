@@ -194,6 +194,7 @@ fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> 
 }
 
 /// Shared file `item` has been sent up to byte `end`: the progress of the offer holding it.
+/// Emitted under the `outgoing` lock, as the answers are, so no progress follows the last answer.
 pub(crate) fn served(item: &str, end: u64) {
     let mut sent = outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let Some((id, offer)) = sent.iter_mut().find(|(_, o)| o.files.iter().any(|f| f.id == item)) else { return };
@@ -206,9 +207,7 @@ pub(crate) fn served(item: &str, end: u64) {
         done += file.sent;
         total += file.size;
     }
-    let event = TransferEvent::Sending { id: id.clone(), to: offer.to.clone(), done, total };
-    drop(sent);
-    emit(event);
+    emit(TransferEvent::Sending { id: id.clone(), to: offer.to.clone(), done, total });
 }
 
 /// Serve `path` to `user`, and describe it for the offer.
@@ -282,7 +281,6 @@ fn step(sender: &str, device: &str, route: Route, id: &str, action: Action, item
             if action != Action::Accept {
                 sent.remove(id);
             }
-            drop(sent);
             emit(TransferEvent::Answered { id: id.into(), to: sender.into(), action, count });
         }
     }
