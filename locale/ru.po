@@ -2429,8 +2429,8 @@ msgstr "Не удалось включить запуск при входе в �
 msgid "only files can be sent"
 msgstr "отправлять можно только файлы"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "файл слишком большой (не более 4 ГБ)"
+msgid "the file is too big (1 TB at most)"
+msgstr "файл слишком большой (не более 1 ТБ)"
 
 msgid "that file name can't be sent"
 msgstr "файл с таким именем нельзя отправить"
@@ -2760,8 +2760,8 @@ msgstr "Выберите от 1 до {count} файлов."
 msgid "{name} isn't a file."
 msgstr "{name} — не файл."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} слишком большой (не более 4 ГБ)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} слишком большой (не более 1 ТБ)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "У {name} имя, которое нельзя отправить."
@@ -3879,3 +3879,18 @@ msgstr "Терминал или файлы"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Не удалось прочитать ключи: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "недостаточно свободного места для этого файла (не хватает {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Подготовка файла {name} к отправке…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Здесь недостаточно свободного места (не хватает {size})."

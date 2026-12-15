@@ -2432,8 +2432,8 @@ msgstr "Nem sikerült bekapcsolni a bejelentkezéskori indítást"
 msgid "only files can be sent"
 msgstr "csak fájlok küldhetők"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "a fájl túl nagy (legfeljebb 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "a fájl túl nagy (legfeljebb 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "ez a fájlnév nem küldhető el"
@@ -2766,8 +2766,8 @@ msgstr "Válassz 1 és {count} közötti számú fájlt."
 msgid "{name} isn't a file."
 msgstr "{name} nem fájl."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} túl nagy (legfeljebb 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} túl nagy (legfeljebb 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} neve nem küldhető el."
@@ -3896,3 +3896,18 @@ msgstr "Terminál vagy fájlok"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Nem sikerült beolvasni a kulcsokat: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "nincs elég szabad hely ehhez a fájlhoz (még {size} kell)"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "{name} előkészítése küldésre…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Itt nincs elég szabad hely (még {size} kell)."

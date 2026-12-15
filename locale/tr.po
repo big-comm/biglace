@@ -2410,8 +2410,8 @@ msgstr "Oturum açılışında başlatma etkinleştirilemedi"
 msgid "only files can be sent"
 msgstr "yalnızca dosyalar gönderilebilir"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "dosya çok büyük (en fazla 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "dosya çok büyük (en fazla 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "bu dosya adı gönderilemez"
@@ -2739,8 +2739,8 @@ msgstr "1 ile {count} arasında dosya seçin."
 msgid "{name} isn't a file."
 msgstr "{name} bir dosya değil."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} çok büyük (en fazla 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} çok büyük (en fazla 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} gönderilemeyen bir ada sahip."
@@ -3848,3 +3848,18 @@ msgstr "Terminal veya dosyalar"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Anahtarlar okunamadı: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "bu dosya için yeterli boş alan yok ({size} daha gerekiyor)"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "{name} gönderilmeye hazırlanıyor…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Burada yeterli boş alan yok ({size} daha gerekiyor)."

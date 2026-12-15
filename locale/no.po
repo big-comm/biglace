@@ -2428,8 +2428,8 @@ msgstr "Kunne ikke aktivere start ved pålogging"
 msgid "only files can be sent"
 msgstr "bare filer kan sendes"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "filen er for stor (maks. 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "filen er for stor (maks. 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "det filnavnet kan ikke sendes"
@@ -2761,8 +2761,8 @@ msgstr "Velg mellom 1 og {count} filer."
 msgid "{name} isn't a file."
 msgstr "{name} er ikke en fil."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} er for stor (maks 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} er for stor (maks 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} har et navn som ikke kan sendes."
@@ -3878,3 +3878,18 @@ msgstr "Terminal eller filer"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Kunne ikke lese nøklene: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "ikke nok ledig plass til denne filen (mangler {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Forbereder {name} for sending…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Ikke nok ledig plass her (mangler {size})."

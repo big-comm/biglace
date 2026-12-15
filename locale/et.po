@@ -2398,8 +2398,8 @@ msgstr "Sisselogimisel käivitamise sisselülitamine ebaõnnestus"
 msgid "only files can be sent"
 msgstr "saata saab ainult faile"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "fail on liiga suur (kuni 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "fail on liiga suur (kuni 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "sellise nimega faili ei saa saata"
@@ -2730,8 +2730,8 @@ msgstr "Vali 1 kuni {count} faili."
 msgid "{name} isn't a file."
 msgstr "{name} ei ole fail."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} on liiga suur (kuni 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} on liiga suur (kuni 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} nime ei saa saata."
@@ -3839,3 +3839,18 @@ msgstr "Terminal või failid"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Võtmeid ei õnnestunud lugeda: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "selle faili jaoks pole piisavalt vaba ruumi (puudu on {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "{name} valmistatakse saatmiseks ette…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Siin pole piisavalt vaba ruumi (puudu on {size})."

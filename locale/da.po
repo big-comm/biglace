@@ -2436,8 +2436,8 @@ msgstr "Kunne ikke slå start ved login til"
 msgid "only files can be sent"
 msgstr "kun filer kan sendes"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "filen er for stor (højst 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "filen er for stor (højst 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "det filnavn kan ikke sendes"
@@ -2769,8 +2769,8 @@ msgstr "Vælg mellem 1 og {count} filer."
 msgid "{name} isn't a file."
 msgstr "{name} er ikke en fil."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} er for stor (højst 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} er for stor (højst 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} har et navn, der ikke kan sendes."
@@ -3884,3 +3884,18 @@ msgstr "Terminal eller filer"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Kunne ikke læse nøglerne: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "der er ikke nok ledig plads til denne fil (mangler {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Forbereder {name} til afsendelse…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Der er ikke nok ledig plads her (mangler {size})."

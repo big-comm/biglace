@@ -2423,8 +2423,8 @@ msgstr "Det gick inte att slå på start vid inloggning"
 msgid "only files can be sent"
 msgstr "endast filer kan skickas"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "filen är för stor (högst 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "filen är för stor (högst 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "det filnamnet kan inte skickas"
@@ -2755,8 +2755,8 @@ msgstr "Välj mellan 1 och {count} filer."
 msgid "{name} isn't a file."
 msgstr "{name} är inte en fil."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} är för stor (högst 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} är för stor (högst 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} har ett namn som inte kan skickas."
@@ -3870,3 +3870,18 @@ msgstr "Terminal eller filer"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Det gick inte att läsa nycklarna: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "inte tillräckligt med ledigt utrymme för den här filen (det saknas {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Förbereder {name} för sändning…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Inte tillräckligt med ledigt utrymme här (det saknas {size})."

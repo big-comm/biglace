@@ -2412,8 +2412,8 @@ msgstr "Ekki tókst að kveikja á ræsingu við innskráningu"
 msgid "only files can be sent"
 msgstr "aðeins er hægt að senda skrár"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "skráin er of stór (mest 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "skráin er of stór (í mesta lagi 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "ekki er hægt að senda þetta skráarheiti"
@@ -2743,8 +2743,8 @@ msgstr "Veldu 1 til {count} skrár."
 msgid "{name} isn't a file."
 msgstr "{name} er ekki skrá."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} er of stór (í mesta lagi 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} er of stór (í mesta lagi 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} er með nafn sem ekki er hægt að senda."
@@ -3859,3 +3859,18 @@ msgstr "Skipanalína eða skrár"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Ekki tókst að lesa lyklana: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "ekki nóg laust pláss fyrir þessa skrá (vantar {size} í viðbót)"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Undirbý {name} til sendingar…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Ekki nóg laust pláss hér (vantar {size} í viðbót)."

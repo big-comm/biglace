@@ -2433,8 +2433,8 @@ msgstr "Impossibile attivare l'avvio all'accesso"
 msgid "only files can be sent"
 msgstr "si possono inviare solo file"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "il file è troppo grande (massimo 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "il file è troppo grande (massimo 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "quel nome di file non può essere inviato"
@@ -2766,8 +2766,8 @@ msgstr "Scegli tra 1 e {count} file."
 msgid "{name} isn't a file."
 msgstr "{name} non è un file."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} è troppo grande (massimo 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} è troppo grande (massimo 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} ha un nome che non può essere inviato."
@@ -3881,3 +3881,18 @@ msgstr "Terminale o file"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Impossibile leggere le chiavi: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "spazio libero insufficiente per questo file (mancano {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Preparazione di {name} per l'invio…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Spazio libero insufficiente qui (mancano {size})."

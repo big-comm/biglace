@@ -2330,8 +2330,8 @@ msgstr "הפעלת ההפעלה בעת הכניסה נכשלה"
 msgid "only files can be sent"
 msgstr "ניתן לשלוח רק קבצים"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "הקובץ גדול מדי (4 GB לכל היותר)"
+msgid "the file is too big (1 TB at most)"
+msgstr "הקובץ גדול מדי (1 TB לכל היותר)"
 
 msgid "that file name can't be sent"
 msgstr "לא ניתן לשלוח את שם הקובץ הזה"
@@ -2657,8 +2657,8 @@ msgstr "בחרו בין 1 ל-{count} קבצים."
 msgid "{name} isn't a file."
 msgstr "{name} אינו קובץ."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} גדול מדי (עד 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} גדול מדי (עד 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "ל-{name} יש שם שלא ניתן לשלוח."
@@ -3744,3 +3744,18 @@ msgstr "מסוף או קבצים"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "לא ניתן לקרוא את המפתחות: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "אין מספיק מקום פנוי לקובץ הזה (חסרים {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "מכין את {name} לשליחה…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "אין כאן מספיק מקום פנוי (חסרים {size})."

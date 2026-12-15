@@ -2309,8 +2309,8 @@ msgstr "无法开启登录时启动"
 msgid "only files can be sent"
 msgstr "只能发送文件"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "文件太大（最大 4 GB）"
+msgid "the file is too big (1 TB at most)"
+msgstr "文件太大（最大 1 TB）"
 
 msgid "that file name can't be sent"
 msgstr "无法发送该文件名"
@@ -2631,8 +2631,8 @@ msgstr "请选择 1 到 {count} 个文件。"
 msgid "{name} isn't a file."
 msgstr "{name} 不是文件。"
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} 太大（最多 4 GB）。"
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} 太大（最多 1 TB）。"
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} 的名称无法发送。"
@@ -3696,3 +3696,18 @@ msgstr "终端或文件"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "无法读取密钥：{error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "没有足够的可用空间保存此文件（还需要 {size}）"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "正在准备发送 {name}…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "此处没有足够的可用空间（还需要 {size}）。"

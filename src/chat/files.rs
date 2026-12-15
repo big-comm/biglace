@@ -27,7 +27,7 @@ use crate::tailscale::{self, Identity};
 /// Agent path prefix of a file download.
 pub const PATH_PREFIX: &str = "/v1/file/";
 /// Largest file offered.
-pub const MAX_SIZE: u64 = 4 << 30;
+pub const MAX_SIZE: u64 = 1 << 40;
 /// Pictures up to this size are fetched without a click.
 const AUTO_IMAGE_MAX: u64 = 20 << 20;
 /// Longest side of the preview sent with a picture or video.
@@ -176,7 +176,7 @@ pub fn send_file(conv: &ConvId, path: &Path) -> Result<(), String> {
         return Err(crate::tr!("only files can be sent"));
     }
     if meta.len() > MAX_SIZE {
-        return Err(crate::tr!("the file is too big (4 GB at most)"));
+        return Err(crate::tr!("the file is too big (1 TB at most)"));
     }
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     if !safe_name(&name) {
@@ -611,6 +611,7 @@ pub(crate) fn lan_fetch_part(key: &str, id: &str, part: &Path, size: u64, progre
     #[cfg(target_os = "linux")]
     {
         use crate::lan::pairing::{fetch_file, LanError};
+        check_part_room(part, size)?;
         let mut moved = Instant::now();
         loop {
             let before = std::fs::metadata(part).map_or(0, |m| m.len());
@@ -656,6 +657,7 @@ pub(crate) fn fetch_part(ip: &str, id: &str, part: &Path, size: u64, progress: &
         have = 0;
     }
     if have < size {
+        check_part_room(part, size)?;
         let path = format!("{PATH_PREFIX}{id}/{have}");
         let (stream, mut reader) = crate::remote::client::dial(ip, &path, &[], Duration::from_secs(15)).map_err(|e| match e {
             crate::remote::client::OpenError::Other(s) if s == "HTTP 410" => share_error_text(ShareError::Gone),
@@ -671,6 +673,38 @@ pub(crate) fn fetch_part(ip: &str, id: &str, part: &Path, size: u64, progress: &
     }
     progress(size);
     Ok(())
+}
+
+/// Bytes still to fetch into `part`, whole at `size`.
+pub(crate) fn part_need(part: &Path, size: u64) -> u64 {
+    size.saturating_sub(std::fs::metadata(part).map_or(0, |m| m.len()))
+}
+
+/// How many bytes `need` is beyond the free space of the disk holding `dir`,
+/// or `None` when it fits. Where the free space can't be read, the write
+/// reports it instead.
+pub(crate) fn missing_room(dir: &Path, need: u64) -> Option<u64> {
+    use gtk4::gio::prelude::FileExt;
+    let info = gtk4::gio::File::for_path(dir)
+        .query_filesystem_info(gtk4::gio::FILE_ATTRIBUTE_FILESYSTEM_FREE, gtk4::gio::Cancellable::NONE)
+        .ok()?;
+    if !info.has_attribute(gtk4::gio::FILE_ATTRIBUTE_FILESYSTEM_FREE) {
+        return None;
+    }
+    need.checked_sub(info.attribute_uint64(gtk4::gio::FILE_ATTRIBUTE_FILESYSTEM_FREE)).filter(|&m| m > 0)
+}
+
+/// Refuse a download the disk holding `part` has no room for, before any byte
+/// is fetched.
+fn check_part_room(part: &Path, size: u64) -> Result<(), String> {
+    let dir = part.parent().unwrap_or(part);
+    match missing_room(dir, part_need(part, size)) {
+        Some(missing) => Err(crate::trf!(
+            "not enough free space for this file ({size} more needed)",
+            "size" => gtk4::glib::format_size(missing)
+        )),
+        None => Ok(()),
+    }
 }
 
 /// The bytes `reader` gives, appended to `part` (which holds `have` of
@@ -699,6 +733,13 @@ pub(crate) fn append_part(reader: &mut impl Read, part: &Path, mut have: u64, si
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn download_needs_room() {
+        let part = std::env::temp_dir().join(format!("biglace-room-{}.part", std::process::id()));
+        assert!(check_part_room(&part, 1).is_ok());
+        assert!(check_part_room(&part, u64::MAX / 2).is_err());
+    }
 
     #[test]
     fn names_and_paths_are_checked() {

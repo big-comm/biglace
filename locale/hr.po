@@ -2414,8 +2414,8 @@ msgstr "Uključivanje pokretanja pri prijavi nije uspjelo"
 msgid "only files can be sent"
 msgstr "mogu se slati samo datoteke"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "datoteka je prevelika (najviše 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "datoteka je prevelika (najviše 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "taj naziv datoteke ne može se poslati"
@@ -2747,8 +2747,8 @@ msgstr "Odaberi od 1 do {count} datoteka."
 msgid "{name} isn't a file."
 msgstr "{name} nije datoteka."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} je prevelika (najviše 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} je prevelika (najviše 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} ima ime koje se ne može poslati."
@@ -3863,3 +3863,18 @@ msgstr "Terminal ili datoteke"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Nije moguće pročitati ključeve: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "nema dovoljno slobodnog prostora za ovu datoteku (nedostaje još {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Priprema se slanje datoteke {name}…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Ovdje nema dovoljno slobodnog prostora (nedostaje još {size})."
