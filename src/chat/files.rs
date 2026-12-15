@@ -431,7 +431,7 @@ pub fn serve(stream: TcpStream, peer: IpAddr, headers: &std::collections::HashMa
 const SEND_CHUNK: u64 = 4 << 20;
 
 /// Send `left` bytes of shared file `id`, opened at `offset`, to `out`; how many went.
-/// Each chunk is one kernel copy, and its end goes to the transfer that offered the file.
+/// Each chunk's end goes to the transfer that offered the file.
 pub(crate) fn send_share(id: &str, file: &std::fs::File, offset: u64, left: u64, out: &mut impl Write) -> std::io::Result<u64> {
     let mut sent = 0;
     while sent < left {

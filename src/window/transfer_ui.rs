@@ -89,6 +89,9 @@ pub fn wire(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
                 break;
             };
             let offers_changed = matches!(event, TransferEvent::Offered { .. } | TransferEvent::Gone { .. });
+            if let TransferEvent::Gone { id } = &event {
+                close_ask(id);
+            }
             match &bus {
                 Ok(bus) => notify(&app, bus, event, &mut shown).await,
                 Err(e) => eprintln!("transfer notifications: no session bus: {e}"),
@@ -100,9 +103,24 @@ pub fn wire(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
     });
 }
 
+thread_local! {
+    /// The offer dialogs open, by offer id: one each, closed once the offer is answered elsewhere.
+    static ASKING: std::cell::RefCell<HashMap<String, big_gtk_kit::alert::WeakAlert>> = std::cell::RefCell::default();
+}
+
+fn close_ask(id: &str) {
+    if let Some(dlg) = ASKING.with_borrow_mut(|open| open.remove(id)).and_then(|weak| weak.upgrade()) {
+        dlg.force_close();
+    }
+}
+
 /// Offer `offer` in a dialog over the window: Accept, Save to… or Decline. Closing it
 /// leaves the offer waiting.
 fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, offer: &transfer::Waiting) {
+    if let Some(open) = ASKING.with_borrow(|open| open.get(&offer.id).and_then(big_gtk_kit::alert::WeakAlert::upgrade)) {
+        win.present();
+        return open.present();
+    }
     let dlg = big_gtk_kit::alert::Alert::new(
         Some(&super::raise_for_unprompted(win)),
         Some(&offer_title(&offer.from, offer.items.len())),
@@ -116,6 +134,7 @@ fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, of
     dlg.set_close_response("later");
     let (id, win, toast) = (offer.id.clone(), win.downgrade(), toast.downgrade());
     dlg.connect_response(None, move |_, response| {
+        ASKING.with_borrow_mut(|open| open.remove(&id));
         let (Some(win), Some(toast)) = (win.upgrade(), toast.upgrade()) else { return };
         match response {
             "accept" => accept_or_explain(&win, &toast, &id, None),
@@ -124,6 +143,7 @@ fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, of
             _ => {}
         }
     });
+    ASKING.with_borrow_mut(|open| open.insert(offer.id.clone(), dlg.downgrade()));
     dlg.present();
 }
 
@@ -154,7 +174,7 @@ fn save_to(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay
     });
 }
 
-/// A receive's progress notification, sent straight to `org.freedesktop.Notifications`:
+/// A transfer's progress notification, sent straight to `org.freedesktop.Notifications`:
 /// GNOME Shell updates one of those in place, where it pops a `GApplication` notification
 /// up anew on each update.
 struct Shown {
@@ -307,12 +327,12 @@ async fn notify(app: &gtk4::Application, bus: &gio::DBusConnection, event: Trans
             app.send_notification(Some(&notification_id(&id)), &offer(&id, &from, &device, &items));
         }
         TransferEvent::Progress { id, from, done, total } => {
-            let title = trf!("Receiving files from {user}", "user" => crate::chat::label(&from));
-            show_progress_of(app, bus, shown, id, &title, done, total).await;
+            let title = || trf!("Receiving files from {user}", "user" => crate::chat::label(&from));
+            update_progress(app, bus, shown, id, title, done, total).await;
         }
         TransferEvent::Sending { id, to, done, total } => {
-            let title = trf!("Sending files to {user}", "user" => crate::chat::label(&to));
-            show_progress_of(app, bus, shown, id, &title, done, total).await;
+            let title = || trf!("Sending files to {user}", "user" => crate::chat::label(&to));
+            update_progress(app, bus, shown, id, title, done, total).await;
         }
         TransferEvent::Received { id, from, dir, count } => {
             close_progress(bus, shown.remove(&id)).await;
@@ -347,12 +367,12 @@ async fn notify(app: &gtk4::Application, bus: &gio::DBusConnection, event: Trans
 
 /// A transfer's progress, on one notification updated in place (its first update replaces the
 /// offer, or the word that it was accepted).
-async fn show_progress_of(
+async fn update_progress(
     app: &gtk4::Application,
     bus: &gio::DBusConnection,
     shown: &mut HashMap<String, Shown>,
     id: String,
-    title: &str,
+    title: impl FnOnce() -> String,
     done: u64,
     total: u64,
 ) {
@@ -365,18 +385,19 @@ async fn show_progress_of(
             (None, update_urgency(bus).await)
         }
     };
+    let title = title();
     let body = format!("{percent}% · {} / {}", glib::format_size(done), glib::format_size(total));
     // The first one shows a banner. GNOME Shell judges an update by the urgency the
     // notification had before it, so a low urgency for the updates goes out with the first.
     let urgency = if replaces.is_some() { updates } else { URGENCY_NORMAL };
     // A refused update keeps the notification it would have changed.
     let mut progress_id = replaces.unwrap_or(0);
-    match show_progress(bus, replaces.unwrap_or(0), urgency, title, &body, percent).await {
+    match show_progress(bus, replaces.unwrap_or(0), urgency, &title, &body, percent).await {
         Ok(id) => progress_id = id,
         Err(e) => eprintln!("transfer progress notification: {e}"),
     }
     if replaces.is_none() && progress_id != 0 && updates != URGENCY_NORMAL {
-        if let Err(e) = show_progress(bus, progress_id, updates, title, &body, percent).await {
+        if let Err(e) = show_progress(bus, progress_id, updates, &title, &body, percent).await {
             eprintln!("transfer progress notification: {e}");
         }
     }
