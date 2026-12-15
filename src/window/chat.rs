@@ -1251,7 +1251,7 @@ impl ChatPage {
                 let view = self.state.rendered.borrow().get(&id).and_then(|r| r.file.clone());
                 if let (Some(view), Some(m)) = (view, msg) {
                     chat_media::refresh(&view, &m, &conv);
-                    // A download that already failed would leave its bar on.
+                    // Progress can arrive after the download ended.
                     if files::downloading(&id) {
                         chat_media::progress(&view, done, total);
                     }
@@ -1541,8 +1541,6 @@ impl ChatPage {
         let Some(id) = self.state.current.borrow().clone() else { return };
         for path in paths {
             let (id, toast) = (id.clone(), self.toast.clone());
-            // Over the internet a large file is hashed first, which takes a while
-            // before the message shows up.
             let hashed = !id.is_lan() && std::fs::metadata(&path).is_ok_and(|m| m.len() >= PREPARING_NOTICE_SIZE);
             let preparing = hashed.then(|| {
                 let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
@@ -1560,7 +1558,15 @@ impl ChatPage {
                         notice.dismiss();
                     }
                     if let Err(e) = r {
-                        super::show_toast(&toast, &trf!("Could not send: {error}", "error" => e), 6);
+                        // Ahead of a "Preparing" notice still waiting on another file.
+                        let text = trf!("Could not send: {error}", "error" => e);
+                        toast.add_toast(
+                            libadwaita::Toast::builder()
+                                .title(glib::markup_escape_text(&text).as_str())
+                                .timeout(6)
+                                .priority(libadwaita::ToastPriority::High)
+                                .build(),
+                        );
                     }
                 },
             );
