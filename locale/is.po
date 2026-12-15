@@ -3874,3 +3874,12 @@ msgstr "Undirbý {name} til sendingar…"
 #, rust-format
 msgid "Not enough free space here ({size} more needed)."
 msgstr "Ekki nóg laust pláss hér (vantar {size} í viðbót)."
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Sending files to {user}"
+msgstr "Sendi skrár til {user}"
+
+#: src/window/transfer_ui.rs
+msgid "This offer has expired. Ask them to send the files again."
+msgstr "Þessi sendingarbeiðni er útrunnin. Biddu um að skrárnar verði sendar aftur."

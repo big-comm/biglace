@@ -27,6 +27,14 @@ pub const CAPABILITY: &str = "send1";
 const OFFER_FOR: Duration = Duration::from_secs(10 * 60);
 /// Files in one offer.
 const MAX_ITEMS: usize = 200;
+/// An accepted offer whose receiver goes this long without fetching is taken as failed: its
+/// downloads give up well before.
+const SILENT_FOR: Duration = Duration::from_secs(2 * 60);
+/// A file is hashed in silence, by the receiver once it arrived and on the local network by
+/// us before it goes: a slow disk reads about this many bytes a second.
+const SLOWEST_HASH_RATE: u64 = 64 << 20;
+/// The shortest time between two progress events of a send.
+const PROGRESS_EVERY: Duration = Duration::from_millis(150);
 
 /// A step of a transfer, as it travels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -75,10 +83,12 @@ pub enum TransferEvent {
     Received { id: String, from: String, dir: PathBuf, count: usize },
     /// Receiving stopped short.
     Failed { id: String, from: String, reason: String },
-    /// The offer is over without us (withdrawn, expired, declined): drop its notification.
+    /// The offer waits no more (accepted, declined, withdrawn, expired): drop its notification.
     Gone { id: String },
     /// Sending: `to` answered (accepted, declined, received, or couldn't get them).
     Answered { id: String, to: String, action: Action, count: usize },
+    /// Sending: `to` has fetched `done` of `total` bytes.
+    Sending { id: String, to: String, done: u64, total: u64 },
 }
 
 static LISTENERS: crate::listeners::Listeners<TransferEvent> = crate::listeners::Listeners::new();
@@ -103,15 +113,50 @@ enum Route {
 /// An offer to us, waiting for an answer.
 struct Incoming {
     from: String,
+    device: String,
     route: Route,
     items: Vec<Item>,
     at: Instant,
 }
 
-/// An offer we made: to whom, with how many files.
+/// An offer we made: to whom, and how far each of its files has been fetched.
 struct Outgoing {
     to: String,
-    count: usize,
+    files: Vec<Fetched>,
+    accepted: bool,
+    /// The offer, its acceptance or the last bytes fetched.
+    heard: Instant,
+    reported: Option<Instant>,
+}
+
+impl Outgoing {
+    /// When the receiver is given up on: the offer expired, or an accepted one went silent.
+    fn deadline(&self) -> Instant {
+        if !self.accepted {
+            return self.heard + OFFER_FOR;
+        }
+        let largest = self.files.iter().map(|f| f.size).max().unwrap_or(0);
+        self.heard + SILENT_FOR + Duration::from_secs(largest / SLOWEST_HASH_RATE)
+    }
+
+    fn progress(&self) -> (u64, u64) {
+        self.files.iter().fold((0, 0), |(done, total), f| (done + f.sent, total + f.size))
+    }
+}
+
+/// A file we offered: its share id, size, and the end of what was sent of it.
+struct Fetched {
+    id: String,
+    size: u64,
+    sent: u64,
+}
+
+/// An offer to us still waiting for an answer, as the window shows it.
+pub struct Waiting {
+    pub id: String,
+    pub from: String,
+    pub device: String,
+    pub items: Vec<Item>,
 }
 
 fn incoming() -> &'static Mutex<HashMap<String, Incoming>> {
@@ -166,12 +211,52 @@ fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> 
     }
     let id = chat::new_id()?;
     let count = items.len();
+    let fetched = items.iter().map(|i| Fetched { id: i.id.clone(), size: i.size, sent: 0 }).collect();
     send_op(route, user, Op::Send { send: id.clone(), action: Action::Offer, items })?;
-    outgoing()
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .insert(id, Outgoing { to: user.to_string(), count });
+    let offer = Outgoing { to: user.to_string(), files: fetched, accepted: false, heard: Instant::now(), reported: None };
+    outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(id.clone(), offer);
+    watch_outgoing(id);
     Ok(count)
+}
+
+/// Drop offer `id` once its receiver is given up on (an accepted one as failed), sleeping
+/// until each deadline.
+fn watch_outgoing(id: String) {
+    let _ = std::thread::Builder::new().name("biglace-send-watch".into()).spawn(move || {
+        loop {
+            let mut sent = outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            let Some(offer) = sent.get(&id) else { return };
+            let wait = offer.deadline().saturating_duration_since(Instant::now());
+            if wait.is_zero() {
+                if let Some(offer) = sent.remove(&id).filter(|o| o.accepted) {
+                    let (to, count) = (offer.to, offer.files.len());
+                    emit(TransferEvent::Answered { id, to, action: Action::Failed, count });
+                }
+                return;
+            }
+            drop(sent);
+            std::thread::sleep(wait);
+        }
+    });
+}
+
+/// Shared file `item` has been sent up to byte `end`: the progress of the offer holding it.
+/// Emitted under the `outgoing` lock, as the answers are, so no progress follows the last answer.
+pub(crate) fn served(item: &str, end: u64) {
+    let mut sent = outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let Some((id, offer)) = sent.iter_mut().find(|(_, o)| o.files.iter().any(|f| f.id == item)) else { return };
+    let mut finished = false;
+    for file in offer.files.iter_mut().filter(|f| f.id == item) {
+        file.sent = file.sent.max(end.min(file.size));
+        finished = file.sent == file.size;
+    }
+    offer.heard = Instant::now();
+    if !finished && offer.reported.is_some_and(|at| at.elapsed() < PROGRESS_EVERY) {
+        return;
+    }
+    offer.reported = Some(Instant::now());
+    let (done, total) = offer.progress();
+    emit(TransferEvent::Sending { id: id.clone(), to: offer.to.clone(), done, total });
 }
 
 /// Serve `path` to `user`, and describe it for the offer.
@@ -218,7 +303,13 @@ fn step(sender: &str, device: &str, route: Route, id: &str, action: Action, item
             }
             offers.insert(
                 id.to_string(),
-                Incoming { from: sender.to_string(), route, items: items.to_vec(), at: Instant::now() },
+                Incoming {
+                    from: sender.to_string(),
+                    device: device.to_string(),
+                    route,
+                    items: items.to_vec(),
+                    at: Instant::now(),
+                },
             );
             drop(offers);
             emit(TransferEvent::Offered { id: id.into(), from: sender.into(), device: device.into(), items: items.to_vec() });
@@ -234,12 +325,14 @@ fn step(sender: &str, device: &str, route: Route, id: &str, action: Action, item
         }
         Action::Accept | Action::Decline | Action::Done | Action::Failed => {
             let mut sent = outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-            let Some(offer) = sent.get(id).filter(|o| o.to == sender) else { return };
-            let count = offer.count;
-            if action != Action::Accept {
+            let Some(offer) = sent.get_mut(id).filter(|o| o.to == sender) else { return };
+            let count = offer.files.len();
+            if action == Action::Accept {
+                offer.accepted = true;
+                offer.heard = Instant::now();
+            } else {
                 sent.remove(id);
             }
-            drop(sent);
             emit(TransferEvent::Answered { id: id.into(), to: sender.into(), action, count });
         }
     }
@@ -264,13 +357,25 @@ pub fn decline(id: &str) {
     emit(TransferEvent::Gone { id: id.into() });
 }
 
+/// The offers to us still waiting for an answer, oldest first.
+pub fn waiting() -> Vec<Waiting> {
+    let offers = incoming().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut open: Vec<(&String, &Incoming)> = offers.iter().filter(|(_, o)| o.at.elapsed() < OFFER_FOR).collect();
+    open.sort_by_key(|(_, o)| o.at);
+    open.into_iter()
+        .map(|(id, o)| Waiting { id: id.clone(), from: o.from.clone(), device: o.device.clone(), items: o.items.clone() })
+        .collect()
+}
+
 /// Take offer `id` into `dir` (None: `~/Downloads/BigLace`), in the
-/// background; progress and the outcome arrive as events.
-pub fn accept(id: &str, dir: Option<PathBuf>) {
-    let Some(offer) = incoming().lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(id) else { return };
+/// background; progress and the outcome arrive as events. False when the
+/// offer no longer waits.
+pub fn accept(id: &str, dir: Option<PathBuf>) -> bool {
+    let Some(offer) = incoming().lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(id) else { return false };
     let id = id.to_string();
     let dir = dir.unwrap_or_else(files::downloads_dir);
     tell(&offer.route, &offer.from, &id, Action::Accept);
+    emit(TransferEvent::Gone { id: id.clone() });
     let _ = std::thread::Builder::new().name("biglace-receive".into()).spawn(move || {
         match fetch_all(&id, &offer, &dir) {
             Ok(count) => {
@@ -284,6 +389,7 @@ pub fn accept(id: &str, dir: Option<PathBuf>) {
             }
         }
     });
+    true
 }
 
 /// Fetch and check every file of `offer` into `dir`; how many arrived.
@@ -337,6 +443,41 @@ mod tests {
         );
         let answer: Op = serde_json::from_str(r#"{"type":"send","send":"ab12","action":"decline"}"#).unwrap();
         assert_eq!(answer, Op::Send { send: "ab12".into(), action: Action::Decline, items: vec![] });
+    }
+
+    /// What the sender shows: every file's furthest byte sent, summed, a resumed fetch
+    /// counted once and nothing past a file's size; within [`PROGRESS_EVERY`], only a file's end.
+    #[test]
+    fn sending_progress_sums_files() {
+        let rx = events();
+        let files = vec![
+            Fetched { id: "progressa".into(), size: 100, sent: 0 },
+            Fetched { id: "progressb".into(), size: 50, sent: 0 },
+        ];
+        let offer = Outgoing { to: "ana".into(), files, accepted: true, heard: Instant::now(), reported: None };
+        outgoing().lock().unwrap().insert("progress1".into(), offer);
+        let mut seen = Vec::new();
+        for (item, end) in [("progressa", 60), ("progressa", 40), ("progressb", 80), ("progressa", 100), ("unknown", 10)] {
+            served(item, end);
+        }
+        while let Ok(TransferEvent::Sending { id, to, done, total }) = rx.try_recv() {
+            assert_eq!((id.as_str(), to.as_str(), total), ("progress1", "ana", 150));
+            seen.push(done);
+        }
+        assert_eq!(seen, [60, 110, 150]);
+        outgoing().lock().unwrap().remove("progress1");
+    }
+
+    /// An unanswered offer lasts as long as the receiver keeps it; an accepted one is given up
+    /// after a silence, longer by the time a slow disk takes to hash its largest file.
+    #[test]
+    fn sender_gives_up_after_silence() {
+        let heard = Instant::now();
+        let files = vec![Fetched { id: "a".into(), size: 640 << 20, sent: 0 }, Fetched { id: "b".into(), size: 1, sent: 1 }];
+        let mut offer = Outgoing { to: "ana".into(), files, accepted: false, heard, reported: None };
+        assert_eq!(offer.deadline(), heard + OFFER_FOR);
+        offer.accepted = true;
+        assert_eq!(offer.deadline(), heard + Duration::from_secs(120 + 10));
     }
 
     /// Offered names and sizes are checked before anything is fetched.

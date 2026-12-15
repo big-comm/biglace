@@ -3878,3 +3878,12 @@ msgstr "Priprema se slanje datoteke {name}…"
 #, rust-format
 msgid "Not enough free space here ({size} more needed)."
 msgstr "Ovdje nema dovoljno slobodnog prostora (nedostaje još {size})."
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Sending files to {user}"
+msgstr "Šaljem datoteke korisniku {user}"
+
+#: src/window/transfer_ui.rs
+msgid "This offer has expired. Ask them to send the files again."
+msgstr "Ovaj je zahtjev istekao. Zatražite da vam ponovno pošalju datoteke."

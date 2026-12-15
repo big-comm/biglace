@@ -359,7 +359,7 @@ fn send_file(s: &mut (impl Read + Write), who: &str, ask: &FileAsk) {
         Ok((file, left)) => {
             let sha256 = crate::chat::files::share_sha256(&ask.file);
             if handshake::send(s, &FileAnswer { size: Some(left), sha256, error: None }).is_ok() {
-                let _ = std::io::copy(&mut std::io::Read::take(file, left), s);
+                let _ = crate::chat::files::send_share(&ask.file, &file, ask.offset, left, s);
                 let _ = s.flush();
             }
         }

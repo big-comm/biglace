@@ -92,6 +92,7 @@ struct Ui {
     /// "Someone is controlling this screen — End access".
     remote_banner: libadwaita::Banner,
     support_banner: support_ui::SupportBanner,
+    offer_banner: libadwaita::Banner,
 }
 
 /// Cross-thread handle to the tray indicator. Wrapped in `Rc<RefCell<Option<…>>>`
@@ -352,9 +353,12 @@ fn assemble(app: &libadwaita::Application) -> Ui {
     let remote_banner = libadwaita::Banner::builder().revealed(false).build();
     // Someone reaches our devices to help us: who, until when, "End now".
     let support_banner = support_ui::SupportBanner::build(&toast);
+    // Files someone offers, still waiting for an answer.
+    let offer_banner = transfer_ui::offer_banner(&win, &toast);
     let shell = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
     shell.append(&remote_banner);
     shell.append(&support_banner.banner);
+    shell.append(&offer_banner);
     split.set_vexpand(true);
     shell.append(&split);
     toast.set_child(Some(&shell));
@@ -372,6 +376,7 @@ fn assemble(app: &libadwaita::Application) -> Ui {
         admin_menu,
         remote_banner,
         support_banner,
+        offer_banner,
     };
     follow_sidebar(&ui, sections, &split, content_page);
     #[cfg(debug_assertions)]
@@ -546,7 +551,7 @@ fn wire(ctx: &Ctx) -> bool {
     }
     wire_notification_clicks(&ctx.ui);
     phone_link::wire(&ctx.ui.win, &ctx.ui.toast, ctx.refresh_tx.clone());
-    transfer_ui::wire(&ctx.ui.win);
+    transfer_ui::wire(&ctx.ui.win, &ctx.ui.toast, &ctx.ui.offer_banner);
     webcam_ui::wire(&ctx.ui.toast);
     clipboard_ui::wire(&ctx.ui.win, &ctx.ui.toast, &ctx.ui.sidebar, &ctx.cfg);
     #[cfg(target_os = "linux")]

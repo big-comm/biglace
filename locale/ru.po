@@ -3894,3 +3894,12 @@ msgstr "Подготовка файла {name} к отправке…"
 #, rust-format
 msgid "Not enough free space here ({size} more needed)."
 msgstr "Здесь недостаточно свободного места (не хватает {size})."
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Sending files to {user}"
+msgstr "Отправка файлов пользователю {user}"
+
+#: src/window/transfer_ui.rs
+msgid "This offer has expired. Ask them to send the files again."
+msgstr "Срок действия этого запроса истёк. Попросите отправить файлы ещё раз."
