@@ -2431,8 +2431,8 @@ msgstr "Nie można włączyć uruchamiania po zalogowaniu"
 msgid "only files can be sent"
 msgstr "można wysyłać tylko pliki"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "plik jest za duży (maksymalnie 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "plik jest za duży (maksymalnie 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "nie można wysłać pliku o tej nazwie"
@@ -2763,8 +2763,8 @@ msgstr "Wybierz od 1 do {count} plików."
 msgid "{name} isn't a file."
 msgstr "{name} nie jest plikiem."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} jest za duży (maksymalnie 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} jest za duży (maksymalnie 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} ma nazwę, której nie można wysłać."
@@ -3881,3 +3881,13 @@ msgstr "Terminal lub pliki"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Nie udało się odczytać kluczy: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "za mało wolnego miejsca na ten plik (brakuje {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Przygotowywanie {name} do wysłania…"

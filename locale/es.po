@@ -2435,8 +2435,8 @@ msgstr "No se pudo activar el inicio al iniciar sesión"
 msgid "only files can be sent"
 msgstr "solo se pueden enviar archivos"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "el archivo es demasiado grande (4 GB como máximo)"
+msgid "the file is too big (1 TB at most)"
+msgstr "el archivo es demasiado grande (1 TB como máximo)"
 
 msgid "that file name can't be sent"
 msgstr "ese nombre de archivo no se puede enviar"
@@ -2769,8 +2769,8 @@ msgstr "Elige entre 1 y {count} archivos."
 msgid "{name} isn't a file."
 msgstr "{name} no es un archivo."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} es demasiado grande (4 GB como máximo)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} es demasiado grande (1 TB como máximo)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} tiene un nombre que no se puede enviar."
@@ -3890,3 +3890,13 @@ msgstr "Terminal o archivos"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "No se pudieron leer las claves: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "no hay suficiente espacio libre para este archivo (faltan {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Preparando {name} para enviar…"

@@ -2417,8 +2417,8 @@ msgstr "ログイン時の起動を有効にできませんでした"
 msgid "only files can be sent"
 msgstr "送信できるのはファイルのみです"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "ファイルが大きすぎます (最大 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "ファイルが大きすぎます (最大 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "そのファイル名は送信できません"
@@ -2753,8 +2753,8 @@ msgstr "1 〜 {count} 個のファイルを選んでください。"
 msgid "{name} isn't a file."
 msgstr "{name} はファイルではありません。"
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} は大きすぎます (最大 4 GB)。"
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} は大きすぎます (最大 1 TB)。"
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} は送信できない名前です。"
@@ -3846,3 +3846,13 @@ msgstr "ターミナルまたはファイル"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "鍵を読み込めませんでした: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "このファイルを保存する空き容量が足りません (あと {size} 必要です)"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "{name} の送信を準備しています…"

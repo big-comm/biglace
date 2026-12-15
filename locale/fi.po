@@ -2411,8 +2411,8 @@ msgstr "Kirjautumisen yhteydessä käynnistyksen ottaminen käyttöön epäonnis
 msgid "only files can be sent"
 msgstr "vain tiedostoja voi lähettää"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "tiedosto on liian suuri (enintään 4 Gt)"
+msgid "the file is too big (1 TB at most)"
+msgstr "tiedosto on liian suuri (enintään 1 Tt)"
 
 msgid "that file name can't be sent"
 msgstr "tätä tiedostonimeä ei voi lähettää"
@@ -2744,8 +2744,8 @@ msgstr "Valitse 1–{count} tiedostoa."
 msgid "{name} isn't a file."
 msgstr "{name} ei ole tiedosto."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} on liian suuri (enintään 4 Gt)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} on liian suuri (enintään 1 Tt)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "Kohteen {name} nimeä ei voi lähettää."
@@ -3861,3 +3861,13 @@ msgstr "Pääte tai tiedostot"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Avaimia ei voitu lukea: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "tälle tiedostolle ei ole tarpeeksi vapaata tilaa (tarvitaan vielä {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Valmistellaan tiedostoa {name} lähetettäväksi…"

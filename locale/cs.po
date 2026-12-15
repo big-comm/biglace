@@ -2397,8 +2397,8 @@ msgstr "Nepodařilo se zapnout spouštění po přihlášení"
 msgid "only files can be sent"
 msgstr "odesílat lze pouze soubory"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "soubor je příliš velký (nejvýše 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "soubor je příliš velký (nejvýše 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "soubor s tímto názvem nelze odeslat"
@@ -2728,8 +2728,8 @@ msgstr "Vyberte 1 až {count} souborů."
 msgid "{name} isn't a file."
 msgstr "{name} není soubor."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} je příliš velký (nejvýše 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} je příliš velký (nejvýše 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} má název, který nelze odeslat."
@@ -3836,3 +3836,13 @@ msgstr "Terminál nebo soubory"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Klíče se nepodařilo přečíst: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "pro tento soubor není dost volného místa (chybí ještě {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Připravuje se odeslání {name}…"

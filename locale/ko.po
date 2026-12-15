@@ -2390,8 +2390,8 @@ msgstr "로그인 시 시작을 활성화하지 못했습니다"
 msgid "only files can be sent"
 msgstr "파일만 보낼 수 있습니다"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "파일이 너무 큽니다 (최대 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "파일이 너무 큽니다 (최대 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "해당 파일 이름은 보낼 수 없습니다"
@@ -2721,8 +2721,8 @@ msgstr "파일을 1개에서 {count}개 사이로 고르세요."
 msgid "{name} isn't a file."
 msgstr "{name}은(는) 파일이 아닙니다."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name}이(가) 너무 큽니다 (최대 4GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name}이(가) 너무 큽니다 (최대 1TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name}은(는) 보낼 수 없는 이름입니다."
@@ -3803,3 +3803,13 @@ msgstr "터미널 또는 파일"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "키를 읽을 수 없습니다: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "이 파일을 저장할 여유 공간이 부족합니다 ({size} 더 필요)"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "{name} 보낼 준비 중…"

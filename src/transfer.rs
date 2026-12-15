@@ -182,7 +182,7 @@ fn share(path: &Path, user: &str) -> Result<Item, String> {
         return Err(crate::trf!("{name} isn't a file.", "name" => name));
     }
     if meta.len() > files::MAX_SIZE {
-        return Err(crate::trf!("{name} is too big (4 GB at most).", "name" => name));
+        return Err(crate::trf!("{name} is too big (1 TB at most).", "name" => name));
     }
     if !files::safe_name(&name) {
         return Err(crate::trf!("{name} has a name that can't be sent.", "name" => name));

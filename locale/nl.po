@@ -2441,8 +2441,8 @@ msgstr "Kon starten bij aanmelden niet inschakelen"
 msgid "only files can be sent"
 msgstr "alleen bestanden kunnen worden verstuurd"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "het bestand is te groot (maximaal 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "het bestand is te groot (maximaal 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "die bestandsnaam kan niet worden verstuurd"
@@ -2776,8 +2776,8 @@ msgstr "Kies tussen 1 en {count} bestanden."
 msgid "{name} isn't a file."
 msgstr "{name} is geen bestand."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} is te groot (maximaal 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} is te groot (maximaal 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} heeft een naam die niet verstuurd kan worden."
@@ -3903,3 +3903,13 @@ msgstr "Terminal of bestanden"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Kan de sleutels niet lezen: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "niet genoeg vrije ruimte voor dit bestand (nog {size} nodig)"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "{name} wordt klaargemaakt om te verzenden…"

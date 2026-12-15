@@ -20,6 +20,8 @@ const BLOCK_GAP_MS: u64 = 5 * 60 * 1000;
 const PAGE: usize = 50;
 /// Older messages are drawn while fewer screens than this are left above.
 const PRELOAD_SCREENS: f64 = 3.0;
+/// Files from this size on say they are being prepared (hashed) for sending over the internet.
+const PREPARING_NOTICE_SIZE: u64 = 1 << 30;
 
 thread_local! {
     /// The conversation a room's chat shows, and the chat itself: no
@@ -1249,7 +1251,10 @@ impl ChatPage {
                 let view = self.state.rendered.borrow().get(&id).and_then(|r| r.file.clone());
                 if let (Some(view), Some(m)) = (view, msg) {
                     chat_media::refresh(&view, &m, &conv);
-                    chat_media::progress(&view, done, total);
+                    // A download that already failed would leave its bar on.
+                    if files::downloading(&id) {
+                        chat_media::progress(&view, done, total);
+                    }
                 }
             }
             ChatEvent::TransferFailed { conv, id, reason } => {
@@ -1536,9 +1541,24 @@ impl ChatPage {
         let Some(id) = self.state.current.borrow().clone() else { return };
         for path in paths {
             let (id, toast) = (id.clone(), self.toast.clone());
+            // Over the internet a large file is hashed first, which takes a while
+            // before the message shows up.
+            let hashed = !id.is_lan() && std::fs::metadata(&path).is_ok_and(|m| m.len() >= PREPARING_NOTICE_SIZE);
+            let preparing = hashed.then(|| {
+                let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                let notice = libadwaita::Toast::builder()
+                    .title(glib::markup_escape_text(&trf!("Preparing {name} to send…", "name" => name)).as_str())
+                    .timeout(0)
+                    .build();
+                toast.add_toast(notice.clone());
+                notice
+            });
             super::run_in_background(
                 move || files::send_file(&id, &path),
                 move |r| {
+                    if let Some(notice) = preparing {
+                        notice.dismiss();
+                    }
                     if let Err(e) = r {
                         super::show_toast(&toast, &trf!("Could not send: {error}", "error" => e), 6);
                     }

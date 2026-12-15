@@ -2477,8 +2477,8 @@ msgstr "Αποτυχία ενεργοποίησης της εκκίνησης κ
 msgid "only files can be sent"
 msgstr "μπορούν να σταλούν μόνο αρχεία"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "το αρχείο είναι πολύ μεγάλο (έως 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "το αρχείο είναι πολύ μεγάλο (έως 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "αυτό το όνομα αρχείου δεν μπορεί να σταλεί"
@@ -2818,8 +2818,8 @@ msgstr "Επιλέξτε από 1 έως {count} αρχεία."
 msgid "{name} isn't a file."
 msgstr "Το {name} δεν είναι αρχείο."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "Το {name} είναι πολύ μεγάλο (έως 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "Το {name} είναι πολύ μεγάλο (έως 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "Το {name} έχει όνομα που δεν μπορεί να σταλεί."
@@ -3953,3 +3953,13 @@ msgstr "Τερματικό ή αρχεία"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση των κλειδιών: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "δεν υπάρχει αρκετός ελεύθερος χώρος για αυτό το αρχείο (χρειάζονται ακόμη {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Προετοιμασία του {name} για αποστολή…"

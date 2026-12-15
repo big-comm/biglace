@@ -2423,8 +2423,8 @@ msgstr "Неуспешно включване на стартирането пр
 msgid "only files can be sent"
 msgstr "могат да се изпращат само файлове"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "файлът е твърде голям (най-много 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "файлът е твърде голям (най-много 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "файл с това име не може да бъде изпратен"
@@ -2759,8 +2759,8 @@ msgstr "Изберете от 1 до {count} файла."
 msgid "{name} isn't a file."
 msgstr "{name} не е файл."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} е твърде голям (най-много 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} е твърде голям (най-много 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} има име, което не може да бъде изпратено."
@@ -3877,3 +3877,13 @@ msgstr "Терминал или файлове"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Ключовете не могат да бъдат прочетени: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "няма достатъчно свободно място за този файл (нужни са още {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "{name} се подготвя за изпращане…"

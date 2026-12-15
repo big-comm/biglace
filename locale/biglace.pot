@@ -2896,7 +2896,7 @@ msgid "only files can be sent"
 msgstr ""
 
 #: src/chat/files.rs
-msgid "the file is too big (4 GB at most)"
+msgid "the file is too big (1 TB at most)"
 msgstr ""
 
 #: src/chat/files.rs
@@ -3394,7 +3394,7 @@ msgstr ""
 
 #: src/transfer.rs
 #, rust-format
-msgid "{name} is too big (4 GB at most)."
+msgid "{name} is too big (1 TB at most)."
 msgstr ""
 
 #: src/transfer.rs
@@ -4269,4 +4269,14 @@ msgstr ""
 
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
+msgstr ""
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr ""
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
 msgstr ""

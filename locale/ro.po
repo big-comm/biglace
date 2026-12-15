@@ -2441,8 +2441,8 @@ msgstr "Pornirea la autentificare nu a putut fi activată"
 msgid "only files can be sent"
 msgstr "se pot trimite doar fișiere"
 
-msgid "the file is too big (4 GB at most)"
-msgstr "fișierul este prea mare (maximum 4 GB)"
+msgid "the file is too big (1 TB at most)"
+msgstr "fișierul este prea mare (maximum 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "acest nume de fișier nu poate fi trimis"
@@ -2774,8 +2774,8 @@ msgstr "Alege între 1 și {count} fișiere."
 msgid "{name} isn't a file."
 msgstr "{name} nu este un fișier."
 
-msgid "{name} is too big (4 GB at most)."
-msgstr "{name} este prea mare (cel mult 4 GB)."
+msgid "{name} is too big (1 TB at most)."
+msgstr "{name} este prea mare (cel mult 1 TB)."
 
 msgid "{name} has a name that can't be sent."
 msgstr "{name} are un nume care nu poate fi trimis."
@@ -3902,3 +3902,13 @@ msgstr "Terminal sau fișiere"
 #: src/window/access_page.rs
 msgid "Couldn't read the keys: {error}"
 msgstr "Nu s-au putut citi cheile: {error}"
+
+#: src/chat/files.rs
+#, rust-format
+msgid "not enough free space for this file ({size} more needed)"
+msgstr "nu există suficient spațiu liber pentru acest fișier (mai sunt necesari {size})"
+
+#: src/window/chat.rs
+#, rust-format
+msgid "Preparing {name} to send…"
+msgstr "Se pregătește trimiterea {name}…"
