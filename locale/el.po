@@ -3968,3 +3968,12 @@ msgstr "Προετοιμασία του {name} για αποστολή…"
 #, rust-format
 msgid "Not enough free space here ({size} more needed)."
 msgstr "Δεν υπάρχει αρκετός ελεύθερος χώρος εδώ (χρειάζονται ακόμη {size})."
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Sending files to {user}"
+msgstr "Αποστολή αρχείων σε {user}"
+
+#: src/window/transfer_ui.rs
+msgid "This offer has expired. Ask them to send the files again."
+msgstr "Αυτό το αίτημα έχει λήξει. Ζητήστε να σας στείλουν ξανά τα αρχεία."

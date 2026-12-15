@@ -423,8 +423,26 @@ pub fn serve(stream: TcpStream, peer: IpAddr, headers: &std::collections::HashMa
     if write!(out, "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {left}\r\n\r\n").is_err() {
         return;
     }
-    let sent = std::io::copy(&mut file.take(left), &mut out);
+    let sent = send_share(id, &file, offset, left, &mut out);
     tailscale::dbg(&format!("file: {id} to {}@{}: {sent:?}", identity.login, identity.device));
+}
+
+/// The most of a shared file sent between two reports of its progress.
+const SEND_CHUNK: u64 = 4 << 20;
+
+/// Send `left` bytes of shared file `id`, opened at `offset`, to `out`; how many went.
+/// Each chunk is one kernel copy, and its end goes to the transfer that offered the file.
+pub(crate) fn send_share(id: &str, file: &std::fs::File, offset: u64, left: u64, out: &mut impl Write) -> std::io::Result<u64> {
+    let mut sent = 0;
+    while sent < left {
+        let n = std::io::copy(&mut file.take(SEND_CHUNK.min(left - sent)), out)?;
+        if n == 0 {
+            break;
+        }
+        sent += n;
+        crate::transfer::served(id, offset + sent);
+    }
+    Ok(sent)
 }
 
 /// Why a shared file can't be read.

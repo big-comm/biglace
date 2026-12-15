@@ -3711,3 +3711,12 @@ msgstr "正在准备发送 {name}…"
 #, rust-format
 msgid "Not enough free space here ({size} more needed)."
 msgstr "此处没有足够的可用空间（还需要 {size}）。"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Sending files to {user}"
+msgstr "正在向 {user} 发送文件"
+
+#: src/window/transfer_ui.rs
+msgid "This offer has expired. Ask them to send the files again."
+msgstr "此文件传输请求已过期。请让对方重新发送文件。"

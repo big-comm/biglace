@@ -3911,3 +3911,12 @@ msgstr "{name} előkészítése küldésre…"
 #, rust-format
 msgid "Not enough free space here ({size} more needed)."
 msgstr "Itt nincs elég szabad hely (még {size} kell)."
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Sending files to {user}"
+msgstr "Fájlok küldése neki: {user}"
+
+#: src/window/transfer_ui.rs
+msgid "This offer has expired. Ask them to send the files again."
+msgstr "Ez a küldési kérés lejárt. Kérd meg, hogy küldje el újra a fájlokat."

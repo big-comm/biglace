@@ -3851,3 +3851,12 @@ msgstr "Připravuje se odeslání souboru {name}…"
 #, rust-format
 msgid "Not enough free space here ({size} more needed)."
 msgstr "Zde není dost volného místa (chybí ještě {size})."
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "Sending files to {user}"
+msgstr "Odesílání souborů uživateli {user}"
+
+#: src/window/transfer_ui.rs
+msgid "This offer has expired. Ask them to send the files again."
+msgstr "Platnost této žádosti vypršela. Požádejte o opětovné odeslání souborů."
