@@ -3872,4 +3872,9 @@ msgstr "nema dovoljno slobodnog prostora za ovu datoteku (nedostaje još {size})
 #: src/window/chat.rs
 #, rust-format
 msgid "Preparing {name} to send…"
-msgstr "Priprema se slanje {name}…"
+msgstr "Priprema se slanje datoteke {name}…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Ovdje nema dovoljno slobodnog prostora (nedostaje još {size})."

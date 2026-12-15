@@ -3900,3 +3900,8 @@ msgstr "no hay suficiente espacio libre para este archivo (faltan {size})"
 #, rust-format
 msgid "Preparing {name} to send…"
 msgstr "Preparando {name} para enviar…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "No hay suficiente espacio libre aquí (faltan {size})."

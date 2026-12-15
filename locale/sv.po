@@ -3874,9 +3874,14 @@ msgstr "Det gick inte att läsa nycklarna: {error}"
 #: src/chat/files.rs
 #, rust-format
 msgid "not enough free space for this file ({size} more needed)"
-msgstr "inte tillräckligt med ledigt utrymme för den här filen ({size} till behövs)"
+msgstr "inte tillräckligt med ledigt utrymme för den här filen (det saknas {size})"
 
 #: src/window/chat.rs
 #, rust-format
 msgid "Preparing {name} to send…"
-msgstr "Förbereder {name} för att skicka…"
+msgstr "Förbereder {name} för sändning…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Inte tillräckligt med ledigt utrymme här (det saknas {size})."

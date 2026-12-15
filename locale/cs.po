@@ -3845,4 +3845,9 @@ msgstr "pro tento soubor není dost volného místa (chybí ještě {size})"
 #: src/window/chat.rs
 #, rust-format
 msgid "Preparing {name} to send…"
-msgstr "Připravuje se odeslání {name}…"
+msgstr "Připravuje se odeslání souboru {name}…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Zde není dost volného místa (chybí ještě {size})."

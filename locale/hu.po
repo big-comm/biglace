@@ -3906,3 +3906,8 @@ msgstr "nincs elég szabad hely ehhez a fájlhoz (még {size} kell)"
 #, rust-format
 msgid "Preparing {name} to send…"
 msgstr "{name} előkészítése küldésre…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Itt nincs elég szabad hely (még {size} kell)."

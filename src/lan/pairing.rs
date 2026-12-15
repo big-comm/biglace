@@ -21,6 +21,8 @@ pub(crate) const ANSWER_WAIT: Duration = Duration::from_secs(120);
 const READ_WAIT: Duration = Duration::from_secs(30);
 /// A file transfer silent this long is given up, to be resumed on a fresh connection.
 const STALL: Duration = Duration::from_secs(10);
+/// A sender hashes a file before it answers; a slow disk reads about this many bytes a second.
+const SLOWEST_HASH_RATE: u64 = 64 << 20;
 
 #[derive(Clone)]
 pub enum LanEvent {
@@ -398,8 +400,9 @@ pub(crate) fn fetch_file(key: &str, id: &str, part: &std::path::Path, size: u64,
     use crate::chat::files::ShareError;
     let have = std::fs::metadata(part).map(|m| m.len()).unwrap_or(0).min(size);
     let mut s = talk_to(key)?;
-    // The sender may hash a large file before it answers.
-    let _ = s.get_ref().set_read_timeout(Some(READ_WAIT));
+    // The sender may hash the whole file before it answers.
+    let hashing = Duration::from_secs(size / SLOWEST_HASH_RATE);
+    let _ = s.get_ref().set_read_timeout(Some(READ_WAIT + hashing));
     handshake::send(&mut s, &FileAsk { file: id.to_string(), offset: have }).map_err(|_| LanError::Unreachable)?;
     let answer: FileAnswer = handshake::recv(&mut s).map_err(|_| LanError::Unreachable)?;
     let _ = s.get_ref().set_read_timeout(Some(STALL));

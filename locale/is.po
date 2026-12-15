@@ -2413,7 +2413,7 @@ msgid "only files can be sent"
 msgstr "aðeins er hægt að senda skrár"
 
 msgid "the file is too big (1 TB at most)"
-msgstr "skráin er of stór (mest 1 TB)"
+msgstr "skráin er of stór (í mesta lagi 1 TB)"
 
 msgid "that file name can't be sent"
 msgstr "ekki er hægt að senda þetta skráarheiti"
@@ -3869,3 +3869,8 @@ msgstr "ekki nóg laust pláss fyrir þessa skrá (vantar {size} í viðbót)"
 #, rust-format
 msgid "Preparing {name} to send…"
 msgstr "Undirbý {name} til sendingar…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Ekki nóg laust pláss hér (vantar {size} í viðbót)."

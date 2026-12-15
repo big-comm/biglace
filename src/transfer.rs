@@ -290,9 +290,17 @@ pub fn accept(id: &str, dir: Option<PathBuf>) {
 fn fetch_all(id: &str, offer: &Incoming, dir: &Path) -> Result<usize, String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let total: u64 = offer.items.iter().map(|i| i.size).sum();
+    let part_of = |item: &Item| dir.join(format!(".biglace-{}.part", item.id));
+    let need: u64 = offer.items.iter().map(|i| files::part_need(&part_of(i), i.size)).sum();
+    if let Some(missing) = files::missing_room(dir, need) {
+        return Err(crate::trf!(
+            "Not enough free space here ({size} more needed).",
+            "size" => gtk4::glib::format_size(missing)
+        ));
+    }
     let mut before = 0u64;
     for item in &offer.items {
-        let part = dir.join(format!(".biglace-{}.part", item.id));
+        let part = part_of(item);
         let mut progress = |done: u64| {
             emit(TransferEvent::Progress { id: id.into(), from: offer.from.clone(), done: before + done, total });
         };

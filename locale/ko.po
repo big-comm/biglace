@@ -3812,4 +3812,9 @@ msgstr "이 파일을 저장할 여유 공간이 부족합니다 ({size} 더 필
 #: src/window/chat.rs
 #, rust-format
 msgid "Preparing {name} to send…"
-msgstr "{name} 보낼 준비 중…"
+msgstr "{name}을(를) 보낼 준비 중…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "여기에 여유 공간이 부족합니다 ({size} 더 필요)."

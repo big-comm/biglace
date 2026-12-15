@@ -3888,4 +3888,9 @@ msgstr "недостаточно свободного места для этог
 #: src/window/chat.rs
 #, rust-format
 msgid "Preparing {name} to send…"
-msgstr "Подготовка {name} к отправке…"
+msgstr "Подготовка файла {name} к отправке…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Здесь недостаточно свободного места (не хватает {size})."

@@ -3890,4 +3890,9 @@ msgstr "za mało wolnego miejsca na ten plik (brakuje {size})"
 #: src/window/chat.rs
 #, rust-format
 msgid "Preparing {name} to send…"
-msgstr "Przygotowywanie {name} do wysłania…"
+msgstr "Przygotowywanie pliku {name} do wysłania…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Za mało wolnego miejsca w tym miejscu (brakuje {size})."

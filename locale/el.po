@@ -3963,3 +3963,8 @@ msgstr "δεν υπάρχει αρκετός ελεύθερος χώρος γι�
 #, rust-format
 msgid "Preparing {name} to send…"
 msgstr "Προετοιμασία του {name} για αποστολή…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Δεν υπάρχει αρκετός ελεύθερος χώρος εδώ (χρειάζονται ακόμη {size})."

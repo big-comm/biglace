@@ -3911,4 +3911,9 @@ msgstr "nu există suficient spațiu liber pentru acest fișier (mai sunt necesa
 #: src/window/chat.rs
 #, rust-format
 msgid "Preparing {name} to send…"
-msgstr "Se pregătește trimiterea {name}…"
+msgstr "Se pregătește trimiterea fișierului {name}…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Nu există suficient spațiu liber aici (mai sunt necesari {size})."

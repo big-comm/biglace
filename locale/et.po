@@ -3849,3 +3849,8 @@ msgstr "selle faili jaoks pole piisavalt vaba ruumi (puudu on {size})"
 #, rust-format
 msgid "Preparing {name} to send…"
 msgstr "{name} valmistatakse saatmiseks ette…"
+
+#: src/transfer.rs
+#, rust-format
+msgid "Not enough free space here ({size} more needed)."
+msgstr "Siin pole piisavalt vaba ruumi (puudu on {size})."

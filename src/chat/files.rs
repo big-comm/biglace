@@ -611,7 +611,7 @@ pub(crate) fn lan_fetch_part(key: &str, id: &str, part: &Path, size: u64, progre
     #[cfg(target_os = "linux")]
     {
         use crate::lan::pairing::{fetch_file, LanError};
-        check_room(part, size)?;
+        check_part_room(part, size)?;
         let mut moved = Instant::now();
         loop {
             let before = std::fs::metadata(part).map_or(0, |m| m.len());
@@ -657,7 +657,7 @@ pub(crate) fn fetch_part(ip: &str, id: &str, part: &Path, size: u64, progress: &
         have = 0;
     }
     if have < size {
-        check_room(part, size)?;
+        check_part_room(part, size)?;
         let path = format!("{PATH_PREFIX}{id}/{have}");
         let (stream, mut reader) = crate::remote::client::dial(ip, &path, &[], Duration::from_secs(15)).map_err(|e| match e {
             crate::remote::client::OpenError::Other(s) if s == "HTTP 410" => share_error_text(ShareError::Gone),
@@ -675,25 +675,36 @@ pub(crate) fn fetch_part(ip: &str, id: &str, part: &Path, size: u64, progress: &
     Ok(())
 }
 
-/// Refuse a download the disk holding `part` has no room for, before any byte
-/// is fetched. Where the free space can't be read, the write reports it instead.
-fn check_room(part: &Path, size: u64) -> Result<(), String> {
+/// Bytes still to fetch into `part`, whole at `size`.
+pub(crate) fn part_need(part: &Path, size: u64) -> u64 {
+    size.saturating_sub(std::fs::metadata(part).map_or(0, |m| m.len()))
+}
+
+/// How many bytes `need` is beyond the free space of the disk holding `dir`,
+/// or `None` when it fits. Where the free space can't be read, the write
+/// reports it instead.
+pub(crate) fn missing_room(dir: &Path, need: u64) -> Option<u64> {
     use gtk4::gio::prelude::FileExt;
-    let have = std::fs::metadata(part).map_or(0, |m| m.len());
-    let need = size.saturating_sub(have);
-    let dir = part.parent().unwrap_or(part);
     let info = gtk4::gio::File::for_path(dir)
-        .query_filesystem_info(gtk4::gio::FILE_ATTRIBUTE_FILESYSTEM_FREE, gtk4::gio::Cancellable::NONE);
-    let Ok(info) = info else { return Ok(()) };
+        .query_filesystem_info(gtk4::gio::FILE_ATTRIBUTE_FILESYSTEM_FREE, gtk4::gio::Cancellable::NONE)
+        .ok()?;
     if !info.has_attribute(gtk4::gio::FILE_ATTRIBUTE_FILESYSTEM_FREE) {
-        return Ok(());
+        return None;
     }
-    let free = info.attribute_uint64(gtk4::gio::FILE_ATTRIBUTE_FILESYSTEM_FREE);
-    if need > free {
-        let missing = gtk4::glib::format_size(need - free);
-        return Err(crate::trf!("not enough free space for this file ({size} more needed)", "size" => missing));
+    need.checked_sub(info.attribute_uint64(gtk4::gio::FILE_ATTRIBUTE_FILESYSTEM_FREE)).filter(|&m| m > 0)
+}
+
+/// Refuse a download the disk holding `part` has no room for, before any byte
+/// is fetched.
+fn check_part_room(part: &Path, size: u64) -> Result<(), String> {
+    let dir = part.parent().unwrap_or(part);
+    match missing_room(dir, part_need(part, size)) {
+        Some(missing) => Err(crate::trf!(
+            "not enough free space for this file ({size} more needed)",
+            "size" => gtk4::glib::format_size(missing)
+        )),
+        None => Ok(()),
     }
-    Ok(())
 }
 
 /// The bytes `reader` gives, appended to `part` (which holds `have` of
@@ -726,8 +737,8 @@ mod tests {
     #[test]
     fn download_needs_room() {
         let part = std::env::temp_dir().join(format!("biglace-room-{}.part", std::process::id()));
-        assert!(check_room(&part, 1).is_ok());
-        assert!(check_room(&part, u64::MAX / 2).is_err());
+        assert!(check_part_room(&part, 1).is_ok());
+        assert!(check_part_room(&part, u64::MAX / 2).is_err());
     }
 
     #[test]
