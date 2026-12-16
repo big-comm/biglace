@@ -5,7 +5,7 @@
 //! the window.
 
 use gtk4::{gio, glib, prelude::*};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -30,7 +30,7 @@ pub fn send_files(
     win: &libadwaita::ApplicationWindow,
     toast: &libadwaita::ToastOverlay,
     name: &str,
-    send: impl FnOnce(&[PathBuf]) -> Result<usize, String> + Send + 'static,
+    send: impl FnOnce(&[PathBuf]) -> Result<(), String> + Send + 'static,
 ) {
     let request =
         big_gtk_kit::file_dialog::FileRequest::open_files().titled(trf!("Send files to {name}", "name" => name));
@@ -125,7 +125,7 @@ fn offer_bar(offer: &transfer::Waiting, win: &libadwaita::ApplicationWindow, toa
 pub fn wire(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, bars: &gtk4::Box, list: &gtk4::Box) {
     let Some(app) = win.application() else { return };
     add_actions(&app, win, toast);
-    let rows = Transfers { list: list.clone(), rows: Rc::default() };
+    let transfers = Transfers { list: list.clone(), rows: Rc::default() };
     let (weak, weak_toast, bars) = (win.downgrade(), toast.downgrade(), bars.downgrade());
     glib::spawn_future_local(async move {
         let rx = transfer::events();
@@ -137,7 +137,7 @@ pub fn wire(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
             if let Some(bars) = bars.upgrade().filter(|_| matches!(event, TransferEvent::Offered { .. } | TransferEvent::Gone { .. })) {
                 update_offer_bars(&bars, &win, &toast);
             }
-            rows.follow(&event);
+            transfers.follow(&event);
             match &bus {
                 Ok(bus) => notify(&app, bus, event, &mut shown).await,
                 Err(e) => eprintln!("transfer notifications: no session bus: {e}"),
@@ -462,17 +462,19 @@ impl Transfers {
     fn follow(&self, event: &TransferEvent) {
         match event {
             TransferEvent::Preparing { id, to, name, count, total } => {
-                let row = self.add(id, true, to, name, *count);
-                row.status.set_text(&trf!("Preparing the files for {name}…", "name" => crate::chat::label(to)));
-                row.total.set(*total);
-                row.amount.set_text(&glib::format_size(*total));
+                self.add(id, true, to, name, *count);
+                self.with(id, |row| {
+                    row.status.set_text(&trf!("Preparing the files for {name}…", "name" => crate::chat::label(to)));
+                    row.total.set(*total);
+                    row.amount.set_text(&glib::format_size(*total));
+                });
             }
             TransferEvent::Asked { id } => self.with(id, |row| {
                 row.status.set_text(&trf!("Waiting for {name} to accept…", "name" => crate::chat::label(&row.who)));
             }),
             TransferEvent::Receiving { id, from, name, count, total } => {
-                let row = self.add(id, false, from, name, *count);
-                row.set_progress(0, *total);
+                self.add(id, false, from, name, *count);
+                self.with(id, |row| row.set_progress(0, *total));
             }
             TransferEvent::Progress { id, done, total, .. } | TransferEvent::Sending { id, done, total, .. } => {
                 self.with(id, |row| row.set_progress(*done, *total));
@@ -511,37 +513,38 @@ impl Transfers {
     }
 
     fn remove(&self, id: &str) {
-        let removed = self.rows.borrow_mut().remove(id);
-        if let Some(row) = removed {
-            self.list.remove(&row.root);
-        }
-        self.list.set_visible(self.list.first_child().is_some());
+        drop_row(&self.list, &self.rows, id);
     }
 
     /// A new row for transfer `id`, sending to or receiving from `who`, at the top.
-    fn add(&self, id: &str, sending: bool, who: &str, name: &str, count: usize) -> std::cell::Ref<'_, TransferRow> {
+    fn add(&self, id: &str, sending: bool, who: &str, name: &str, count: usize) {
         self.remove(id);
         let row = TransferRow::build(sending, who, name, count);
         let (weak_list, rows, key) = (self.list.downgrade(), Rc::downgrade(&self.rows), id.to_string());
-        let drop_row = move || {
-            let (Some(list), Some(rows)) = (weak_list.upgrade(), rows.upgrade()) else { return };
-            let removed = rows.borrow_mut().remove(&key);
-            if let Some(row) = removed {
-                list.remove(&row.root);
+        let drop_this = move || {
+            if let (Some(list), Some(rows)) = (weak_list.upgrade(), rows.upgrade()) {
+                drop_row(&list, &rows, &key);
             }
-            list.set_visible(list.first_child().is_some());
         };
-        let (id_owned, drop_now) = (id.to_string(), drop_row.clone());
+        let (id_owned, drop_now) = (id.to_string(), drop_this.clone());
         row.cancel.connect_clicked(move |_| {
             drop_now();
             transfer::cancel(&id_owned);
         });
-        row.close.connect_clicked(move |_| drop_row());
+        row.close.connect_clicked(move |_| drop_this());
         self.list.prepend(&row.root);
         self.list.set_visible(true);
         self.rows.borrow_mut().insert(id.to_string(), row);
-        std::cell::Ref::map(self.rows.borrow(), |rows| &rows[id])
     }
+}
+
+/// Take row `id` out of `list`, hiding the list once empty.
+fn drop_row(list: &gtk4::Box, rows: &RefCell<HashMap<String, TransferRow>>, id: &str) {
+    let removed = rows.borrow_mut().remove(id);
+    if let Some(row) = removed {
+        list.remove(&row.root);
+    }
+    list.set_visible(list.first_child().is_some());
 }
 
 /// One transfer in the sidebar: what, with whom, how far, and Cancel; once over, the outcome
@@ -558,7 +561,7 @@ struct TransferRow {
     who: String,
     sending: bool,
     /// Bytes in all.
-    total: std::cell::Cell<u64>,
+    total: Cell<u64>,
 }
 
 impl TransferRow {
@@ -613,7 +616,7 @@ impl TransferRow {
         root.append(&top);
         root.append(&bar);
         root.append(&amount);
-        Self { root, status, bar, amount, cancel, open, close, who: who.to_string(), sending, total: std::cell::Cell::new(0) }
+        Self { root, status, bar, amount, cancel, open, close, who: who.to_string(), sending, total: Cell::new(0) }
     }
 
     fn set_progress(&self, done: u64, total: u64) {

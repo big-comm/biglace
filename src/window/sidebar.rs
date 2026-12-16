@@ -204,7 +204,6 @@ pub fn build() -> Sidebar {
     spacer.set_vexpand(true);
     outer.append(&spacer);
 
-
     // ── Identity card ──
     let grp_identity = libadwaita::PreferencesGroup::new();
 

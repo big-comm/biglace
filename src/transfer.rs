@@ -5,8 +5,9 @@
 //!   device's account), and an offer goes to the device over the chat
 //!   connection (`Op::Send`).
 //! - The receiver accepts (into `~/Downloads/BigLace`, or a folder it picks)
-//!   or declines. Accepted files come straight from the sender, resume after
-//!   a dropped connection, and are checked against their SHA-256.
+//!   or declines. Accepted files come straight from the sender (on the local
+//!   network, resuming after a dropped connection) and are checked against
+//!   their SHA-256.
 //! - Each step tells the sender how it went.
 //! - A device paired on the local network takes the same steps over the
 //!   pairing's connection, named by its device key instead of an account.
@@ -92,7 +93,7 @@ pub enum TransferEvent {
     Receiving { id: String, from: String, name: String, count: usize, total: u64 },
     /// Sending: `count` files for `to`, the first named `name`, are read and hashed.
     Preparing { id: String, to: String, name: String, count: usize, total: u64 },
-    /// Sending: the offer reached `to`, who hasn't answered.
+    /// Sending: the offer is ready and goes to `to`.
     Asked { id: String },
     /// Sending: `to` answered (accepted, declined, received, couldn't get them, or stopped).
     Answered { id: String, to: String, action: Action, count: usize },
@@ -220,18 +221,17 @@ fn tell(route: &Route, user: &str, id: &str, action: Action) {
 }
 
 /// Offer `paths` to `user`'s device at `ip`. Blocking (reads every file to
-/// hash it): off the UI thread. The number of files offered.
-pub fn send(ip: &str, user: &str, paths: &[PathBuf]) -> Result<usize, String> {
+/// hash it): off the UI thread.
+pub fn send(ip: &str, user: &str, paths: &[PathBuf]) -> Result<(), String> {
     offer(&Route::Tailnet(ip.to_string()), user, paths)
 }
 
 /// [`send`] to the device `key` paired on the local network.
-pub fn send_lan(key: &str, paths: &[PathBuf]) -> Result<usize, String> {
+pub fn send_lan(key: &str, paths: &[PathBuf]) -> Result<(), String> {
     offer(&Route::Lan, key, paths)
 }
 
-/// The number of files offered: 0 when [`cancel`] withdrew them first.
-fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> {
+fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<(), String> {
     if paths.is_empty() || paths.len() > MAX_ITEMS {
         return Err(crate::trf!("Pick between 1 and {count} files.", "count" => MAX_ITEMS.to_string()));
     }
@@ -243,10 +243,10 @@ fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> 
     outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(id.clone(), preparing);
     emit(TransferEvent::Preparing { id: id.clone(), to: user.to_string(), name, count: paths.len(), total });
     let is_withdrawn = || !outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains_key(&id);
-    // Withdrawn already, the failure is no news.
+    // Withdrawn first: no failure to report.
     let give_up = |e: String| {
         if outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&id).is_none() {
-            return Ok(0);
+            return Ok(());
         }
         emit(TransferEvent::Gone { id: id.clone() });
         Err(e)
@@ -256,7 +256,7 @@ fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> 
     for path in paths {
         if is_withdrawn() {
             files::unshare(&ids(&items));
-            return Ok(0);
+            return Ok(());
         }
         match share(path, user, &is_withdrawn) {
             Ok(item) => items.push(item),
@@ -272,14 +272,13 @@ fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> 
         let Some(offer) = sent.get_mut(&id) else {
             drop(sent);
             files::unshare(&shared);
-            return Ok(0);
+            return Ok(());
         };
         offer.files = items.iter().map(|i| Fetched { id: i.id.clone(), size: i.size, sent: 0 }).collect();
         offer.heard = Instant::now();
         // Under the lock, so it comes before any answer.
         emit(TransferEvent::Asked { id: id.clone() });
     }
-    let count = items.len();
     if let Err(e) = send_op(route, user, Op::Send { send: id.clone(), action: Action::Offer, items }) {
         files::unshare(&shared);
         return give_up(e);
@@ -288,10 +287,10 @@ fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> 
     // the offer, and an answer ignores the word.
     if is_withdrawn() {
         tell(route, user, &id, Action::Cancel);
-        return Ok(0);
+        return Ok(());
     }
     watch_outgoing(id);
-    Ok(count)
+    Ok(())
 }
 
 /// Drop offer `id` once its receiver is given up on (an accepted one as failed), sleeping
@@ -377,7 +376,8 @@ fn step(sender: &str, device: &str, route: Route, id: &str, action: Action, item
             }
             let mut offers = incoming().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             offers.retain(|_, o| o.at.elapsed() < OFFER_FOR);
-            if offers.contains_key(id) {
+            // An id already being fetched is a replay. Lock order: incoming, then fetching.
+            if offers.contains_key(id) || fetching().lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains_key(id) {
                 return;
             }
             offers.insert(
@@ -394,7 +394,6 @@ fn step(sender: &str, device: &str, route: Route, id: &str, action: Action, item
             emit(TransferEvent::Offered { id: id.into(), from: sender.into(), device: device.into(), items: items.to_vec() });
             expire_later(id);
         }
-        // The sender withdrew its offer or stopped sending, or the receiver stopped fetching.
         Action::Cancel => {
             let mut offers = incoming().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             if offers.get(id).is_some_and(|o| o.from == sender) {
