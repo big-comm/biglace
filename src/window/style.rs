@@ -136,6 +136,18 @@ window.media-viewer, window.media-viewer > * { background-color: black; }
     background-color: alpha(@accent_bg_color, 0.12);
     border-bottom: 1px solid alpha(@borders, 0.6);
 }
+/* Files someone offers: a stronger tint than a call, so the offer stands out. */
+.offer-bar {
+    padding: 10px 14px;
+    background-color: alpha(@accent_bg_color, 0.24);
+    border-bottom: 1px solid alpha(@accent_bg_color, 0.5);
+}
+/* A transfer in the sidebar, above this device's card. */
+.transfer-row {
+    padding: 8px 10px;
+    border-radius: 12px;
+    background-color: @card_bg_color;
+}
 button.call-answer { background-color: #2ec27e; color: white; }
 button.call-answer:hover { background-color: #33d17a; }
 .chat-backdrop {

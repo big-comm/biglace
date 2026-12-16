@@ -3868,3 +3868,27 @@ msgstr "Sending files to {user}"
 #: src/window/transfer_ui.rs
 msgid "This offer has expired. Ask them to send the files again."
 msgstr "This offer has expired. Ask them to send the files again."
+
+#: src/transfer.rs src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} canceled the transfer"
+msgstr "{user} canceled the transfer"
+
+#: src/window/sidebar.rs
+msgid "Transfers"
+msgstr "Transfers"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files"
+msgstr "{count} files"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} didn't answer"
+msgstr "{user} didn't answer"
+
+#: src/transfer.rs
+#, rust-format
+msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr "The connection to {user} was lost. Ask them to send the files again."

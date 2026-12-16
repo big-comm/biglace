@@ -3879,3 +3879,27 @@ msgstr "Odosielanie súborov používateľovi {user}"
 #: src/window/transfer_ui.rs
 msgid "This offer has expired. Ask them to send the files again."
 msgstr "Platnosť tejto žiadosti vypršala. Požiadajte o opätovné odoslanie súborov."
+
+#: src/transfer.rs src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} canceled the transfer"
+msgstr "Používateľ {user} zrušil prenos"
+
+#: src/window/sidebar.rs
+msgid "Transfers"
+msgstr "Prenosy"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files"
+msgstr "Súbory: {count}"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} didn't answer"
+msgstr "Používateľ {user} neodpovedal"
+
+#: src/transfer.rs
+#, rust-format
+msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr "Spojenie s používateľom {user} sa stratilo. Požiadajte o opätovné odoslanie súborov."

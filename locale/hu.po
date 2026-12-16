@@ -3920,3 +3920,27 @@ msgstr "Fájlok küldése neki: {user}"
 #: src/window/transfer_ui.rs
 msgid "This offer has expired. Ask them to send the files again."
 msgstr "Ez a küldési kérés lejárt. Kérd meg, hogy küldje el újra a fájlokat."
+
+#: src/transfer.rs src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} canceled the transfer"
+msgstr "{user} megszakította az átvitelt"
+
+#: src/window/sidebar.rs
+msgid "Transfers"
+msgstr "Átvitelek"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files"
+msgstr "{count} fájl"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} didn't answer"
+msgstr "{user} nem válaszolt"
+
+#: src/transfer.rs
+#, rust-format
+msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr "Megszakadt a kapcsolat a következővel: {user}. Kérd meg, hogy küldje el újra a fájlokat."

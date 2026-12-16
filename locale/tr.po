@@ -3872,3 +3872,27 @@ msgstr "{user} kişisine dosyalar gönderiliyor"
 #: src/window/transfer_ui.rs
 msgid "This offer has expired. Ask them to send the files again."
 msgstr "Bu gönderim isteğinin süresi doldu. Dosyaları yeniden göndermelerini isteyin."
+
+#: src/transfer.rs src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} canceled the transfer"
+msgstr "{user} aktarımı iptal etti"
+
+#: src/window/sidebar.rs
+msgid "Transfers"
+msgstr "Aktarımlar"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files"
+msgstr "{count} dosya"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} didn't answer"
+msgstr "{user} yanıt vermedi"
+
+#: src/transfer.rs
+#, rust-format
+msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr "{user} ile bağlantı koptu. Dosyaları yeniden göndermesini isteyin."

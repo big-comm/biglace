@@ -396,7 +396,7 @@ pub(crate) enum LanError {
 /// which holds `size` once whole: how many bytes it holds now, also when
 /// the transfer broke off (another call resumes it), and the SHA-256 the
 /// sender gave, if any.
-pub(crate) fn fetch_file(key: &str, id: &str, part: &std::path::Path, size: u64, progress: &mut dyn FnMut(u64)) -> Result<(u64, Option<String>), LanError> {
+pub(crate) fn fetch_file(key: &str, id: &str, part: &std::path::Path, size: u64, progress: &mut dyn FnMut(u64) -> bool) -> Result<(u64, Option<String>), LanError> {
     use crate::chat::files::ShareError;
     let have = std::fs::metadata(part).map(|m| m.len()).unwrap_or(0).min(size);
     let mut s = talk_to(key)?;

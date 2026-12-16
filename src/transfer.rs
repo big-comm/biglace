@@ -5,15 +5,17 @@
 //!   device's account), and an offer goes to the device over the chat
 //!   connection (`Op::Send`).
 //! - The receiver accepts (into `~/Downloads/BigLace`, or a folder it picks)
-//!   or declines. Accepted files come straight from the sender, resume after
-//!   a dropped connection, and are checked against their SHA-256.
+//!   or declines. Accepted files come straight from the sender (on the local
+//!   network, resuming after a dropped connection) and are checked against
+//!   their SHA-256.
 //! - Each step tells the sender how it went.
 //! - A device paired on the local network takes the same steps over the
 //!   pairing's connection, named by its device key instead of an account.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock};
+use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -47,7 +49,8 @@ pub enum Action {
     Done,
     /// The receiver couldn't get them (gone, damaged, interrupted).
     Failed,
-    /// The sender withdrew the offer.
+    /// Either side stopped: the sender withdrew its offer or stopped sending, or the receiver
+    /// stopped fetching.
     Cancel,
 }
 
@@ -83,10 +86,19 @@ pub enum TransferEvent {
     Received { id: String, from: String, dir: PathBuf, count: usize },
     /// Receiving stopped short.
     Failed { id: String, from: String, reason: String },
-    /// The offer waits no more (accepted, declined, withdrawn, expired): drop its notification.
+    /// Over with nothing to report (an offer accepted, declined, withdrawn or expired, a
+    /// transfer stopped here): drop what shows it.
     Gone { id: String },
-    /// Sending: `to` answered (accepted, declined, received, or couldn't get them).
+    /// Receiving: an accepted offer's `count` files, the first named `name`, start to come.
+    Receiving { id: String, from: String, name: String, count: usize, total: u64 },
+    /// Sending: `count` files for `to`, the first named `name`, are read and hashed.
+    Preparing { id: String, to: String, name: String, count: usize, total: u64 },
+    /// Sending: the offer is ready and goes to `to`.
+    Asked { id: String },
+    /// Sending: `to` answered (accepted, declined, received, couldn't get them, or stopped).
     Answered { id: String, to: String, action: Action, count: usize },
+    /// Sending: `to` never answered the offer.
+    Unanswered { id: String, to: String },
     /// Sending: `to` has fetched `done` of `total` bytes.
     Sending { id: String, to: String, done: u64, total: u64 },
 }
@@ -122,6 +134,8 @@ struct Incoming {
 /// An offer we made: to whom, and how far each of its files has been fetched.
 struct Outgoing {
     to: String,
+    route: Route,
+    /// Empty while they are being prepared, before the offer goes.
     files: Vec<Fetched>,
     accepted: bool,
     /// The offer, its acceptance or the last bytes fetched.
@@ -151,6 +165,17 @@ struct Fetched {
     sent: u64,
 }
 
+/// An offer we accepted, being fetched: who sent it, how, and [`RUNNING`] until someone stops it.
+struct Fetching {
+    from: String,
+    route: Route,
+    stop: Arc<AtomicU8>,
+}
+
+const RUNNING: u8 = 0;
+const STOPPED_HERE: u8 = 1;
+const STOPPED_THERE: u8 = 2;
+
 /// An offer to us still waiting for an answer, as the window shows it.
 pub struct Waiting {
     pub id: String,
@@ -167,6 +192,11 @@ fn incoming() -> &'static Mutex<HashMap<String, Incoming>> {
 fn outgoing() -> &'static Mutex<HashMap<String, Outgoing>> {
     static O: OnceLock<Mutex<HashMap<String, Outgoing>>> = OnceLock::new();
     O.get_or_init(Mutex::default)
+}
+
+fn fetching() -> &'static Mutex<HashMap<String, Fetching>> {
+    static F: OnceLock<Mutex<HashMap<String, Fetching>>> = OnceLock::new();
+    F.get_or_init(Mutex::default)
 }
 
 /// Hand `op` to `user`'s device along `route`, now.
@@ -191,32 +221,76 @@ fn tell(route: &Route, user: &str, id: &str, action: Action) {
 }
 
 /// Offer `paths` to `user`'s device at `ip`. Blocking (reads every file to
-/// hash it): off the UI thread. The number of files offered.
-pub fn send(ip: &str, user: &str, paths: &[PathBuf]) -> Result<usize, String> {
+/// hash it): off the UI thread.
+pub fn send(ip: &str, user: &str, paths: &[PathBuf]) -> Result<(), String> {
     offer(&Route::Tailnet(ip.to_string()), user, paths)
 }
 
 /// [`send`] to the device `key` paired on the local network.
-pub fn send_lan(key: &str, paths: &[PathBuf]) -> Result<usize, String> {
+pub fn send_lan(key: &str, paths: &[PathBuf]) -> Result<(), String> {
     offer(&Route::Lan, key, paths)
 }
 
-fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> {
+fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<(), String> {
     if paths.is_empty() || paths.len() > MAX_ITEMS {
         return Err(crate::trf!("Pick between 1 and {count} files.", "count" => MAX_ITEMS.to_string()));
     }
-    let mut items = Vec::with_capacity(paths.len());
-    for path in paths {
-        items.push(share(path, user)?);
-    }
     let id = chat::new_id()?;
-    let count = items.len();
-    let fetched = items.iter().map(|i| Fetched { id: i.id.clone(), size: i.size, sent: 0 }).collect();
-    send_op(route, user, Op::Send { send: id.clone(), action: Action::Offer, items })?;
-    let offer = Outgoing { to: user.to_string(), files: fetched, accepted: false, heard: Instant::now(), reported: None };
-    outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(id.clone(), offer);
+    let name = paths[0].file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let total = paths.iter().filter_map(|p| std::fs::metadata(p).ok()).map(|m| m.len()).sum();
+    let preparing =
+        Outgoing { to: user.to_string(), route: route.clone(), files: Vec::new(), accepted: false, heard: Instant::now(), reported: None };
+    outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(id.clone(), preparing);
+    emit(TransferEvent::Preparing { id: id.clone(), to: user.to_string(), name, count: paths.len(), total });
+    let is_withdrawn = || !outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains_key(&id);
+    // Withdrawn first: no failure to report.
+    let give_up = |e: String| {
+        if outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&id).is_none() {
+            return Ok(());
+        }
+        emit(TransferEvent::Gone { id: id.clone() });
+        Err(e)
+    };
+    let mut items: Vec<Item> = Vec::with_capacity(paths.len());
+    let ids = |items: &[Item]| items.iter().map(|i| i.id.clone()).collect::<Vec<_>>();
+    for path in paths {
+        if is_withdrawn() {
+            files::unshare(&ids(&items));
+            return Ok(());
+        }
+        match share(path, user, &is_withdrawn) {
+            Ok(item) => items.push(item),
+            Err(e) => {
+                files::unshare(&ids(&items));
+                return give_up(e);
+            }
+        }
+    }
+    let shared = ids(&items);
+    {
+        let mut sent = outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let Some(offer) = sent.get_mut(&id) else {
+            drop(sent);
+            files::unshare(&shared);
+            return Ok(());
+        };
+        offer.files = items.iter().map(|i| Fetched { id: i.id.clone(), size: i.size, sent: 0 }).collect();
+        offer.heard = Instant::now();
+        // Under the lock, so it comes before any answer.
+        emit(TransferEvent::Asked { id: id.clone() });
+    }
+    if let Err(e) = send_op(route, user, Op::Send { send: id.clone(), action: Action::Offer, items }) {
+        files::unshare(&shared);
+        return give_up(e);
+    }
+    // Gone while it went, withdrawn or already answered: a withdrawal may have arrived before
+    // the offer, and an answer ignores the word.
+    if is_withdrawn() {
+        tell(route, user, &id, Action::Cancel);
+        return Ok(());
+    }
     watch_outgoing(id);
-    Ok(count)
+    Ok(())
 }
 
 /// Drop offer `id` once its receiver is given up on (an accepted one as failed), sleeping
@@ -228,9 +302,13 @@ fn watch_outgoing(id: String) {
             let Some(offer) = sent.get(&id) else { return };
             let wait = offer.deadline().saturating_duration_since(Instant::now());
             if wait.is_zero() {
-                if let Some(offer) = sent.remove(&id).filter(|o| o.accepted) {
+                if let Some(offer) = sent.remove(&id) {
                     let (to, count) = (offer.to, offer.files.len());
-                    emit(TransferEvent::Answered { id, to, action: Action::Failed, count });
+                    if offer.accepted {
+                        emit(TransferEvent::Answered { id, to, action: Action::Failed, count });
+                    } else {
+                        emit(TransferEvent::Unanswered { id, to });
+                    }
                 }
                 return;
             }
@@ -259,8 +337,8 @@ pub(crate) fn served(item: &str, end: u64) {
     emit(TransferEvent::Sending { id: id.clone(), to: offer.to.clone(), done, total });
 }
 
-/// Serve `path` to `user`, and describe it for the offer.
-fn share(path: &Path, user: &str) -> Result<Item, String> {
+/// Serve `path` to `user`, and describe it for the offer; an error once `stopped` says so.
+fn share(path: &Path, user: &str, stopped: &dyn Fn() -> bool) -> Result<Item, String> {
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let meta = std::fs::metadata(path).map_err(|e| format!("{name}: {e}"))?;
     if !meta.is_file() {
@@ -272,8 +350,8 @@ fn share(path: &Path, user: &str) -> Result<Item, String> {
     if !files::safe_name(&name) {
         return Err(crate::trf!("{name} has a name that can't be sent.", "name" => name));
     }
-    let item = Item { id: chat::new_id()?, name, size: meta.len(), sha256: files::sha256_of(path)? };
-    files::share(&item.id, path, item.size, &[user.to_string()]);
+    let item = Item { id: chat::new_id()?, name, size: meta.len(), sha256: files::sha256_unless(path, stopped)? };
+    files::share(&item.id, path, item.size, &[user.to_string()], Some(item.sha256.clone()));
     Ok(item)
 }
 
@@ -298,7 +376,8 @@ fn step(sender: &str, device: &str, route: Route, id: &str, action: Action, item
             }
             let mut offers = incoming().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             offers.retain(|_, o| o.at.elapsed() < OFFER_FOR);
-            if offers.contains_key(id) {
+            // An id already being fetched is a replay. Lock order: incoming, then fetching.
+            if offers.contains_key(id) || fetching().lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains_key(id) {
                 return;
             }
             offers.insert(
@@ -321,19 +400,74 @@ fn step(sender: &str, device: &str, route: Route, id: &str, action: Action, item
                 offers.remove(id);
                 drop(offers);
                 emit(TransferEvent::Gone { id: id.into() });
+                return;
             }
+            drop(offers);
+            if let Some(fetch) = fetching().lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(id).filter(|f| f.from == sender) {
+                let _ = fetch.stop.compare_exchange(RUNNING, STOPPED_THERE, Ordering::Relaxed, Ordering::Relaxed);
+                return;
+            }
+            answered(sender, id, action);
         }
-        Action::Accept | Action::Decline | Action::Done | Action::Failed => {
-            let mut sent = outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-            let Some(offer) = sent.get_mut(id).filter(|o| o.to == sender) else { return };
-            let count = offer.files.len();
-            if action == Action::Accept {
-                offer.accepted = true;
-                offer.heard = Instant::now();
-            } else {
-                sent.remove(id);
+        Action::Accept | Action::Decline | Action::Done | Action::Failed => answered(sender, id, action),
+    }
+}
+
+/// `to` answered offer `id`. Emitted under the `outgoing` lock: see [`served`].
+fn answered(to: &str, id: &str, action: Action) {
+    let mut sent = outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let Some(offer) = sent.get_mut(id).filter(|o| o.to == to && !o.files.is_empty()) else { return };
+    let count = offer.files.len();
+    let mut over = None;
+    if action == Action::Accept {
+        offer.accepted = true;
+        offer.heard = Instant::now();
+    } else {
+        over = sent.remove(id);
+    }
+    emit(TransferEvent::Answered { id: id.into(), to: to.into(), action, count });
+    drop(sent);
+    if let Some(offer) = over.filter(|_| action == Action::Cancel) {
+        files::unshare(&offer.files.into_iter().map(|f| f.id).collect::<Vec<_>>());
+    }
+}
+
+/// Stop transfer `id`, ours to send (an offer being prepared, waiting or fetched) or to
+/// receive, and tell the other side.
+pub fn cancel(id: &str) {
+    let sending = outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(id);
+    if let Some(offer) = sending {
+        emit(TransferEvent::Gone { id: id.into() });
+        // Still being prepared: `offer` unshares what it hashed.
+        if offer.files.is_empty() {
+            return;
+        }
+        let shared: Vec<String> = offer.files.into_iter().map(|f| f.id).collect();
+        let (route, to, id) = (offer.route, offer.to, id.to_string());
+        // Told first: a fetch cut short by the unsharing would otherwise read as a failure there.
+        let _ = std::thread::Builder::new().name("biglace-send-cancel".into()).spawn(move || {
+            if let Err(e) = send_op(&route, &to, Op::Send { send: id, action: Action::Cancel, items: vec![] }) {
+                tailscale::dbg(&format!("send: cancel to {route:?}: {e}"));
             }
-            emit(TransferEvent::Answered { id: id.into(), to: sender.into(), action, count });
+            files::unshare(&shared);
+        });
+        return;
+    }
+    // Told now: the fetch may be waiting for the sender's first bytes. Failed follows, in order,
+    // for senders that know no Cancel once they were accepted (older versions, the phone app):
+    // one that does has dropped the offer by then and ignores it.
+    if let Some(fetch) = fetching().lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(id) {
+        if fetch.stop.compare_exchange(RUNNING, STOPPED_HERE, Ordering::Relaxed, Ordering::Relaxed).is_ok() {
+            // Its notification goes now, not when a stalled fetch gives up.
+            emit(TransferEvent::Gone { id: id.into() });
+            let (route, from, id) = (fetch.route.clone(), fetch.from.clone(), id.to_string());
+            let _ = std::thread::Builder::new().name("biglace-receive-cancel".into()).spawn(move || {
+                for action in [Action::Cancel, Action::Failed] {
+                    if let Err(e) = send_op(&route, &from, Op::Send { send: id.clone(), action, items: vec![] }) {
+                        tailscale::dbg(&format!("send: {action:?} to {route:?}: {e}"));
+                    }
+                }
+            });
         }
     }
 }
@@ -371,16 +505,43 @@ pub fn waiting() -> Vec<Waiting> {
 /// background; progress and the outcome arrive as events. False when the
 /// offer no longer waits.
 pub fn accept(id: &str, dir: Option<PathBuf>) -> bool {
-    let Some(offer) = incoming().lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(id) else { return false };
+    let mut offers = incoming().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let Some(offer) = offers.remove(id) else { return false };
     let id = id.to_string();
+    let stop = Arc::new(AtomicU8::new(RUNNING));
+    let fetch = Fetching { from: offer.from.clone(), route: offer.route.clone(), stop: Arc::clone(&stop) };
+    // Before `incoming` lets go, so a sender's Cancel finds the offer in one map or the other.
+    fetching().lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(id.clone(), fetch);
+    drop(offers);
     let dir = dir.unwrap_or_else(files::downloads_dir);
     tell(&offer.route, &offer.from, &id, Action::Accept);
     emit(TransferEvent::Gone { id: id.clone() });
+    emit(TransferEvent::Receiving {
+        id: id.clone(),
+        from: offer.from.clone(),
+        name: offer.items[0].name.clone(),
+        count: offer.items.len(),
+        total: offer.items.iter().map(|i| i.size).sum(),
+    });
     let _ = std::thread::Builder::new().name("biglace-receive".into()).spawn(move || {
-        match fetch_all(&id, &offer, &dir) {
+        let fetched = fetch_all(&id, &offer, &dir, &stop);
+        fetching().lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&id);
+        let stopped = stop.load(Ordering::Relaxed);
+        // Nothing resumes a transfer (see `fetch_all`): what it left only takes room.
+        if fetched.is_err() {
+            for item in &offer.items {
+                let _ = std::fs::remove_file(part_of(&dir, item));
+            }
+        }
+        match fetched {
             Ok(count) => {
                 tell(&offer.route, &offer.from, &id, Action::Done);
                 emit(TransferEvent::Received { id, from: offer.from, dir, count });
+            }
+            Err(_) if stopped == STOPPED_HERE => emit(TransferEvent::Gone { id }),
+            Err(_) if stopped == STOPPED_THERE => {
+                let reason = crate::trf!("{user} canceled the transfer", "user" => chat::label(&offer.from));
+                emit(TransferEvent::Failed { id, from: offer.from, reason });
             }
             Err(reason) => {
                 tailscale::dbg(&format!("receive {id}: {reason}"));
@@ -392,11 +553,17 @@ pub fn accept(id: &str, dir: Option<PathBuf>) -> bool {
     true
 }
 
-/// Fetch and check every file of `offer` into `dir`; how many arrived.
-fn fetch_all(id: &str, offer: &Incoming, dir: &Path) -> Result<usize, String> {
+/// Where `item` gathers in `dir` until it is whole and checked.
+fn part_of(dir: &Path, item: &Item) -> PathBuf {
+    dir.join(format!(".biglace-{}.part", item.id))
+}
+
+/// Fetch and check every file of `offer` into `dir`, until `stop` leaves [`RUNNING`]; how
+/// many arrived.
+fn fetch_all(id: &str, offer: &Incoming, dir: &Path, stop: &AtomicU8) -> Result<usize, String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let total: u64 = offer.items.iter().map(|i| i.size).sum();
-    let part_of = |item: &Item| dir.join(format!(".biglace-{}.part", item.id));
+    let part_of = |item: &Item| part_of(dir, item);
     let need: u64 = offer.items.iter().map(|i| files::part_need(&part_of(i), i.size)).sum();
     if let Some(missing) = files::missing_room(dir, need) {
         return Err(crate::trf!(
@@ -405,20 +572,35 @@ fn fetch_all(id: &str, offer: &Incoming, dir: &Path) -> Result<usize, String> {
         ));
     }
     let mut before = 0u64;
+    let running = || stop.load(Ordering::Relaxed) == RUNNING;
     for item in &offer.items {
         let part = part_of(item);
+        // Nothing after a stop: a late update would bring its notification back.
         let mut progress = |done: u64| {
-            emit(TransferEvent::Progress { id: id.into(), from: offer.from.clone(), done: before + done, total });
-        };
-        match &offer.route {
-            Route::Tailnet(ip) => files::fetch_part(ip, &item.id, &part, item.size, &mut progress)?,
-            Route::Lan => {
-                files::lan_fetch_part(&offer.from, &item.id, &part, item.size, &mut progress)?;
+            if !running() {
+                return false;
             }
-        }
-        if !files::sha256_of(&part)?.eq_ignore_ascii_case(&item.sha256) {
+            emit(TransferEvent::Progress { id: id.into(), from: offer.from.clone(), done: before + done, total });
+            true
+        };
+        let fetched = match &offer.route {
+            Route::Tailnet(ip) => files::fetch_part(ip, &item.id, &part, item.size, &mut progress),
+            Route::Lan => files::lan_fetch_part(&offer.from, &item.id, &part, item.size, &mut progress).map(|_| ()),
+        };
+        // A new offer shares the files anew, so nothing resumes what this one left.
+        fetched.map_err(|e| match e {
+            files::FetchError::Interrupted | files::FetchError::Unreachable(_) => crate::trf!(
+                "The connection to {user} was lost. Ask them to send the files again.",
+                "user" => chat::label(&offer.from)
+            ),
+            files::FetchError::Failed(e) => e,
+        })?;
+        if !files::sha256_unless(&part, &|| !running())?.eq_ignore_ascii_case(&item.sha256) {
             let _ = std::fs::remove_file(&part);
             return Err(crate::trf!("{name} arrived different from the original (damaged on the way).", "name" => item.name));
+        }
+        if !running() {
+            return Err("stopped".into());
         }
         big_os_kit::file_io::rename_no_replace(&part, &files::unique_path(dir, &item.name)).map_err(|e| e.to_string())?;
         before += item.size;
@@ -454,7 +636,7 @@ mod tests {
             Fetched { id: "progressa".into(), size: 100, sent: 0 },
             Fetched { id: "progressb".into(), size: 50, sent: 0 },
         ];
-        let offer = Outgoing { to: "ana".into(), files, accepted: true, heard: Instant::now(), reported: None };
+        let offer = Outgoing { to: "ana".into(), route: Route::Lan, files, accepted: true, heard: Instant::now(), reported: None };
         outgoing().lock().unwrap().insert("progress1".into(), offer);
         let mut seen = Vec::new();
         for (item, end) in [("progressa", 60), ("progressa", 40), ("progressb", 80), ("progressa", 100), ("unknown", 10)] {
@@ -474,10 +656,42 @@ mod tests {
     fn sender_gives_up_after_silence() {
         let heard = Instant::now();
         let files = vec![Fetched { id: "a".into(), size: 640 << 20, sent: 0 }, Fetched { id: "b".into(), size: 1, sent: 1 }];
-        let mut offer = Outgoing { to: "ana".into(), files, accepted: false, heard, reported: None };
+        let mut offer = Outgoing { to: "ana".into(), route: Route::Lan, files, accepted: false, heard, reported: None };
         assert_eq!(offer.deadline(), heard + OFFER_FOR);
         offer.accepted = true;
         assert_eq!(offer.deadline(), heard + Duration::from_secs(120 + 10));
+    }
+
+    /// Either side stops a transfer: a stop from anyone but the other side is ignored, and the
+    /// sender hears that the receiver stopped.
+    #[test]
+    fn either_side_stops() {
+        let rx = events();
+        let stop = Arc::new(AtomicU8::new(RUNNING));
+        fetching().lock().unwrap().insert("stopa".into(), Fetching { from: "ana".into(), route: Route::Lan, stop: Arc::clone(&stop) });
+        step("bia", "", Route::Lan, "stopa", Action::Cancel, &[]);
+        assert_eq!(stop.load(Ordering::Relaxed), RUNNING);
+        step("ana", "", Route::Lan, "stopa", Action::Cancel, &[]);
+        assert_eq!(stop.load(Ordering::Relaxed), STOPPED_THERE);
+        cancel("stopa");
+        assert_eq!(stop.load(Ordering::Relaxed), STOPPED_THERE, "the first to stop is the one reported");
+        fetching().lock().unwrap().remove("stopa");
+
+        let files = vec![Fetched { id: "stopfile".into(), size: 10, sent: 0 }];
+        let offer = Outgoing { to: "ana".into(), route: Route::Lan, files, accepted: true, heard: Instant::now(), reported: None };
+        outgoing().lock().unwrap().insert("stopb".into(), offer);
+        step("ana", "", Route::Lan, "stopb", Action::Cancel, &[]);
+        assert!(!outgoing().lock().unwrap().contains_key("stopb"));
+        let answered = std::iter::from_fn(|| rx.try_recv().ok()).find(|e| matches!(e, TransferEvent::Answered { id, .. } if id == "stopb"));
+        assert!(matches!(answered, Some(TransferEvent::Answered { action: Action::Cancel, .. })), "{answered:?}");
+
+        let preparing = Outgoing { to: "ana".into(), route: Route::Lan, files: Vec::new(), accepted: false, heard: Instant::now(), reported: None };
+        outgoing().lock().unwrap().insert("stopc".into(), preparing);
+        step("ana", "", Route::Lan, "stopc", Action::Accept, &[]);
+        assert!(outgoing().lock().unwrap().get("stopc").is_some_and(|o| !o.accepted), "no answer before the offer went");
+        cancel("stopc");
+        assert!(!outgoing().lock().unwrap().contains_key("stopc"));
+        assert!(std::iter::from_fn(|| rx.try_recv().ok()).any(|e| e == TransferEvent::Gone { id: "stopc".into() }));
     }
 
     /// Offered names and sizes are checked before anything is fetched.

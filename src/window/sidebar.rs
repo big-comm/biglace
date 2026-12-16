@@ -34,6 +34,8 @@ pub struct Sidebar {
     pub btn_gnome_extension: gtk4::Button,
     pub switch_lan: gtk4::Switch,
     pub btn_connect: gtk4::Button,
+    /// Files on their way to or from other devices (see `transfer_ui`).
+    pub transfers: gtk4::Box,
     /// Unread messages, on the Chat row (hidden at zero).
     pub chat_badge: gtk4::Label,
     /// Our photo on the identity card.
@@ -322,6 +324,12 @@ pub fn build() -> Sidebar {
     manual_group.add(&expander_manual);
     grp_identity.add_css_class("device-card");
     let bottom_full = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+    // Above this device; it folds away with the full sidebar, too narrow in the rail. Shown
+    // while it holds a transfer (`transfer_ui`).
+    let transfers = gtk4::Box::builder().orientation(gtk4::Orientation::Vertical).spacing(6).visible(false).build();
+    transfers.set_accessible_role(gtk4::AccessibleRole::List);
+    transfers.update_property(&[gtk4::accessible::Property::Label(&tr!("Transfers"))]);
+    bottom_full.append(&transfers);
     bottom_full.append(&grp_identity);
 
     // ── Preferences card ──
@@ -532,6 +540,7 @@ pub fn build() -> Sidebar {
         avatar,
         rail_avatar,
         btn_rail: btn_rail.clone(),
+        transfers,
         rail: Rail { toggle: btn_rail, labels, title: title_stack, bottom, nav },
     }
 }

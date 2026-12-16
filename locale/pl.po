@@ -3905,3 +3905,27 @@ msgstr "Wysyłanie plików do {user}"
 #: src/window/transfer_ui.rs
 msgid "This offer has expired. Ask them to send the files again."
 msgstr "Czas na przyjęcie plików minął. Poproś o ponowne wysłanie plików."
+
+#: src/transfer.rs src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} canceled the transfer"
+msgstr "Użytkownik {user} anulował przesyłanie"
+
+#: src/window/sidebar.rs
+msgid "Transfers"
+msgstr "Przesyłane pliki"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files"
+msgstr "Pliki: {count}"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} didn't answer"
+msgstr "Użytkownik {user} nie odpowiedział"
+
+#: src/transfer.rs
+#, rust-format
+msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr "Utracono połączenie z użytkownikiem {user}. Poproś o ponowne wysłanie plików."

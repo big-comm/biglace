@@ -3887,3 +3887,27 @@ msgstr "Šaljem datoteke korisniku {user}"
 #: src/window/transfer_ui.rs
 msgid "This offer has expired. Ask them to send the files again."
 msgstr "Ovaj je zahtjev istekao. Zatražite da vam ponovno pošalju datoteke."
+
+#: src/transfer.rs src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} canceled the transfer"
+msgstr "Korisnik {user} otkazao je prijenos"
+
+#: src/window/sidebar.rs
+msgid "Transfers"
+msgstr "Prijenosi"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files"
+msgstr "Datoteke: {count}"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} didn't answer"
+msgstr "Korisnik {user} nije odgovorio"
+
+#: src/transfer.rs
+#, rust-format
+msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr "Veza s korisnikom {user} je prekinuta. Zatražite da ponovno pošalje datoteke."
