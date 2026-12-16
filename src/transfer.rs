@@ -243,10 +243,12 @@ fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> 
     outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(id.clone(), preparing);
     emit(TransferEvent::Preparing { id: id.clone(), to: user.to_string(), name, count: paths.len(), total });
     let is_withdrawn = || !outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).contains_key(&id);
+    // Withdrawn already, the failure is no news.
     let give_up = |e: String| {
-        if outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&id).is_some() {
-            emit(TransferEvent::Gone { id: id.clone() });
+        if outgoing().lock().unwrap_or_else(std::sync::PoisonError::into_inner).remove(&id).is_none() {
+            return Ok(0);
         }
+        emit(TransferEvent::Gone { id: id.clone() });
         Err(e)
     };
     let mut items: Vec<Item> = Vec::with_capacity(paths.len());
@@ -258,10 +260,6 @@ fn offer(route: &Route, user: &str, paths: &[PathBuf]) -> Result<usize, String> 
         }
         match share(path, user, &is_withdrawn) {
             Ok(item) => items.push(item),
-            Err(_) if is_withdrawn() => {
-                files::unshare(&ids(&items));
-                return Ok(0);
-            }
             Err(e) => {
                 files::unshare(&ids(&items));
                 return give_up(e);
@@ -461,6 +459,8 @@ pub fn cancel(id: &str) {
     // one that does has dropped the offer by then and ignores it.
     if let Some(fetch) = fetching().lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(id) {
         if fetch.stop.compare_exchange(RUNNING, STOPPED_HERE, Ordering::Relaxed, Ordering::Relaxed).is_ok() {
+            // Its notification goes now, not when a stalled fetch gives up.
+            emit(TransferEvent::Gone { id: id.into() });
             let (route, from, id) = (fetch.route.clone(), fetch.from.clone(), id.to_string());
             let _ = std::thread::Builder::new().name("biglace-receive-cancel".into()).spawn(move || {
                 for action in [Action::Cancel, Action::Failed] {
@@ -576,9 +576,13 @@ fn fetch_all(id: &str, offer: &Incoming, dir: &Path, stop: &AtomicU8) -> Result<
     let running = || stop.load(Ordering::Relaxed) == RUNNING;
     for item in &offer.items {
         let part = part_of(item);
+        // Nothing after a stop: a late update would bring its notification back.
         let mut progress = |done: u64| {
+            if !running() {
+                return false;
+            }
             emit(TransferEvent::Progress { id: id.into(), from: offer.from.clone(), done: before + done, total });
-            running()
+            true
         };
         let fetched = match &offer.route {
             Route::Tailnet(ip) => files::fetch_part(ip, &item.id, &part, item.size, &mut progress),

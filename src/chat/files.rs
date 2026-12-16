@@ -782,15 +782,20 @@ fn check_part_room(part: &Path, size: u64) -> Result<(), String> {
     }
 }
 
-/// The bytes `reader` gives, appended to `part` (which holds `have` of
-/// `size`) until `size`, the end, or `progress` answers false: how many `part` holds then.
+/// The bytes `reader` gives, appended to `part` (which holds `have` of `size`) until `size`,
+/// the end, a read error (a dropped connection: the caller finds `part` short) or `progress`
+/// answering false: how many `part` holds then. Only the disk's errors are errors.
 pub(crate) fn append_part(reader: &mut impl Read, part: &Path, mut have: u64, size: u64, progress: &mut dyn FnMut(u64) -> bool) -> Result<u64, String> {
     let mut out = std::fs::OpenOptions::new().create(true).append(true).open(part).map_err(|e| e.to_string())?;
     let mut buf = vec![0u8; 256 * 1024];
     let mut last = Instant::now();
     while have < size {
         let want = buf.len().min(usize::try_from(size - have).unwrap_or(usize::MAX));
-        let n = reader.read(&mut buf[..want]).map_err(|e| e.to_string())?;
+        let n = match reader.read(&mut buf[..want]) {
+            Ok(n) => n,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        };
         if n == 0 {
             break;
         }
@@ -810,6 +815,25 @@ pub(crate) fn append_part(reader: &mut impl Read, part: &Path, mut have: u64, si
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A connection that drops mid-file leaves what came, for the caller to report as
+    /// interrupted, not the system's error text.
+    #[test]
+    fn dropped_connection_leaves_part_short() {
+        let part = std::env::temp_dir().join(format!("biglace-drop-{}.part", std::process::id()));
+        let mut reader = std::io::Read::chain(&b"abc"[..], BrokenPipe);
+        assert_eq!(append_part(&mut reader, &part, 0, 10, &mut |_| true), Ok(3));
+        assert_eq!(std::fs::read(&part).unwrap(), b"abc");
+        std::fs::remove_file(&part).unwrap();
+    }
+
+    struct BrokenPipe;
+
+    impl Read for BrokenPipe {
+        fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+            Err(std::io::ErrorKind::ConnectionReset.into())
+        }
+    }
 
     #[test]
     fn download_needs_room() {

@@ -583,8 +583,10 @@ impl TransferRow {
         texts.set_hexpand(true);
         texts.append(&title);
         texts.append(&status);
-        let icon_button = |icon: &str, tip: String| {
-            gtk4::Button::builder().icon_name(icon).tooltip_text(tip).valign(gtk4::Align::Start).css_classes(["flat", "circular"]).build()
+        let icon_button = |icon: &str, name: String| {
+            let button = gtk4::Button::builder().icon_name(icon).tooltip_text(&name).valign(gtk4::Align::Start).css_classes(["flat", "circular"]).build();
+            button.update_property(&[gtk4::accessible::Property::Label(&name)]);
+            button
         };
         let open = icon_button("folder-open-symbolic", tr!("Open folder"));
         open.set_visible(false);
