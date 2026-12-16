@@ -130,6 +130,7 @@ pub fn wire(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
     glib::spawn_future_local(async move {
         let rx = transfer::events();
         let bus = gio::bus_get_future(gio::BusType::Session).await;
+        let _cancel = bus.as_ref().ok().map(cancel_from_notifications);
         let mut shown: HashMap<String, Shown> = HashMap::new();
         while let Ok(event) = rx.recv().await {
             let (Some(win), Some(toast)) = (weak.upgrade(), weak_toast.upgrade()) else { break };
@@ -196,6 +197,28 @@ const NOTIFICATIONS_PATH: &str = "/org/freedesktop/Notifications";
 const URGENCY_LOW: u8 = 0;
 const URGENCY_NORMAL: u8 = 1;
 
+/// A progress notification's Cancel button: its action key is this, then the transfer's id.
+const CANCEL_KEY: &str = "transfer-cancel:";
+
+/// Cancel the transfer whose progress notification's Cancel was clicked; it listens as long as
+/// the subscription is kept. Closing the notification only hides it.
+fn cancel_from_notifications(bus: &gio::DBusConnection) -> gio::SignalSubscription {
+    bus.subscribe_to_signal(
+        Some(NOTIFICATIONS),
+        Some(NOTIFICATIONS),
+        Some("ActionInvoked"),
+        Some(NOTIFICATIONS_PATH),
+        None,
+        gio::DBusSignalFlags::NONE,
+        |signal| {
+            let Some((_, key)) = signal.parameters.get::<(u32, String)>() else { return };
+            if let Some(id) = key.strip_prefix(CANCEL_KEY) {
+                transfer::cancel(id);
+            }
+        },
+    )
+}
+
 /// The urgency of a progress notification's updates. GNOME Shell bounces its banner on every
 /// update of a normal one, where a low one changes in place and then in the notification list;
 /// Plasma updates a normal one in place, and keeps no low one.
@@ -213,9 +236,11 @@ async fn update_urgency(bus: &gio::DBusConnection) -> u8 {
     }
 }
 
-/// Show or update (`replaces`, 0 for a new one) a progress notification; its id.
+/// Show or update (`replaces`, 0 for a new one) the progress notification of transfer `id`,
+/// with a Cancel button; the notification's id.
 async fn show_progress(
     bus: &gio::DBusConnection,
+    id: &str,
     replaces: u32,
     urgency: u8,
     title: &str,
@@ -234,7 +259,7 @@ async fn show_progress(
         crate::APP_ID.to_variant(),
         title.to_variant(),
         body.to_variant(),
-        Vec::<String>::new().to_variant(),
+        vec![format!("{CANCEL_KEY}{id}"), tr!("Cancel")].to_variant(),
         hints.end(),
         (-1i32).to_variant(),
     ]);
@@ -395,12 +420,12 @@ async fn update_progress(
     let urgency = if replaces.is_some() { updates } else { URGENCY_NORMAL };
     // A refused update keeps the notification it would have changed.
     let mut progress_id = replaces.unwrap_or(0);
-    match show_progress(bus, replaces.unwrap_or(0), urgency, &title, &body, percent).await {
+    match show_progress(bus, &id, replaces.unwrap_or(0), urgency, &title, &body, percent).await {
         Ok(id) => progress_id = id,
         Err(e) => eprintln!("transfer progress notification: {e}"),
     }
     if replaces.is_none() && progress_id != 0 && updates != URGENCY_NORMAL {
-        if let Err(e) = show_progress(bus, progress_id, updates, &title, &body, percent).await {
+        if let Err(e) = show_progress(bus, &id, progress_id, updates, &title, &body, percent).await {
             eprintln!("transfer progress notification: {e}");
         }
     }
