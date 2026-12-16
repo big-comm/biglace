@@ -76,11 +76,19 @@ pub struct Offer {
 
 /// SHA-256 of a file (hex).
 pub fn sha256_of(path: &Path) -> Result<String, String> {
+    sha256_unless(path, &|| false)
+}
+
+/// [`sha256_of`], given up (an error) once `stopped` says so, between two reads.
+pub(crate) fn sha256_unless(path: &Path, stopped: &dyn Fn() -> bool) -> Result<String, String> {
     use sha2::{Digest, Sha256};
     let mut f = std::fs::File::open(path).map_err(|e| e.to_string())?;
     let mut h = Sha256::new();
     let mut buf = vec![0u8; 1 << 20];
     loop {
+        if stopped() {
+            return Err("stopped".into());
+        }
         let n = f.read(&mut buf).map_err(|e| e.to_string())?;
         if n == 0 {
             break;
@@ -357,12 +365,28 @@ fn shares() -> &'static Mutex<Vec<Share>> {
     })
 }
 
-pub(crate) fn share(id: &str, path: &Path, size: u64, to: &[String]) {
+/// Serve file `path` as `id` to the accounts `to`; `sha256`, when already worked out, spares
+/// [`share_sha256`] reading it again.
+pub(crate) fn share(id: &str, path: &Path, size: u64, to: &[String], sha256: Option<String>) {
     let Ok(mut list) = shares().lock() else { return };
     let now = now_ms();
     list.retain(|s| now.saturating_sub(s.at) < SHARE_DAYS * 24 * 3600 * 1000);
-    list.push(Share { id: id.into(), path: path.to_path_buf(), size, to: to.to_vec(), at: now, sha256: None });
+    list.push(Share { id: id.into(), path: path.to_path_buf(), size, to: to.to_vec(), at: now, sha256 });
     save_shares(&list);
+}
+
+/// Stop serving shared files `ids`: a fetch under way ends at its next chunk.
+pub(crate) fn unshare(ids: &[String]) {
+    let Ok(mut list) = shares().lock() else { return };
+    let before = list.len();
+    list.retain(|s| !ids.contains(&s.id));
+    if list.len() != before {
+        save_shares(&list);
+    }
+}
+
+fn shared(id: &str) -> bool {
+    shares().lock().is_ok_and(|list| list.iter().any(|s| s.id == id))
 }
 
 fn save_shares(list: &[Share]) {
@@ -431,10 +455,10 @@ pub fn serve(stream: TcpStream, peer: IpAddr, headers: &std::collections::HashMa
 const SEND_CHUNK: u64 = 4 << 20;
 
 /// Send `left` bytes of shared file `id`, opened at `offset`, to `out`; how many went.
-/// Each chunk's end goes to the transfer that offered the file.
+/// Each chunk's end goes to the transfer that offered the file; an unshared file stops.
 pub(crate) fn send_share(id: &str, file: &std::fs::File, offset: u64, left: u64, out: &mut impl Write) -> std::io::Result<u64> {
     let mut sent = 0;
-    while sent < left {
+    while sent < left && shared(id) {
         let n = std::io::copy(&mut file.take(SEND_CHUNK.min(left - sent)), out)?;
         if n == 0 {
             break;
@@ -617,15 +641,43 @@ fn fetch_over_tailnet(conv: &ConvId, id: &str, message: &super::Message, part: &
 /// Download `part` of message `id` from the device paired on the local network
 /// that sent it (see [`lan_fetch_part`]). The SHA-256 the sender gave, if any.
 fn lan_fetch(conv: &ConvId, id: &str, part: &Path, size: u64) -> Result<Option<String>, String> {
-    lan_fetch_part(&conv.name, id, part, size, &mut |done| {
+    let fetched = lan_fetch_part(&conv.name, id, part, size, &mut |done| {
         emit(ChatEvent::Progress { conv: conv.clone(), id: id.to_string(), done, total: size });
-    })
+        true
+    });
+    fetched.map_err(|e| e.to_string())
+}
+
+/// Why a download stopped short of its file.
+#[derive(Debug)]
+pub(crate) enum FetchError {
+    /// The connection ended early, or `progress` stopped it: fetching again resumes.
+    Interrupted,
+    /// The sender couldn't be reached, as a person reads it.
+    Unreachable(String),
+    /// Anything else, as a person reads it.
+    Failed(String),
+}
+
+impl From<String> for FetchError {
+    fn from(e: String) -> Self {
+        Self::Failed(e)
+    }
+}
+
+impl std::fmt::Display for FetchError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Interrupted => f.write_str(&crate::tr!("the transfer was interrupted — try again to resume it")),
+            Self::Unreachable(e) | Self::Failed(e) => f.write_str(e),
+        }
+    }
 }
 
 /// Fetch shared file `id` into `part` from the device `key` paired on the local
 /// network, resuming by itself after a stall or a dropped connection; it gives
 /// up once nothing arrived for [`LAN_PATIENCE`]. The SHA-256 the sender gave, if any.
-pub(crate) fn lan_fetch_part(key: &str, id: &str, part: &Path, size: u64, progress: &mut dyn FnMut(u64)) -> Result<Option<String>, String> {
+pub(crate) fn lan_fetch_part(key: &str, id: &str, part: &Path, size: u64, progress: &mut dyn FnMut(u64) -> bool) -> Result<Option<String>, FetchError> {
     #[cfg(target_os = "linux")]
     {
         use crate::lan::pairing::{fetch_file, LanError};
@@ -633,19 +685,22 @@ pub(crate) fn lan_fetch_part(key: &str, id: &str, part: &Path, size: u64, progre
         let mut moved = Instant::now();
         loop {
             let before = std::fs::metadata(part).map_or(0, |m| m.len());
+            if !progress(before) {
+                return Err(FetchError::Interrupted);
+            }
             let reason = match fetch_file(key, id, part, size, progress) {
                 Ok((have, sha256)) if have == size => return Ok(sha256),
                 Ok((have, _)) if have > before => {
                     moved = Instant::now();
                     continue;
                 }
-                Ok(_) => crate::tr!("the transfer was interrupted — try again to resume it"),
-                Err(LanError::Refused(e)) => return Err(share_error_text(e)),
-                Err(LanError::Off) => return Err(crate::tr!("the local network is off")),
-                Err(LanError::Unreachable) => crate::trf!(
+                Ok(_) => FetchError::Interrupted,
+                Err(LanError::Refused(e)) => return Err(FetchError::Failed(share_error_text(e))),
+                Err(LanError::Off) => return Err(FetchError::Failed(crate::tr!("the local network is off"))),
+                Err(LanError::Unreachable) => FetchError::Unreachable(crate::trf!(
                     "{name} can't be reached on the local network — try again when it's nearby",
                     "name" => super::label(key)
-                ),
+                )),
             };
             if moved.elapsed() >= LAN_PATIENCE {
                 return Err(reason);
@@ -656,19 +711,21 @@ pub(crate) fn lan_fetch_part(key: &str, id: &str, part: &Path, size: u64, progre
     #[cfg(not(target_os = "linux"))]
     {
         let _ = (key, id, part, size, progress);
-        Err("no local network here".into())
+        Err(FetchError::Failed("no local network here".into()))
     }
 }
 
 fn fetch_from(ip: &str, conv: &ConvId, id: &str, part: &Path, size: u64) -> Result<(), String> {
-    fetch_part(ip, id, part, size, &mut |done| {
+    let fetched = fetch_part(ip, id, part, size, &mut |done| {
         emit(ChatEvent::Progress { conv: conv.clone(), id: id.to_string(), done, total: size });
-    })
+        true
+    });
+    fetched.map_err(|e| e.to_string())
 }
 
 /// Fetch (the rest of) shared file `id` into `part` from the device at
 /// `ip`, telling `progress` the bytes there so far.
-pub(crate) fn fetch_part(ip: &str, id: &str, part: &Path, size: u64, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
+pub(crate) fn fetch_part(ip: &str, id: &str, part: &Path, size: u64, progress: &mut dyn FnMut(u64) -> bool) -> Result<(), FetchError> {
     let mut have = std::fs::metadata(part).map(|m| m.len()).unwrap_or(0);
     if have > size {
         let _ = std::fs::remove_file(part);
@@ -678,16 +735,16 @@ pub(crate) fn fetch_part(ip: &str, id: &str, part: &Path, size: u64, progress: &
         check_part_room(part, size)?;
         let path = format!("{PATH_PREFIX}{id}/{have}");
         let (stream, mut reader) = crate::remote::client::dial(ip, &path, &[], Duration::from_secs(15)).map_err(|e| match e {
-            crate::remote::client::OpenError::Other(s) if s == "HTTP 410" => share_error_text(ShareError::Gone),
-            crate::remote::client::OpenError::Other(s) if s == "HTTP 404" => share_error_text(ShareError::Missing),
-            other => format!("{other:?}"),
+            crate::remote::client::OpenError::Other(s) if s == "HTTP 410" => FetchError::Failed(share_error_text(ShareError::Gone)),
+            crate::remote::client::OpenError::Other(s) if s == "HTTP 404" => FetchError::Failed(share_error_text(ShareError::Missing)),
+            other => FetchError::Unreachable(format!("{other:?}")),
         })?;
         let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
         have = append_part(&mut reader, part, have, size, progress)?;
         let _ = stream.shutdown(std::net::Shutdown::Both);
     }
     if have != size {
-        return Err(crate::tr!("the transfer was interrupted — try again to resume it"));
+        return Err(FetchError::Interrupted);
     }
     progress(size);
     Ok(())
@@ -726,8 +783,8 @@ fn check_part_room(part: &Path, size: u64) -> Result<(), String> {
 }
 
 /// The bytes `reader` gives, appended to `part` (which holds `have` of
-/// `size`) until `size` or the end: how many `part` holds then.
-pub(crate) fn append_part(reader: &mut impl Read, part: &Path, mut have: u64, size: u64, progress: &mut dyn FnMut(u64)) -> Result<u64, String> {
+/// `size`) until `size`, the end, or `progress` answers false: how many `part` holds then.
+pub(crate) fn append_part(reader: &mut impl Read, part: &Path, mut have: u64, size: u64, progress: &mut dyn FnMut(u64) -> bool) -> Result<u64, String> {
     let mut out = std::fs::OpenOptions::new().create(true).append(true).open(part).map_err(|e| e.to_string())?;
     let mut buf = vec![0u8; 256 * 1024];
     let mut last = Instant::now();
@@ -741,7 +798,9 @@ pub(crate) fn append_part(reader: &mut impl Read, part: &Path, mut have: u64, si
         have += n as u64;
         if last.elapsed() >= Duration::from_millis(150) {
             last = Instant::now();
-            progress(have);
+            if !progress(have) {
+                break;
+            }
         }
     }
     out.flush().map_err(|e| e.to_string())?;

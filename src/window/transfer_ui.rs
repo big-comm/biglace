@@ -1,12 +1,14 @@
 //! Sending files to a device and receiving them (see `crate::transfer`): the
-//! file picker behind a device's send button, the notifications that offer
-//! Accept, Save to… and Decline, show progress and say how it went, and the
-//! banner that keeps a waiting offer within reach once its notification is gone.
+//! file picker behind a device's send button, the bar across the window that
+//! offers Accept, Save to… and Decline, the sidebar list of transfers with
+//! their progress and Cancel, and the notifications that say the same outside
+//! the window.
 
 use gtk4::{gio, glib, prelude::*};
-use libadwaita::prelude::*;
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use crate::transfer::{self, Action, TransferEvent};
@@ -32,119 +34,116 @@ pub fn send_files(
 ) {
     let request =
         big_gtk_kit::file_dialog::FileRequest::open_files().titled(trf!("Send files to {name}", "name" => name));
-    let (name, toast) = (name.to_string(), toast.clone());
+    let toast = toast.clone();
     big_gtk_kit::file_dialog::present_multiple(Some(win.upcast_ref()), request, move |result| {
         let paths = big_gtk_kit::file_dialog::local_paths(result);
         if paths.is_empty() {
             return;
         }
-        super::show_toast(&toast, &trf!("Preparing the files for {name}…", "name" => name), 3);
         let toast = toast.clone();
-        let who = name.clone();
+        // The sidebar list follows it from here.
         super::run_in_background(
             move || send(&paths),
-            move |r| match r {
-                Ok(_) => super::show_toast(&toast, &trf!("Waiting for {name} to accept…", "name" => who), 5),
-                Err(e) => super::show_toast(&toast, &e, 8),
+            move |r| {
+                if let Err(e) = r {
+                    super::show_toast(&toast, &e, 8);
+                }
             },
         );
     });
 }
 
-/// The banner across the window while an offer waits: the oldest one, with Open.
-pub fn offer_banner(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) -> libadwaita::Banner {
-    let banner = libadwaita::Banner::builder().revealed(false).button_label(tr!("Open")).build();
-    let (win, toast) = (win.downgrade(), toast.downgrade());
-    banner.connect_button_clicked(move |_| {
-        let (Some(win), Some(toast), Some(first)) = (win.upgrade(), toast.upgrade(), transfer::waiting().into_iter().next()) else {
-            return;
-        };
-        ask(&win, &toast, &first);
-    });
-    banner
-}
-
-fn update_banner(banner: &libadwaita::Banner) {
-    match transfer::waiting().first() {
-        Some(first) => {
-            // The title is markup.
-            banner.set_title(&glib::markup_escape_text(&offer_title(&first.from, first.items.len())));
-            banner.set_revealed(true);
-        }
-        None => banner.set_revealed(false),
+/// One bar in `bars` per offer still waiting, named by its id: rebuilt only when that set
+/// changes, so a button under the keyboard keeps its focus.
+fn update_offer_bars(bars: &gtk4::Box, win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) {
+    let offers = transfer::waiting();
+    if big_gtk_kit::widget_tree::children(bars).map(|bar| bar.widget_name()).eq(offers.iter().map(|o| o.id.as_str())) {
+        return;
+    }
+    while let Some(bar) = bars.first_child() {
+        bars.remove(&bar);
+    }
+    for offer in offers {
+        bars.append(&offer_bar(&offer, win, toast));
     }
 }
 
-/// Register the notification actions and follow transfers (once, at startup).
-pub fn wire(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, banner: &libadwaita::Banner) {
+fn offer_bar(offer: &transfer::Waiting, win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) -> gtk4::Box {
+    let name = crate::chat::label(&offer.from);
+    let avatar = libadwaita::Avatar::new(36, Some(&name.replace(['(', ')'], "")), true);
+    match crate::chat::lan_key(&offer.from) {
+        Some(key) => crate::avatars::bind_lan(&avatar, key),
+        None => crate::avatars::bind(&avatar, &offer.from),
+    }
+    let title_text = offer_title(&offer.from, offer.items.len());
+    let body_text = offer_body(&offer.items, &offer.device);
+    let title = gtk4::Label::builder().label(&title_text).xalign(0.0).wrap(true).css_classes(["heading"]).build();
+    let body = gtk4::Label::builder()
+        .label(&body_text)
+        .xalign(0.0)
+        .ellipsize(gtk4::pango::EllipsizeMode::Middle)
+        .css_classes(["dim-label", "numeric"])
+        .build();
+    let texts = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+    texts.set_hexpand(true);
+    texts.set_valign(gtk4::Align::Center);
+    texts.append(&title);
+    texts.append(&body);
+    let button = |label: String, id: &str, act: fn(&libadwaita::ApplicationWindow, &libadwaita::ToastOverlay, &str)| {
+        let b = gtk4::Button::builder().label(label).valign(gtk4::Align::Center).focus_on_click(false).build();
+        let (id, win, toast) = (id.to_string(), win.downgrade(), toast.downgrade());
+        b.connect_clicked(move |_| {
+            if let (Some(win), Some(toast)) = (win.upgrade(), toast.upgrade()) {
+                act(&win, &toast, &id);
+            }
+        });
+        b
+    };
+    let decline = button(tr!("Decline"), &offer.id, |_, _, id| transfer::decline(id));
+    let save = button(tr!("Save to…"), &offer.id, save_to);
+    let accept = button(tr!("Accept"), &offer.id, |win, toast, id| accept_or_explain(win, toast, id, None));
+    accept.add_css_class("suggested-action");
+    let buttons = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+    buttons.set_valign(gtk4::Align::Center);
+    buttons.append(&decline);
+    buttons.append(&save);
+    buttons.append(&accept);
+    let bar = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
+    bar.set_widget_name(&offer.id);
+    bar.add_css_class("offer-bar");
+    bar.set_accessible_role(gtk4::AccessibleRole::Group);
+    bar.update_property(&[gtk4::accessible::Property::Label(&format!("{title_text}: {body_text}"))]);
+    bar.append(&avatar);
+    bar.append(&texts);
+    bar.append(&buttons);
+    bar
+}
+
+/// Register the notification actions and follow transfers (once, at startup): the offer `bars`
+/// across the window, where nothing takes the focus, so a key typed elsewhere answers no offer;
+/// the sidebar `list`; and the notifications.
+pub fn wire(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, bars: &gtk4::Box, list: &gtk4::Box) {
     let Some(app) = win.application() else { return };
     add_actions(&app, win, toast);
-    let (weak, banner) = (win.downgrade(), banner.downgrade());
+    let rows = Transfers { list: list.clone(), rows: Rc::default() };
+    let (weak, weak_toast, bars) = (win.downgrade(), toast.downgrade(), bars.downgrade());
     glib::spawn_future_local(async move {
         let rx = transfer::events();
         let bus = gio::bus_get_future(gio::BusType::Session).await;
         let mut shown: HashMap<String, Shown> = HashMap::new();
         while let Ok(event) = rx.recv().await {
-            let Some(app) = weak.upgrade().and_then(|w| w.application()) else {
-                break;
-            };
-            let offers_changed = matches!(event, TransferEvent::Offered { .. } | TransferEvent::Gone { .. });
-            if let TransferEvent::Gone { id } = &event {
-                close_ask(id);
+            let (Some(win), Some(toast)) = (weak.upgrade(), weak_toast.upgrade()) else { break };
+            let Some(app) = win.application() else { break };
+            if let Some(bars) = bars.upgrade().filter(|_| matches!(event, TransferEvent::Offered { .. } | TransferEvent::Gone { .. })) {
+                update_offer_bars(&bars, &win, &toast);
             }
+            rows.follow(&event);
             match &bus {
                 Ok(bus) => notify(&app, bus, event, &mut shown).await,
                 Err(e) => eprintln!("transfer notifications: no session bus: {e}"),
             }
-            if let Some(banner) = banner.upgrade().filter(|_| offers_changed) {
-                update_banner(&banner);
-            }
         }
     });
-}
-
-thread_local! {
-    /// The offer dialogs open, by offer id: one each, closed once the offer is answered elsewhere.
-    static ASKING: std::cell::RefCell<HashMap<String, big_gtk_kit::alert::WeakAlert>> = std::cell::RefCell::default();
-}
-
-fn close_ask(id: &str) {
-    if let Some(dlg) = ASKING.with_borrow_mut(|open| open.remove(id)).and_then(|weak| weak.upgrade()) {
-        dlg.force_close();
-    }
-}
-
-/// Offer `offer` in a dialog over the window: Accept, Save to… or Decline. Closing it
-/// leaves the offer waiting.
-fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, offer: &transfer::Waiting) {
-    if let Some(open) = ASKING.with_borrow(|open| open.get(&offer.id).and_then(big_gtk_kit::alert::WeakAlert::upgrade)) {
-        win.present();
-        return open.present();
-    }
-    let dlg = big_gtk_kit::alert::Alert::new(
-        Some(&super::raise_for_unprompted(win)),
-        Some(&offer_title(&offer.from, offer.items.len())),
-        Some(&offer_body(&offer.items, &offer.device)),
-    );
-    dlg.add_response("decline", &tr!("Decline"));
-    dlg.add_response("save-to", &tr!("Save to…"));
-    dlg.add_response("accept", &tr!("Accept"));
-    dlg.set_response_appearance("accept", libadwaita::ResponseAppearance::Suggested);
-    dlg.set_default_response(Some("accept"));
-    dlg.set_close_response("later");
-    let (id, win, toast) = (offer.id.clone(), win.downgrade(), toast.downgrade());
-    dlg.connect_response(None, move |_, response| {
-        ASKING.with_borrow_mut(|open| open.remove(&id));
-        let (Some(win), Some(toast)) = (win.upgrade(), toast.upgrade()) else { return };
-        match response {
-            "accept" => accept_or_explain(&win, &toast, &id, None),
-            "save-to" => save_to(&win, &toast, &id),
-            "decline" => transfer::decline(&id),
-            _ => {}
-        }
-    });
-    ASKING.with_borrow_mut(|open| open.insert(offer.id.clone(), dlg.downgrade()));
-    dlg.present();
 }
 
 fn accept_or_explain(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, id: &str, dir: Option<PathBuf>) {
@@ -272,7 +271,7 @@ async fn close_progress(bus: &gio::DBusConnection, shown: Option<Shown>) {
     }
 }
 
-/// Accept, Decline, Save to…, the offer itself and Open folder, for the notifications.
+/// Accept, Decline, Save to…, the offer's bar and Open folder, for the notifications.
 fn add_actions(app: &gtk4::Application, win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) {
     let accept = gio::SimpleAction::new(ACCEPT, Some(glib::VariantTy::STRING));
     let (weak, weak_toast) = (win.downgrade(), toast.downgrade());
@@ -303,9 +302,11 @@ fn add_actions(app: &gtk4::Application, win: &libadwaita::ApplicationWindow, toa
         let (Some(id), Some(win), Some(toast)) = (p.and_then(|p| p.get::<String>()), weak.upgrade(), weak_toast.upgrade()) else {
             return;
         };
-        match transfer::waiting().into_iter().find(|o| o.id == id) {
-            Some(offer) => ask(&win, &toast, &offer),
-            None => explain_expired(&win, &toast),
+        // Its bar waits across the window.
+        if transfer::waiting().iter().any(|o| o.id == id) {
+            win.present();
+        } else {
+            explain_expired(&win, &toast);
         }
     });
     app.add_action(&show);
@@ -356,6 +357,8 @@ async fn notify(app: &gtk4::Application, bus: &gio::DBusConnection, event: Trans
             close_progress(bus, shown.remove(&id)).await;
             app.withdraw_notification(&notification_id(&id));
         }
+        // The sidebar list shows these.
+        TransferEvent::Receiving { .. } | TransferEvent::Preparing { .. } | TransferEvent::Asked { .. } | TransferEvent::Unanswered { .. } => {}
         // Bytes can arrive before the word that they were accepted.
         TransferEvent::Answered { action: Action::Accept, ref id, .. } if shown.contains_key(id) => {}
         TransferEvent::Answered { id, to, action, count } => {
@@ -444,6 +447,199 @@ fn answer(to: &str, action: Action, count: usize) -> String {
         Action::Decline => trf!("{user} declined the files", "user" => crate::chat::label(to)),
         Action::Done if count == 1 => trf!("{user} received the file", "user" => crate::chat::label(to)),
         Action::Done => trf!("{user} received the {count} files", "user" => crate::chat::label(to), "count" => count.to_string()),
-        _ => trf!("{user} couldn't receive the files", "user" => crate::chat::label(to)),
+        Action::Cancel => trf!("{user} canceled the transfer", "user" => crate::chat::label(to)),
+        Action::Failed | Action::Offer => trf!("{user} couldn't receive the files", "user" => crate::chat::label(to)),
+    }
+}
+
+/// The transfers in the sidebar list, by id.
+struct Transfers {
+    list: gtk4::Box,
+    rows: Rc<RefCell<HashMap<String, TransferRow>>>,
+}
+
+impl Transfers {
+    fn follow(&self, event: &TransferEvent) {
+        match event {
+            TransferEvent::Preparing { id, to, name, count, total } => {
+                let row = self.add(id, true, to, name, *count);
+                row.status.set_text(&trf!("Preparing the files for {name}…", "name" => crate::chat::label(to)));
+                row.total.set(*total);
+                row.amount.set_text(&glib::format_size(*total));
+            }
+            TransferEvent::Asked { id } => self.with(id, |row| {
+                row.status.set_text(&trf!("Waiting for {name} to accept…", "name" => crate::chat::label(&row.who)));
+            }),
+            TransferEvent::Receiving { id, from, name, count, total } => {
+                let row = self.add(id, false, from, name, *count);
+                row.set_progress(0, *total);
+            }
+            TransferEvent::Progress { id, done, total, .. } | TransferEvent::Sending { id, done, total, .. } => {
+                self.with(id, |row| row.set_progress(*done, *total));
+            }
+            TransferEvent::Answered { id, action: Action::Accept, .. } => self.with(id, |row| {
+                if !row.bar.is_visible() {
+                    row.set_progress(0, row.total.get());
+                }
+            }),
+            TransferEvent::Answered { id, to, action, count } => self.with(id, |row| row.finish(&answer(to, *action, *count), None)),
+            TransferEvent::Unanswered { id, to } => self.with(id, |row| {
+                row.finish(&trf!("{user} didn't answer", "user" => crate::chat::label(to)), None);
+            }),
+            TransferEvent::Received { id, from, dir, count } => {
+                let text = if *count == 1 {
+                    trf!("File received from {user}", "user" => crate::chat::label(from))
+                } else {
+                    trf!("{count} files received from {user}", "user" => crate::chat::label(from), "count" => count.to_string())
+                };
+                self.with(id, |row| row.finish(&text, Some(dir.clone())));
+            }
+            TransferEvent::Failed { id, from, reason } => self.with(id, |row| {
+                row.finish(&trf!("Couldn't receive the files from {user}", "user" => crate::chat::label(from)), None);
+                row.amount.set_text(reason);
+                row.amount.set_visible(true);
+            }),
+            TransferEvent::Gone { id } => self.remove(id),
+            TransferEvent::Offered { .. } => {}
+        }
+    }
+
+    fn with(&self, id: &str, f: impl FnOnce(&TransferRow)) {
+        if let Some(row) = self.rows.borrow().get(id) {
+            f(row);
+        }
+    }
+
+    fn remove(&self, id: &str) {
+        let removed = self.rows.borrow_mut().remove(id);
+        if let Some(row) = removed {
+            self.list.remove(&row.root);
+        }
+        self.list.set_visible(self.list.first_child().is_some());
+    }
+
+    /// A new row for transfer `id`, sending to or receiving from `who`, at the top.
+    fn add(&self, id: &str, sending: bool, who: &str, name: &str, count: usize) -> std::cell::Ref<'_, TransferRow> {
+        self.remove(id);
+        let row = TransferRow::build(sending, who, name, count);
+        let (weak_list, rows, key) = (self.list.downgrade(), Rc::downgrade(&self.rows), id.to_string());
+        let drop_row = move || {
+            let (Some(list), Some(rows)) = (weak_list.upgrade(), rows.upgrade()) else { return };
+            let removed = rows.borrow_mut().remove(&key);
+            if let Some(row) = removed {
+                list.remove(&row.root);
+            }
+            list.set_visible(list.first_child().is_some());
+        };
+        let (id_owned, drop_now) = (id.to_string(), drop_row.clone());
+        row.cancel.connect_clicked(move |_| {
+            drop_now();
+            transfer::cancel(&id_owned);
+        });
+        row.close.connect_clicked(move |_| drop_row());
+        self.list.prepend(&row.root);
+        self.list.set_visible(true);
+        self.rows.borrow_mut().insert(id.to_string(), row);
+        std::cell::Ref::map(self.rows.borrow(), |rows| &rows[id])
+    }
+}
+
+/// One transfer in the sidebar: what, with whom, how far, and Cancel; once over, the outcome
+/// with Open folder for files received, and Close.
+struct TransferRow {
+    root: gtk4::Box,
+    status: gtk4::Label,
+    bar: gtk4::ProgressBar,
+    amount: gtk4::Label,
+    cancel: gtk4::Button,
+    open: gtk4::Button,
+    close: gtk4::Button,
+    /// The other side.
+    who: String,
+    sending: bool,
+    /// Bytes in all.
+    total: std::cell::Cell<u64>,
+}
+
+impl TransferRow {
+    fn build(sending: bool, who: &str, name: &str, count: usize) -> Self {
+        let icon = gtk4::Image::from_icon_name(if sending { "go-up-symbolic" } else { "go-down-symbolic" });
+        icon.set_valign(gtk4::Align::Start);
+        let what = if count == 1 { name.to_string() } else { trf!("{count} files", "count" => count.to_string()) };
+        let title = gtk4::Label::builder()
+            .label(&what)
+            .xalign(0.0)
+            .ellipsize(gtk4::pango::EllipsizeMode::Middle)
+            .tooltip_text(&what)
+            .css_classes(["heading"])
+            .build();
+        let status = gtk4::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .wrap_mode(gtk4::pango::WrapMode::WordChar)
+            .css_classes(["caption"])
+            .build();
+        let texts = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+        texts.set_hexpand(true);
+        texts.append(&title);
+        texts.append(&status);
+        let icon_button = |icon: &str, tip: String| {
+            gtk4::Button::builder().icon_name(icon).tooltip_text(tip).valign(gtk4::Align::Start).css_classes(["flat", "circular"]).build()
+        };
+        let open = icon_button("folder-open-symbolic", tr!("Open folder"));
+        open.set_visible(false);
+        let cancel = icon_button("window-close-symbolic", tr!("Cancel"));
+        let close = icon_button("window-close-symbolic", tr!("Close"));
+        close.set_visible(false);
+        let top = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+        top.append(&icon);
+        top.append(&texts);
+        top.append(&open);
+        top.append(&cancel);
+        top.append(&close);
+        let bar = gtk4::ProgressBar::builder().visible(false).build();
+        let amount = gtk4::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .wrap_mode(gtk4::pango::WrapMode::WordChar)
+            .css_classes(["caption", "dim-label", "numeric"])
+            .build();
+        let root = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
+        root.add_css_class("transfer-row");
+        root.set_accessible_role(gtk4::AccessibleRole::ListItem);
+        root.update_property(&[gtk4::accessible::Property::Label(&what)]);
+        root.append(&top);
+        root.append(&bar);
+        root.append(&amount);
+        Self { root, status, bar, amount, cancel, open, close, who: who.to_string(), sending, total: std::cell::Cell::new(0) }
+    }
+
+    fn set_progress(&self, done: u64, total: u64) {
+        self.total.set(total);
+        let percent = (done * 100).checked_div(total).unwrap_or(0);
+        let user = crate::chat::label(&self.who);
+        self.status.set_text(&if self.sending {
+            trf!("Sending files to {user}", "user" => user)
+        } else {
+            trf!("Receiving files from {user}", "user" => user)
+        });
+        self.bar.set_visible(true);
+        #[expect(clippy::cast_precision_loss, reason = "a fraction for a progress bar")]
+        self.bar.set_fraction(if total == 0 { 0.0 } else { done as f64 / total as f64 });
+        self.amount.set_text(&format!("{percent}% · {} / {}", glib::format_size(done), glib::format_size(total)));
+    }
+
+    /// Over: `outcome`, and the folder the files arrived in.
+    fn finish(&self, outcome: &str, dir: Option<PathBuf>) {
+        self.status.set_text(outcome);
+        self.bar.set_visible(false);
+        self.amount.set_visible(false);
+        self.cancel.set_visible(false);
+        self.close.set_visible(true);
+        if let Some(dir) = dir {
+            self.open.set_action_target_value(Some(&dir.to_string_lossy().to_variant()));
+            self.open.set_action_name(Some(&format!("app.{OPEN_FOLDER}")));
+            self.open.set_visible(true);
+        }
     }
 }

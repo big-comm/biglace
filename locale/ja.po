@@ -3870,3 +3870,27 @@ msgstr "{user} にファイルを送信中"
 #: src/window/transfer_ui.rs
 msgid "This offer has expired. Ask them to send the files again."
 msgstr "この送信は期限切れです。ファイルをもう一度送ってもらうよう依頼してください。"
+
+#: src/transfer.rs src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} canceled the transfer"
+msgstr "{user} が転送をキャンセルしました"
+
+#: src/window/sidebar.rs
+msgid "Transfers"
+msgstr "転送"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files"
+msgstr "{count} 個のファイル"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} didn't answer"
+msgstr "{user} から応答がありませんでした"
+
+#: src/transfer.rs
+#, rust-format
+msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr "{user} との接続が切れました。ファイルをもう一度送ってもらってください。"

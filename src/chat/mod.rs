@@ -1194,7 +1194,7 @@ fn post_with(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: E
     };
     if let Some((o, path)) = &file {
         // Served to the recipient (and our own devices) when they ask.
-        files::share(&wire.id, path, o.size, &recipients);
+        files::share(&wire.id, path, o.size, &recipients, None);
     }
     // Every device of every recipient, and our own other devices.
     let pending = pending_for(&wire, &recipients, &me.user, true);
@@ -1262,7 +1262,7 @@ fn post_lan(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: Ex
     let id = wire.id.clone();
     if let Some((o, path)) = &file {
         // Served to the paired device when it asks (see lan::pairing::fetch_file).
-        files::share(&id, path, o.size, std::slice::from_ref(&conv.name));
+        files::share(&id, path, o.size, std::slice::from_ref(&conv.name), None);
         if o.sha256.is_none() {
             // Ready by the time the paired device asks for the file.
             let id = id.clone();

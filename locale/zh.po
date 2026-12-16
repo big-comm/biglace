@@ -3720,3 +3720,27 @@ msgstr "正在向 {user} 发送文件"
 #: src/window/transfer_ui.rs
 msgid "This offer has expired. Ask them to send the files again."
 msgstr "此文件传输请求已过期。请让对方重新发送文件。"
+
+#: src/transfer.rs src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} canceled the transfer"
+msgstr "{user} 已取消传输"
+
+#: src/window/sidebar.rs
+msgid "Transfers"
+msgstr "传输"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files"
+msgstr "{count} 个文件"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} didn't answer"
+msgstr "{user} 没有回应"
+
+#: src/transfer.rs
+#, rust-format
+msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr "与 {user} 的连接已断开。请让对方重新发送文件。"

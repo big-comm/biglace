@@ -3977,3 +3977,27 @@ msgstr "Αποστολή αρχείων σε {user}"
 #: src/window/transfer_ui.rs
 msgid "This offer has expired. Ask them to send the files again."
 msgstr "Αυτό το αίτημα έχει λήξει. Ζητήστε να σας στείλουν ξανά τα αρχεία."
+
+#: src/transfer.rs src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} canceled the transfer"
+msgstr "Ο χρήστης {user} ακύρωσε τη μεταφορά"
+
+#: src/window/sidebar.rs
+msgid "Transfers"
+msgstr "Μεταφορές"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files"
+msgstr "{count} αρχεία"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} didn't answer"
+msgstr "Ο χρήστης {user} δεν απάντησε"
+
+#: src/transfer.rs
+#, rust-format
+msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr "Η σύνδεση με τον χρήστη {user} χάθηκε. Ζητήστε να σας στείλει ξανά τα αρχεία."

@@ -3899,3 +3899,27 @@ msgstr "Надсилання файлів користувачу {user}"
 #: src/window/transfer_ui.rs
 msgid "This offer has expired. Ask them to send the files again."
 msgstr "Термін дії цього запиту минув. Попросіть надіслати файли ще раз."
+
+#: src/transfer.rs src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} canceled the transfer"
+msgstr "Користувач {user} скасував передавання"
+
+#: src/window/sidebar.rs
+msgid "Transfers"
+msgstr "Передавання"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{count} files"
+msgstr "Файлів: {count}"
+
+#: src/window/transfer_ui.rs
+#, rust-format
+msgid "{user} didn't answer"
+msgstr "Користувач {user} не відповів"
+
+#: src/transfer.rs
+#, rust-format
+msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr "З’єднання з користувачем {user} втрачено. Попросіть надіслати файли ще раз."
