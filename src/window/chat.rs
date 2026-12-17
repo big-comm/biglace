@@ -1735,9 +1735,9 @@ impl ChatPage {
         let (on_pick2, list2, status2, dlg2) = (on_pick, list, status, dlg.downgrade());
         super::run_in_background(
             || {
-                let me = chat::my_groups_refresh();
+                chat::my_groups_refresh();
                 let people: Vec<(String, bool)> =
-                    chat::people_on_devices(me.as_deref()).into_iter().map(|p| (p.user, p.online)).collect();
+                    chat::people_on_devices().into_iter().map(|p| (p.user, p.online)).collect();
                 (people, chat::my_groups())
             },
             move |(people, groups)| {
@@ -1834,11 +1834,9 @@ fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
     dlg.present();
 }
 
-/// One line of the conversation list: avatar, name, last message, time,
-/// unread count.
 /// People on the network we have no conversation with (online first).
 fn people_to_list(convs: &[chat::Summary]) -> Vec<(String, bool)> {
-    chat::people_on_devices(chat::my_user().as_deref())
+    chat::people_on_devices()
         .into_iter()
         .filter(|p| !convs.iter().any(|c| !c.id.is_group() && c.id.name == p.user))
         .map(|p| (p.user, p.online))

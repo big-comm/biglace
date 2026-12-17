@@ -616,12 +616,14 @@ pub struct DevicePerson {
     pub devices: Vec<String>,
 }
 
-/// The owners of the devices on the network, other than `me`, online first: no tagged or
+/// The owners of the devices on the network other than ours, online first: no tagged or
 /// service accounts, and no device that reaches ours only for support.
-pub fn people_on_devices(me: Option<&str>) -> Vec<DevicePerson> {
+pub fn people_on_devices() -> Vec<DevicePerson> {
+    let peers = crate::tailscale::get_peers();
+    let me = crate::tailscale::self_login();
     let mut people: Vec<DevicePerson> = Vec::new();
-    for p in crate::tailscale::get_peers() {
-        if p.user.is_empty() || Some(p.user.as_str()) == me || p.user.starts_with('_') || p.user == "tagged-devices" || crate::support::hides(&p.ip, p.online) {
+    for p in peers {
+        if p.user.is_empty() || Some(&p.user) == me.as_ref() || p.user.starts_with('_') || p.user == "tagged-devices" || crate::support::hides(&p.ip, p.online) {
             continue;
         }
         match people.iter_mut().find(|known| known.user == p.user) {

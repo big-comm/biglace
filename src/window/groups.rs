@@ -838,7 +838,7 @@ impl GroupsPage {
         let g = group.to_string();
         let (list2, status2, send2, intro2) = (list, status, send, intro);
         super::run_in_background(
-            move || (invite::people(&g), crate::chat::people_on_devices(crate::chat::my_groups_refresh().as_deref())),
+            move || (invite::people(&g), crate::chat::people_on_devices()),
             move |(r, on_devices)| match r {
                 Ok(mut found) => {
                     if found.directory == "contacts" {
@@ -857,8 +857,10 @@ impl GroupsPage {
                             found.people.push(Person { user: owner.user.clone(), online: owner.online, state: "available".into() });
                         }
                     }
-                    let mut devices = devices_of.borrow_mut();
-                    devices.extend(on_devices.into_iter().map(|owner| (owner.user, owner.devices)));
+                    found.people.sort_by(|a, b| b.online.cmp(&a.online).then(a.user.cmp(&b.user)));
+                    // Appending runs the filter, which reads this map: fill it before.
+                    devices_of.borrow_mut().extend(on_devices.into_iter().map(|owner| (owner.user, owner.devices)));
+                    let devices = devices_of.borrow();
                     for p in &found.people {
                         let names = devices.get(&p.user).map_or(&[][..], Vec::as_slice);
                         list2.append(&person_row(p, names, &chosen, &send2));
@@ -1004,8 +1006,7 @@ fn notification_id(request: &str) -> String {
 }
 
 /// One person in the "Invite to this group" list: a check box when they can
-/// be asked, or why not.
-/// One person to invite; `devices`, their devices we can reach, name them as we know them.
+/// be asked, or why not; `devices` names their devices we can reach.
 fn person_row(p: &Person, devices: &[String], chosen: &Rc<RefCell<Vec<String>>>, send: &gtk4::Button) -> libadwaita::ActionRow {
     let mut details = match p.state.as_str() {
         "typed" => vec![tr!("typed name")],
@@ -1020,7 +1021,7 @@ fn person_row(p: &Person, devices: &[String], chosen: &Rc<RefCell<Vec<String>>>,
     }
     let row = libadwaita::ActionRow::builder()
         .title(glib::markup_escape_text(&p.user).as_str())
-        .subtitle(details.join(" · "))
+        .subtitle(glib::markup_escape_text(&details.join(" · ")).as_str())
         .build();
     row.set_widget_name(&p.user);
     let avatar = libadwaita::Avatar::new(32, Some(&p.user), true);
