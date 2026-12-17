@@ -651,14 +651,12 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
                             }
                         }
                         client::Event::Cursor(shape) => match shape {
-                            // Drawn in the video: no second pointer on top —
-                            // unless we're the one in control (a room's
-                            // shared screen): then our own, which follows the
-                            // hand at once, and not the one coming back late
-                            // in the video.
+                            // Drawn in the video: while our hand moves it, ours
+                            // would be a second pointer on top; someone only
+                            // watching keeps their own.
                             None => {
                                 pointer_in_video.set(true);
-                                if control_state.get() != 2 {
+                                if !watching || control_state.get() == 2 {
                                     picture.set_cursor_from_name(Some("none"));
                                 }
                             }
@@ -734,7 +732,7 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
                             let before = control_state.replace(if granted { 2 } else { 0 });
                             set_control_look(&btn_control, control_state.get(), &name_s);
                             if pointer_in_video.get() {
-                                picture.set_cursor_from_name(Some(if granted { "default" } else { "none" }));
+                                picture.set_cursor_from_name(Some(if granted { "none" } else { "default" }));
                             }
                             if granted {
                                 live.add_css_class("controlling");
