@@ -607,6 +607,35 @@ pub fn my_user() -> Option<String> {
     me_slot().lock().ok().map(|m| m.user.clone()).filter(|u| !u.is_empty())
 }
 
+/// Someone who owns devices we can reach.
+pub struct DevicePerson {
+    pub user: String,
+    /// Any of their devices is online.
+    pub online: bool,
+    /// Their device names, as the network lists them.
+    pub devices: Vec<String>,
+}
+
+/// The owners of the devices on the network, other than `me`, online first: no tagged or
+/// service accounts, and no device that reaches ours only for support.
+pub fn people_on_devices(me: Option<&str>) -> Vec<DevicePerson> {
+    let mut people: Vec<DevicePerson> = Vec::new();
+    for p in crate::tailscale::get_peers() {
+        if p.user.is_empty() || Some(p.user.as_str()) == me || p.user.starts_with('_') || p.user == "tagged-devices" || crate::support::hides(&p.ip, p.online) {
+            continue;
+        }
+        match people.iter_mut().find(|known| known.user == p.user) {
+            Some(known) => {
+                known.online |= p.online;
+                known.devices.push(p.hostname);
+            }
+            None => people.push(DevicePerson { user: p.user, online: p.online, devices: vec![p.hostname] }),
+        }
+    }
+    people.sort_by(|a, b| b.online.cmp(&a.online).then(a.user.cmp(&b.user)));
+    people
+}
+
 /// Who created group `name` (as last learned): only they set its photo.
 pub fn group_owner(name: &str) -> Option<String> {
     me_slot().lock().ok().and_then(|m| m.owners.get(name).cloned())
