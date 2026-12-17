@@ -732,11 +732,16 @@ impl GroupsPage {
             .child(&list)
             .build();
         body.append(&scroll);
+        // Each listed person's device names, so a search finds people by the device known to us.
+        let devices_of: Rc<RefCell<std::collections::HashMap<String, Vec<String>>>> = Rc::default();
         {
-            let search = search.clone();
+            let (search, devices_of) = (search.clone(), devices_of.clone());
             list.set_filter_func(move |row| {
                 let q = search.text().to_lowercase();
-                q.is_empty() || row.widget_name().to_lowercase().contains(&q)
+                let user = row.widget_name();
+                q.is_empty()
+                    || user.to_lowercase().contains(&q)
+                    || devices_of.borrow().get(user.as_str()).is_some_and(|names| names.iter().any(|n| n.to_lowercase().contains(&q)))
             });
         }
         let contacts_only = Rc::new(std::cell::Cell::new(false));
@@ -824,7 +829,7 @@ impl GroupsPage {
             by_name.connect_activated(move |_| {
                 let typed = search.text().trim().to_lowercase();
                 let person = Person { user: typed, online: false, state: "typed".into() };
-                let row = person_row(&person, &chosen, &send);
+                let row = person_row(&person, &[], &chosen, &send);
                 list.append(&row);
                 libadwaita::prelude::ActionRowExt::activate(&row);
                 search.set_text("");
@@ -833,9 +838,9 @@ impl GroupsPage {
         let g = group.to_string();
         let (list2, status2, send2, intro2) = (list, status, send, intro);
         super::run_in_background(
-            move || invite::people(&g),
-            move |r| match r {
-                Ok(found) => {
+            move || (invite::people(&g), crate::chat::people_on_devices()),
+            move |(r, on_devices)| match r {
+                Ok(mut found) => {
                     if found.directory == "contacts" {
                         contacts_only.set(true);
                         intro2.set_text(&tr!(
@@ -845,8 +850,20 @@ impl GroupsPage {
                     } else {
                         status2.set_title(&tr!("Nobody else is on the network yet."));
                     }
+                    // The owners of devices we can reach count as people we're connected to, also
+                    // where the panel lists only its own contacts.
+                    for owner in &on_devices {
+                        if !found.people.iter().any(|p| p.user == owner.user) && invite::user_name_ok(&owner.user) {
+                            found.people.push(Person { user: owner.user.clone(), online: owner.online, state: "available".into() });
+                        }
+                    }
+                    found.people.sort_by(|a, b| b.online.cmp(&a.online).then(a.user.cmp(&b.user)));
+                    // Appending runs the filter, which reads this map: fill it before.
+                    devices_of.borrow_mut().extend(on_devices.into_iter().map(|owner| (owner.user, owner.devices)));
+                    let devices = devices_of.borrow();
                     for p in &found.people {
-                        list2.append(&person_row(p, &chosen, &send2));
+                        let names = devices.get(&p.user).map_or(&[][..], Vec::as_slice);
+                        list2.append(&person_row(p, names, &chosen, &send2));
                     }
                 }
                 Err(e) => status2.set_title(glib::markup_escape_text(&explain(&e)).as_str()),
@@ -989,13 +1006,14 @@ fn notification_id(request: &str) -> String {
 }
 
 /// One person in the "Invite to this group" list: a check box when they can
-/// be asked, or why not.
-fn person_row(p: &Person, chosen: &Rc<RefCell<Vec<String>>>, send: &gtk4::Button) -> libadwaita::ActionRow {
+/// be asked, or why not; `devices` names their devices we can reach.
+fn person_row(p: &Person, devices: &[String], chosen: &Rc<RefCell<Vec<String>>>, send: &gtk4::Button) -> libadwaita::ActionRow {
     let mut details = match p.state.as_str() {
         "typed" => vec![tr!("typed name")],
         _ if p.online => vec![tr!("online")],
         _ => vec![tr!("offline")],
     };
+    details.extend(devices.iter().cloned());
     match p.state.as_str() {
         "member" => details.push(tr!("already in the group")),
         "pending" => details.push(tr!("invitation sent, waiting")),
@@ -1003,7 +1021,7 @@ fn person_row(p: &Person, chosen: &Rc<RefCell<Vec<String>>>, send: &gtk4::Button
     }
     let row = libadwaita::ActionRow::builder()
         .title(glib::markup_escape_text(&p.user).as_str())
-        .subtitle(details.join(" · "))
+        .subtitle(glib::markup_escape_text(&details.join(" · ")).as_str())
         .build();
     row.set_widget_name(&p.user);
     let avatar = libadwaita::Avatar::new(32, Some(&p.user), true);

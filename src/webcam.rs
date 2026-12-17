@@ -21,6 +21,8 @@ const FRAME_WIDTH: u32 = 1280;
 const FRAME_HEIGHT: u32 = 720;
 /// Adds and removes the `/dev/video` camera named "BigLace" (v4l2loopback), as root through polkit.
 const CAMERA_HELPER: &str = "/usr/lib/biglace/biglace-camera";
+/// From the optional v4l2loopback-utils, which brings a v4l2loopback module with it.
+const LOOPBACK_CTL: &str = "/usr/bin/v4l2loopback-ctl";
 /// pkexec waits for the person to type their password.
 const PASSWORD_TIME: std::time::Duration = std::time::Duration::from_secs(120);
 
@@ -203,7 +205,7 @@ impl Drop for Loopback {
 /// The `/dev/video` camera for programs that list only those, added for this webcam. `None` when
 /// the helper or v4l2loopback is missing or refused: the PipeWire camera still works.
 fn add_loopback() -> Option<Loopback> {
-    if !std::path::Path::new(CAMERA_HELPER).exists() {
+    if !std::path::Path::new(CAMERA_HELPER).exists() || !std::path::Path::new(LOOPBACK_CTL).exists() {
         return None;
     }
     let mut users = LOOPBACK_USERS.lock().unwrap_or_else(PoisonError::into_inner);

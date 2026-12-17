@@ -410,8 +410,6 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
     header.pack_start(&btn_control);
     // 0 idle, 1 asked, 2 in control.
     let control_state = Rc::new(Cell::new(0u8));
-    // The other side draws its pointer into the video (Wayland, rooms).
-    let pointer_in_video = Rc::new(Cell::new(false));
     toolbar.add_top_bar(&header);
 
     // Pixel for pixel whenever the window is big enough (scaling is what
@@ -651,14 +649,13 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
                             }
                         }
                         client::Event::Cursor(shape) => match shape {
-                            // Drawn in the video: no second pointer on top —
-                            // unless we're the one in control (a room's
-                            // shared screen): then our own, which follows the
-                            // hand at once, and not the one coming back late
-                            // in the video.
+                            // Drawn in the video. In a support session our hand
+                            // moves it, so ours would be a second pointer on top;
+                            // someone watching a room's screen keeps their own,
+                            // and once in control the stage leaves its pointer
+                            // out of the video.
                             None => {
-                                pointer_in_video.set(true);
-                                if control_state.get() != 2 {
+                                if !watching {
                                     picture.set_cursor_from_name(Some("none"));
                                 }
                             }
@@ -733,9 +730,6 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
                             }
                             let before = control_state.replace(if granted { 2 } else { 0 });
                             set_control_look(&btn_control, control_state.get(), &name_s);
-                            if pointer_in_video.get() {
-                                picture.set_cursor_from_name(Some(if granted { "default" } else { "none" }));
-                            }
                             if granted {
                                 live.add_css_class("controlling");
                                 picture.grab_focus();

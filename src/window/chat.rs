@@ -1735,18 +1735,9 @@ impl ChatPage {
         let (on_pick2, list2, status2, dlg2) = (on_pick, list, status, dlg.downgrade());
         super::run_in_background(
             || {
-                let me = chat::my_groups_refresh();
-                let mut people: Vec<(String, bool)> = Vec::new();
-                for p in crate::tailscale::get_peers() {
-                    if p.user.is_empty() || Some(&p.user) == me.as_ref() || p.user.starts_with('_') || p.user == "tagged-devices" || crate::support::hides(&p.ip, p.online) {
-                        continue;
-                    }
-                    match people.iter_mut().find(|(u, _)| *u == p.user) {
-                        Some(e) => e.1 |= p.online,
-                        None => people.push((p.user.clone(), p.online)),
-                    }
-                }
-                people.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+                chat::my_groups_refresh();
+                let people: Vec<(String, bool)> =
+                    chat::people_on_devices().into_iter().map(|p| (p.user, p.online)).collect();
                 (people, chat::my_groups())
             },
             move |(people, groups)| {
@@ -1843,26 +1834,13 @@ fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
     dlg.present();
 }
 
-/// One line of the conversation list: avatar, name, last message, time,
-/// unread count.
 /// People on the network we have no conversation with (online first).
 fn people_to_list(convs: &[chat::Summary]) -> Vec<(String, bool)> {
-    let me = chat::my_user();
-    let mut people: Vec<(String, bool)> = Vec::new();
-    for p in crate::tailscale::get_peers() {
-        if p.user.is_empty() || Some(&p.user) == me.as_ref() || p.user.starts_with('_') || p.user == "tagged-devices" || crate::support::hides(&p.ip, p.online) {
-            continue;
-        }
-        if convs.iter().any(|c| !c.id.is_group() && c.id.name == p.user) {
-            continue;
-        }
-        match people.iter_mut().find(|(u, _)| *u == p.user) {
-            Some(e) => e.1 |= p.online,
-            None => people.push((p.user.clone(), p.online)),
-        }
-    }
-    people.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-    people
+    chat::people_on_devices()
+        .into_iter()
+        .filter(|p| !convs.iter().any(|c| !c.id.is_group() && c.id.name == p.user))
+        .map(|p| (p.user, p.online))
+        .collect()
 }
 
 fn people_signature(people: &[(String, bool)]) -> String {
