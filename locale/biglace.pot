@@ -2287,6 +2287,10 @@ msgid "muted"
 msgstr ""
 
 #: src/window/rooms.rs
+msgid "talking"
+msgstr ""
+
+#: src/window/rooms.rs
 msgid "quiet"
 msgstr ""
 

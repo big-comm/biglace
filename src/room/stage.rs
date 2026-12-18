@@ -1,8 +1,9 @@
 //! Showing your screen to the voice room: captured and encoded once, sent
 //! to everyone who watches (no consent prompt for them — sharing *is* the
-//! consent), in its own window or small in the room's tile. Watching is view-only; the presenter may hand control to one
-//! viewer at a time (asked for with "Request control", or given directly),
-//! and takes it back with one click.
+//! consent), in its own window or small in the room's tile. Watching is
+//! view-only; the presenter may hand control to one viewer at a time
+//! (asked for with "Request control", or given directly), and takes it back
+//! with one click.
 
 use std::collections::HashMap;
 use std::io::{BufReader, Write};
@@ -537,7 +538,6 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
         return respond(&stream, 403, "Forbidden");
     }
     let _ = write!(&stream, "HTTP/1.1 200 OK\r\nContent-Type: application/x-biglace-screen\r\n\r\n");
-    crate::access::log(&identity.login, &identity.device, "watch", "allowed");
     let tile = headers.get(TILE_HEADER).is_some_and(|v| v == "tile");
     watch(stream, &stage, ip, identity, tile);
 }
@@ -561,13 +561,16 @@ pub fn accept_lan(tls: openssl::ssl::SslStream<TcpStream>, key: &str, name: &str
     crate::remote::limit_send_queue(tls.get_ref());
     if let Some(Handed { stream, .. }) = answer(tls, None) {
         let identity = Identity { login: name.to_string(), display_name: name.to_string(), device: name.to_string() };
-        crate::access::log(&identity.login, &identity.device, "watch", "allowed");
         watch(stream, &stage, ip, &identity, tile);
     }
 }
 
 /// `identity`, at `ip`, watches `stage` over `stream` until either side stops.
 fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity, tile: bool) {
+    // A room tile is part of being in the room, not watching.
+    if !tile {
+        crate::access::log(&identity.login, &identity.device, "watch", "allowed");
+    }
     crate::remote::limit_send_queue(&stream);
     let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
     let _ = stream.set_read_timeout(None);
@@ -601,7 +604,8 @@ fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity,
     }
     stage.audience_changed.notify_all();
     stage.request_key();
-    tailscale::dbg(&format!("stage: {}@{} watching", identity.login, identity.device));
+    let what = if tile { "tile" } else { "watching" };
+    tailscale::dbg(&format!("stage: {}@{} {what}", identity.login, identity.device));
     if let Some(r) = room() {
         emit(r.view());
     }

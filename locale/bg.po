@@ -1344,6 +1344,9 @@ msgstr "свързване…"
 msgid "muted"
 msgstr "заглушен"
 
+msgid "talking"
+msgstr "говори"
+
 msgid "quiet"
 msgstr "мълчи"
 

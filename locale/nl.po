@@ -1356,6 +1356,9 @@ msgstr "verbinden…"
 msgid "muted"
 msgstr "gedempt"
 
+msgid "talking"
+msgstr "praat"
+
 msgid "quiet"
 msgstr "stil"
 

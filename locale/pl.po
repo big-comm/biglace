@@ -1348,6 +1348,9 @@ msgstr "łączenie…"
 msgid "muted"
 msgstr "wyciszony"
 
+msgid "talking"
+msgstr "mówi"
+
 msgid "quiet"
 msgstr "cicho"
 

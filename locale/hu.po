@@ -1345,6 +1345,9 @@ msgstr "kapcsolódás…"
 msgid "muted"
 msgstr "némítva"
 
+msgid "talking"
+msgstr "beszél"
+
 msgid "quiet"
 msgstr "csendben"
 

@@ -13,6 +13,10 @@ use crate::tr;
 use crate::trf;
 
 const CHAT_CHIME: &str = "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga";
+/// A YouTube stream counts as live once it has run this long and sent
+/// this much, so a key YouTube refuses reaches neither the room nor the keyring.
+const LIVE_CONFIRMED_AFTER: std::time::Duration = std::time::Duration::from_secs(5);
+const LIVE_CONFIRMED_BYTES: u64 = 256 * 1024;
 
 #[derive(Clone)]
 pub struct RoomsPage {
@@ -46,6 +50,9 @@ pub struct RoomsPage {
     /// Give control of our screen to one of the people watching it.
     btn_control: gtk4::MenuButton,
     control_list: gtk4::Box,
+    /// Who the control list shows (id, user, controlling): rebuilt only when
+    /// that changes, so an open list keeps its focus.
+    control_shown: Rc<RefCell<Vec<(u64, String, bool)>>>,
     /// Everyone's camera (or photo), grid or speaker view.
     stage: super::room_stage::Stage,
     /// Our camera on/off, and which one.
@@ -311,6 +318,7 @@ impl RoomsPage {
             share_sound,
             btn_control,
             control_list,
+            control_shown: Rc::default(),
             stage: stage.clone(),
             btn_camera: btn_camera.clone(),
             camera_pick: camera_pick.clone(),
@@ -557,6 +565,7 @@ impl RoomsPage {
             controlling: false,
             camera: false,
             live: false,
+            tiles: true,
         };
         self.on_event(RoomEvent::State {
             group: Some("familia".into()),
@@ -723,6 +732,12 @@ impl RoomsPage {
 
     /// "Give control": one row per person watching our screen.
     fn fill_control(&self, members: &[MemberView]) {
+        let shown: Vec<(u64, String, bool)> =
+            members.iter().filter_map(|m| Some((m.watching?, m.user.clone(), m.controlling))).collect();
+        if *self.control_shown.borrow() == shown {
+            return;
+        }
+        *self.control_shown.borrow_mut() = shown;
         for row in big_gtk_kit::widget_tree::children(&self.control_list).collect::<Vec<_>>() {
             self.control_list.remove(&row);
         }
@@ -789,7 +804,7 @@ impl RoomsPage {
             move |r| {
                 page.btn_live.set_sensitive(true);
                 match r {
-                    Ok(Some(live)) => page.stream(live),
+                    Ok(Some(live)) => page.stream(live, None),
                     Ok(None) => page.ask_stream_key(),
                     Err(e) => super::show_toast(&page.toast, &trf!("Could not go live: {error}", "error" => e), 6),
                 }
@@ -824,21 +839,15 @@ impl RoomsPage {
                 return;
             }
             page.btn_live.set_sensitive(false);
-            // Kept only once the stream started, so a key that fails is asked again.
             super::run_in_background(
-                move || {
-                    let live = Broadcast::youtube(&key)?;
-                    Ok((live, crate::secrets::save_youtube_key(&key).map_err(|e| e.to_string())))
+                {
+                    let key = key.clone();
+                    move || Broadcast::youtube(&key)
                 },
-                move |r: Result<(Broadcast, Result<(), String>), String>| {
+                move |r| {
                     page.btn_live.set_sensitive(true);
                     match r {
-                        Ok((live, saved)) => {
-                            if let Err(e) = saved {
-                                super::show_toast(&page.toast, &trf!("Could not keep the stream key: {error}", "error" => e), 6);
-                            }
-                            page.stream(live);
-                        }
+                        Ok(live) => page.stream(live, Some(key)),
                         Err(e) => super::show_toast(&page.toast, &trf!("Could not go live: {error}", "error" => e), 6),
                     }
                 },
@@ -847,8 +856,10 @@ impl RoomsPage {
     }
 
     /// Feed the stage, as this window shows it, to the stream until it is
-    /// stopped or fails.
-    fn stream(&self, live: Broadcast) {
+    /// stopped or fails. The room hears of it, and a `new_key` is kept, only
+    /// once YouTube has taken a few seconds of it: a wrong key is refused
+    /// right after connecting.
+    fn stream(&self, live: Broadcast, mut new_key: Option<String>) {
         // Left the room while it connected: the stream ends here.
         if self.group.borrow().is_none() {
             return;
@@ -861,6 +872,8 @@ impl RoomsPage {
         let paintable = gtk4::WidgetPaintable::new(Some(&self.stage.widget));
         let mut last: Option<StagePicture> = None;
         let mut mic_muted = None;
+        let mut announced = false;
+        let started = std::time::Instant::now();
         let timer = glib::timeout_add_local(
             std::time::Duration::from_millis(u64::from(1000 / broadcast::FRAME_RATE)),
             move || {
@@ -869,6 +882,21 @@ impl RoomsPage {
                     page.went_live(false);
                     page.stream_failed(&error);
                     return glib::ControlFlow::Break;
+                }
+                if !announced && started.elapsed() >= LIVE_CONFIRMED_AFTER && live.sent() >= LIVE_CONFIRMED_BYTES {
+                    announced = true;
+                    std::thread::spawn(|| room::set_live(true));
+                    if let Some(key) = new_key.take() {
+                        let toast = page.toast.clone();
+                        super::run_in_background(
+                            move || crate::secrets::save_youtube_key(&key).map_err(|e| e.to_string()),
+                            move |saved| {
+                                if let Err(e) = saved {
+                                    super::show_toast(&toast, &trf!("Could not keep the stream key: {error}", "error" => e), 6);
+                                }
+                            },
+                        );
+                    }
                 }
                 let muted = page.btn_mute.is_active();
                 if mic_muted != Some(muted) {
@@ -886,7 +914,7 @@ impl RoomsPage {
             },
         );
         *self.live.borrow_mut() = Some(timer);
-        self.went_live(true);
+        set_live_look(&self.btn_live, true);
     }
 
     fn went_live(&self, on: bool) {
@@ -1025,7 +1053,7 @@ impl RoomsPage {
     }
 }
 
-/// The share button under the stage: blue while we show our screen.
+/// "Stream on YouTube", or "Stop streaming" while live.
 fn set_live_look(b: &gtk4::Button, on: bool) {
     let (icon, label) = if on {
         ("media-playback-stop-symbolic", tr!("Stop streaming"))
@@ -1061,6 +1089,7 @@ fn stage_picture(stage: &gtk4::Box, paintable: &gtk4::WidgetPaintable) -> Option
     Some(StagePicture { width: texture.width() as u32, height: texture.height() as u32, stride, data })
 }
 
+/// The share button under the stage: blue while we show our screen.
 fn set_share_look(b: &gtk4::Button, presenting: bool) {
     let label = if presenting { tr!("Sharing") } else { tr!("Share") };
     b.set_child(Some(&tool_content("video-display-symbolic", &label)));

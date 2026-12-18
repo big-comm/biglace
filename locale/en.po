@@ -1332,6 +1332,9 @@ msgstr "connecting…"
 msgid "muted"
 msgstr "muted"
 
+msgid "talking"
+msgstr "talking"
+
 msgid "quiet"
 msgstr "quiet"
 

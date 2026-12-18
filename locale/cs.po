@@ -1332,6 +1332,9 @@ msgstr "připojování…"
 msgid "muted"
 msgstr "ztlumeno"
 
+msgid "talking"
+msgstr "mluví"
+
 msgid "quiet"
 msgstr "ticho"
 

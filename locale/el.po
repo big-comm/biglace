@@ -1377,6 +1377,9 @@ msgstr "σύνδεση…"
 msgid "muted"
 msgstr "σίγαση"
 
+msgid "talking"
+msgstr "μιλά"
+
 msgid "quiet"
 msgstr "σιωπηλός"
 

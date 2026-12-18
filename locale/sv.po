@@ -1346,6 +1346,9 @@ msgstr "ansluter…"
 msgid "muted"
 msgstr "ljud av"
 
+msgid "talking"
+msgstr "pratar"
+
 msgid "quiet"
 msgstr "tyst"
 

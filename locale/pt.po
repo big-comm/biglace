@@ -1346,6 +1346,9 @@ msgstr "a ligar…"
 msgid "muted"
 msgstr "silenciado"
 
+msgid "talking"
+msgstr "a falar"
+
 msgid "quiet"
 msgstr "em silêncio"
 

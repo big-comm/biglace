@@ -372,11 +372,17 @@ impl Tile {
         self.badge_icon.set_icon_name(Some(icon));
         self.badge_label.set_text(&badge);
         self.btn_share.set_visible(m.me);
-        set_share_look(&self.btn_share, presenting);
+        set_tile_share_look(&self.btn_share, presenting);
         self.btn_watch.set_visible(m.sharing && !m.me);
         self.btn_control.set_visible(m.watching.is_some());
         set_control_look(&self.btn_control, m.controlling);
-        let voice = if m.muted { tr!("muted") } else { tr!("quiet") };
+        let voice = if m.muted {
+            tr!("muted")
+        } else if m.talking {
+            tr!("talking")
+        } else {
+            tr!("quiet")
+        };
         self.root.update_property(&[
             gtk4::accessible::Property::Label(&m.user),
             gtk4::accessible::Property::Description(&if badge.is_empty() { voice } else { format!("{voice} · {badge}") }),
@@ -623,7 +629,7 @@ fn draw_meter(w: &gtk4::DrawingArea, cr: &gtk4::cairo::Context, width: i32, heig
     }
 }
 
-pub fn set_share_look(b: &gtk4::Button, presenting: bool) {
+fn set_tile_share_look(b: &gtk4::Button, presenting: bool) {
     let (icon, label) = if presenting {
         ("media-playback-stop-symbolic", tr!("Stop sharing"))
     } else {
@@ -686,9 +692,8 @@ pub struct Stage {
     group: Rc<RefCell<String>>,
     /// Shared screens shown in their tiles, by address.
     feeds: Rc<RefCell<HashMap<String, Feed>>>,
-    /// Screens open in their own window: that window brings the picture
-    /// and the sound, so the tile lets go.
-    /// Viewer windows open per screen; its tile lets go while any is.
+    /// Viewer windows open per screen: they bring the picture and the
+    /// sound, so its tile lets go while any is open.
     paused: Rc<RefCell<HashMap<String, usize>>>,
     next_feed: Rc<Cell<u64>>,
 }
@@ -722,9 +727,16 @@ impl Stage {
         big.add_css_class("stage-big");
         let strip = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
         strip.set_halign(gtk4::Align::Center);
+        // Scrolls sideways when the room holds more than fits across.
+        let strip_scroll = gtk4::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk4::PolicyType::Automatic)
+            .vscrollbar_policy(gtk4::PolicyType::Never)
+            .propagate_natural_width(true)
+            .child(&strip)
+            .build();
         let speaker_view = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
         speaker_view.append(&big);
-        speaker_view.append(&strip);
+        speaker_view.append(&strip_scroll);
         let views = gtk4::Stack::builder().transition_type(gtk4::StackTransitionType::Crossfade).vhomogeneous(false).build();
         views.add_named(&grid, Some("grid"));
         views.add_named(&speaker_view, Some("speaker"));
@@ -869,7 +881,7 @@ impl Stage {
                 .borrow()
                 .iter()
                 .map(|t| t.view.borrow())
-                .filter(|m| m.sharing && m.connected && !paused.contains_key(&m.ip))
+                .filter(|m| m.sharing && m.connected && m.tiles && !paused.contains_key(&m.ip))
                 .map(|m| (m.ip.clone(), m.me))
                 .collect()
         };
@@ -909,7 +921,8 @@ impl Stage {
         #[cfg(not(debug_assertions))]
         let tx = Some(tx);
         if let Some(tx) = tx {
-            if me {                match room::stage::watch_own(tx) {
+            if me {
+                match room::stage::watch_own(tx) {
                     Ok(s) => *session.borrow_mut() = Some(s),
                     Err(e) => crate::tailscale::dbg(&format!("stage: own screen not shown: {e}")),
                 }
@@ -1018,9 +1031,6 @@ impl Stage {
                     _ => 4,
                 };
                 self.grid.set_max_children_per_line(per_line);
-                // Fewer across in a narrow window: a fixed count would make the
-                // room wider than the width where its chat moves over it.
-                self.grid.set_min_children_per_line(1);
                 for t in tiles.iter() {
                     t.root.set_size_request(240, 135);
                     t.root.set_vexpand(false);

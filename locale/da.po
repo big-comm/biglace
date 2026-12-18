@@ -1353,6 +1353,9 @@ msgstr "opretter forbindelse…"
 msgid "muted"
 msgstr "lydløs"
 
+msgid "talking"
+msgstr "taler"
+
 msgid "quiet"
 msgstr "stille"
 

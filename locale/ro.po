@@ -1355,6 +1355,9 @@ msgstr "se conectează…"
 msgid "muted"
 msgstr "microfon oprit"
 
+msgid "talking"
+msgstr "vorbește"
+
 msgid "quiet"
 msgstr "tăcut"
 

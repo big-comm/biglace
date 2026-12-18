@@ -1272,6 +1272,9 @@ msgstr "正在连接…"
 msgid "muted"
 msgstr "已静音"
 
+msgid "talking"
+msgstr "正在说话"
+
 msgid "quiet"
 msgstr "安静"
 

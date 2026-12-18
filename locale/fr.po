@@ -1371,6 +1371,9 @@ msgstr "connexion…"
 msgid "muted"
 msgstr "muet"
 
+msgid "talking"
+msgstr "parle"
+
 msgid "quiet"
 msgstr "silencieux"
 

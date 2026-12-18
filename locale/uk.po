@@ -1342,6 +1342,9 @@ msgstr "з'єднання…"
 msgid "muted"
 msgstr "мікрофон вимкнено"
 
+msgid "talking"
+msgstr "говорить"
+
 msgid "quiet"
 msgstr "мовчить"
 

@@ -90,6 +90,9 @@ pub struct MemberView {
     pub camera: bool,
     /// Streaming the room live (on YouTube).
     pub live: bool,
+    /// Their BigLace shows a shared screen in its room tile without counting
+    /// the tile as a watcher. Older ones would list every tile as one.
+    pub tiles: bool,
 }
 
 /// What the window learns about the room.
@@ -172,6 +175,7 @@ struct Peer {
     sharing: Arc<AtomicBool>,
     camera: Arc<AtomicBool>,
     live: Arc<AtomicBool>,
+    tiles: Arc<AtomicBool>,
     last_voice_us: Arc<AtomicU64>,
 }
 
@@ -246,6 +250,7 @@ impl Room {
                             peer.sharing.load(Ordering::Relaxed),
                             peer.camera.load(Ordering::Relaxed),
                             peer.live.load(Ordering::Relaxed),
+                            peer.tiles.load(Ordering::Relaxed),
                         ),
                     )
                 })
@@ -263,21 +268,22 @@ impl Room {
             .into_iter()
             .map(|p| {
                 let me = p.ip == self.my_ip;
-                let live = peers.get(&p.ip);
+                let peer = peers.get(&p.ip);
                 let watching = audience.get(&p.ip);
                 MemberView {
-                    sharing: if me { presenting } else { live.is_some_and(|l| l.2) },
+                    sharing: if me { presenting } else { peer.is_some_and(|l| l.2) },
                     watching: watching.map(|w| w.0),
                     controlling: watching.is_some_and(|w| w.1),
-                    camera: if me { self.camera_on() } else { live.is_some_and(|l| l.3) },
-                    live: if me { self.live.load(Ordering::Relaxed) } else { live.is_some_and(|l| l.4) },
+                    camera: if me { self.camera_on() } else { peer.is_some_and(|l| l.3) },
+                    live: if me { self.live.load(Ordering::Relaxed) } else { peer.is_some_and(|l| l.4) },
+                    tiles: me || peer.is_some_and(|l| l.5),
                     me,
-                    muted: if me { me_muted } else { live.map_or(p.muted, |l| l.0) },
-                    connected: me || live.is_some(),
+                    muted: if me { me_muted } else { peer.map_or(p.muted, |l| l.0) },
+                    connected: me || peer.is_some(),
                     talking: if me {
                         !me_muted && talking(self.my_last_voice_us.load(Ordering::Relaxed))
                     } else {
-                        live.is_some_and(|l| talking(l.1))
+                        peer.is_some_and(|l| talking(l.1))
                     },
                     user: p.user,
                     device: p.device,
@@ -389,7 +395,8 @@ impl Room {
         let writer = Arc::new(Mutex::new(writer));
         let muted = Arc::new(AtomicBool::new(false));
         let sharing = Arc::new(AtomicBool::new(false));
-        let streaming = Arc::new(AtomicBool::new(false));
+        let live = Arc::new(AtomicBool::new(false));
+        let tiles = Arc::new(AtomicBool::new(false));
         let cam = Arc::new(AtomicBool::new(false));
         let last_voice = Arc::new(AtomicU64::new(0));
         let voice_in: Arc<Mutex<Option<voice::Ingress>>> = Arc::default();
@@ -417,7 +424,8 @@ impl Room {
                     muted: muted.clone(),
                     sharing: sharing.clone(),
                     camera: cam.clone(),
-                    live: streaming.clone(),
+                    live: live.clone(),
+                    tiles: tiles.clone(),
                     last_voice_us: last_voice.clone(),
                 },
             );
@@ -456,7 +464,8 @@ impl Room {
                         if let Ok(v) = serde_json::from_slice::<serde_json::Value>(&payload) {
                             muted.store(v.get("muted").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             sharing.store(v.get("sharing").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
-                            streaming.store(v.get("live").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
+                            live.store(v.get("live").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
+                            tiles.store(v.get("tiles").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             let on = v.get("camera").and_then(|m| m.as_bool()).unwrap_or(false);
                             if !cam.swap(on, Ordering::Relaxed) == on && !on {
                                 decoder = None;
@@ -700,6 +709,7 @@ impl Room {
             "sharing": stage::presenting(),
             "camera": self.camera_on(),
             "live": self.live.load(Ordering::Relaxed),
+            "tiles": true,
             "datagrams": peer.advert(),
         })
         .to_string()

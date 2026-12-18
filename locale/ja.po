@@ -1345,6 +1345,9 @@ msgstr "接続中…"
 msgid "muted"
 msgstr "ミュート中"
 
+msgid "talking"
+msgstr "発言中"
+
 msgid "quiet"
 msgstr "静か"
 

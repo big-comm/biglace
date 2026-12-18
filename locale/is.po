@@ -1335,6 +1335,9 @@ msgstr "tengist…"
 msgid "muted"
 msgstr "þaggað"
 
+msgid "talking"
+msgstr "talar"
+
 msgid "quiet"
 msgstr "hljóð"
 

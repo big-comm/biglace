@@ -1321,6 +1321,9 @@ msgstr "연결 중…"
 msgid "muted"
 msgstr "음소거됨"
 
+msgid "talking"
+msgstr "말하는 중"
+
 msgid "quiet"
 msgstr "조용함"
 

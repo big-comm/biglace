@@ -1338,6 +1338,9 @@ msgstr "pripája sa…"
 msgid "muted"
 msgstr "stlmené"
 
+msgid "talking"
+msgstr "hovorí"
+
 msgid "quiet"
 msgstr "ticho"
 

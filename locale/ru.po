@@ -1348,6 +1348,9 @@ msgstr "подключение…"
 msgid "muted"
 msgstr "микрофон выключен"
 
+msgid "talking"
+msgstr "говорит"
+
 msgid "quiet"
 msgstr "молчит"
 

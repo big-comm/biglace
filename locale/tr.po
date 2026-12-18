@@ -1335,6 +1335,9 @@ msgstr "bağlanılıyor…"
 msgid "muted"
 msgstr "sessizde"
 
+msgid "talking"
+msgstr "konuşuyor"
+
 msgid "quiet"
 msgstr "sessiz"
 

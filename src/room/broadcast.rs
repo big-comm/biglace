@@ -40,13 +40,13 @@ pub struct Broadcast {
     pipeline: gst::Pipeline,
     video: gst_app::AppSrc,
     mic: gst::Element,
+    sink: gst::Element,
     /// Cut out of every error this reports, since GStreamer's name the location.
     secret: String,
 }
 
 impl Drop for Broadcast {
     fn drop(&mut self) {
-        let _ = self.video.end_of_stream();
         let _ = self.pipeline.set_state(gst::State::Null);
     }
 }
@@ -67,9 +67,10 @@ impl Broadcast {
         let pipeline = crate::pipeline::parse(&pipeline_desc(sink)).map_err(|e| e.to_string())?;
         let video: gst_app::AppSrc = crate::pipeline::element(&pipeline, "video").map_err(|e| e.to_string())?;
         let mic = crate::pipeline::element(&pipeline, "mic").map_err(|e| e.to_string())?;
-        set_up(&crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?);
+        let sink = crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?;
+        set_up(&sink);
         crate::pipeline::play(&pipeline).map_err(|e| e.to_string())?;
-        Ok(Self { pipeline, video, mic, secret: secret.to_string() })
+        Ok(Self { pipeline, video, mic, sink, secret: secret.to_string() })
     }
 
     /// One picture of the stage: BGRA rows of `stride` bytes.
@@ -103,6 +104,15 @@ impl Broadcast {
     /// Our microphone goes silent on the stream while muted in the room.
     pub fn set_mic_muted(&self, muted: bool) {
         self.mic.set_property("mute", muted);
+    }
+
+    /// Bytes the ingest has taken so far (0 for a sink that doesn't count).
+    pub fn sent(&self) -> u64 {
+        if self.sink.find_property("stats").is_none() {
+            return 0;
+        }
+        let stats = self.sink.property::<gst::Structure>("stats");
+        stats.get::<u64>("out-bytes-total").unwrap_or(0)
     }
 
     /// Why the stream failed, once it has (a refused key, a dropped link).

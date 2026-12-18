@@ -13,6 +13,7 @@ use keyring::Entry;
 const SERVICE: &str = "biglace";
 const AUTHKEY_SERVICE: &str = "biglace-authkey";
 const RECLAIM_SERVICE: &str = "biglace-reclaim";
+const YOUTUBE_SERVICE: &str = "biglace-youtube";
 
 fn account_id(panel_url: &str, username: &str) -> String {
     // Compose the panel URL + username so a user with multiple BigScale
@@ -172,7 +173,7 @@ pub fn clear(panel_url: &str, username: &str) {
 // ── YouTube stream key: one per installation, pasted once.
 
 fn youtube_entry() -> keyring::Result<Entry> {
-    Entry::new("biglace-youtube", "stream-key")
+    Entry::new(YOUTUBE_SERVICE, "stream-key")
 }
 
 /// The stream key saved for YouTube; `Ok(None)` until one is.

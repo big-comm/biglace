@@ -1327,6 +1327,9 @@ msgstr "ühendamine…"
 msgid "muted"
 msgstr "vaigistatud"
 
+msgid "talking"
+msgstr "räägib"
+
 msgid "quiet"
 msgstr "vaikne"
 

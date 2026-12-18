@@ -1336,6 +1336,9 @@ msgstr "yhdistetään…"
 msgid "muted"
 msgstr "mykistetty"
 
+msgid "talking"
+msgstr "puhuu"
+
 msgid "quiet"
 msgstr "hiljaa"
 
