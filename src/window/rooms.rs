@@ -434,8 +434,7 @@ impl RoomsPage {
             page.btn_mute.connect_toggled(move |b| {
                 set_mute_look(b);
                 if !syncing.get() {
-                    let muted = b.is_active();
-                    std::thread::spawn(move || room::set_muted(muted));
+                    room::set_muted(b.is_active());
                 }
             });
         }
@@ -867,6 +866,7 @@ impl RoomsPage {
         // A second start (another key while live) replaces the first stream.
         if let Some(timer) = self.live.take() {
             big_gtk_kit::source::remove(timer);
+            room::set_live(false);
         }
         let page = self.clone();
         let paintable = gtk4::WidgetPaintable::new(Some(&self.stage.widget));
@@ -885,7 +885,7 @@ impl RoomsPage {
                 }
                 if !announced && started.elapsed() >= LIVE_CONFIRMED_AFTER && live.sent() >= LIVE_CONFIRMED_BYTES {
                     announced = true;
-                    std::thread::spawn(|| room::set_live(true));
+                    room::set_live(true);
                     if let Some(key) = new_key.take() {
                         let toast = page.toast.clone();
                         super::run_in_background(
@@ -919,7 +919,7 @@ impl RoomsPage {
 
     fn went_live(&self, on: bool) {
         set_live_look(&self.btn_live, on);
-        std::thread::spawn(move || room::set_live(on));
+        room::set_live(on);
     }
 
     /// The stream ended on its own (a refused key, a dropped link): say why,

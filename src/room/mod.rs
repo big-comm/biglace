@@ -1053,8 +1053,11 @@ pub fn toggle_mute() {
 pub fn set_live(live: bool) {
     if let Some(room) = room() {
         room.live.store(live, Ordering::Relaxed);
-        room.send_state();
-        room.emit_view();
+        // Stored before the send starts, so the last send carries the last value.
+        std::thread::spawn(move || {
+            room.send_state();
+            room.emit_view();
+        });
     }
 }
 
@@ -1062,8 +1065,10 @@ pub fn set_live(live: bool) {
 pub fn set_muted(muted: bool) {
     if let Some(room) = room() {
         room.muted.store(muted, Ordering::Relaxed);
-        room.send_state();
-        room.emit_view();
+        std::thread::spawn(move || {
+            room.send_state();
+            room.emit_view();
+        });
     }
 }
 
