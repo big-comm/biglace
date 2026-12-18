@@ -824,15 +824,21 @@ impl RoomsPage {
                 return;
             }
             page.btn_live.set_sensitive(false);
+            // Kept only once the stream started, so a key that fails is asked again.
             super::run_in_background(
-                move || (crate::secrets::save_youtube_key(&key).map_err(|e| e.to_string()), Broadcast::youtube(&key)),
-                move |(saved, live)| {
+                move || {
+                    let live = Broadcast::youtube(&key)?;
+                    Ok((live, crate::secrets::save_youtube_key(&key).map_err(|e| e.to_string())))
+                },
+                move |r: Result<(Broadcast, Result<(), String>), String>| {
                     page.btn_live.set_sensitive(true);
-                    if let Err(e) = saved {
-                        super::show_toast(&page.toast, &trf!("Could not keep the stream key: {error}", "error" => e), 6);
-                    }
-                    match live {
-                        Ok(live) => page.stream(live),
+                    match r {
+                        Ok((live, saved)) => {
+                            if let Err(e) = saved {
+                                super::show_toast(&page.toast, &trf!("Could not keep the stream key: {error}", "error" => e), 6);
+                            }
+                            page.stream(live);
+                        }
                         Err(e) => super::show_toast(&page.toast, &trf!("Could not go live: {error}", "error" => e), 6),
                     }
                 },
@@ -843,6 +849,14 @@ impl RoomsPage {
     /// Feed the stage, as this window shows it, to the stream until it is
     /// stopped or fails.
     fn stream(&self, live: Broadcast) {
+        // Left the room while it connected: the stream ends here.
+        if self.group.borrow().is_none() {
+            return;
+        }
+        // A second start (another key while live) replaces the first stream.
+        if let Some(timer) = self.live.take() {
+            big_gtk_kit::source::remove(timer);
+        }
         let page = self.clone();
         let paintable = gtk4::WidgetPaintable::new(Some(&self.stage.widget));
         let mut last: Option<StagePicture> = None;

@@ -7,7 +7,7 @@
 
 use gtk4::{gdk, glib, prelude::*};
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -123,13 +123,16 @@ impl Tile {
         // tile follows the drag: the camera moves under the pointer.
         let drag = gtk4::GestureDrag::new();
         {
-            let (tile, screen, pip_start, from) = (root.downgrade(), screen.downgrade(), pip.clone(), Rc::new(Cell::new((0.0, 0.0))));
+            let (tile, screen, camera, pip_start, from) =
+                (root.downgrade(), screen.downgrade(), picture.downgrade(), pip.clone(), Rc::new(Cell::new((0.0, 0.0))));
             let start = from.clone();
             drag.connect_drag_begin(move |g, x, y| {
-                let (Some(tile), Some(screen)) = (tile.upgrade(), screen.upgrade()) else { return };
+                let (Some(tile), Some(screen), Some(camera)) = (tile.upgrade(), screen.upgrade(), camera.upgrade()) else {
+                    return;
+                };
                 let (px, py, w, h) = pip_place(tile.width(), tile.height(), pip_start.get());
                 let on_camera = x >= f64::from(px) && x < f64::from(px + w) && y >= f64::from(py) && y < f64::from(py + h);
-                if !screen.is_visible() || !on_camera {
+                if !screen.is_visible() || !camera.is_visible() || !on_camera {
                     g.set_state(gtk4::EventSequenceState::Denied);
                     return;
                 }
@@ -685,7 +688,8 @@ pub struct Stage {
     feeds: Rc<RefCell<HashMap<String, Feed>>>,
     /// Screens open in their own window: that window brings the picture
     /// and the sound, so the tile lets go.
-    paused: Rc<RefCell<HashSet<String>>>,
+    /// Viewer windows open per screen; its tile lets go while any is.
+    paused: Rc<RefCell<HashMap<String, usize>>>,
     next_feed: Rc<Cell<u64>>,
 }
 
@@ -839,12 +843,20 @@ impl Stage {
 
     /// `ip`'s screen opened in its own window: the tile lets go until it closes.
     pub fn pause_screen(&self, ip: &str) {
-        self.paused.borrow_mut().insert(ip.to_string());
+        *self.paused.borrow_mut().entry(ip.to_string()).or_default() += 1;
         self.follow_screens();
     }
 
     pub fn resume_screen(&self, ip: &str) {
-        self.paused.borrow_mut().remove(ip);
+        {
+            let mut paused = self.paused.borrow_mut();
+            if let Some(open) = paused.get_mut(ip) {
+                *open -= 1;
+                if *open == 0 {
+                    paused.remove(ip);
+                }
+            }
+        }
         self.follow_screens();
     }
 
@@ -857,7 +869,7 @@ impl Stage {
                 .borrow()
                 .iter()
                 .map(|t| t.view.borrow())
-                .filter(|m| m.sharing && m.connected && !paused.contains(&m.ip))
+                .filter(|m| m.sharing && m.connected && !paused.contains_key(&m.ip))
                 .map(|m| (m.ip.clone(), m.me))
                 .collect()
         };
@@ -1006,7 +1018,9 @@ impl Stage {
                     _ => 4,
                 };
                 self.grid.set_max_children_per_line(per_line);
-                self.grid.set_min_children_per_line(per_line.min(tiles.len() as u32).max(1));
+                // Fewer across in a narrow window: a fixed count would make the
+                // room wider than the width where its chat moves over it.
+                self.grid.set_min_children_per_line(1);
                 for t in tiles.iter() {
                     t.root.set_size_request(240, 135);
                     t.root.set_vexpand(false);
