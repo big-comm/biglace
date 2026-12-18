@@ -21,9 +21,9 @@ use crate::tailscale::{self, Identity};
 /// Video frames waiting for one viewer before it counts as slow (it then
 /// skips to the next keyframe instead of falling further behind).
 const QUEUE: usize = 6;
-/// Everything waiting for one viewer: [`QUEUE`] video frames plus control
-/// messages.
-const CHANNEL: usize = QUEUE + 32;
+/// Everything waiting for one viewer: [`QUEUE`] video frames plus a few
+/// control messages.
+const CHANNEL: usize = QUEUE + 8;
 /// Forced keyframes are big: viewers falling behind or joining ask for at
 /// most one this often.
 const KEY_INTERVAL: Duration = Duration::from_secs(1);
@@ -134,16 +134,37 @@ pub fn start() -> Result<(), String> {
             // someone is given control; until then the screen is only shown.
             let source = match host::open_source(want, host::RateMode::ConstantQuality, controlled) {
                 Ok(s) => s,
+                // The desktop refused to hand over the keyboard and pointer
+                // (usually the presenter said no): keep showing the screen,
+                // with control taken back.
+                Err(e) if controlled && !stage.stop.stopped() => {
+                    tailscale::dbg(&format!("stage: no control of the screen: {e}"));
+                    if let Some(id) = stage.controller.lock().ok().and_then(|mut c| c.take()) {
+                        stage.tell(id, false);
+                    }
+                    if let Some(r) = room() {
+                        emit(r.view());
+                    }
+                    continue 'source;
+                }
                 Err(e) => {
                     tailscale::dbg(&format!("stage: no screen source: {e}"));
                     emit(RoomEvent::Problem(crate::trf!("Could not share the screen: {error}", "error" => e)));
                     break;
                 }
             };
+            stage.takes_input.store(controlled, Ordering::Release);
+            // A change of hands from here on raises it again.
+            stage.restart.store(false, Ordering::Release);
+            // Control was given or taken back while the desktop asked: what
+            // just opened is for the old state.
+            if stage.controlled() != controlled && !stage.stop.stopped() {
+                drop(source);
+                continue 'source;
+            }
             let host::Source { pipelines, dirty, sink, pointer, .. } = source;
             let embedded = pointer == host::Pointer::Embedded;
             stage.pointer_in_video.store(embedded, Ordering::Release);
-            stage.takes_input.store(controlled, Ordering::Release);
             if embedded && !first {
                 stage.fanout(Kind::Cursor, &[]);
             }
@@ -316,17 +337,16 @@ impl Stage {
         self.viewers.lock().ok()?.iter().find(|v| v.id == id && !v.tile).map(|v| v.who.clone())
     }
 
-    /// One encoded frame (or video info) → every viewer. False when nobody
-    /// watches.
-    fn fanout(&self, kind: Kind, payload: &[u8]) -> bool {
+    /// One encoded frame (or video info) → every viewer.
+    fn fanout(&self, kind: Kind, payload: &[u8]) {
         if kind == Kind::Info {
             if let Ok(mut i) = self.last_info.lock() {
                 *i = Some(payload.to_vec());
             }
         }
-        let Ok(mut viewers) = self.viewers.lock() else { return false };
+        let Ok(mut viewers) = self.viewers.lock() else { return };
         if viewers.is_empty() {
-            return false;
+            return;
         }
         let video = matches!(kind, Kind::VideoTs | Kind::Video);
         let key = video && is_keyframe(payload.get(8..).unwrap_or_default());
@@ -370,9 +390,7 @@ impl Stage {
                 self.no_viewers.store(true, Ordering::Release);
             }
         }
-        true
     }
-
 
     /// Block until someone watches; false once the share stopped.
     fn wait_for_viewers(&self) -> bool {
@@ -640,7 +658,7 @@ mod tests {
             sink: Mutex::new(None),
             group: "familia".into(),
             pointer_in_video: AtomicBool::new(false),
-        takes_input: AtomicBool::new(false),
+            takes_input: AtomicBool::new(false),
             restart: AtomicBool::new(false),
         }
     }

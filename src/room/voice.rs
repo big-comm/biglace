@@ -19,8 +19,8 @@ pub const PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-ti
      ! audioconvert ! audioresample ! autoaudiosink sync=true";
 
 /// The computer's sound someone shares, like [`PLAYBACK_DESC`] without the
-/// meter: music waits a little longer for a late packet, being no
-/// conversation.
+/// meter: music tolerates more delay than speech, so it waits longer for a
+/// late packet.
 pub const SOUND_PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-timestamp=true max-buffers=25 leaky-type=downstream \
        caps=application/x-rtp,media=audio,clock-rate=48000,encoding-name=OPUS,payload=96 \
      ! rtpjitterbuffer latency=100 do-lost=true \

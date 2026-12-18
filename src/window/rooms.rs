@@ -404,8 +404,11 @@ impl RoomsPage {
                     return;
                 }
                 let on = b.is_active();
+                // One switch at a time, so the last click is what holds.
+                b.set_sensitive(false);
                 let (page2, b) = (page.clone(), b.clone());
                 super::run_in_background(move || room::set_pc_sound(on), move |r| {
+                    b.set_sensitive(true);
                     if let Err(e) = r {
                         page2.syncing.set(true);
                         b.set_active(false);

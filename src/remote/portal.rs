@@ -30,9 +30,9 @@ const TOKEN_FILE: &str = "remote-desktop.token";
 /// remote-desktop session, nor the reverse.
 const VIEW_TOKEN_FILE: &str = "screencast.token";
 
-/// Shown to the viewer when this desktop's remote-desktop portal has no
+/// Shown to the viewer when this desktop's screen-sharing portals have no
 /// working backend.
-pub const NO_PORTAL: &str = "this computer's desktop has no working remote-desktop portal \
+pub const NO_PORTAL: &str = "this computer's desktop has no working screen-sharing portal \
      (xdg-desktop-portal). Check its configuration in ~/.config/xdg-desktop-portal/";
 
 /// Whether the desktop's remote-desktop portal can actually share a screen
@@ -109,14 +109,13 @@ fn save_token(file: &str, token: Option<&str>) {
 /// of the frames); some compositors offer only one of them. Viewers that
 /// understand it get the pointer in the frames instead (its real shape; the
 /// portal doesn't tell the shape apart).
-async fn cursor_mode(sc: &Screencast, embed_cursor: bool) -> anyhow::Result<CursorMode> {
-    let modes = sc.available_cursor_modes().await?;
+fn cursor_mode(modes: CursorMode, embed_cursor: bool) -> CursorMode {
     let order = if embed_cursor {
         [CursorMode::EMBEDDED, CursorMode::HIDDEN, CursorMode::METADATA]
     } else {
         [CursorMode::HIDDEN, CursorMode::METADATA, CursorMode::EMBEDDED]
     };
-    Ok(order.into_iter().find(|m| modes.contains(*m)).unwrap_or(CursorMode::EMBEDDED))
+    order.into_iter().find(|m| modes.contains(*m)).unwrap_or(CursorMode::EMBEDDED)
 }
 
 /// Start a portal session on its own thread. Blocks until the compositor
@@ -150,7 +149,7 @@ pub fn start(embed_cursor: bool, input: bool) -> anyhow::Result<Portal> {
                             .set_restore_token(token.as_deref()),
                     )
                     .await?;
-                    let cursor = cursor_mode(&sc, embed_cursor).await?;
+                    let cursor = cursor_mode(sc.available_cursor_modes().await?, embed_cursor);
                     sc.select_sources(
                         &session,
                         SelectSourcesOptions::default()
@@ -275,11 +274,14 @@ fn start_view_only(embed_cursor: bool) -> anyhow::Result<Portal> {
                 let (input_tx, input_rx) = async_channel::unbounded::<Input>();
                 let setup = async {
                     let sc = Screencast::new().await?;
-                    if !sc.available_cursor_modes().await.is_ok_and(|m| !m.is_empty()) {
-                        anyhow::bail!(NO_PORTAL);
-                    }
+                    let modes = sc
+                        .available_cursor_modes()
+                        .await
+                        .ok()
+                        .filter(|m| !m.is_empty())
+                        .ok_or_else(|| anyhow::anyhow!(NO_PORTAL))?;
                     let session = sc.create_session(Default::default()).await?;
-                    let cursor = cursor_mode(&sc, embed_cursor).await?;
+                    let cursor = cursor_mode(modes, embed_cursor);
                     let token = saved_token(VIEW_TOKEN_FILE);
                     sc.select_sources(
                         &session,

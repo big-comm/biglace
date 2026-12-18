@@ -297,7 +297,12 @@ impl Tile {
             screen.set_cursor_from_name(Some("pointer"));
             let click = gtk4::GestureClick::new();
             let (ip, pin) = (m.ip.clone(), pin.clone());
-            click.connect_released(move |_, _, _, _| pin(&ip));
+            // A double click counts once: it would pin and unpin at once.
+            click.connect_released(move |_, n_press, _, _| {
+                if n_press == 1 {
+                    pin(&ip);
+                }
+            });
             screen.add_controller(click);
         }
         for (b, action) in [(&btn_share, TileAction::Share), (&btn_watch, TileAction::Watch), (&btn_control, TileAction::Control)] {
@@ -798,6 +803,10 @@ impl Stage {
             let stage = stage.clone();
             b.connect_toggled(move |b| {
                 if b.is_active() {
+                    // Grid chosen by hand: an unpin later keeps the layout as it is.
+                    if layout == Layout::Grid {
+                        stage.grid_before_pin.set(false);
+                    }
                     stage.layout.set(layout);
                     stage.arrange();
                 }

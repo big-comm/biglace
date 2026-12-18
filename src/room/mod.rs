@@ -171,8 +171,7 @@ struct Peer {
     resends: Arc<Mutex<resend::ResendBudget>>,
     /// The jitter buffer's input, once the peer advertised `datagrams`.
     voice_in: Arc<Mutex<Option<voice::Ingress>>>,
-    /// The computer's sound it shares, playing from its first packet until
-    /// it stops sharing.
+    /// The computer's sound it shares, playing while its state says so.
     sound_in: Arc<Mutex<Option<SoundPlayback>>>,
     muted: Arc<AtomicBool>,
     sharing: Arc<AtomicBool>,
@@ -209,6 +208,9 @@ struct Room {
     camera: Mutex<Option<camera::Capture>>,
     /// The capture of the computer's sound, while we share it.
     pc_sound: Mutex<Option<gstreamer::Pipeline>>,
+    /// Held while the computer's sound is switched on or off, so a switch
+    /// and leaving the room happen one after the other.
+    pc_sound_switch: Mutex<()>,
     /// Wakes the room thread (`keep_current`): someone started talking, or
     /// the room was left.
     wake: std::sync::mpsc::SyncSender<()>,
@@ -475,8 +477,21 @@ impl Room {
                             sharing.store(v.get("sharing").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             live.store(v.get("live").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             tiles.store(v.get("tiles").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
-                            if v.get("pc_sound").and_then(|m| m.as_bool()) != Some(true) {
-                                // Stopped outside the lock the datagram thread takes.
+                            // Started and stopped here, outside the lock the
+                            // datagram thread takes, so a pipeline starting
+                            // never holds up the room's voice.
+                            if v.get("pc_sound").and_then(|m| m.as_bool()) == Some(true) {
+                                if sound_in.lock().is_ok_and(|s| s.is_none()) {
+                                    match SoundPlayback::start() {
+                                        Ok(playback) => {
+                                            if let Ok(mut slot) = sound_in.lock() {
+                                                *slot = Some(playback);
+                                            }
+                                        }
+                                        Err(e) => tailscale::dbg(&format!("room: can't play {ip}'s computer sound: {e}")),
+                                    }
+                                }
+                            } else {
                                 let stopped = sound_in.lock().ok().and_then(|mut s| s.take());
                                 drop(stopped);
                             }
@@ -556,17 +571,6 @@ impl Room {
                 }
             }
             Some(datagram::Datagram::Sound(frame)) => {
-                // Started outside the lock: a pipeline takes a moment to start.
-                if sound_in.lock().is_ok_and(|s| s.is_none()) {
-                    let started = SoundPlayback::start()
-                        .map_err(|e| tailscale::dbg(&format!("room: can't play {ip}'s computer sound: {e}")))
-                        .ok();
-                    if let Ok(mut slot) = sound_in.lock() {
-                        if slot.is_none() {
-                            *slot = started;
-                        }
-                    }
-                }
                 if let Some(sound) = sound_in.lock().ok().as_mut().and_then(|slot| slot.as_mut()) {
                     sound.ingress.push(frame.sequence, frame.timestamp, &frame.opus, std::time::Instant::now());
                 }
@@ -989,6 +993,7 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         levels: Mutex::new(HashMap::new()),
         camera: Mutex::new(None),
         pc_sound: Mutex::new(None),
+        pc_sound_switch: Mutex::new(()),
         wake,
         sockets: Mutex::default(),
         voice_sequence: AtomicU64::new(0),
@@ -1060,7 +1065,9 @@ pub fn leave() {
     let Some(room) = current().lock().ok().and_then(|mut c| c.take()) else {
         return;
     };
-    stop_pc_sound(&room);
+    if let Ok(_switch) = room.pc_sound_switch.lock() {
+        stop_pc_sound(&room);
+    }
     if let Ok(mut c) = room.camera.lock() {
         c.take();
     }
@@ -1114,6 +1121,11 @@ pub fn set_camera(on: bool, path: Option<String>) -> Result<(), String> {
 /// the UI thread.
 pub fn set_pc_sound(on: bool) -> Result<(), String> {
     let room = room().ok_or_else(|| crate::tr!("you are not in a room"))?;
+    let switch = room.pc_sound_switch.lock().map_err(|e| e.to_string())?;
+    // Left while waiting for another switch: `leave` already stopped it.
+    if !self::room().is_some_and(|current| Arc::ptr_eq(&current, &room)) {
+        return Err(crate::tr!("you are not in a room"));
+    }
     if on {
         if room.pc_sound.lock().is_ok_and(|p| p.is_some()) {
             return Ok(());
@@ -1133,6 +1145,7 @@ pub fn set_pc_sound(on: bool) -> Result<(), String> {
     } else {
         stop_pc_sound(&room);
     }
+    drop(switch);
     room.send_state();
     room.emit_view();
     Ok(())
@@ -1251,6 +1264,7 @@ mod tests {
             levels: Mutex::new(HashMap::new()),
             camera: Mutex::new(None),
             pc_sound: Mutex::new(None),
+            pc_sound_switch: Mutex::new(()),
             wake,
             sockets: Mutex::default(),
             voice_sequence: AtomicU64::new(0),
@@ -1552,6 +1566,7 @@ mod tests {
             levels: Mutex::default(),
             camera: Mutex::default(),
             pc_sound: Mutex::default(),
+            pc_sound_switch: Mutex::default(),
             wake,
             sockets: Mutex::default(),
             voice_sequence: AtomicU64::new(0),
