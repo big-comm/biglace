@@ -128,7 +128,7 @@ struct Ctx {
     /// (tailscale's `Online` field can oscillate around DERP heartbeats), so
     /// the user doesn't get spammed by KDE/GNOME's notification daemon.
     last_peer_notifications: Rc<RefCell<HashMap<String, std::time::Instant>>>,
-    /// Most recent Headscale `/health` result. Drives the badge in the header.
+    /// Most recent Headscale `/health` result. Drives the notice under the header.
     /// Defaults to true so a fresh launch doesn't briefly flash a red banner.
     health_ok: Arc<Mutex<bool>>,
     /// Auto-reconnect attempt counter — used to compute the exponential
@@ -264,7 +264,8 @@ fn assemble(app: &libadwaita::Application) -> Ui {
     chat_theme::apply_scheme(&chat_theme::load());
 
     // Navigation sidebar (sections + this device) | the selected section.
-    // Collapses to one pane with a back button on narrow windows.
+    // No width breakpoint on the window: GTK then keeps it as wide as the
+    // sidebar and the widest page need, in every language and text size.
     let split = libadwaita::NavigationSplitView::builder()
         .min_sidebar_width(SIDEBAR_MIN)
         .max_sidebar_width(SIDEBAR_MAX)
@@ -336,12 +337,6 @@ fn assemble(app: &libadwaita::Application) -> Ui {
 
     fold_sidebar(&split, &sidebar_widgets);
 
-    let breakpoint = libadwaita::Breakpoint::new(
-        libadwaita::BreakpointCondition::parse("max-width: 640sp").expect("valid breakpoint"),
-    );
-    breakpoint.add_setter(&split, "collapsed", Some(&true.to_value()));
-    big_gtk_kit::breakpoint::add(&win, breakpoint);
-
     // Typing on the device list goes straight into the search.
     content_widgets.search.set_key_capture_widget(Some(&content_widgets.peers_list));
 
@@ -410,10 +405,6 @@ fn fold_sidebar(split: &libadwaita::NavigationSplitView, sidebar_widgets: &sideb
     let compact = Rc::new(std::cell::Cell::new(window_geometry::load().sidebar_compact));
     {
         let (set_rail, compact) = (set_rail.clone(), compact.clone());
-        split.connect_collapsed_notify(move |split| set_rail(!split.is_collapsed() && compact.get()));
-    }
-    {
-        let (set_rail, compact) = (set_rail.clone(), compact.clone());
         sidebar_widgets.btn_rail.connect_clicked(move |_| {
             compact.set(!compact.get());
             window_geometry::set_sidebar_compact(compact.get());
@@ -432,19 +423,12 @@ fn rail_switch(split: &libadwaita::NavigationSplitView, sidebar: &sidebar::Sideb
     let anim: RefCell<Option<libadwaita::TimedAnimation>> = RefCell::default();
     let railed = Cell::new(false);
     move |rail: bool| {
-        // A narrow window shows one pane at a time: no rail there.
-        let rail = rail && !split.is_collapsed();
         if railed.replace(rail) == rail {
             return;
         }
         sidebar.set_rail(rail);
         if let Some(a) = anim.borrow_mut().take() {
             a.skip();
-        }
-        if split.is_collapsed() {
-            split.set_min_sidebar_width(SIDEBAR_MIN);
-            split.set_max_sidebar_width(SIDEBAR_MAX);
-            return;
         }
         let full = (f64::from(split.width()) * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
         let (from, to) = if rail { (full, sidebar::RAIL_WIDTH) } else { (sidebar::RAIL_WIDTH, full) };
@@ -949,7 +933,7 @@ fn spawn_latency_worker(ctx: &Ctx) {
     });
 }
 
-/// Poll Headscale's `/health` every 60s and update the badge in the header.
+/// Poll Headscale's `/health` every 60s and update the notice under the header.
 /// Skipped while the user has no server configured.
 fn spawn_health_worker(ctx: &Ctx) {
     let kick = |url: String, health_ok: Arc<Mutex<bool>>, tx: async_channel::Sender<()>| {
@@ -1042,7 +1026,7 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
 
 /// One-shot Github releases check. Compares `crate::BUILD_VERSION` against the
 /// `tag_name` of the latest release and stashes the new version string in
-/// `update_available` for the header badge to pick up. Silent on failure —
+/// `update_available` for the update notice to pick up. Silent on failure —
 /// no internet, rate-limit, or repo rename should never spam the user.
 fn spawn_update_check(ctx: &Ctx) {
     let update_available = ctx.update_available.clone();
@@ -1186,7 +1170,7 @@ fn version_minutes(version: &str) -> Option<u64> {
 /// its release tag is created, so a release must be more than an hour newer
 /// than the build to count — otherwise the release a user just installed
 /// would advertise itself as an update. A build without a date version is a
-/// developer build and never gets the badge.
+/// developer build and never gets the notice.
 fn release_is_newer(candidate: &str, current: &str) -> bool {
     const SAME_RELEASE_WINDOW_MIN: u64 = 60;
     match (version_minutes(candidate), version_minutes(current)) {
@@ -2542,51 +2526,34 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     ui.content.status_dot.add_css_class(dot_class);
     ui.content.status_label.set_text(&status_text);
 
-    // ── Headscale health badge (header) ──
+    // ── Headscale health notice ──
     // Only flag the server as unreachable when *we're not connected*. If the
     // tunnel is up, the server is obviously routable — and many Headscale
     // deployments behind nginx/Caddy don't expose /health anyway, so a
     // failed probe there is not a useful signal while connected.
     let health_ok = ctx.health_ok.lock().map(|g| *g).unwrap_or(true);
     let server_set = !cfg_snap.server_url.is_empty();
-    let show_health_badge =
-        server_set && !health_ok && matches!(state, AppState::Disconnected | AppState::NotSignedIn);
-    if show_health_badge {
-        ui.content.health_badge.set_visible(true);
-        ui.content
-            .health_badge
-            .set_label(&tr!("Server unreachable"));
-    } else {
-        ui.content.health_badge.set_visible(false);
-    }
+    ui.content.health_banner.set_revealed(
+        server_set && !health_ok && matches!(state, AppState::Disconnected | AppState::NotSignedIn),
+    );
 
-    // ── Broken-DNS badge (header) ──
-    // Independent of the Headscale badge and shown in every state: the tunnel
+    // ── Broken-DNS notice ──
+    // Independent of the Headscale notice and shown in every state: the tunnel
     // can be perfectly healthy while MagicDNS is dead, and that combination is
     // exactly what makes the SSH/SFTP buttons quietly fall back to raw IPs.
-    // The label deliberately says "can't set DNS", not "DNS not working":
+    // The title deliberately says "can't set DNS", not "DNS not working":
     // resolution often still succeeds from the configuration left behind
-    // before the failure, so a badge claiming DNS is down contradicts what the
+    // before the failure, so a notice claiming DNS is down contradicts what the
     // user can plainly see and reads as a false alarm. What's actually broken
     // is tailscaled's ability to *manage* it.
-    ui.content.dns_badge.set_visible(status.dns_broken && !lan_only);
-    if status.dns_broken {
-        ui.content
-            .dns_badge
-            .set_label(&tr!("Tailscale can't set DNS"));
-    }
+    ui.content.dns_banner.set_revealed(status.dns_broken && !lan_only);
 
     // ── Self-update banner ──
     let latest_release = ctx.update_available.lock().ok().and_then(|g| g.clone());
-    if let Some(latest) = latest_release {
-        ui.content.update_badge.set_visible(true);
-        ui.content.update_badge.set_label(&trf!(
-            "Update available: v{version}",
-            "version" => latest
-        ));
-    } else {
-        ui.content.update_badge.set_visible(false);
+    if let Some(latest) = &latest_release {
+        ui.content.update_banner.set_title(&trf!("Update available: v{version}", "version" => latest));
     }
+    ui.content.update_banner.set_revealed(latest_release.is_some());
 
     // ── Stack page ──
     let page = match state {
@@ -3133,7 +3100,7 @@ mod tests {
         assert!(!release_is_newer("26.09.01-0157", "26.09.01-0155"));
         assert!(!release_is_newer("26.09.01-0155", "26.09.01-0210"));
         assert!(!release_is_newer("26.08.31-2300", "26.09.01-0155"));
-        // Development builds (crate version) and odd tags never get a badge.
+        // Development builds (crate version) and odd tags never get a notice.
         assert!(!release_is_newer("26.09.01-0155", "1.0.0"));
         assert!(!release_is_newer(
             "biglace-26.09.01-0157-x86_64",

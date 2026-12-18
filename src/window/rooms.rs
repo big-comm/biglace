@@ -274,14 +274,14 @@ impl RoomsPage {
             .max_sidebar_width(420.0)
             .sidebar_width_fraction(0.33)
             .build();
+        let room_with_chat = room_bin::RoomBin::new(&chat_split);
         let narrow = libadwaita::Breakpoint::new(
             // Room controls + the chat side by side need about this much;
             // below it the chat goes over the room instead of squeezing it.
-            libadwaita::BreakpointCondition::parse("max-width: 1500sp").expect("valid breakpoint"),
+            libadwaita::BreakpointCondition::parse("max-width: 1220sp").expect("valid breakpoint"),
         );
         narrow.add_setter(&chat_split, "collapsed", Some(&true.to_value()));
-        big_gtk_kit::breakpoint::add(win, narrow);
-        let room_with_chat = chat_split.clone();
+        big_gtk_kit::breakpoint::add(&room_with_chat, narrow);
 
         let stack = gtk4::Stack::new();
         stack.add_named(&loading, Some("loading"));
@@ -1073,5 +1073,57 @@ fn set_mute_look(b: &gtk4::ToggleButton) {
         b.add_css_class("destructive-action");
     } else {
         b.remove_css_class("destructive-action");
+    }
+}
+
+/// Holds the room's breakpoint without dropping the room's minimum size, as
+/// libadwaita's bin does: a window allowed below it cuts the room off. The
+/// minimum stays below the width that puts the chat beside the room, so the
+/// breakpoint is still reached.
+mod room_bin {
+    use gtk4::{glib, prelude::*, subclass::prelude::*};
+    use libadwaita::prelude::*;
+    use libadwaita::subclass::prelude::*;
+
+    mod imp {
+        use super::*;
+
+        #[derive(Default)]
+        pub struct RoomBin;
+
+        #[glib::object_subclass]
+        impl ObjectSubclass for RoomBin {
+            const NAME: &'static str = "BigLaceRoomBin";
+            type Type = super::RoomBin;
+            type ParentType = libadwaita::BreakpointBin;
+        }
+
+        impl ObjectImpl for RoomBin {}
+
+        impl WidgetImpl for RoomBin {
+            fn measure(&self, orientation: gtk4::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
+                let Some(child) = self.obj().child() else {
+                    return (0, 0, -1, -1);
+                };
+                let (minimum, natural, _, _) = child.measure(orientation, for_size);
+                (minimum, natural, -1, -1)
+            }
+        }
+
+        impl BreakpointBinImpl for RoomBin {}
+    }
+
+    glib::wrapper! {
+        pub struct RoomBin(ObjectSubclass<imp::RoomBin>)
+            @extends libadwaita::BreakpointBin, gtk4::Widget,
+            @implements gtk4::Accessible, gtk4::Buildable, gtk4::ConstraintTarget;
+    }
+
+    impl RoomBin {
+        pub fn new(child: &impl IsA<gtk4::Widget>) -> Self {
+            let bin: Self = glib::Object::new();
+            bin.set_child(Some(child));
+            bin
+        }
     }
 }

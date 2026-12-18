@@ -8,11 +8,11 @@ pub struct Content {
     pub toolbar: libadwaita::ToolbarView,
     pub status_dot: gtk4::Box,
     pub status_label: gtk4::Label,
-    pub health_badge: gtk4::Label,
+    pub health_banner: libadwaita::Banner,
     /// Shown when tailscaled couldn't install the tailnet's DNS config, which
     /// silently downgrades every peer button from names to raw IPs.
-    pub dns_badge: gtk4::Label,
-    pub update_badge: gtk4::Label,
+    pub dns_banner: libadwaita::Banner,
+    pub update_banner: libadwaita::Banner,
     pub btn_refresh: gtk4::Button,
     pub btn_menu: gtk4::MenuButton,
     /// "Invite" — shown while connected.
@@ -68,7 +68,9 @@ pub fn build() -> Content {
 
     // Filter the device list as you type (name, address, system, owner).
     let search = super::search_entry(&tr!("Search devices"));
-    search.set_width_chars(22);
+    // Full width while there is room; narrower before the window's minimum.
+    search.set_width_chars(10);
+    search.set_max_width_chars(22);
     search.set_visible(false);
     header.pack_start(&search);
 
@@ -98,36 +100,32 @@ pub fn build() -> Content {
     btn_invite.add_css_class("suggested-action");
     header.pack_end(&btn_invite);
 
-    // Header badges — visibility is toggled in apply_state(). Keep them in the
-    // start area so they sit just left of the title without crowding the menu
-    // button on the right.
-    let health_badge = gtk4::Label::builder().label("").visible(false).build();
-    health_badge.add_css_class("badge");
-    health_badge.add_css_class("badge-warning");
-    header.pack_start(&health_badge);
+    toolbar.add_top_bar(&header);
 
-    // Unlike the Headscale badge this one stays useful while connected — the
+    // Notices under the header, revealed by apply_state(): in the header they
+    // would make the window wider than a small laptop screen.
+    let notice = || libadwaita::Banner::builder().use_markup(false).revealed(false).build();
+    let health_banner = notice();
+    health_banner.set_title(&tr!("Server unreachable"));
+    toolbar.add_top_bar(&health_banner);
+
+    // Unlike the Headscale notice this one stays useful while connected — the
     // tunnel is fine, it's name resolution that broke — so apply_state shows it
     // in every state. The tooltip carries the fix so the user doesn't have to
     // go digging through `tailscale status`.
-    let dns_badge = gtk4::Label::builder().label("").visible(false).build();
-    dns_badge.add_css_class("badge");
-    dns_badge.add_css_class("badge-warning");
-    dns_badge.set_tooltip_text(Some(&tr!(
+    let dns_banner = notice();
+    dns_banner.set_title(&tr!("Tailscale can't set DNS"));
+    dns_banner.set_tooltip_text(Some(&tr!(
         "Tailscale cannot write this device's DNS settings, so it can no longer \
          keep peer names working. They may still resolve for now, from the \
          configuration left over from before the failure, but that will break \
          the next time the network changes — and BigLace will fall back to IP \
          addresses. On most distributions `sudo resolvconf -u` repairs it."
     )));
-    header.pack_start(&dns_badge);
+    toolbar.add_top_bar(&dns_banner);
 
-    let update_badge = gtk4::Label::builder().label("").visible(false).build();
-    update_badge.add_css_class("badge");
-    update_badge.add_css_class("badge-info");
-    header.pack_start(&update_badge);
-
-    toolbar.add_top_bar(&header);
+    let update_banner = notice();
+    toolbar.add_top_bar(&update_banner);
 
     // ─── Stack of states ──────────────────────────────────────────────────
     let stack = gtk4::Stack::new();
@@ -199,9 +197,9 @@ pub fn build() -> Content {
         toolbar,
         status_dot,
         status_label,
-        health_badge,
-        dns_badge,
-        update_badge,
+        health_banner,
+        dns_banner,
+        update_banner,
         btn_refresh,
         btn_menu,
         btn_invite,
