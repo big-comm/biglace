@@ -13,7 +13,7 @@ use std::sync::mpsc::{self, SyncSender, TrySendError};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use super::{emit, room, share_audio, RoomEvent, STAGE_PREFIX};
+use super::{emit, room, RoomEvent, STAGE_PREFIX};
 use crate::remote::host::{self, InputSink, StopHandle};
 use crate::remote::{read_frame, write_frame, Input, Kind};
 use crate::tailscale::{self, Identity};
@@ -21,8 +21,8 @@ use crate::tailscale::{self, Identity};
 /// Video frames waiting for one viewer before it counts as slow (it then
 /// skips to the next keyframe instead of falling further behind).
 const QUEUE: usize = 6;
-/// Everything waiting for one viewer: [`QUEUE`] video frames plus about
-/// 300 ms of sound (100 packets a second) and control messages.
+/// Everything waiting for one viewer: [`QUEUE`] video frames plus control
+/// messages.
 const CHANNEL: usize = QUEUE + 32;
 /// Forced keyframes are big: viewers falling behind or joining ask for at
 /// most one this often.
@@ -31,18 +31,6 @@ const KEY_INTERVAL: Duration = Duration::from_secs(1);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(8);
 
 type Out = (Kind, Arc<Vec<u8>>);
-
-/// The last viewer left: the sound capture ends until the next one.
-#[derive(Debug)]
-struct NobodyWatching;
-
-impl std::fmt::Display for NobodyWatching {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("nobody watching")
-    }
-}
-
-impl std::error::Error for NobodyWatching {}
 
 struct Viewer {
     id: u64,
@@ -53,7 +41,7 @@ struct Viewer {
     /// counted as watching and is never given control.
     tile: bool,
     tx: SyncSender<Out>,
-    /// Video frames in `tx` not yet written (sound doesn't count).
+    /// Video frames in `tx` not yet written (control messages don't count).
     video_queued: Arc<AtomicUsize>,
     stream: TcpStream,
     /// Missed frames (or just joined): wait for a keyframe.
@@ -78,8 +66,9 @@ pub(super) struct Stage {
     group: String,
     /// The presenter's pointer is in the frames (viewers hide their own).
     pointer_in_video: AtomicBool,
-    /// Capture again: control changed hands, and with it whether the
-    /// pointer belongs in the frames.
+    /// The capture was opened for someone in control (it takes input).
+    takes_input: AtomicBool,
+    /// Capture again: control was given or taken back.
     restart: AtomicBool,
 }
 
@@ -104,7 +93,7 @@ pub(super) fn audience() -> HashMap<String, (u64, bool)> {
 
 /// Start showing our screen to the room we're in. The capture starts in the
 /// background (on Wayland the desktop asks which screen first).
-pub fn start(with_sound: bool) -> Result<(), String> {
+pub fn start() -> Result<(), String> {
     let current = room().ok_or_else(|| crate::tr!("you are not in a room"))?;
     if !crate::remote::can_host() {
         return Err(crate::tr!("screen sharing isn't available on this computer"));
@@ -125,6 +114,7 @@ pub fn start(with_sound: bool) -> Result<(), String> {
         sink: Mutex::new(None),
         group: current.group.clone(),
         pointer_in_video: AtomicBool::new(false),
+        takes_input: AtomicBool::new(false),
         restart: AtomicBool::new(false),
     });
     if let Ok(mut s) = slot().lock() {
@@ -138,8 +128,11 @@ pub fn start(with_sound: bool) -> Result<(), String> {
         // hands opens the capture again with the pointer where it belongs.
         let mut first = true;
         'source: loop {
-            let want = if stage.controlled() { host::Pointer::Local } else { host::Pointer::Embedded };
-            let source = match host::open_source(want, host::RateMode::ConstantQuality) {
+            let controlled = stage.controlled();
+            let want = if controlled { host::Pointer::Local } else { host::Pointer::Embedded };
+            // Wayland asks to hand over the keyboard and pointer only once
+            // someone is given control; until then the screen is only shown.
+            let source = match host::open_source(want, host::RateMode::ConstantQuality, controlled) {
                 Ok(s) => s,
                 Err(e) => {
                     tailscale::dbg(&format!("stage: no screen source: {e}"));
@@ -150,6 +143,7 @@ pub fn start(with_sound: bool) -> Result<(), String> {
             let host::Source { pipelines, dirty, sink, pointer, .. } = source;
             let embedded = pointer == host::Pointer::Embedded;
             stage.pointer_in_video.store(embedded, Ordering::Release);
+            stage.takes_input.store(controlled, Ordering::Release);
             if embedded && !first {
                 stage.fanout(Kind::Cursor, &[]);
             }
@@ -160,18 +154,6 @@ pub fn start(with_sound: bool) -> Result<(), String> {
             }
             if first {
                 first = false;
-                // The computer's sound too (not the room's voices), if asked.
-                if with_sound {
-                    match share_audio::start() {
-                        Ok(source) => {
-                            let st = stage.clone();
-                            let _ = std::thread::Builder::new()
-                                .name("biglace-stage-sound".into())
-                                .spawn(move || st.stream_sound(&share_audio::capture_desc(&source)));
-                        }
-                        Err(e) => emit(RoomEvent::Problem(crate::trf!("The computer's sound can't be shared: {error}", "error" => e))),
-                    }
-                }
                 // Tell the room once the screen is really being captured.
                 if let Some(r) = room() {
                     r.send_state();
@@ -224,7 +206,7 @@ pub fn stop() {
 }
 
 /// Our own share as the room sees it, for our tile: a tile viewer over a
-/// loopback connection, with its sound muted.
+/// loopback connection.
 pub fn watch_own(events: async_channel::Sender<crate::remote::client::Event>) -> Result<crate::remote::client::Session, String> {
     let stage = stage().ok_or("not sharing")?;
     let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).map_err(|e| e.to_string())?;
@@ -244,7 +226,6 @@ pub fn watch_own(events: async_channel::Sender<crate::remote::client::Event>) ->
 /// The share is over: forget it, drop the viewers, tell the room.
 fn finish(stage: &Arc<Stage>) {
     stage.stop.stop();
-    share_audio::stop();
     if let Ok(mut s) = slot().lock() {
         if s.as_ref().is_some_and(|cur| Arc::ptr_eq(cur, stage)) {
             *s = None;
@@ -392,27 +373,6 @@ impl Stage {
         true
     }
 
-    /// Send the computer's sound (captured with `desc`) while anyone
-    /// watches, until the share stops.
-    fn stream_sound(&self, desc: &str) {
-        let send = |payload: &[u8]| -> anyhow::Result<()> {
-            if self.fanout(Kind::Audio, payload) {
-                Ok(())
-            } else {
-                Err(NobodyWatching.into())
-            }
-        };
-        while self.wait_for_viewers() {
-            match host::stream_audio_to(&send, &self.stop, desc) {
-                Err(e) if e.is::<NobodyWatching>() => tailscale::dbg("stage: nobody watching, sound paused"),
-                Ok(()) => break,
-                Err(e) => {
-                    tailscale::dbg(&format!("stage: no sound: {e}"));
-                    break;
-                }
-            }
-        }
-    }
 
     /// Block until someone watches; false once the share stopped.
     fn wait_for_viewers(&self) -> bool {
@@ -449,10 +409,10 @@ impl Stage {
         self.controller.lock().is_ok_and(|c| c.is_some())
     }
 
-    /// The pointer belongs in the frames only while nobody holds control;
-    /// capture again when that disagrees with the current capture.
+    /// The capture takes input and leaves the pointer out of the frames
+    /// only while someone holds control; capture again when that changes.
     fn pointer_follows_control(&self) {
-        if self.pointer_in_video.load(Ordering::Acquire) == self.controlled() {
+        if self.takes_input.load(Ordering::Acquire) != self.controlled() {
             // Ends the running capture the way a pause does; `restart` says
             // to open it again rather than wait for viewers.
             self.restart.store(true, Ordering::Release);
@@ -680,6 +640,7 @@ mod tests {
             sink: Mutex::new(None),
             group: "familia".into(),
             pointer_in_video: AtomicBool::new(false),
+        takes_input: AtomicBool::new(false),
             restart: AtomicBool::new(false),
         }
     }
@@ -753,24 +714,6 @@ mod tests {
         assert_eq!(stage.viewers.lock().unwrap().len(), 1);
     }
 
-    /// Sound arriving while a viewer's writer stalls must not take the
-    /// video's room: the viewer keeps its picture and gets all the sound.
-    #[test]
-    fn sound_leaves_the_video_budget_alone() {
-        let stage = test_stage();
-        let rx = viewer(&stage, 1, CHANNEL);
-        stage.fanout(Kind::VideoTs, &frame(true));
-        stage.want_key.store(false, Ordering::Release);
-        for _ in 0..20 {
-            stage.fanout(Kind::Audio, &[0; 16]);
-        }
-        stage.fanout(Kind::VideoTs, &frame(false));
-        let got: Vec<Kind> = rx.try_iter().map(|(kind, _)| kind).collect();
-        assert_eq!(got.iter().filter(|k| **k == Kind::Audio).count(), 20, "no sound dropped");
-        assert_eq!(got.iter().filter(|k| **k == Kind::VideoTs).count(), 2, "no video skipped");
-        assert!(!stage.want_key.load(Ordering::Acquire), "no keyframe forced");
-    }
-
     /// A viewer that keeps falling behind forces at most one keyframe per
     /// interval; the request waits instead of being lost.
     #[test]
@@ -834,39 +777,6 @@ mod tests {
         let _rx = viewer(&stage, 1, CHANNEL);
         assert!(stage.wait_for_viewers());
         assert!(!stage.no_viewers.load(Ordering::Acquire), "the new capture would stop at once");
-    }
-
-    /// The computer's sound is captured only while someone watches: a
-    /// source with 300 ms of sound still has all of it for the first viewer
-    /// after half a second with nobody, and starts again for the next.
-    #[test]
-    fn sound_runs_only_while_someone_watches() {
-        let _turn = crate::remote::heavy_test();
-        gstreamer::init().unwrap();
-        let stage = Arc::new(test_stage());
-        let sound = {
-            let stage = stage.clone();
-            std::thread::spawn(move || {
-                stage.stream_sound("audiotestsrc is-live=true num-buffers=30 samplesperbuffer=480 ! appsink name=asink sync=false");
-            })
-        };
-        std::thread::sleep(Duration::from_millis(500));
-        let heard = |id| {
-            let rx = viewer(&stage, id, CHANNEL);
-            stage.audience_changed.notify_all();
-            let first = rx.recv_timeout(Duration::from_secs(3)).map(|(kind, _)| kind);
-            stage.remove(id);
-            first
-        };
-        assert_eq!(heard(1).ok(), Some(Kind::Audio), "the first viewer hears nothing");
-        // Longer than the source's sound: only a capture started anew has
-        // any left for the next viewer.
-        std::thread::sleep(Duration::from_millis(500));
-        assert_eq!(heard(2).ok(), Some(Kind::Audio), "the sound did not start again for the next viewer");
-        stage.stop.stop();
-        drop(stage.viewers.lock().unwrap());
-        stage.audience_changed.notify_all();
-        sound.join().unwrap();
     }
 
     /// Input counts only from the viewer holding control.

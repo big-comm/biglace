@@ -18,6 +18,15 @@ pub const PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-ti
      ! level name=level interval=50000000 post-messages=true \
      ! audioconvert ! audioresample ! autoaudiosink sync=true";
 
+/// The computer's sound someone shares, like [`PLAYBACK_DESC`] without the
+/// meter: music waits a little longer for a late packet, being no
+/// conversation.
+pub const SOUND_PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-timestamp=true max-buffers=25 leaky-type=downstream \
+       caps=application/x-rtp,media=audio,clock-rate=48000,encoding-name=OPUS,payload=96 \
+     ! rtpjitterbuffer latency=100 do-lost=true \
+     ! rtpopusdepay ! opusdec plc=true \
+     ! audioconvert ! audioresample ! autoaudiosink sync=true";
+
 /// Sound a speaker holds ahead (µs): the audio sinks' 200 ms default would
 /// add as much to every voice.
 const SPEAKER_BUFFER_US: i64 = 60_000;

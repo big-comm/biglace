@@ -63,6 +63,7 @@ struct Tile {
     btn_watch: gtk4::Button,
     btn_control: gtk4::Button,
     btn_pin: gtk4::ToggleButton,
+    btn_full: gtk4::Button,
     view: Rc<RefCell<MemberView>>,
     /// Last picture shown (redraw only on a new one).
     serial: Cell<u64>,
@@ -289,17 +290,14 @@ impl Tile {
         root.add_controller(focus);
 
         let view = Rc::new(RefCell::new(m.clone()));
-        // Someone else's screen: a click opens it in its own window.
+        let pin = Rc::new(pin);
+        // Someone else's screen: a click makes it the large tile, or gives
+        // the room back; only the full screen button leaves the window.
         if !m.me {
             screen.set_cursor_from_name(Some("pointer"));
             let click = gtk4::GestureClick::new();
-            let (actions, view) = (actions.clone(), view.clone());
-            click.connect_released(move |_, _, _, _| {
-                let v = view.borrow().clone();
-                if let Some(hook) = actions.borrow().as_ref() {
-                    hook(TileAction::Watch, &v);
-                }
-            });
+            let (ip, pin) = (m.ip.clone(), pin.clone());
+            click.connect_released(move |_, _, _, _| pin(&ip));
             screen.add_controller(click);
         }
         for (b, action) in [(&btn_share, TileAction::Share), (&btn_watch, TileAction::Watch), (&btn_control, TileAction::Control)] {
@@ -343,6 +341,7 @@ impl Tile {
             btn_watch,
             btn_control,
             btn_pin,
+            btn_full,
             view,
             serial: Cell::new(0),
         });
@@ -438,6 +437,8 @@ impl Tile {
     fn place_camera(&self) {
         let on_screen = self.screen.is_visible();
         self.photo.set_visible(!on_screen && !self.picture.is_visible());
+        // Our own screen on the whole screen would show itself, over and over.
+        self.btn_full.set_visible(!(on_screen && self.view.borrow().me));
         if on_screen {
             self.picture.add_css_class("stage-pip");
         } else {
@@ -696,6 +697,7 @@ pub struct Stage {
     pub widget: gtk4::Box,
     /// Everyone or who's speaking, for the room's menu.
     pub view_switch: gtk4::Box,
+    btn_grid: gtk4::ToggleButton,
     btn_speaker: gtk4::ToggleButton,
     grid: gtk4::FlowBox,
     big: gtk4::Box,
@@ -707,6 +709,8 @@ pub struct Stage {
     speaker: Rc<RefCell<(String, std::time::Instant)>>,
     /// Large whoever speaks, until unpinned.
     pinned: Rc<RefCell<Option<String>>>,
+    /// Pinning left the grid for speaker view: unpinning goes back.
+    grid_before_pin: Rc<Cell<bool>>,
     actions: ActionHook,
     /// A look is due once a voice may have gone silent without a word.
     recheck: Rc<Cell<bool>>,
@@ -771,6 +775,7 @@ impl Stage {
         let stage = Self {
             widget,
             view_switch,
+            btn_grid: btn_grid.clone(),
             btn_speaker: btn_speaker.clone(),
             grid,
             big,
@@ -780,6 +785,7 @@ impl Stage {
             layout: Rc::new(Cell::new(Layout::Grid)),
             speaker: Rc::new(RefCell::new((String::new(), std::time::Instant::now()))),
             pinned: Rc::default(),
+            grid_before_pin: Rc::default(),
             actions: Rc::default(),
             recheck: Rc::default(),
             placed: Rc::new(RefCell::new((Layout::Grid, Vec::new(), String::new()))),
@@ -873,6 +879,9 @@ impl Stage {
         let gone = self.pinned.borrow().as_ref().is_some_and(|ip| !members.iter().any(|m| &m.ip == ip));
         if gone {
             self.set_pinned(None);
+            if self.grid_before_pin.replace(false) {
+                self.btn_grid.set_active(true);
+            }
         }
         self.arrange();
         self.follow_screens();
@@ -1007,9 +1016,12 @@ impl Stage {
         let pin = (self.pinned.borrow().as_deref() != Some(ip)).then(|| ip.to_string());
         let pinning = pin.is_some();
         self.set_pinned(pin);
+        // The toggle handlers arrange the tiles.
         if pinning && !self.btn_speaker.is_active() {
-            // Its toggle handler arranges the tiles.
+            self.grid_before_pin.set(true);
             self.btn_speaker.set_active(true);
+        } else if !pinning && self.grid_before_pin.replace(false) {
+            self.btn_grid.set_active(true);
         } else {
             self.arrange();
         }

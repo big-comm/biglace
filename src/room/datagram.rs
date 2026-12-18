@@ -18,6 +18,8 @@
 //! - A voice packet to a peer that takes them carries the one before it as
 //!   well, when that one is recent enough to still be played: a single
 //!   datagram lost then costs nothing, where Opus concealment alone is heard.
+//! - The computer's sound, when someone shares it with the room, goes in its
+//!   own kind: stereo Opus at music quality, to the peers that play it.
 //! - A keepalive every heartbeat keeps a firewall's way in open, also while
 //!   a side sends nothing (muted, silent, no camera).
 
@@ -40,6 +42,8 @@ const KEYFRAME: u8 = 5;
 /// [previous length (u16)][previous opus][opus]`, the previous one being
 /// sequence - 1.
 const VOICE_REDUNDANT: u8 = 6;
+/// One Opus packet of the computer's sound: `[timestamp][opus]`, as `VOICE`.
+const SOUND: u8 = 7;
 /// The previous packet goes along only within this many 48 kHz ticks (60
 /// ms, the jitter buffer's wait): an older one would arrive too late.
 const REDUNDANT_SPAN: u32 = 3 * 960;
@@ -47,7 +51,7 @@ const REDUNDANT_SPAN: u32 = 3 * 960;
 const HEADER: usize = 5;
 const TAG: usize = 16;
 /// Larger datagrams are refused unopened: a voice packet is under 200
-/// bytes, a camera packet under `camera::RTP_MTU`.
+/// bytes, a sound packet under 400, a camera packet under `camera::RTP_MTU`.
 pub const MAX_DATAGRAM: usize = 1400;
 /// The most camera packets one resend request names.
 pub const MAX_RESEND: usize = 64;
@@ -173,6 +177,8 @@ pub struct VoiceFrame {
 pub enum Datagram {
     /// Voice packets not taken before, oldest first.
     Voice(Vec<VoiceFrame>),
+    /// A packet of the computer's sound it shares.
+    Sound(VoiceFrame),
     /// One RTP packet of its camera.
     Video(Vec<u8>),
     /// It asks for these RTP sequences of our camera again.
@@ -195,7 +201,9 @@ pub struct PeerLink {
     open_key: Mutex<Option<[u8; 32]>>,
     takes_video: AtomicBool,
     takes_redundant_voice: AtomicBool,
+    takes_sound: AtomicBool,
     voice_seen: Mutex<Seen<1>>,
+    sound_seen: Mutex<Seen<1>>,
     video_seen: Mutex<Seen<8>>,
     requests_seen: Mutex<Seen<1>>,
     keepalives_seen: Mutex<Seen<1>>,
@@ -216,7 +224,9 @@ impl PeerLink {
             open_key: Mutex::new(None),
             takes_video: AtomicBool::new(false),
             takes_redundant_voice: AtomicBool::new(false),
+            takes_sound: AtomicBool::new(false),
             voice_seen: Mutex::new(Seen::new()),
+            sound_seen: Mutex::new(Seen::new()),
             video_seen: Mutex::new(Seen::new()),
             requests_seen: Mutex::new(Seen::new()),
             keepalives_seen: Mutex::new(Seen::new()),
@@ -230,9 +240,9 @@ impl PeerLink {
     }
 
     /// What goes in our room state to this peer, as `datagrams`: our port, the
-    /// key we seal with, and that we take the camera and redundant voice in
-    /// datagrams. Port 0
-    /// (no socket) is refused by the peer, which keeps to the connection.
+    /// key we seal with, and that we take the camera, redundant voice and the
+    /// computer's sound in datagrams. Port 0 (no socket) is refused by the
+    /// peer, which keeps to the connection.
     pub fn advert(&self) -> serde_json::Value {
         let port = self.socket.as_ref().and_then(|s| s.local_addr().ok()).map_or(0, |a| a.port());
         serde_json::json!({
@@ -240,6 +250,7 @@ impl PeerLink {
             "key": base64::engine::general_purpose::STANDARD.encode(self.seal_key),
             "video": true,
             "redundant_voice": true,
+            "sound": true,
         })
     }
 
@@ -256,6 +267,7 @@ impl PeerLink {
         self.takes_video.store(advert.get("video").and_then(serde_json::Value::as_bool) == Some(true), Ordering::Relaxed);
         self.takes_redundant_voice
             .store(advert.get("redundant_voice").and_then(serde_json::Value::as_bool) == Some(true), Ordering::Relaxed);
+        self.takes_sound.store(advert.get("sound").and_then(serde_json::Value::as_bool) == Some(true), Ordering::Relaxed);
         if let Ok(mut k) = self.open_key.lock() {
             *k = Some(key);
         }
@@ -304,6 +316,17 @@ impl PeerLink {
         self.send(kind, frame.sequence, &body);
     }
 
+    /// Send a packet of the computer's sound, when the peer plays it.
+    pub fn send_sound(&self, frame: &VoiceFrame) {
+        if !self.takes_sound.load(Ordering::Relaxed) {
+            return;
+        }
+        let mut body = Vec::with_capacity(4 + frame.opus.len());
+        body.extend_from_slice(&frame.timestamp.to_be_bytes());
+        body.extend_from_slice(&frame.opus);
+        self.send(SOUND, frame.sequence, &body);
+    }
+
     /// Send camera RTP packet `rtp` as datagram `sequence` (the room's count;
     /// a packet sent again takes a new one).
     pub fn send_video(&self, sequence: u32, rtp: &[u8]) {
@@ -345,6 +368,10 @@ impl PeerLink {
                 Some(Datagram::Voice(vec![VoiceFrame { sequence, timestamp, opus: body[4..].to_vec() }]))
             }
             VOICE_REDUNDANT => self.redundant_voice(sequence, &body),
+            SOUND if body.len() >= 4 && fresh(&self.sound_seen, sequence) => {
+                let timestamp = u32::from_be_bytes(body[..4].try_into().ok()?);
+                Some(Datagram::Sound(VoiceFrame { sequence, timestamp, opus: body[4..].to_vec() }))
+            }
             VIDEO if body.len() >= 12 && fresh(&self.video_seen, sequence) => Some(Datagram::Video(body)),
             RESEND if body.len() % 2 == 0 && body.len() <= 2 * MAX_RESEND && fresh(&self.requests_seen, sequence) => {
                 Some(Datagram::Resend(body.as_chunks::<2>().0.iter().map(|s| u16::from_be_bytes(*s)).collect()))
@@ -416,15 +443,17 @@ mod tests {
         let (a, b, b_sock) = pair();
         let rtp = [0x80u8, 97, 0, 7, 0, 0, 0, 9, 1, 2, 3, 4, 0xaa];
         a.send_voice(&frame(7, b"opus frame"), None);
+        a.send_sound(&frame(3, b"music"));
         a.send_video(1, &rtp);
         a.send_resend(&[5, 6, 65535]);
         a.send_keyframe_request();
         a.send_keepalive();
-        let got: Vec<Datagram> = (0..5).map(|_| recv(&b_sock)).map(|(from, d)| b.receive(from, &d).unwrap()).collect();
+        let got: Vec<Datagram> = (0..6).map(|_| recv(&b_sock)).map(|(from, d)| b.receive(from, &d).unwrap()).collect();
         assert_eq!(
             got,
             [
                 Datagram::Voice(vec![frame(7, b"opus frame")]),
+                Datagram::Sound(frame(3, b"music")),
                 Datagram::Video(rtp.to_vec()),
                 Datagram::Resend(vec![5, 6, 65535]),
                 Datagram::Keyframe,
@@ -501,6 +530,25 @@ mod tests {
         assert!(older.learn(&advert));
         older.send_voice(&two, Some(&one));
         assert_eq!(recv(&b_sock).1[0], VOICE, "a peer that did not ask got redundant voice");
+    }
+
+    /// The computer's sound goes only to a peer that advertised it plays it,
+    /// and each packet is taken once.
+    #[test]
+    fn sound_goes_only_to_peers_that_play_it() {
+        let (a, b, b_sock) = pair();
+        a.send_sound(&frame(1, b"music"));
+        let (from, d) = recv(&b_sock);
+        assert!(b.receive(from, &d).is_some());
+        assert_eq!(b.receive(from, &d), None, "the same sound packet again");
+
+        let older = PeerLink::new(from.ip(), Some(Arc::new(UdpSocket::bind("127.0.0.1:0").unwrap())));
+        let mut advert = b.advert();
+        advert.as_object_mut().unwrap().remove("sound");
+        assert!(older.learn(&advert));
+        older.send_sound(&frame(2, b"music"));
+        older.send_keepalive();
+        assert_eq!(recv(&b_sock).1[0], KEEPALIVE, "a peer that did not ask got the sound");
     }
 
     /// Guards: persisted format: the redundant voice body the phone shares,

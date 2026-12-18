@@ -397,6 +397,25 @@ impl RoomsPage {
             });
         }
         {
+            let (page, share_sound) = (page.clone(), page.share_sound.clone());
+            share_sound.connect_toggled(move |b| {
+                set_on_look(b, b.is_active());
+                if page.syncing.get() {
+                    return;
+                }
+                let on = b.is_active();
+                let (page2, b) = (page.clone(), b.clone());
+                super::run_in_background(move || room::set_pc_sound(on), move |r| {
+                    if let Err(e) = r {
+                        page2.syncing.set(true);
+                        b.set_active(false);
+                        page2.syncing.set(false);
+                        super::show_toast(&page2.toast, &trf!("The computer's sound can't be shared: {error}", "error" => e), 6);
+                    }
+                });
+            });
+        }
+        {
             // Another camera chosen while it's on: switch to it.
             let page = page.clone();
             camera_pick.connect_selected_notify(move |d| {
@@ -663,7 +682,6 @@ impl RoomsPage {
                 self.call_with.borrow_mut().clone_from(&call_with);
                 self.presenting.set(presenting);
                 set_share_look(&self.btn_share, presenting);
-                self.share_sound.set_sensitive(!presenting);
                 let watchers = members.iter().filter(|m| m.watching.is_some()).count();
                 self.share_card.set_visible(presenting);
                 self.share_text.set_text(&if watchers == 0 {
@@ -721,6 +739,9 @@ impl RoomsPage {
                     set_live_look(&self.btn_live, false);
                 }
                 self.presenting.set(false);
+                self.syncing.set(true);
+                self.share_sound.set_active(false);
+                self.syncing.set(false);
                 self.stage.update("", &[], false);
                 self.stack.set_visible_child_name("lobby");
                 self.refresh();
@@ -774,8 +795,7 @@ impl RoomsPage {
         }
         self.btn_share.set_sensitive(false);
         let page = self.clone();
-        let with_sound = self.share_sound.is_active();
-        super::run_in_background(move || room::stage::start(with_sound), move |r| {
+        super::run_in_background(room::stage::start, move |r| {
             page.btn_share.set_sensitive(true);
             if let Err(e) = r {
                 super::show_toast(&page.toast, &trf!("Could not share the screen: {error}", "error" => e), 6);
@@ -1040,6 +1060,7 @@ fn set_tool_content(b: &impl IsA<gtk4::Button>, icon: &str, label: &str) {
 fn set_camera_look(b: &gtk4::ToggleButton) {
     let icon = if b.is_active() { "camera-web-symbolic" } else { "camera-disabled-symbolic" };
     set_tool_content(b, icon, &tr!("Camera"));
+    set_on_look(b, b.is_active());
     b.set_tooltip_text(Some(&if b.is_active() { tr!("Turn off camera") } else { tr!("Turn on camera") }));
 }
 
@@ -1111,7 +1132,12 @@ fn set_share_look(b: &gtk4::Button, presenting: bool) {
     } else {
         tr!("Show your screen to everyone in the room")
     }));
-    if presenting {
+    set_on_look(b, presenting);
+}
+
+/// Something switched on (camera, PC sound, sharing) wears the theme's accent.
+fn set_on_look(b: &impl IsA<gtk4::Widget>, on: bool) {
+    if on {
         b.add_css_class("suggested-action");
     } else {
         b.remove_css_class("suggested-action");

@@ -1,5 +1,5 @@
-//! The computer's sound, shared with the room along with the screen —
-//! without the room's own voices (they'd come back to everyone as an echo).
+//! The computer's sound, shared with the room without the room's own voices
+//! (they'd come back to everyone as an echo).
 //!
 //! While it's on, the other programs play into a sink of our own
 //! (`biglace_share`), looped back to the real speakers so the person still
@@ -149,12 +149,13 @@ pub fn stop() {
     }
 }
 
-/// The capture pipeline for `source` (Opus, like a remote session's sound).
+/// The capture pipeline for `source`: stereo Opus at music quality, 20 ms
+/// packets like the voice, and next to nothing while nothing plays (DTX).
 pub fn capture_desc(source: &str) -> String {
     format!(
         "pulsesrc name=asrc device={source} buffer-time=40000 latency-time=10000 \
          ! audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=2 \
-         ! opusenc bitrate=128000 frame-size=10 audio-type=generic \
-         ! appsink name=asink sync=false max-buffers=50"
+         ! opusenc bitrate=128000 frame-size=20 audio-type=generic dtx=true \
+         ! appsink name=asink sync=false max-buffers=50 drop=true"
     )
 }
