@@ -1178,6 +1178,9 @@ mod room_bin {
     impl RoomBin {
         pub fn new(child: &impl IsA<gtk4::Widget>) -> Self {
             let bin: Self = glib::Object::new();
+            // libadwaita warns about a breakpoint bin without a size request;
+            // the child's minimum, always larger, is the one that holds.
+            bin.set_size_request(1, 1);
             bin.set_child(Some(child));
             bin
         }
