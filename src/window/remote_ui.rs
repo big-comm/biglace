@@ -345,11 +345,11 @@ fn confirm_power(win: &libadwaita::Window, action: &'static str, name: &str, ses
 
 /// Watch the screen `name` shows to the voice room of `group` (view only,
 /// with "Request control").
-pub fn open_stage_viewer(ip: &str, name: &str, group: &str, toast: &libadwaita::ToastOverlay) {
-    open_viewer_as(Dial::Stage { ip: ip.to_string(), group: group.to_string() }, name, toast, HostCaps::default());
+pub fn open_stage_viewer(ip: &str, name: &str, group: &str, toast: &libadwaita::ToastOverlay) -> libadwaita::Window {
+    open_viewer_as(Dial::Stage { ip: ip.to_string(), group: group.to_string() }, name, toast, HostCaps::default())
 }
 
-fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps: HostCaps) {
+fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps: HostCaps) -> libadwaita::Window {
     let power = caps.power;
     let watching = matches!(dial, Dial::Stage { .. });
     let win = libadwaita::Window::builder()
@@ -469,7 +469,7 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
             std::thread::spawn(move || {
                 let opened = match &dial {
                     Dial::Screen(ip) => client::open(ip, tx),
-                    Dial::Stage { ip, group } => client::open_stage(ip, group, tx),
+                    Dial::Stage { ip, group } => client::open_stage(ip, group, false, tx),
                     #[cfg(target_os = "linux")]
                     Dial::Lan(key) => client::open_lan(key, &name, tx),
                 };
@@ -834,6 +834,7 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
         });
     }
     win.present();
+    win
 }
 
 fn set_control_look(b: &gtk4::Button, state: u8, name: &str) {

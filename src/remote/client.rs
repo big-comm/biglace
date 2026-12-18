@@ -225,16 +225,16 @@ pub fn open(ip: &str, events: async_channel::Sender<Event>) -> Result<Session, O
 /// screen (see [`open`]).
 #[cfg(target_os = "linux")]
 pub fn open_lan(key: &str, name: &str, events: async_channel::Sender<Event>) -> Result<Session, OpenError> {
-    let (stream, reader) = take_over_lan(key, name, None)?;
+    let (stream, reader) = take_over_lan(key, name, None, false)?;
     start_session(stream, reader, events, true)
 }
 
 /// The screen of the paired device `key`, called `name`: its own, or what it
 /// shows the call or room `stage`.
 #[cfg(target_os = "linux")]
-fn take_over_lan(key: &str, name: &str, stage: Option<&str>) -> Result<(TcpStream, BufReader<TcpStream>), OpenError> {
+fn take_over_lan(key: &str, name: &str, stage: Option<&str>, tile: bool) -> Result<(TcpStream, BufReader<TcpStream>), OpenError> {
     use crate::lan::pairing::{LanError, ScreenAsk, TakeoverError};
-    let ask = ScreenAsk { screen: super::SCREEN_PROTOCOL.parse().unwrap_or(4), chroma: None, stage: stage.map(str::to_string) };
+    let ask = ScreenAsk { screen: super::SCREEN_PROTOCOL.parse().unwrap_or(4), chroma: None, stage: stage.map(str::to_string), tile };
     let stream = crate::lan::pairing::take_over(key, &ask).map_err(|e| match e {
         TakeoverError::Refused(why) if why == "denied" => OpenError::Denied,
         TakeoverError::Refused(why) if why == "unavailable" => OpenError::Unavailable,
@@ -252,15 +252,26 @@ fn take_over_lan(key: &str, name: &str, stage: Option<&str>) -> Result<(TcpStrea
 }
 
 /// Watch what `ip` shares with the voice room of `group` (view only until
-/// they give us control).
-pub fn open_stage(ip: &str, group: &str, events: async_channel::Sender<Event>) -> Result<Session, OpenError> {
+/// they give us control), or as a room `tile` (never controls).
+pub fn open_stage(ip: &str, group: &str, tile: bool, events: async_channel::Sender<Event>) -> Result<Session, OpenError> {
     #[cfg(target_os = "linux")]
     if let Some(key) = crate::chat::lan_key(ip) {
-        let (stream, reader) = take_over_lan(key, &crate::chat::label(key), Some(group))?;
+        let (stream, reader) = take_over_lan(key, &crate::chat::label(key), Some(group), tile)?;
         return start_session(stream, reader, events, false);
     }
     let path = format!("{}{group}", crate::room::STAGE_PREFIX);
-    let (stream, reader) = dial(ip, &path, &[("X-BigLace-Screen", super::SCREEN_PROTOCOL)], Duration::from_secs(10))?;
+    let mut headers = vec![("X-BigLace-Screen", super::SCREEN_PROTOCOL)];
+    if tile {
+        headers.push((crate::room::stage::TILE_HEADER, "tile"));
+    }
+    let (stream, reader) = dial(ip, &path, &headers, Duration::from_secs(10))?;
+    start_session(stream, reader, events, false)
+}
+
+/// A room share already connected on `stream` (our own, over loopback).
+pub(crate) fn watch_stream(stream: TcpStream, events: async_channel::Sender<Event>) -> Result<Session, OpenError> {
+    let _ = stream.set_nodelay(true);
+    let reader = BufReader::new(stream.try_clone().map_err(|e| OpenError::Other(e.to_string()))?);
     start_session(stream, reader, events, false)
 }
 

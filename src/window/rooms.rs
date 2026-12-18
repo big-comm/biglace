@@ -308,11 +308,7 @@ impl RoomsPage {
             let page = page.clone();
             stage.on_action(move |action, m| match action {
                 super::room_stage::TileAction::Share => page.toggle_share(),
-                super::room_stage::TileAction::Watch => {
-                    if let Some(group) = page.group.borrow().clone() {
-                        super::remote_ui::open_stage_viewer(&m.ip, &m.user, &group, &page.toast);
-                    }
-                }
+                super::room_stage::TileAction::Watch => page.watch_screen(&m.ip, &m.user),
                 super::room_stage::TileAction::Control => match (m.controlling, m.watching) {
                     (true, _) => {
                         std::thread::spawn(room::stage::revoke);
@@ -550,7 +546,9 @@ impl RoomsPage {
                 m("maria", "celular", "100.64.0.103", false, false),
             ];
             members[0].sharing = true;
+            members[0].camera = true;
             members[1].sharing = false;
+            crate::room::camera::preview_picture("100.64.0.100", 640, 360, super::room_stage::preview_picture(640, 360, [180, 120, 90]));
             members[2].watching = Some(1);
             members[3].watching = Some(2);
             members[3].controlling = true;
@@ -632,7 +630,7 @@ impl RoomsPage {
                     trf!("You're sharing your screen · {count} watching", "count" => watchers.to_string())
                 });
                 self.fill_control(&members);
-                self.announce_shares(&group, &members);
+                self.announce_shares(&members);
                 self.in_title.set_label(&room_title(&group, call_with.as_deref()));
                 let leave = if call_with.is_some() { tr!("Hang up") } else { tr!("Leave") };
                 self.btn_leave.set_child(Some(&tool_content("call-stop-symbolic", &leave)));
@@ -645,7 +643,7 @@ impl RoomsPage {
                 self.btn_mute.set_active(muted);
                 self.syncing.set(false);
                 set_mute_look(&self.btn_mute);
-                self.stage.update(&members, presenting);
+                self.stage.update(&group, &members, presenting);
                 // Our camera button follows what the room says.
                 let mine = members.iter().find(|m| m.me).is_some_and(|m| m.camera);
                 if self.btn_camera.is_active() != mine {
@@ -672,6 +670,7 @@ impl RoomsPage {
                 self.show_chat(false);
                 self.sharing.borrow_mut().clear();
                 self.presenting.set(false);
+                self.stage.update("", &[], false);
                 self.stack.set_visible_child_name("lobby");
                 self.refresh();
             }
@@ -728,7 +727,7 @@ impl RoomsPage {
     }
 
     /// Someone starts showing their screen: say so, with "Watch".
-    fn announce_shares(&self, group: &str, members: &[MemberView]) {
+    fn announce_shares(&self, members: &[MemberView]) {
         let now: std::collections::HashSet<String> =
             members.iter().filter(|m| m.sharing && !m.me).map(|m| m.ip.clone()).collect();
         let before = self.sharing.replace(now.clone());
@@ -738,10 +737,20 @@ impl RoomsPage {
                 .button_label(tr!("Watch"))
                 .timeout(8)
                 .build();
-            let (ip, user, group, toast) = (m.ip.clone(), m.user.clone(), group.to_string(), self.toast.clone());
-            t.connect_button_clicked(move |_| super::remote_ui::open_stage_viewer(&ip, &user, &group, &toast));
+            let (page, ip, user) = (self.clone(), m.ip.clone(), m.user.clone());
+            t.connect_button_clicked(move |_| page.watch_screen(&ip, &user));
             self.toast.add_toast(t);
         }
+    }
+
+    /// `user`'s shared screen in its own window; its tile lets go meanwhile,
+    /// so the sound doesn't come twice.
+    fn watch_screen(&self, ip: &str, user: &str) {
+        let Some(group) = self.group.borrow().clone() else { return };
+        let win = super::remote_ui::open_stage_viewer(ip, user, &group, &self.toast);
+        self.stage.pause_screen(ip);
+        let (stage, ip) = (self.stage.clone(), ip.to_string());
+        win.connect_destroy(move |_| stage.resume_screen(&ip));
     }
 
     /// A viewer asks to control our screen.

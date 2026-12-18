@@ -74,6 +74,17 @@ fn store(ip: &str, sample: &gst::Sample) {
     super::room_view_changed();
 }
 
+/// Development builds only (BIGLACE_PREVIEW=room): `ip`'s camera shows
+/// the RGBA picture `data`.
+#[cfg(debug_assertions)]
+pub fn preview_picture(ip: &str, width: u32, height: u32, data: gtk4::glib::Bytes) {
+    let frame = Frame { width, height, stride: width as usize * 4, data, serial: SERIAL.fetch_add(1, Ordering::Relaxed) };
+    if let Ok(mut f) = frames().lock() {
+        f.insert(ip.to_string(), frame);
+    }
+    super::room_view_changed();
+}
+
 /// A camera this computer has: (name for people, how to open it).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Device {

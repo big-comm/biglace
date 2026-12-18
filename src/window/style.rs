@@ -370,6 +370,12 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
     font-weight: 600;
 }
 .stage-big .stage-tile { min-height: 270px; }
+/* A shared screen fills the tile; the camera floats over it. */
+.stage-screen { background-color: black; }
+.stage-pip {
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px alpha(white, 0.85), 0 4px 12px alpha(black, 0.45);
+}
 /* The room's photo square, beside its name. */
 .room-icon {
     padding: 12px;

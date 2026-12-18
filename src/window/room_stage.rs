@@ -1,13 +1,17 @@
 //! The room's video stage, Jitsi-style: everyone in a grid, or one person
 //! large with the others in a strip below. A person's camera when it's on,
-//! their photo otherwise; a meter on the right edge that follows their
-//! voice, and their screen and pin actions on a bar that the bottom middle
-//! of the tile reveals.
+//! their photo otherwise, and the screen they share under a camera that can
+//! be dragged anywhere; a meter on the right edge that follows their voice,
+//! and their screen and pin actions on a bar that the bottom middle of the
+//! tile reveals.
 
 use gtk4::{gdk, glib, prelude::*};
 use std::cell::{Cell, RefCell};
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
+use crate::remote::client;
 use crate::room::{self, camera, MemberView};
 use crate::tr;
 
@@ -26,11 +30,21 @@ type ActionHook = Rc<RefCell<Option<Box<dyn Fn(TileAction, &MemberView)>>>>;
 
 /// Segments of the voice meter, all lit at the loudest voice.
 const METER_SEGMENTS: u8 = 8;
+/// A shared screen in a tile changes at most this often (about 15 times a
+/// second); the window that watches it shows every frame.
+const SCREEN_EVERY: Duration = Duration::from_millis(66);
+/// Space between the camera over a shared screen and the tile's edges.
+const PIP_MARGIN: i32 = 10;
 
 /// One person on the stage.
 struct Tile {
     ip: String,
     root: gtk4::Overlay,
+    /// Their shared screen, filling the tile; the camera floats over it.
+    screen: gtk4::Picture,
+    /// The newest screen frame not yet shown, and when one last was.
+    screen_next: RefCell<Option<client::Frame>>,
+    screen_at: Cell<Option<Instant>>,
     picture: gtk4::Picture,
     photo: libadwaita::Avatar,
     muted: gtk4::Image,
@@ -75,12 +89,67 @@ impl Tile {
             .hexpand(true)
             .build();
         frame.add_css_class("stage-tile-back");
+        let screen = gtk4::Picture::builder()
+            .content_fit(gtk4::ContentFit::Contain)
+            .can_shrink(true)
+            .hexpand(true)
+            .vexpand(true)
+            .visible(false)
+            .build();
+        screen.add_css_class("stage-screen");
         let root = gtk4::Overlay::builder().accessible_role(gtk4::AccessibleRole::Group).focusable(true).build();
         root.add_css_class("stage-tile");
         root.set_overflow(gtk4::Overflow::Hidden);
         root.set_child(Some(&frame));
+        root.add_overlay(&screen);
         root.add_overlay(&picture);
         root.add_overlay(&photo);
+        picture.set_overflow(gtk4::Overflow::Hidden);
+        // The camera over a shared screen, as fractions of the free room
+        // across and down.
+        let pip = Rc::new(Cell::new((0.0, 0.0)));
+        {
+            let (screen, picture, pip) = (screen.downgrade(), picture.downgrade(), pip.clone());
+            root.connect_get_child_position(move |root, child| {
+                let (screen, picture) = (screen.upgrade()?, picture.upgrade()?);
+                if child != picture.upcast_ref::<gtk4::Widget>() || !screen.is_visible() {
+                    return None;
+                }
+                let (x, y, width, height) = pip_place(root.width(), root.height(), pip.get());
+                Some(gdk::Rectangle::new(x, y, width, height))
+            });
+        }
+        // Over a shared screen the camera goes wherever it's dragged. The
+        // tile follows the drag: the camera moves under the pointer.
+        let drag = gtk4::GestureDrag::new();
+        {
+            let (tile, screen, pip_start, from) = (root.downgrade(), screen.downgrade(), pip.clone(), Rc::new(Cell::new((0.0, 0.0))));
+            let start = from.clone();
+            drag.connect_drag_begin(move |g, x, y| {
+                let (Some(tile), Some(screen)) = (tile.upgrade(), screen.upgrade()) else { return };
+                let (px, py, w, h) = pip_place(tile.width(), tile.height(), pip_start.get());
+                let on_camera = x >= f64::from(px) && x < f64::from(px + w) && y >= f64::from(py) && y < f64::from(py + h);
+                if !screen.is_visible() || !on_camera {
+                    g.set_state(gtk4::EventSequenceState::Denied);
+                    return;
+                }
+                start.set(pip_start.get());
+            });
+            let (tile, pip) = (root.downgrade(), pip);
+            drag.connect_drag_update(move |g, dx, dy| {
+                let Some(tile) = tile.upgrade() else { return };
+                g.set_state(gtk4::EventSequenceState::Claimed);
+                let (_, _, width, height) = pip_place(tile.width(), tile.height(), (0.0, 0.0));
+                let free = |all: i32, own: i32| f64::from((all - own - 2 * PIP_MARGIN).max(1));
+                let (fx, fy) = from.get();
+                pip.set((
+                    (fx + dx / free(tile.width(), width)).clamp(0.0, 1.0),
+                    (fy + dy / free(tile.height(), height)).clamp(0.0, 1.0),
+                ));
+                tile.queue_allocate();
+            });
+        }
+        root.add_controller(drag);
 
         // Bottom left: their name with a small photo, and what they do with a screen.
         let corner = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
@@ -217,6 +286,19 @@ impl Tile {
         root.add_controller(focus);
 
         let view = Rc::new(RefCell::new(m.clone()));
+        // Someone else's screen: a click opens it in its own window.
+        if !m.me {
+            screen.set_cursor_from_name(Some("pointer"));
+            let click = gtk4::GestureClick::new();
+            let (actions, view) = (actions.clone(), view.clone());
+            click.connect_released(move |_, _, _, _| {
+                let v = view.borrow().clone();
+                if let Some(hook) = actions.borrow().as_ref() {
+                    hook(TileAction::Watch, &v);
+                }
+            });
+            screen.add_controller(click);
+        }
         for (b, action) in [(&btn_share, TileAction::Share), (&btn_watch, TileAction::Watch), (&btn_control, TileAction::Control)] {
             let (actions, view) = (actions.clone(), view.clone());
             b.connect_clicked(move |_| {
@@ -231,16 +313,18 @@ impl Tile {
             btn_pin.connect_clicked(move |_| pin(&ip));
         }
         {
-            let (picture, user) = (picture.downgrade(), m.user.clone());
+            let (screen, picture, user) = (screen.downgrade(), picture.downgrade(), m.user.clone());
             btn_full.connect_clicked(move |b| {
-                if let Some(picture) = picture.upgrade() {
-                    show_full(b, &picture, &user);
-                }
+                let (Some(screen), Some(picture)) = (screen.upgrade(), picture.upgrade()) else { return };
+                show_full(b, if screen.is_visible() { &screen } else { &picture }, &user);
             });
         }
         Rc::new(Self {
             ip: m.ip.clone(),
             root,
+            screen,
+            screen_next: RefCell::default(),
+            screen_at: Cell::new(None),
             picture,
             photo,
             muted,
@@ -267,8 +351,8 @@ impl Tile {
         self.capsule.set_visible(!m.muted);
         if !m.camera {
             self.picture.set_visible(false);
-            self.photo.set_visible(true);
             self.serial.set(0);
+            self.place_camera();
         }
         let (icon, badge) = if !m.connected {
             ("content-loading-symbolic", tr!("connecting…"))
@@ -323,9 +407,52 @@ impl Tile {
         self.serial.set(f.serial);
         let tex = gdk::MemoryTexture::new(f.width as i32, f.height as i32, gdk::MemoryFormat::R8g8b8a8, &f.data, f.stride);
         self.picture.set_paintable(Some(&tex));
-        self.picture.set_visible(true);
-        self.photo.set_visible(false);
+        if !self.picture.is_visible() {
+            self.picture.set_visible(true);
+            self.place_camera();
+        }
         speaking
+    }
+
+    /// The camera fills the tile, or floats over a shared screen; the photo
+    /// shows when neither is there.
+    fn place_camera(&self) {
+        let on_screen = self.screen.is_visible();
+        self.photo.set_visible(!on_screen && !self.picture.is_visible());
+        if on_screen {
+            self.picture.add_css_class("stage-pip");
+        } else {
+            self.picture.remove_css_class("stage-pip");
+        }
+        self.root.queue_allocate();
+    }
+
+    /// A frame of their shared screen; frames closer than [`SCREEN_EVERY`]
+    /// wait, and only the newest is shown.
+    fn show_screen(self: &Rc<Self>, frame: client::Frame) {
+        if self.screen_next.replace(Some(frame)).is_some() {
+            return;
+        }
+        let due = self.screen_at.get().map_or(Duration::ZERO, |at| (at + SCREEN_EVERY).saturating_duration_since(Instant::now()));
+        let tile = Rc::downgrade(self);
+        glib::timeout_add_local_once(due, move || {
+            let Some(tile) = tile.upgrade() else { return };
+            let Some(f) = tile.screen_next.take() else { return };
+            tile.screen_at.set(Some(Instant::now()));
+            let tex = gdk::MemoryTexture::new(f.width as i32, f.height as i32, gdk::MemoryFormat::R8g8b8a8, &f.data, f.stride);
+            tile.screen.set_paintable(Some(&tex));
+            if !tile.screen.is_visible() {
+                tile.screen.set_visible(true);
+                tile.place_camera();
+            }
+        });
+    }
+
+    fn clear_screen(&self) {
+        self.screen_next.take();
+        self.screen.set_paintable(None::<&gdk::Paintable>);
+        self.screen.set_visible(false);
+        self.place_camera();
     }
 
     fn level(&self) -> f32 {
@@ -357,6 +484,38 @@ impl Tile {
             glib::ControlFlow::Break
         });
     }
+}
+
+/// Development builds only: an RGBA picture with a title bar and two
+/// windows on a `back` colored desktop.
+#[cfg(debug_assertions)]
+pub fn preview_picture(width: u32, height: u32, back: [u8; 3]) -> glib::Bytes {
+    let (w, h) = (width as usize, height as usize);
+    let mut data = vec![0u8; w * h * 4];
+    for (i, px) in data.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        let (x, y) = (i % w, i / w);
+        let window = |x0: usize, y0: usize, x1: usize, y1: usize| x * 10 >= x0 * w && x * 10 < x1 * w && y * 10 >= y0 * h && y * 10 < y1 * h;
+        let rgb = if y < h / 24 {
+            [30, 30, 34]
+        } else if window(1, 2, 6, 8) {
+            if y * 10 < 3 * h { [60, 60, 66] } else { [245, 245, 245] }
+        } else if window(6, 3, 9, 7) {
+            [53, 132, 228]
+        } else {
+            back
+        };
+        px.copy_from_slice(&[rgb[0], rgb[1], rgb[2], 255]);
+    }
+    glib::Bytes::from_owned(data)
+}
+
+/// Where the camera floats over a shared screen in a tile of `width` by
+/// `height`: about a quarter of the tile across, at `(x, y)` of the free room.
+fn pip_place(width: i32, height: i32, (x, y): (f64, f64)) -> (i32, i32, i32, i32) {
+    let w = (width * 28 / 100).clamp(96.min(width), 320);
+    let h = w * 9 / 16;
+    let free = |all: i32, own: i32| f64::from((all - own - 2 * PIP_MARGIN).max(0));
+    (PIP_MARGIN + (x * free(width, w)) as i32, PIP_MARGIN + (y * free(height, h)) as i32, w, h)
 }
 
 /// One person on the whole screen: the tile's picture, kept live by binding
@@ -460,6 +619,13 @@ fn set_control_look(b: &gtk4::Button, controlling: bool) {
     }));
 }
 
+/// A shared screen coming into its tile.
+struct Feed {
+    id: u64,
+    /// Set once the connection opens; dropping it closes the connection.
+    _session: Rc<RefCell<Option<client::Session>>>,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Layout {
     Grid,
@@ -488,6 +654,14 @@ pub struct Stage {
     /// The layout, the people in order and who is large, as last placed:
     /// placing them again rebuilds every tile and drops its hover.
     placed: Rc<RefCell<(Layout, Vec<String>, String)>>,
+    /// The room's group, for the connections to shared screens.
+    group: Rc<RefCell<String>>,
+    /// Shared screens shown in their tiles, by address.
+    feeds: Rc<RefCell<HashMap<String, Feed>>>,
+    /// Screens open in their own window: that window brings the picture
+    /// and the sound, so the tile lets go.
+    paused: Rc<RefCell<HashSet<String>>>,
+    next_feed: Rc<Cell<u64>>,
 }
 
 impl Stage {
@@ -543,6 +717,10 @@ impl Stage {
             actions: Rc::default(),
             recheck: Rc::default(),
             placed: Rc::new(RefCell::new((Layout::Grid, Vec::new(), String::new()))),
+            group: Rc::default(),
+            feeds: Rc::default(),
+            paused: Rc::default(),
+            next_feed: Rc::default(),
         };
         for (b, layout) in [(&btn_grid, Layout::Grid), (&btn_speaker, Layout::Speaker)] {
             let stage = stage.clone();
@@ -601,8 +779,9 @@ impl Stage {
         }
     }
 
-    /// The people in the room changed; `presenting`: we show our screen.
-    pub fn update(&self, members: &[MemberView], presenting: bool) {
+    /// The people in the room of `group` changed; `presenting`: we show our screen.
+    pub fn update(&self, group: &str, members: &[MemberView], presenting: bool) {
+        group.clone_into(&mut self.group.borrow_mut());
         {
             let mut tiles = self.tiles.borrow_mut();
             tiles.retain(|t| {
@@ -630,6 +809,134 @@ impl Stage {
             self.set_pinned(None);
         }
         self.arrange();
+        self.follow_screens();
+    }
+
+    /// `ip`'s screen opened in its own window: the tile lets go until it closes.
+    pub fn pause_screen(&self, ip: &str) {
+        self.paused.borrow_mut().insert(ip.to_string());
+        self.follow_screens();
+    }
+
+    pub fn resume_screen(&self, ip: &str) {
+        self.paused.borrow_mut().remove(ip);
+        self.follow_screens();
+    }
+
+    /// Connect to every screen shared in the room, ours included, and let
+    /// go of those no longer shared.
+    fn follow_screens(&self) {
+        let wanted: Vec<(String, bool)> = {
+            let paused = self.paused.borrow();
+            self.tiles
+                .borrow()
+                .iter()
+                .map(|t| t.view.borrow())
+                .filter(|m| m.sharing && m.connected && !paused.contains(&m.ip))
+                .map(|m| (m.ip.clone(), m.me))
+                .collect()
+        };
+        let dropped: Vec<String> = {
+            let mut feeds = self.feeds.borrow_mut();
+            let dropped = feeds.keys().filter(|ip| !wanted.iter().any(|(w, _)| w == *ip)).cloned().collect();
+            feeds.retain(|ip, _| wanted.iter().any(|(w, _)| w == ip));
+            dropped
+        };
+        for ip in dropped {
+            if let Some(t) = self.tile(&ip) {
+                t.clear_screen();
+            }
+        }
+        for (ip, me) in wanted {
+            if !self.feeds.borrow().contains_key(&ip) {
+                self.open_feed(&ip, me);
+            }
+        }
+    }
+
+    fn tile(&self, ip: &str) -> Option<Rc<Tile>> {
+        self.tiles.borrow().iter().find(|t| t.ip == ip).cloned()
+    }
+
+    /// Bring `ip`'s shared screen (ours when `me`) into its tile, until the
+    /// feed is dropped or the share ends.
+    fn open_feed(&self, ip: &str, me: bool) {
+        let id = self.next_feed.get() + 1;
+        self.next_feed.set(id);
+        let session: Rc<RefCell<Option<client::Session>>> = Rc::default();
+        self.feeds.borrow_mut().insert(ip.to_string(), Feed { id, _session: session.clone() });
+        let (tx, rx) = async_channel::bounded::<client::Event>(2);
+        #[cfg(debug_assertions)]
+        if room::preview() {
+            // A made-up screen, changing now and then, until the feed goes.
+            let mut shade = 0u8;
+            glib::timeout_add_local(Duration::from_secs(2), move || {
+                shade = shade.wrapping_add(40);
+                let frame = client::Frame {
+                    width: 1280,
+                    height: 720,
+                    stride: 1280 * 4,
+                    data: preview_picture(1280, 720, [40, 60 + shade / 2, 120]),
+                    decoded_at: Instant::now(),
+                };
+                match tx.try_send(client::Event::Frame(frame)) {
+                    Err(async_channel::TrySendError::Closed(_)) => glib::ControlFlow::Break,
+                    _ => glib::ControlFlow::Continue,
+                }
+            });
+        } else if me {
+            match room::stage::watch_own(tx) {
+                Ok(s) => *session.borrow_mut() = Some(s),
+                Err(e) => crate::tailscale::dbg(&format!("stage: own screen not shown: {e}")),
+            }
+        } else {
+            let (open_tx, open_rx) = async_channel::bounded(1);
+            let (address, group) = (ip.to_string(), self.group.borrow().clone());
+            std::thread::spawn(move || {
+                let _ = open_tx.send_blocking(client::open_stage(&address, &group, true, tx));
+            });
+            glib::spawn_future_local(async move {
+                match open_rx.recv().await {
+                    // Kept by the feed; one dropped meanwhile closes it here.
+                    Ok(Ok(s)) => *session.borrow_mut() = Some(s),
+                    Ok(Err(e)) => crate::tailscale::dbg(&format!("stage: shared screen not shown: {e:?}")),
+                    Err(_) => {}
+                }
+            });
+        }
+        let (stage, ip) = (self.clone(), ip.to_string());
+        glib::spawn_future_local(async move {
+            let mut shown = false;
+            let ours = |stage: &Stage| stage.feeds.borrow().get(&ip).is_some_and(|f| f.id == id);
+            while let Ok(event) = rx.recv().await {
+                // Dropped: frames still on their way must not bring it back.
+                if !ours(&stage) {
+                    return;
+                }
+                match event {
+                    client::Event::Frame(f) => {
+                        shown = true;
+                        if let Some(t) = stage.tile(&ip) {
+                            t.show_screen(f);
+                        }
+                    }
+                    client::Event::Ended(_) => break,
+                    _ => {}
+                }
+            }
+            if !ours(&stage) {
+                return;
+            }
+            stage.feeds.borrow_mut().remove(&ip);
+            if let Some(t) = stage.tile(&ip) {
+                t.clear_screen();
+            }
+            // A share that was showing and dropped: try again shortly. One
+            // that never opened waits for the room to change.
+            if shown {
+                glib::timeout_add_local_once(Duration::from_secs(3), move || stage.follow_screens());
+            }
+        });
     }
 
     /// Pin `ip` large in speaker view, or unpin them.

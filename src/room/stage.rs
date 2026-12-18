@@ -1,6 +1,6 @@
 //! Showing your screen to the voice room: captured and encoded once, sent
 //! to everyone who watches (no consent prompt for them — sharing *is* the
-//! consent). Watching is view-only; the presenter may hand control to one
+//! consent), in its own window or small in the room's tile. Watching is view-only; the presenter may hand control to one
 //! viewer at a time (asked for with "Request control", or given directly),
 //! and takes it back with one click.
 
@@ -48,6 +48,9 @@ struct Viewer {
     ip: String,
     /// Account watching.
     who: String,
+    /// Shown small in the room's tile: sees and hears the share, but is not
+    /// counted as watching and is never given control.
+    tile: bool,
     tx: SyncSender<Out>,
     /// Video frames in `tx` not yet written (sound doesn't count).
     video_queued: Arc<AtomicUsize>,
@@ -93,14 +96,9 @@ pub fn presenting() -> bool {
     stage().is_some()
 }
 
-/// Who watches (address → (viewer id, controls it)).
+/// Who watches (address → (viewer id, controls it)); a tile is not watching.
 pub(super) fn audience() -> HashMap<String, (u64, bool)> {
-    let Some(s) = stage() else { return HashMap::new() };
-    let controller = s.controller.lock().ok().and_then(|c| *c);
-    s.viewers
-        .lock()
-        .map(|v| v.iter().map(|v| (v.ip.clone(), (v.id, controller == Some(v.id)))).collect())
-        .unwrap_or_default()
+    stage().map(|s| s.audience()).unwrap_or_default()
 }
 
 /// Start showing our screen to the room we're in. The capture starts in the
@@ -224,6 +222,26 @@ pub fn stop() {
     }
 }
 
+/// Our own share as the room sees it, for our tile: a tile viewer over a
+/// loopback connection, with its sound muted.
+pub fn watch_own(events: async_channel::Sender<crate::remote::client::Event>) -> Result<crate::remote::client::Session, String> {
+    let stage = stage().ok_or("not sharing")?;
+    let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).map_err(|e| e.to_string())?;
+    let ours = TcpStream::connect(listener.local_addr().map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+    let (theirs, peer) = listener.accept().map_err(|e| e.to_string())?;
+    // Another local program could have connected first.
+    if Some(peer) != ours.local_addr().ok() {
+        return Err("unexpected local connection".into());
+    }
+    let identity = Identity { login: tailscale::self_login().unwrap_or_default(), display_name: String::new(), device: String::new() };
+    let _ = std::thread::Builder::new()
+        .name("biglace-stage-own".into())
+        .spawn(move || watch(theirs, &stage, peer.ip().to_string(), &identity, true));
+    let session = crate::remote::client::watch_stream(ours, events).map_err(|e| format!("{e:?}"))?;
+    session.set_muted(true);
+    Ok(session)
+}
+
 /// The share is over: forget it, drop the viewers, tell the room.
 fn finish(stage: &Arc<Stage>) {
     stage.stop.stop();
@@ -252,10 +270,9 @@ fn finish(stage: &Arc<Stage>) {
 /// Let viewer `id` control the screen (taking it from whoever had it).
 pub fn grant(id: u64) {
     let Some(s) = stage() else { return };
+    let Some(who) = s.watcher(id) else { return };
     s.release_keys();
-    if let Some(who) = s.viewers.lock().ok().and_then(|v| v.iter().find(|v| v.id == id).map(|v| v.who.clone())) {
-        crate::access::log(&who, "", "control", "allowed");
-    }
+    crate::access::log(&who, "", "control", "allowed");
     let previous = s.controller.lock().ok().and_then(|mut c| c.replace(id));
     if let Some(p) = previous.filter(|p| *p != id) {
         s.tell(p, false);
@@ -306,6 +323,19 @@ fn is_keyframe(au: &[u8]) -> bool {
 }
 
 impl Stage {
+    fn audience(&self) -> HashMap<String, (u64, bool)> {
+        let controller = self.controller.lock().ok().and_then(|c| *c);
+        self.viewers
+            .lock()
+            .map(|v| v.iter().filter(|v| !v.tile).map(|v| (v.ip.clone(), (v.id, controller == Some(v.id)))).collect())
+            .unwrap_or_default()
+    }
+
+    /// The account of viewer `id`, unless it's only a tile (never given control).
+    fn watcher(&self, id: u64) -> Option<String> {
+        self.viewers.lock().ok()?.iter().find(|v| v.id == id && !v.tile).map(|v| v.who.clone())
+    }
+
     /// One encoded frame (or video info) → every viewer. False when nobody
     /// watches.
     fn fanout(&self, kind: Kind, payload: &[u8]) -> bool {
@@ -507,8 +537,13 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
         return respond(&stream, 403, "Forbidden");
     }
     let _ = write!(&stream, "HTTP/1.1 200 OK\r\nContent-Type: application/x-biglace-screen\r\n\r\n");
-    watch(stream, &stage, ip, identity);
+    crate::access::log(&identity.login, &identity.device, "watch", "allowed");
+    let tile = headers.get(TILE_HEADER).is_some_and(|v| v == "tile");
+    watch(stream, &stage, ip, identity, tile);
 }
+
+/// Asks for the share as a room tile (`tile`) rather than its own window.
+pub const TILE_HEADER: &str = "x-biglace-stage-view";
 
 fn in_room(ip: &str) -> bool {
     room().is_some_and(|r| r.roster.lock().map(|l| l.iter().any(|p| p.ip == ip)).unwrap_or(false))
@@ -516,7 +551,7 @@ fn in_room(ip: &str) -> bool {
 
 /// A paired device on the local network in this call or room starts watching (see `crate::lan`).
 #[cfg(target_os = "linux")]
-pub fn accept_lan(tls: openssl::ssl::SslStream<TcpStream>, key: &str, name: &str, group: &str) {
+pub fn accept_lan(tls: openssl::ssl::SslStream<TcpStream>, key: &str, name: &str, group: &str, tile: bool) {
     use crate::lan::pairing::{answer, Handed};
     let ip = crate::chat::lan_address(key);
     let Some(stage) = stage().filter(|s| s.group == group && in_room(&ip)) else {
@@ -526,12 +561,13 @@ pub fn accept_lan(tls: openssl::ssl::SslStream<TcpStream>, key: &str, name: &str
     crate::remote::limit_send_queue(tls.get_ref());
     if let Some(Handed { stream, .. }) = answer(tls, None) {
         let identity = Identity { login: name.to_string(), display_name: name.to_string(), device: name.to_string() };
-        watch(stream, &stage, ip, &identity);
+        crate::access::log(&identity.login, &identity.device, "watch", "allowed");
+        watch(stream, &stage, ip, &identity, tile);
     }
 }
 
 /// `identity`, at `ip`, watches `stage` over `stream` until either side stops.
-fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity) {
+fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity, tile: bool) {
     crate::remote::limit_send_queue(&stream);
     let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
     let _ = stream.set_read_timeout(None);
@@ -556,6 +592,7 @@ fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity)
             id,
             ip,
             who: identity.login.clone(),
+            tile,
             tx: tx.clone(),
             video_queued: video_queued.clone(),
             stream: handle,
@@ -565,7 +602,6 @@ fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity)
     stage.audience_changed.notify_all();
     stage.request_key();
     tailscale::dbg(&format!("stage: {}@{} watching", identity.login, identity.device));
-    crate::access::log(&identity.login, &identity.device, "watch", "allowed");
     if let Some(r) = room() {
         emit(r.view());
     }
@@ -583,7 +619,7 @@ fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity)
         let _ = writer.shutdown(std::net::Shutdown::Both);
     });
 
-    read_viewer(stage, id, reader, &tx, &identity.login);
+    read_viewer(stage, id, reader, &tx, &identity.login, tile);
     drop(tx);
     stage.remove(id);
     tailscale::dbg(&format!("stage: {} stopped watching", identity.login));
@@ -591,10 +627,11 @@ fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity)
 
 /// What viewer `id` (`user`) sends until it goes: pings, keyframe requests,
 /// control requests and (when given control) input.
-fn read_viewer(stage: &Stage, id: u64, reader: TcpStream, tx: &mpsc::SyncSender<Out>, user: &str) {
+fn read_viewer(stage: &Stage, id: u64, reader: TcpStream, tx: &mpsc::SyncSender<Out>, user: &str, tile: bool) {
     let mut reader = BufReader::new(reader);
     while !stage.stop.stopped() {
         match read_frame(&mut reader) {
+            Ok((Kind::Input | Kind::Control, _)) if tile => {}
             Ok((Kind::Input, payload)) => {
                 if let Ok(event) = serde_json::from_slice::<Input>(&payload) {
                     stage.input(id, event);
@@ -646,19 +683,36 @@ mod tests {
     }
 
     fn viewer(stage: &Stage, id: u64, queue: usize) -> mpsc::Receiver<Out> {
+        viewer_as(stage, id, queue, false)
+    }
+
+    fn viewer_as(stage: &Stage, id: u64, queue: usize, tile: bool) -> mpsc::Receiver<Out> {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let stream = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
         let (tx, rx) = mpsc::sync_channel(queue);
         stage.viewers.lock().unwrap().push(Viewer {
             id,
             ip: format!("100.64.0.{id}"),
-            who: String::new(),
+            who: format!("user{id}"),
+            tile,
             tx,
             video_queued: Arc::new(AtomicUsize::new(0)),
             stream,
             skip_until_key: AtomicBool::new(true),
         });
         rx
+    }
+
+    /// Guards: security refusal: a room tile sees the share but is neither
+    /// counted as watching nor offered control.
+    #[test]
+    fn tiles_never_watch_or_control() {
+        let stage = test_stage();
+        let _watching = viewer_as(&stage, 1, 4, false);
+        let _tile = viewer_as(&stage, 2, 4, true);
+        assert_eq!(stage.audience().into_keys().collect::<Vec<_>>(), ["100.64.0.1"]);
+        assert_eq!(stage.watcher(1).as_deref(), Some("user1"));
+        assert_eq!(stage.watcher(2), None);
     }
 
     fn frame(key: bool) -> Vec<u8> {
