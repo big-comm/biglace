@@ -412,7 +412,7 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
     font-weight: 700;
 }
 .live-pill.controlling { background-color: @success_bg_color; }
-.stage-corner .screen-tag { padding: 4px 10px; background-color: alpha(black, 0.55); }
+.stage-corner .screen-tag { padding: 4px 10px; background-color: alpha(black, 0.55); color: white; }
 .screen-tag image { -gtk-icon-size: 12px; }
 /* Voice meter on a tile's right edge, drawn in this color, in a capsule. */
 .stage-meter { color: @success_color; }

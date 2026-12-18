@@ -750,7 +750,12 @@ impl RoomsPage {
         let win = super::remote_ui::open_stage_viewer(ip, user, &group, &self.toast);
         self.stage.pause_screen(ip);
         let (stage, ip) = (self.stage.clone(), ip.to_string());
-        win.connect_destroy(move |_| stage.resume_screen(&ip));
+        // The viewer closes itself with `close()`; it is never disposed while
+        // its own handlers hold it, so `destroy` would not come.
+        win.connect_close_request(move |_| {
+            stage.resume_screen(&ip);
+            glib::Propagation::Proceed
+        });
     }
 
     /// A viewer asks to control our screen.

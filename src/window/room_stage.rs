@@ -486,6 +486,31 @@ impl Tile {
     }
 }
 
+/// Development builds only (BIGLACE_PREVIEW=room): a made-up screen,
+/// changing now and then, until the feed goes; gives `tx` back otherwise.
+#[cfg(debug_assertions)]
+fn preview_feed(tx: async_channel::Sender<client::Event>) -> Option<async_channel::Sender<client::Event>> {
+    if !room::preview() {
+        return Some(tx);
+    }
+    let mut shade = 0u8;
+    glib::timeout_add_local(Duration::from_secs(2), move || {
+        shade = shade.wrapping_add(40);
+        let frame = client::Frame {
+            width: 1280,
+            height: 720,
+            stride: 1280 * 4,
+            data: preview_picture(1280, 720, [40, 60 + shade / 2, 120]),
+            decoded_at: Instant::now(),
+        };
+        match tx.try_send(client::Event::Frame(frame)) {
+            Err(async_channel::TrySendError::Closed(_)) => glib::ControlFlow::Break,
+            _ => glib::ControlFlow::Continue,
+        }
+    });
+    None
+}
+
 /// Development builds only: an RGBA picture with a title bar and two
 /// windows on a `back` colored desktop.
 #[cfg(debug_assertions)]
@@ -866,43 +891,31 @@ impl Stage {
         let session: Rc<RefCell<Option<client::Session>>> = Rc::default();
         self.feeds.borrow_mut().insert(ip.to_string(), Feed { id, _session: session.clone() });
         let (tx, rx) = async_channel::bounded::<client::Event>(2);
+        // Development builds: a made-up screen in the sample room.
         #[cfg(debug_assertions)]
-        if room::preview() {
-            // A made-up screen, changing now and then, until the feed goes.
-            let mut shade = 0u8;
-            glib::timeout_add_local(Duration::from_secs(2), move || {
-                shade = shade.wrapping_add(40);
-                let frame = client::Frame {
-                    width: 1280,
-                    height: 720,
-                    stride: 1280 * 4,
-                    data: preview_picture(1280, 720, [40, 60 + shade / 2, 120]),
-                    decoded_at: Instant::now(),
-                };
-                match tx.try_send(client::Event::Frame(frame)) {
-                    Err(async_channel::TrySendError::Closed(_)) => glib::ControlFlow::Break,
-                    _ => glib::ControlFlow::Continue,
+        let tx = preview_feed(tx);
+        #[cfg(not(debug_assertions))]
+        let tx = Some(tx);
+        if let Some(tx) = tx {
+            if me {                match room::stage::watch_own(tx) {
+                    Ok(s) => *session.borrow_mut() = Some(s),
+                    Err(e) => crate::tailscale::dbg(&format!("stage: own screen not shown: {e}")),
                 }
-            });
-        } else if me {
-            match room::stage::watch_own(tx) {
-                Ok(s) => *session.borrow_mut() = Some(s),
-                Err(e) => crate::tailscale::dbg(&format!("stage: own screen not shown: {e}")),
+            } else {
+                let (open_tx, open_rx) = async_channel::bounded(1);
+                let (address, group) = (ip.to_string(), self.group.borrow().clone());
+                std::thread::spawn(move || {
+                    let _ = open_tx.send_blocking(client::open_stage(&address, &group, true, tx));
+                });
+                glib::spawn_future_local(async move {
+                    match open_rx.recv().await {
+                        // Kept by the feed; one dropped meanwhile closes it here.
+                        Ok(Ok(s)) => *session.borrow_mut() = Some(s),
+                        Ok(Err(e)) => crate::tailscale::dbg(&format!("stage: shared screen not shown: {e:?}")),
+                        Err(_) => {}
+                    }
+                });
             }
-        } else {
-            let (open_tx, open_rx) = async_channel::bounded(1);
-            let (address, group) = (ip.to_string(), self.group.borrow().clone());
-            std::thread::spawn(move || {
-                let _ = open_tx.send_blocking(client::open_stage(&address, &group, true, tx));
-            });
-            glib::spawn_future_local(async move {
-                match open_rx.recv().await {
-                    // Kept by the feed; one dropped meanwhile closes it here.
-                    Ok(Ok(s)) => *session.borrow_mut() = Some(s),
-                    Ok(Err(e)) => crate::tailscale::dbg(&format!("stage: shared screen not shown: {e:?}")),
-                    Err(_) => {}
-                }
-            });
         }
         let (stage, ip) = (self.clone(), ip.to_string());
         glib::spawn_future_local(async move {
