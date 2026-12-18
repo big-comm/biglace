@@ -1298,9 +1298,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Je zit nog in geen enkele groep. Maak er een onder Groepen."
 
-msgid "People in the room"
-msgstr "Mensen in de ruimte"
-
 msgid "Everyone"
 msgstr "Iedereen"
 
@@ -1315,9 +1312,6 @@ msgstr "Je microfoon voor iedereen dempen"
 
 msgid "Which camera"
 msgstr "Welke camera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Computergeluid meesturen bij het delen van het scherm"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1352,32 +1346,15 @@ msgstr "Deelnemen aan de ruimte {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Kon niet deelnemen aan {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Je toont je scherm aan de ruimte"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Je toont je scherm · 1 persoon kijkt"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Je toont je scherm · {count} personen kijken"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Ruimte {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} praten"
 
 msgid "connecting…"
 msgstr "verbinden…"
 
 msgid "muted"
 msgstr "gedempt"
-
-msgid "talking"
-msgstr "praat"
 
 msgid "quiet"
 msgstr "stil"
@@ -1388,14 +1365,8 @@ msgstr "Deelt scherm"
 msgid "In control"
 msgstr "Heeft bediening"
 
-msgid "Controls your screen now"
-msgstr "Bedient nu je scherm"
-
 msgid "Watching"
 msgstr "Kijkt"
-
-msgid "Watching your screen"
-msgstr "Kijkt naar je scherm"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1453,9 +1424,6 @@ msgstr "Voorkomen dat die persoon je muis en toetsenbord gebruikt"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Die persoon je muis en toetsenbord laten gebruiken"
-
-msgid "Sound level"
-msgstr "Geluidsniveau"
 
 msgid "Unmute"
 msgstr "Dempen opheffen"
@@ -3951,3 +3919,48 @@ msgstr "{user} heeft niet gereageerd"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "De verbinding met {user} is verbroken. Vraag om de bestanden opnieuw te sturen."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Deze persoon groot houden, wie er ook spreekt"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Volledig scherm"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Volledig scherm verlaten"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Computergeluid"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Nog niemand kijkt naar je scherm"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Meer"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Je deelt je scherm"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Je deelt je scherm · 1 kijkt"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Je deelt je scherm · {count} kijken"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Wordt gedeeld"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Delen"

@@ -1287,9 +1287,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "まだどのグループにも参加していません。「グループ」で作成してください。"
 
-msgid "People in the room"
-msgstr "ルームにいる人"
-
 msgid "Everyone"
 msgstr "全員"
 
@@ -1304,9 +1301,6 @@ msgstr "全員に対してマイクをミュート"
 
 msgid "Which camera"
 msgstr "カメラを選択"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "画面共有時にコンピューターの音声を含める"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1341,32 +1335,15 @@ msgstr "ルーム {group} に参加"
 msgid "Could not join {group}: {error}"
 msgstr "{group} に参加できませんでした: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 ルームに画面を表示しています"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 画面を表示しています · 1 人が視聴中"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 画面を表示しています · {count} 人が視聴中"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "ルーム {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} 人が発言中"
 
 msgid "connecting…"
 msgstr "接続中…"
 
 msgid "muted"
 msgstr "ミュート中"
-
-msgid "talking"
-msgstr "発言中"
 
 msgid "quiet"
 msgstr "静か"
@@ -1377,14 +1354,8 @@ msgstr "画面を共有中"
 msgid "In control"
 msgstr "操作中"
 
-msgid "Controls your screen now"
-msgstr "現在あなたの画面を操作中"
-
 msgid "Watching"
 msgstr "視聴中"
-
-msgid "Watching your screen"
-msgstr "あなたの画面を視聴中"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1442,9 +1413,6 @@ msgstr "マウスとキーボードの使用をやめさせる"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "マウスとキーボードの使用を許可"
-
-msgid "Sound level"
-msgstr "音量レベル"
 
 msgid "Unmute"
 msgstr "ミュート解除"
@@ -3894,3 +3862,48 @@ msgstr "{user} から応答がありませんでした"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "{user} との接続が切れました。ファイルをもう一度送ってもらってください。"
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "誰が話しても、この人を大きく表示したままにする"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "全画面表示"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "全画面表示を終了"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "PC の音声"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "まだ誰もあなたの画面を見ていません"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "その他"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "画面を共有しています"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "画面を共有しています · 1 人が視聴中"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "画面を共有しています · {count} 人が視聴中"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "共有中"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "共有"

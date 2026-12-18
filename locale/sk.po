@@ -1280,9 +1280,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Zatiaľ nie ste v žiadnej skupine. Vytvorte ju v Skupinách."
 
-msgid "People in the room"
-msgstr "Ľudia v miestnosti"
-
 msgid "Everyone"
 msgstr "Všetci"
 
@@ -1297,9 +1294,6 @@ msgstr "Stlmiť mikrofón pre všetkých"
 
 msgid "Which camera"
 msgstr "Ktorá kamera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Zahrnúť zvuk počítača pri zdieľaní obrazovky"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1334,32 +1328,15 @@ msgstr "Pripojiť sa k miestnosti {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Nepodarilo sa pripojiť k {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Ukazujete svoju obrazovku miestnosti"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Ukazujete svoju obrazovku · sleduje 1 osoba"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Ukazujete svoju obrazovku · sledujúci: {count}"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Miestnosť {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · hovorí: {talking}"
 
 msgid "connecting…"
 msgstr "pripája sa…"
 
 msgid "muted"
 msgstr "stlmené"
-
-msgid "talking"
-msgstr "hovorí"
 
 msgid "quiet"
 msgstr "ticho"
@@ -1370,14 +1347,8 @@ msgstr "Zdieľa obrazovku"
 msgid "In control"
 msgstr "Ovláda"
 
-msgid "Controls your screen now"
-msgstr "Teraz ovláda vašu obrazovku"
-
 msgid "Watching"
 msgstr "Sleduje"
-
-msgid "Watching your screen"
-msgstr "Sleduje vašu obrazovku"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1435,9 +1406,6 @@ msgstr "Zabrániť mu používať vašu myš a klávesnicu"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Nechať ho používať vašu myš a klávesnicu"
-
-msgid "Sound level"
-msgstr "Úroveň zvuku"
 
 msgid "Unmute"
 msgstr "Zapnúť zvuk"
@@ -3903,3 +3871,48 @@ msgstr "Používateľ {user} neodpovedal"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Spojenie s používateľom {user} sa stratilo. Požiadajte o opätovné odoslanie súborov."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Ponechať túto osobu veľkú, nech hovorí ktokoľvek"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Celá obrazovka"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Ukončiť celú obrazovku"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Zvuk počítača"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Vašu obrazovku zatiaľ nikto nesleduje"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Viac"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Zdieľate svoju obrazovku"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Zdieľate svoju obrazovku · sleduje 1"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Zdieľate svoju obrazovku · sledujúci: {count}"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Zdieľa sa"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Zdieľať"

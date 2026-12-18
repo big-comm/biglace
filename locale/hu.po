@@ -1287,9 +1287,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Még nem vagy egy csoportban sem. Hozz létre egyet a Csoportok részben."
 
-msgid "People in the room"
-msgstr "Személyek a szobában"
-
 msgid "Everyone"
 msgstr "Mindenki"
 
@@ -1304,9 +1301,6 @@ msgstr "Mikrofon némítása mindenki számára"
 
 msgid "Which camera"
 msgstr "Melyik kamera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "A számítógép hangjának belefoglalása képernyőmegosztáskor"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1341,32 +1335,15 @@ msgstr "Belépés a(z) {group} szobába"
 msgid "Could not join {group}: {error}"
 msgstr "Nem sikerült belépni ide: {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Megmutatod a képernyődet a szobának"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Megmutatod a képernyődet · 1 személy nézi"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Megmutatod a képernyődet · {count} személy nézi"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "{group} szoba"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} beszél"
 
 msgid "connecting…"
 msgstr "kapcsolódás…"
 
 msgid "muted"
 msgstr "némítva"
-
-msgid "talking"
-msgstr "beszél"
 
 msgid "quiet"
 msgstr "csendben"
@@ -1377,14 +1354,8 @@ msgstr "Képernyőmegosztás"
 msgid "In control"
 msgstr "Vezérel"
 
-msgid "Controls your screen now"
-msgstr "Most a képernyődet vezérli"
-
 msgid "Watching"
 msgstr "Néz"
-
-msgid "Watching your screen"
-msgstr "A képernyődet nézi"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1442,9 +1413,6 @@ msgstr "Megakadályozza, hogy használja az egeredet és a billentyűzetedet"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Engedi, hogy használja az egeredet és a billentyűzetedet"
-
-msgid "Sound level"
-msgstr "Hangerőszint"
 
 msgid "Unmute"
 msgstr "Némítás feloldása"
@@ -3944,3 +3912,48 @@ msgstr "{user} nem válaszolt"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Megszakadt a kapcsolat a következővel: {user}. Kérd meg, hogy küldje el újra a fájlokat."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Ez a személy nagy marad, bárki is beszél"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Teljes képernyő"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Kilépés a teljes képernyőből"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Számítógép hangja"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Még senki sem nézi a képernyődet"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Továbbiak"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Megosztod a képernyődet"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Megosztod a képernyődet · 1 nézi"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Megosztod a képernyődet · {count} nézi"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Megosztod"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Megosztás"

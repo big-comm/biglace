@@ -2216,10 +2216,6 @@ msgid "You're not in any group yet. Create one in Groups."
 msgstr ""
 
 #: src/window/rooms.rs
-msgid "People in the room"
-msgstr ""
-
-#: src/window/rooms.rs
 msgid "Everyone"
 msgstr ""
 
@@ -2237,10 +2233,6 @@ msgstr ""
 
 #: src/window/rooms.rs
 msgid "Which camera"
-msgstr ""
-
-#: src/window/rooms.rs
-msgid "Include the computer's sound when sharing the screen"
 msgstr ""
 
 #: src/window/rooms.rs
@@ -2282,26 +2274,8 @@ msgstr ""
 msgid "Could not join {group}: {error}"
 msgstr ""
 
-#: src/window/rooms.rs
-msgid "📺 You're showing your screen to the room"
-msgstr ""
-
-#: src/window/rooms.rs
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr ""
-
-#: src/window/rooms.rs
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr ""
-
 #: src/window/rooms.rs src/window/call_ui.rs
 msgid "Hang up"
-msgstr ""
-
-#: src/window/rooms.rs
-#, rust-format
-msgid "{people} · {talking} talking"
 msgstr ""
 
 #: src/window/rooms.rs
@@ -2310,10 +2284,6 @@ msgstr ""
 
 #: src/window/rooms.rs
 msgid "muted"
-msgstr ""
-
-#: src/window/rooms.rs
-msgid "talking"
 msgstr ""
 
 #: src/window/rooms.rs
@@ -2329,15 +2299,7 @@ msgid "In control"
 msgstr ""
 
 #: src/window/rooms.rs
-msgid "Controls your screen now"
-msgstr ""
-
-#: src/window/rooms.rs
 msgid "Watching"
-msgstr ""
-
-#: src/window/rooms.rs
-msgid "Watching your screen"
 msgstr ""
 
 #: src/window/rooms.rs
@@ -2416,10 +2378,6 @@ msgstr ""
 
 #: src/window/rooms.rs
 msgid "Let them use your mouse and keyboard"
-msgstr ""
-
-#: src/window/rooms.rs
-msgid "Sound level"
 msgstr ""
 
 #: src/window/rooms.rs
@@ -4317,4 +4275,49 @@ msgstr ""
 #: src/transfer.rs
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
+msgstr ""
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr ""
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr ""
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr ""
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Share"
 msgstr ""

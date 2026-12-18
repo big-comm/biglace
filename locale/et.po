@@ -1269,9 +1269,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Sa pole veel üheski grupis. Loo grupp jaotises Grupid."
 
-msgid "People in the room"
-msgstr "Inimesed ruumis"
-
 msgid "Everyone"
 msgstr "Kõik"
 
@@ -1286,9 +1283,6 @@ msgstr "Vaigista oma mikrofon kõigi jaoks"
 
 msgid "Which camera"
 msgstr "Milline kaamera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Kaasa arvuti heli ekraani jagamisel"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1323,32 +1317,15 @@ msgstr "Liitu ruumiga {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Ruumiga {group} ei saanud liituda: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Sa näitad ruumile oma ekraani"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Sa näitad oma ekraani · 1 inimene vaatab"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Sa näitad oma ekraani · {count} inimest vaatab"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Ruum {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} räägib"
 
 msgid "connecting…"
 msgstr "ühendamine…"
 
 msgid "muted"
 msgstr "vaigistatud"
-
-msgid "talking"
-msgstr "räägib"
 
 msgid "quiet"
 msgstr "vaikne"
@@ -1359,14 +1336,8 @@ msgstr "Jagab ekraani"
 msgid "In control"
 msgstr "Juhib"
 
-msgid "Controls your screen now"
-msgstr "Juhib nüüd sinu ekraani"
-
 msgid "Watching"
 msgstr "Vaatab"
-
-msgid "Watching your screen"
-msgstr "Vaatab sinu ekraani"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1424,9 +1395,6 @@ msgstr "Keela neil sinu hiire ja klaviatuuri kasutamine"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Luba neil kasutada sinu hiirt ja klaviatuuri"
-
-msgid "Sound level"
-msgstr "Helitase"
 
 msgid "Unmute"
 msgstr "Lülita heli sisse"
@@ -3887,3 +3855,48 @@ msgstr "{user} ei vastanud"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Ühendus kasutajaga {user} katkes. Palu failid uuesti saata."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Hoia see inimene suurena, ükskõik kes räägib"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Täisekraan"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Välju täisekraanist"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Arvuti heli"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Keegi ei vaata veel sinu ekraani"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Rohkem"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Sa jagad oma ekraani"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Sa jagad oma ekraani · 1 vaatab"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Sa jagad oma ekraani · {count} vaatavad"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Jagamine käib"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Jaga"

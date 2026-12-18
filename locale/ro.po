@@ -1297,9 +1297,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Nu sunteți încă în niciun grup. Creați unul în Grupuri."
 
-msgid "People in the room"
-msgstr "Persoane din cameră"
-
 msgid "Everyone"
 msgstr "Toată lumea"
 
@@ -1314,9 +1311,6 @@ msgstr "Opriți microfonul pentru toți"
 
 msgid "Which camera"
 msgstr "Ce cameră"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Includeți sunetul computerului la partajarea ecranului"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1351,32 +1345,15 @@ msgstr "Intrați în camera {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Nu s-a putut intra în {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Vă arătați ecranul camerei"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Vă arătați ecranul · 1 persoană urmărește"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Vă arătați ecranul · {count} persoane urmăresc"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Camera {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} vorbesc"
 
 msgid "connecting…"
 msgstr "se conectează…"
 
 msgid "muted"
 msgstr "microfon oprit"
-
-msgid "talking"
-msgstr "vorbește"
 
 msgid "quiet"
 msgstr "tăcut"
@@ -1387,14 +1364,8 @@ msgstr "Partajează ecranul"
 msgid "In control"
 msgstr "Are controlul"
 
-msgid "Controls your screen now"
-msgstr "Vă controlează ecranul acum"
-
 msgid "Watching"
 msgstr "Urmărește"
-
-msgid "Watching your screen"
-msgstr "Vă urmărește ecranul"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1452,9 +1423,6 @@ msgstr "Împiedicați-l să vă folosească mouse-ul și tastatura"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Lăsați-l să vă folosească mouse-ul și tastatura"
-
-msgid "Sound level"
-msgstr "Nivel sunet"
 
 msgid "Unmute"
 msgstr "Pornire microfon"
@@ -3950,3 +3918,48 @@ msgstr "{user} nu a răspuns"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Conexiunea cu {user} s-a pierdut. Cereți să vi se trimită fișierele din nou."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Păstrează această persoană mare, indiferent cine vorbește"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Ecran complet"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Ieșire din ecran complet"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Sunet PC"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Nimeni nu vă urmărește încă ecranul"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Mai multe"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Vă partajați ecranul"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Vă partajați ecranul · 1 urmărește"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Vă partajați ecranul · {count} urmăresc"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Se partajează"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Partajează"

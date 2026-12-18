@@ -1291,9 +1291,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Du er ikke med i noen gruppe ennå. Opprett en under Grupper."
 
-msgid "People in the room"
-msgstr "Personer i rommet"
-
 msgid "Everyone"
 msgstr "Alle"
 
@@ -1308,9 +1305,6 @@ msgstr "Demp mikrofonen din for alle"
 
 msgid "Which camera"
 msgstr "Hvilket kamera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Ta med lyden fra datamaskinen når skjermen deles"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1345,32 +1339,15 @@ msgstr "Bli med i rommet {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Kunne ikke bli med i {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Du viser skjermen din til rommet"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Du viser skjermen din · 1 person ser på"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Du viser skjermen din · {count} personer ser på"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Rom {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} snakker"
 
 msgid "connecting…"
 msgstr "kobler til…"
 
 msgid "muted"
 msgstr "dempet"
-
-msgid "talking"
-msgstr "snakker"
 
 msgid "quiet"
 msgstr "stille"
@@ -1381,14 +1358,8 @@ msgstr "Deler skjerm"
 msgid "In control"
 msgstr "Har kontrollen"
 
-msgid "Controls your screen now"
-msgstr "Styrer skjermen din nå"
-
 msgid "Watching"
 msgstr "Ser på"
-
-msgid "Watching your screen"
-msgstr "Ser på skjermen din"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1446,9 +1417,6 @@ msgstr "Hindre dem i å bruke musen og tastaturet ditt"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "La dem bruke musen og tastaturet ditt"
-
-msgid "Sound level"
-msgstr "Lydnivå"
 
 msgid "Unmute"
 msgstr "Slå på lyd"
@@ -3926,3 +3894,48 @@ msgstr "{user} svarte ikke"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Forbindelsen til {user} ble brutt. Be om å få filene sendt på nytt."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Hold denne personen stor, uansett hvem som snakker"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Fullskjerm"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Avslutt fullskjerm"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Datamaskinlyd"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Ingen ser på skjermen din ennå"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Mer"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Du deler skjermen din"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Du deler skjermen din · 1 ser på"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Du deler skjermen din · {count} ser på"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Deler"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Del"

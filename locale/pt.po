@@ -1288,9 +1288,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Ainda não está em nenhum grupo. Crie um em Grupos."
 
-msgid "People in the room"
-msgstr "Pessoas na sala"
-
 msgid "Everyone"
 msgstr "Todos"
 
@@ -1305,9 +1302,6 @@ msgstr "Silenciar o seu microfone para todos"
 
 msgid "Which camera"
 msgstr "Qual câmara"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Incluir o som do computador ao partilhar o ecrã"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1342,32 +1336,15 @@ msgstr "Entrar na sala {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Não foi possível entrar em {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Está a mostrar o seu ecrã à sala"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Está a mostrar o seu ecrã · 1 pessoa a ver"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Está a mostrar o seu ecrã · {count} pessoas a ver"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Sala {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} a falar"
 
 msgid "connecting…"
 msgstr "a ligar…"
 
 msgid "muted"
 msgstr "silenciado"
-
-msgid "talking"
-msgstr "a falar"
 
 msgid "quiet"
 msgstr "em silêncio"
@@ -1378,14 +1355,8 @@ msgstr "A partilhar o ecrã"
 msgid "In control"
 msgstr "No controlo"
 
-msgid "Controls your screen now"
-msgstr "Está a controlar o seu ecrã agora"
-
 msgid "Watching"
 msgstr "A ver"
-
-msgid "Watching your screen"
-msgstr "A ver o seu ecrã"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1443,9 +1414,6 @@ msgstr "Impedir que a pessoa use o seu rato e teclado"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Deixar a pessoa usar o seu rato e teclado"
-
-msgid "Sound level"
-msgstr "Nível do som"
 
 msgid "Unmute"
 msgstr "Reativar microfone"
@@ -4041,3 +4009,48 @@ msgstr "{user} não respondeu"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "A ligação a {user} foi interrompida. Peça para enviarem os ficheiros de novo."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Manter esta pessoa em grande, seja quem for a falar"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Ecrã inteiro"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Sair do ecrã inteiro"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Som do PC"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Ainda ninguém está a ver o seu ecrã"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Mais"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Está a partilhar o seu ecrã"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Está a partilhar o seu ecrã · 1 a ver"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Está a partilhar o seu ecrã · {count} a ver"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "A partilhar"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Partilhar"

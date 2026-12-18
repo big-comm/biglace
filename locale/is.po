@@ -1277,9 +1277,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Þú ert ekki enn í neinum hópi. Búðu til einn undir Hópar."
 
-msgid "People in the room"
-msgstr "Fólk í herberginu"
-
 msgid "Everyone"
 msgstr "Allir"
 
@@ -1294,9 +1291,6 @@ msgstr "Þagga hljóðnemann þinn fyrir alla"
 
 msgid "Which camera"
 msgstr "Hvaða myndavél"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Taka hljóð tölvunnar með þegar skjánum er deilt"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1331,32 +1325,15 @@ msgstr "Ganga í herbergið {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Ekki tókst að ganga í {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Þú sýnir herberginu skjáinn þinn"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Þú sýnir skjáinn þinn · 1 horfir"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Þú sýnir skjáinn þinn · {count} horfa"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Herbergi {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} tala"
 
 msgid "connecting…"
 msgstr "tengist…"
 
 msgid "muted"
 msgstr "þaggað"
-
-msgid "talking"
-msgstr "talar"
 
 msgid "quiet"
 msgstr "hljóð"
@@ -1367,14 +1344,8 @@ msgstr "Deilir skjá"
 msgid "In control"
 msgstr "Með stjórn"
 
-msgid "Controls your screen now"
-msgstr "Stjórnar skjánum þínum núna"
-
 msgid "Watching"
 msgstr "Horfir"
-
-msgid "Watching your screen"
-msgstr "Horfir á skjáinn þinn"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1432,9 +1403,6 @@ msgstr "Stöðva notkun viðkomandi á músinni og lyklaborðinu þínu"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Leyfa viðkomandi að nota músina og lyklaborðið þitt"
-
-msgid "Sound level"
-msgstr "Hljóðstyrkur"
 
 msgid "Unmute"
 msgstr "Kveikja á hljóði"
@@ -3907,3 +3875,48 @@ msgstr "{user} svaraði ekki"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Tengingin við {user} rofnaði. Biddu um að skrárnar verði sendar aftur."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Halda þessum einstaklingi stórum, sama hver talar"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Allur skjárinn"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Hætta í öllum skjánum"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Hljóð tölvunnar"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Enginn horfir á skjáinn þinn enn"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Meira"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Þú ert að deila skjánum þínum"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Þú ert að deila skjánum þínum · 1 horfir"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Þú ert að deila skjánum þínum · {count} horfa"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Deilir"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Deila"

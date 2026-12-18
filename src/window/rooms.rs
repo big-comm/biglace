@@ -32,16 +32,19 @@ pub struct RoomsPage {
     /// Inside a room.
     in_title: gtk4::Label,
     in_subtitle: gtk4::Label,
-    members: gtk4::ListBox,
     btn_mute: gtk4::ToggleButton,
     /// "Leave", or "Hang up" in a call.
-    leave_look: libadwaita::ButtonContent,
+    btn_leave: gtk4::Button,
     /// Show my screen to the room (or stop).
     btn_share: gtk4::Button,
-    /// "You're showing your screen · 2 watching".
-    share_banner: gtk4::Label,
+    /// While we show our screen: how many watch, and stop.
+    share_card: gtk4::Box,
+    share_text: gtk4::Label,
     /// Share the computer's sound along with the screen.
-    share_sound: gtk4::CheckButton,
+    share_sound: gtk4::ToggleButton,
+    /// Give control of our screen to one of the people watching it.
+    btn_control: gtk4::MenuButton,
+    control_list: gtk4::Box,
     /// Everyone's camera (or photo), grid or speaker view.
     stage: super::room_stage::Stage,
     /// Our camera on/off, and which one.
@@ -54,9 +57,6 @@ pub struct RoomsPage {
     /// Reflects the room state while updating the mute toggle ourselves.
     syncing: Rc<std::cell::Cell<bool>>,
     rooms: Rc<RefCell<Vec<RoomInfo>>>,
-    /// The people rows, kept (and updated in place) so their animations
-    /// run smoothly across updates. Keyed by address.
-    member_rows: Rc<RefCell<Vec<(String, MemberRow)>>>,
     /// The group whose room we're in, and who was sharing (to announce a
     /// new share once).
     group: Rc<RefCell<Option<String>>>,
@@ -69,24 +69,6 @@ pub struct RoomsPage {
 }
 
 type RoomHook = Rc<RefCell<Option<Box<dyn Fn(Option<(String, bool)>)>>>>;
-
-/// One person in the room: avatar with a ring that lights up while they
-/// talk, name, and live sound waves (or the muted icon).
-#[derive(Clone)]
-struct MemberRow {
-    row: libadwaita::ActionRow,
-    muted_icon: gtk4::Image,
-    wave: gtk4::DrawingArea,
-    voice: Voice,
-    /// "Screen" / "watching" / "in control" tag.
-    screen_tag: gtk4::Label,
-    /// Watch their screen.
-    btn_watch: gtk4::Button,
-    /// (We're presenting) give or take back control.
-    btn_control: gtk4::Button,
-    /// The latest state of this person.
-    view: Rc<RefCell<MemberView>>,
-}
 
 impl RoomsPage {
     pub fn build(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) -> Self {
@@ -150,94 +132,105 @@ impl RoomsPage {
             .build();
 
         // ── In a room ──
-        let in_box = gtk4::Box::new(gtk4::Orientation::Vertical, 18);
-        in_box.set_margin_top(24);
-        in_box.set_margin_bottom(24);
-        in_box.set_margin_start(12);
-        in_box.set_margin_end(12);
         // Plain labels: AdwWindowTitle is sized for a header bar and clips
         // a larger font.
-        let in_title = gtk4::Label::new(None);
+        let in_title = gtk4::Label::builder().xalign(0.0).wrap(true).build();
         in_title.add_css_class("title-2");
-        in_title.set_wrap(true);
-        in_title.set_justify(gtk4::Justification::Center);
-        let in_subtitle = gtk4::Label::new(None);
+        let in_subtitle = gtk4::Label::builder().xalign(0.0).build();
         in_subtitle.add_css_class("dim-label");
-        let heading = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
-        heading.append(&in_title);
-        heading.append(&in_subtitle);
+        let names = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+        names.set_valign(gtk4::Align::Center);
+        names.set_hexpand(true);
+        names.append(&in_title);
+        names.append(&in_subtitle);
+        let room_icon = gtk4::Image::from_icon_name("system-users-symbolic");
+        room_icon.add_css_class("room-icon");
+        room_icon.set_valign(gtk4::Align::Center);
+        let share_text = gtk4::Label::new(None);
+        let btn_stop = gtk4::Button::builder()
+            .child(&libadwaita::ButtonContent::builder().icon_name("media-playback-stop-symbolic").label(tr!("Stop sharing")).build())
+            .css_classes(["destructive-action"])
+            .build();
+        let share_card = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
+        share_card.add_css_class("share-card");
+        share_card.set_valign(gtk4::Align::Center);
+        share_card.set_visible(false);
+        share_card.append(&gtk4::Image::from_icon_name("video-display-symbolic"));
+        share_card.append(&share_text);
+        share_card.append(&btn_stop);
+        let heading = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
+        heading.append(&room_icon);
+        heading.append(&names);
+        heading.append(&share_card);
+        let in_box = gtk4::Box::new(gtk4::Orientation::Vertical, 18);
+        in_box.set_margin_top(18);
+        in_box.set_margin_bottom(18);
+        in_box.set_margin_start(12);
+        in_box.set_margin_end(12);
         in_box.append(&heading);
-        let members = gtk4::ListBox::new();
-        members.add_css_class("boxed-list");
-        members.set_selection_mode(gtk4::SelectionMode::None);
-        members.update_property(&[gtk4::accessible::Property::Label(&tr!("People in the room"))]);
-        // Grid / speaker view, then the stage.
-        let view_switch = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-        view_switch.add_css_class("linked");
-        view_switch.set_halign(gtk4::Align::Center);
-        let btn_grid = gtk4::ToggleButton::builder()
-            .child(&libadwaita::ButtonContent::builder().icon_name("view-grid-symbolic").label(tr!("Everyone")).build())
-            .active(true)
-            .build();
-        let btn_speaker = gtk4::ToggleButton::builder()
-            .child(&libadwaita::ButtonContent::builder().icon_name("view-paged-symbolic").label(tr!("Who's speaking")).build())
-            .group(&btn_grid)
-            .build();
-        view_switch.append(&btn_grid);
-        view_switch.append(&btn_speaker);
-        in_box.append(&view_switch);
         let stage = super::room_stage::Stage::build();
         in_box.append(&stage.widget);
-        in_box.append(&members);
-        let controls = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-        controls.set_halign(gtk4::Align::Center);
-        let btn_mute = gtk4::ToggleButton::builder()
-            .child(
-                &libadwaita::ButtonContent::builder()
-                    .icon_name("microphone-sensitivity-high-symbolic")
-                    .label(tr!("Mute"))
-                    .build(),
-            )
-            .css_classes(["pill"])
-            .tooltip_text(tr!("Mute your microphone for everyone"))
-            .build();
-        let leave_look = libadwaita::ButtonContent::builder()
-            .icon_name("call-stop-symbolic")
-            .label(tr!("Leave"))
-            .build();
-        let btn_leave = gtk4::Button::builder()
-            .child(&leave_look)
-            .css_classes(["pill", "destructive-action"])
-            .build();
-        let btn_share = gtk4::Button::builder().css_classes(["pill"]).build();
-        set_share_look(&btn_share, false);
-        let btn_camera = gtk4::ToggleButton::builder().css_classes(["pill"]).build();
-        set_camera_look(&btn_camera);
-        let camera_pick = big_gtk_kit::dropdown::build_drop_down(gtk4::DropDown::builder().visible(false).valign(gtk4::Align::Center));
-        camera_pick.set_tooltip_text(Some(&tr!("Which camera")));
-        controls.append(&btn_mute);
-        controls.append(&btn_camera);
-        controls.append(&camera_pick);
-        controls.append(&btn_share);
-        controls.append(&btn_leave);
-        let share_banner = gtk4::Label::new(None);
-        share_banner.add_css_class("share-banner");
-        share_banner.set_halign(gtk4::Align::Center);
-        share_banner.set_visible(false);
-        in_box.insert_child_after(&share_banner, Some(&heading));
-        in_box.append(&controls);
-        let share_sound = gtk4::CheckButton::builder()
-            .label(tr!("Include the computer's sound when sharing the screen"))
-            .halign(gtk4::Align::Center)
+
+        // The room's controls, in one bar under the stage.
+        let btn_mute = gtk4::ToggleButton::builder().tooltip_text(tr!("Mute your microphone for everyone")).build();
+        set_mute_look(&btn_mute);
+        let share_sound = gtk4::ToggleButton::builder()
+            .child(&tool_content("audio-speakers-symbolic", &tr!("PC sound")))
             .tooltip_text(tr!("Videos and music playing here go to the room too; the room's voices don't (no echo)"))
             .build();
-        in_box.append(&share_sound);
+        let btn_camera = gtk4::ToggleButton::new();
+        set_camera_look(&btn_camera);
+        let btn_share = gtk4::Button::new();
+        set_share_look(&btn_share, false);
+        let control_list = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
+        control_list.set_margin_top(6);
+        control_list.set_margin_bottom(6);
+        control_list.set_margin_start(6);
+        control_list.set_margin_end(6);
+        let btn_control = gtk4::MenuButton::builder()
+            .child(&tool_content("input-mouse-symbolic", &tr!("Give control")))
+            .popover(&gtk4::Popover::builder().child(&control_list).build())
+            .sensitive(false)
+            .tooltip_text(tr!("Nobody is watching your screen yet"))
+            .build();
+        let camera_pick = big_gtk_kit::dropdown::build_drop_down(gtk4::DropDown::builder().visible(false));
+        camera_pick.set_tooltip_text(Some(&tr!("Which camera")));
+        let more = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+        more.set_margin_top(6);
+        more.set_margin_bottom(6);
+        more.set_margin_start(6);
+        more.set_margin_end(6);
+        more.append(&stage.view_switch);
+        more.append(&camera_pick);
+        let btn_more = gtk4::MenuButton::builder()
+            .child(&tool_content("view-more-symbolic", &tr!("More")))
+            .popover(&gtk4::Popover::builder().child(&more).build())
+            .build();
+        let btn_leave = gtk4::Button::builder().css_classes(["destructive-action"]).build();
+        btn_leave.set_child(Some(&tool_content("call-stop-symbolic", &tr!("Leave"))));
+        let controls = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
+        controls.add_css_class("room-controls");
+        controls.set_halign(gtk4::Align::Center);
+        controls.set_margin_bottom(16);
+        controls.append(&btn_mute);
+        controls.append(&share_sound);
+        controls.append(&btn_camera);
+        controls.append(&btn_share);
+        controls.append(&btn_control);
+        controls.append(&btn_more);
+        controls.append(&btn_leave);
         let in_room = libadwaita::Clamp::builder().maximum_size(1200).child(&in_box).build();
         let in_room = gtk4::ScrolledWindow::builder()
             .hscrollbar_policy(gtk4::PolicyType::Never)
             .vexpand(true)
             .child(&in_room)
             .build();
+        let in_room = {
+            let column = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+            column.append(&in_room);
+            column.append(&controls);
+            column
+        };
 
         let loading = libadwaita::Spinner::new();
         let error_page = libadwaita::StatusPage::builder()
@@ -288,12 +281,14 @@ impl RoomsPage {
             list,
             in_title,
             in_subtitle,
-            members,
             btn_mute,
-            leave_look,
+            btn_leave: btn_leave.clone(),
             btn_share,
-            share_banner,
+            share_card,
+            share_text,
             share_sound,
+            btn_control,
+            control_list,
             stage: stage.clone(),
             btn_camera: btn_camera.clone(),
             camera_pick: camera_pick.clone(),
@@ -303,38 +298,30 @@ impl RoomsPage {
             toast: toast.clone(),
             syncing: Rc::new(std::cell::Cell::new(false)),
             rooms: Rc::default(),
-            member_rows: Rc::default(),
             group: Rc::default(),
             call_with: Rc::default(),
             sharing: Rc::default(),
             presenting: Rc::default(),
             room_hook: Rc::default(),
         };
-        // The waves move only while someone speaks.
         {
-            let rows = page.member_rows.clone();
-            let changes = room::room_view_wakeups();
-            glib::spawn_future_local(async move {
-                while changes.recv().await.is_ok() {
-                    for (_, r) in rows.borrow().iter() {
-                        r.voice.animate(&r.wave);
+            let page = page.clone();
+            stage.on_action(move |action, m| match action {
+                super::room_stage::TileAction::Share => page.toggle_share(),
+                super::room_stage::TileAction::Watch => {
+                    if let Some(group) = page.group.borrow().clone() {
+                        super::remote_ui::open_stage_viewer(&m.ip, &m.user, &group, &page.toast);
                     }
                 }
-            });
-        }
-        {
-            let stage = stage.clone();
-            btn_grid.connect_toggled(move |b| {
-                if b.is_active() {
-                    stage.set_layout(super::room_stage::Layout::Grid);
-                }
-            });
-        }
-        {
-            btn_speaker.connect_toggled(move |b| {
-                if b.is_active() {
-                    stage.set_layout(super::room_stage::Layout::Speaker);
-                }
+                super::room_stage::TileAction::Control => match (m.controlling, m.watching) {
+                    (true, _) => {
+                        std::thread::spawn(room::stage::revoke);
+                    }
+                    (false, Some(id)) => {
+                        std::thread::spawn(move || room::stage::grant(id));
+                    }
+                    (false, None) => {}
+                },
             });
         }
         {
@@ -394,22 +381,11 @@ impl RoomsPage {
         }
         {
             let page = page.clone();
-            page.btn_share.clone().connect_clicked(move |b| {
-                if page.presenting.get() {
-                    std::thread::spawn(room::stage::stop);
-                    return;
-                }
-                b.set_sensitive(false);
-                let (page, b) = (page.clone(), b.clone());
-                let with_sound = page.share_sound.is_active();
-                super::run_in_background(move || room::stage::start(with_sound), move |r| {
-                    b.set_sensitive(true);
-                    if let Err(e) = r {
-                        super::show_toast(&page.toast, &trf!("Could not share the screen: {error}", "error" => e), 6);
-                    }
-                });
-            });
+            page.btn_share.clone().connect_clicked(move |_| page.toggle_share());
         }
+        btn_stop.connect_clicked(|_| {
+            std::thread::spawn(room::stage::stop);
+        });
         {
             let page = page.clone();
             btn_refresh.connect_clicked(move |_| page.refresh());
@@ -460,6 +436,11 @@ impl RoomsPage {
     /// Reload the rooms of my groups (when not in one).
     pub fn refresh(&self) {
         if room::active_group().is_some() {
+            return;
+        }
+        // The sample room stays on screen.
+        #[cfg(debug_assertions)]
+        if room::preview() {
             return;
         }
         // Rooms live on the panel, which the local network goes without.
@@ -642,34 +623,29 @@ impl RoomsPage {
                 set_share_look(&self.btn_share, presenting);
                 self.share_sound.set_sensitive(!presenting);
                 let watchers = members.iter().filter(|m| m.watching.is_some()).count();
-                self.share_banner.set_visible(presenting);
-                self.share_banner.set_text(&if watchers == 0 {
-                    tr!("📺 You're showing your screen to the room")
+                self.share_card.set_visible(presenting);
+                self.share_text.set_text(&if watchers == 0 {
+                    tr!("You're sharing your screen")
                 } else if watchers == 1 {
-                    tr!("📺 You're showing your screen · 1 person watching")
+                    tr!("You're sharing your screen · 1 watching")
                 } else {
-                    trf!("📺 You're showing your screen · {count} people watching", "count" => watchers.to_string())
+                    trf!("You're sharing your screen · {count} watching", "count" => watchers.to_string())
                 });
+                self.fill_control(&members);
                 self.announce_shares(&group, &members);
                 self.in_title.set_label(&room_title(&group, call_with.as_deref()));
-                self.leave_look.set_label(&if call_with.is_some() { tr!("Hang up") } else { tr!("Leave") });
-                let talking = members.iter().filter(|m| m.talking).count();
-                let people = if members.len() == 1 {
+                let leave = if call_with.is_some() { tr!("Hang up") } else { tr!("Leave") };
+                self.btn_leave.set_child(Some(&tool_content("call-stop-symbolic", &leave)));
+                self.in_subtitle.set_label(&if members.len() == 1 {
                     tr!("1 person")
                 } else {
                     trf!("{count} people", "count" => members.len().to_string())
-                };
-                self.in_subtitle.set_label(&trf!(
-                    "{people} · {talking} talking",
-                    "people" => people,
-                    "talking" => talking.to_string()
-                ));
+                });
                 self.syncing.set(true);
                 self.btn_mute.set_active(muted);
                 self.syncing.set(false);
                 set_mute_look(&self.btn_mute);
-                self.fill_members(&members);
-                self.stage.update(&members);
+                self.stage.update(&members, presenting);
                 // Our camera button follows what the room says.
                 let mine = members.iter().find(|m| m.me).is_some_and(|m| m.camera);
                 if self.btn_camera.is_active() != mine {
@@ -703,68 +679,52 @@ impl RoomsPage {
         }
     }
 
-    fn fill_members(&self, members: &[MemberView]) {
-        let mut rows = self.member_rows.borrow_mut();
-        // Gone: drop their rows.
-        rows.retain(|(ip, r)| {
-            let keep = members.iter().any(|m| &m.ip == ip);
-            if !keep {
-                self.members.remove(&r.row);
-            }
-            keep
-        });
-        for m in members {
-            let existing = rows.iter().find(|(ip, _)| ip == &m.ip).map(|(_, r)| r.clone());
-            let r = match existing {
-                Some(r) => r,
-                None => {
-                    let r = member_row(m, self);
-                    self.members.append(&r.row);
-                    rows.push((m.ip.clone(), r.clone()));
-                    r
-                }
-            };
-            let mut subtitle = vec![m.device.clone()];
-            if m.me {
-                subtitle.push(tr!("you"));
-            }
-            if !m.connected {
-                subtitle.push(tr!("connecting…"));
-            }
-            r.row.set_title(glib::markup_escape_text(&m.user).as_str());
-            r.row.set_subtitle(glib::markup_escape_text(&subtitle.join(" · ")).as_str());
-            r.voice.muted.set(m.muted);
-            r.muted_icon.set_visible(m.muted);
-            r.wave.set_visible(!m.muted);
-            let label = if m.muted {
-                tr!("muted")
-            } else if m.talking {
-                tr!("talking")
-            } else {
-                tr!("quiet")
-            };
-            r.row.update_property(&[gtk4::accessible::Property::Description(&label)]);
-            *r.view.borrow_mut() = m.clone();
-            // Screen share: watch them, or (when we present) their status
-            // and control.
-            let (tag, tip) = if m.sharing && !m.me {
-                (tr!("Sharing screen"), String::new())
-            } else if m.controlling {
-                (tr!("In control"), tr!("Controls your screen now"))
-            } else if m.watching.is_some() {
-                (tr!("Watching"), tr!("Watching your screen"))
-            } else if m.me && m.sharing {
-                (tr!("Sharing screen"), String::new())
-            } else {
-                (String::new(), String::new())
-            };
-            r.screen_tag.set_text(&tag);
-            r.screen_tag.set_tooltip_text((!tip.is_empty()).then_some(tip.as_str()));
-            r.screen_tag.set_visible(!tag.is_empty());
-            r.btn_watch.set_visible(m.sharing && !m.me);
-            r.btn_control.set_visible(m.watching.is_some());
-            set_control_look(&r.btn_control, m.controlling);
+    /// "Give control": one row per person watching our screen.
+    fn fill_control(&self, members: &[MemberView]) {
+        for row in big_gtk_kit::widget_tree::children(&self.control_list).collect::<Vec<_>>() {
+            self.control_list.remove(&row);
         }
+        let mut any = false;
+        for m in members {
+            let Some(id) = m.watching else { continue };
+            any = true;
+            let label = if m.controlling { tr!("Take back control") } else { tr!("Give control") };
+            let b = gtk4::Button::builder()
+                .child(&libadwaita::ButtonContent::builder().icon_name("avatar-default-symbolic").label(format!("{} · {label}", m.user)).build())
+                .css_classes(["flat"])
+                .build();
+            let controlling = m.controlling;
+            b.connect_clicked(move |b| {
+                if let Some(p) = b.ancestor(gtk4::Popover::static_type()).and_downcast::<gtk4::Popover>() {
+                    p.popdown();
+                }
+                if controlling {
+                    std::thread::spawn(room::stage::revoke);
+                } else {
+                    std::thread::spawn(move || room::stage::grant(id));
+                }
+            });
+            self.control_list.append(&b);
+        }
+        self.btn_control.set_sensitive(any);
+        self.btn_control.set_tooltip_text(if any { None } else { Some(tr!("Nobody is watching your screen yet")) }.as_deref());
+    }
+
+    /// Start showing our screen to the room, or stop.
+    fn toggle_share(&self) {
+        if self.presenting.get() {
+            std::thread::spawn(room::stage::stop);
+            return;
+        }
+        self.btn_share.set_sensitive(false);
+        let page = self.clone();
+        let with_sound = self.share_sound.is_active();
+        super::run_in_background(move || room::stage::start(with_sound), move |r| {
+            page.btn_share.set_sensitive(true);
+            if let Err(e) = r {
+                super::show_toast(&page.toast, &trf!("Could not share the screen: {error}", "error" => e), 6);
+            }
+        });
     }
 
     /// Someone starts showing their screen: say so, with "Watch".
@@ -822,18 +782,18 @@ fn room_title(group: &str, call_with: Option<&str>) -> String {
     }
 }
 
+/// A control under the stage: its icon over its name.
+fn tool_content(icon: &str, label: &str) -> gtk4::Box {
+    let content = gtk4::Box::new(gtk4::Orientation::Vertical, 4);
+    content.append(&gtk4::Image::from_icon_name(icon));
+    content.append(&gtk4::Label::new(Some(label)));
+    content
+}
+
 fn set_camera_look(b: &gtk4::ToggleButton) {
-    let (icon, label) = if b.is_active() {
-        ("camera-web-symbolic", tr!("Turn off camera"))
-    } else {
-        ("camera-disabled-symbolic", tr!("Turn on camera"))
-    };
-    b.set_child(Some(&libadwaita::ButtonContent::builder().icon_name(icon).label(label).build()));
-    if b.is_active() {
-        b.add_css_class("suggested-action");
-    } else {
-        b.remove_css_class("suggested-action");
-    }
+    let icon = if b.is_active() { "camera-web-symbolic" } else { "camera-disabled-symbolic" };
+    b.set_child(Some(&tool_content(icon, &tr!("Camera"))));
+    b.set_tooltip_text(Some(&if b.is_active() { tr!("Turn off camera") } else { tr!("Turn on camera") }));
 }
 
 impl RoomsPage {
@@ -859,204 +819,19 @@ impl RoomsPage {
     }
 }
 
+/// The share button under the stage: blue while we show our screen.
 fn set_share_look(b: &gtk4::Button, presenting: bool) {
-    let (icon, label) = if presenting {
-        ("media-playback-stop-symbolic", tr!("Stop sharing"))
-    } else {
-        ("video-display-symbolic", tr!("Share screen"))
-    };
-    b.set_child(Some(&libadwaita::ButtonContent::builder().icon_name(icon).label(label).build()));
+    let label = if presenting { tr!("Sharing") } else { tr!("Share") };
+    b.set_child(Some(&tool_content("video-display-symbolic", &label)));
     b.set_tooltip_text(Some(&if presenting {
         tr!("Stop showing your screen to the room")
     } else {
         tr!("Show your screen to everyone in the room")
     }));
     if presenting {
-        b.add_css_class("destructive-action");
-        b.remove_css_class("suggested-action");
-    } else {
-        b.remove_css_class("destructive-action");
         b.add_css_class("suggested-action");
-    }
-}
-
-fn set_control_look(b: &gtk4::Button, controlling: bool) {
-    b.set_label(&if controlling { tr!("Take back control") } else { tr!("Give control") });
-    b.set_tooltip_text(Some(&if controlling {
-        tr!("Stop them from using your mouse and keyboard")
     } else {
-        tr!("Let them use your mouse and keyboard")
-    }));
-}
-
-/// Build one person's row: avatar + speaking ring, and the wave meter that
-/// animates from their live sound level (`room::level`).
-fn member_row(m: &MemberView, page: &RoomsPage) -> MemberRow {
-    let row = libadwaita::ActionRow::new();
-    row.add_css_class("room-member");
-    let view = Rc::new(RefCell::new(m.clone()));
-    let screen_tag = gtk4::Label::new(None);
-    screen_tag.add_css_class("screen-tag");
-    screen_tag.set_valign(gtk4::Align::Center);
-    screen_tag.set_visible(false);
-    let btn_watch = gtk4::Button::builder()
-        .child(&libadwaita::ButtonContent::builder().icon_name("video-display-symbolic").label(tr!("Watch")).build())
-        .css_classes(["suggested-action"])
-        .valign(gtk4::Align::Center)
-        .visible(false)
-        .build();
-    {
-        let (view, page) = (view.clone(), page.clone());
-        btn_watch.connect_clicked(move |_| {
-            let v = view.borrow().clone();
-            if let Some(group) = page.group.borrow().clone() {
-                super::remote_ui::open_stage_viewer(&v.ip, &v.user, &group, &page.toast);
-            }
-        });
-    }
-    let btn_control = gtk4::Button::builder().valign(gtk4::Align::Center).visible(false).build();
-    {
-        let view = view.clone();
-        btn_control.connect_clicked(move |_| {
-            let v = view.borrow().clone();
-            match (v.controlling, v.watching) {
-                (true, _) => {
-                    std::thread::spawn(room::stage::revoke);
-                }
-                (false, Some(id)) => {
-                    std::thread::spawn(move || room::stage::grant(id));
-                }
-                _ => {}
-            }
-        });
-    }
-
-    let avatar = libadwaita::Avatar::new(40, Some(&m.user), true);
-    crate::avatars::bind(&avatar, &m.user);
-    let ring = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
-    ring.add_css_class("speaking-ring");
-    ring.set_valign(gtk4::Align::Center);
-    ring.append(&avatar);
-    row.add_prefix(&ring);
-
-    let muted_icon = gtk4::Image::from_icon_name("microphone-disabled-symbolic");
-    muted_icon.add_css_class("room-muted");
-    muted_icon.set_tooltip_text(Some(&tr!("muted")));
-    muted_icon.set_visible(false);
-    row.add_suffix(&muted_icon);
-
-    let wave = gtk4::DrawingArea::builder()
-        .content_width(44)
-        .content_height(28)
-        .valign(gtk4::Align::Center)
-        .build();
-    wave.add_css_class("voice-wave");
-    wave.set_tooltip_text(Some(&tr!("Sound level")));
-    row.add_suffix(&wave);
-    row.add_suffix(&screen_tag);
-    row.add_suffix(&btn_watch);
-    row.add_suffix(&btn_control);
-
-    let muted = Rc::new(std::cell::Cell::new(m.muted));
-    let shown = Rc::new(std::cell::Cell::new(0.0_f32));
-    {
-        let shown = shown.clone();
-        wave.set_draw_func(move |w, cr, width, height| {
-            let level = shown.get();
-            let speaking = room::speaking(level);
-            let level = f64::from(level);
-            let t = w.frame_clock().map_or(0, |c| c.frame_time()) as f64 / 1_000_000.0;
-            let (bars, gap) = (5, 4.0);
-            let bar_w = (f64::from(width) - gap * f64::from(bars - 1)) / f64::from(bars);
-            let h = f64::from(height);
-            let accent = w.color();
-            for i in 0..bars {
-                // Each bar has its own phase, so the waves ripple.
-                let phase = t * 9.0 + f64::from(i) * 1.3;
-                let wiggle = 0.55 + 0.45 * phase.sin().abs();
-                let shape = [0.55, 0.8, 1.0, 0.8, 0.55][i as usize];
-                let frac = if speaking { (0.2 + 0.8 * level * shape * wiggle).min(1.0) } else { 0.14 };
-                let bh = (h * frac).max(4.0);
-                let x = f64::from(i) * (bar_w + gap);
-                let y = (h - bh) / 2.0;
-                let r = (bar_w / 2.0).min(bh / 2.0);
-                cr.new_sub_path();
-                cr.arc(x + r, y + r, r, std::f64::consts::PI, 1.5 * std::f64::consts::PI);
-                cr.arc(x + bar_w - r, y + r, r, 1.5 * std::f64::consts::PI, 0.0);
-                cr.arc(x + bar_w - r, y + bh - r, r, 0.0, 0.5 * std::f64::consts::PI);
-                cr.arc(x + r, y + bh - r, r, 0.5 * std::f64::consts::PI, std::f64::consts::PI);
-                cr.close_path();
-                let alpha = if speaking { 0.95 } else { 0.28 };
-                cr.set_source_rgba(
-                    f64::from(accent.red()),
-                    f64::from(accent.green()),
-                    f64::from(accent.blue()),
-                    alpha,
-                );
-                let _ = cr.fill();
-            }
-        });
-    }
-    let voice = Voice { ip: m.ip.clone(), ring, shown, muted, animating: Rc::default() };
-    {
-        let voice = voice.clone();
-        wave.connect_map(move |w| voice.animate(w));
-    }
-    MemberRow { row, muted_icon, wave, voice, screen_tag, btn_watch, btn_control, view }
-}
-
-/// What one person's wave follows: their voice level, smoothed.
-#[derive(Clone)]
-struct Voice {
-    ip: String,
-    ring: gtk4::Box,
-    /// Rises fast with the voice, falls gently.
-    shown: Rc<std::cell::Cell<f32>>,
-    muted: Rc<std::cell::Cell<bool>>,
-    /// A tick callback runs on the wave until the voice settles.
-    animating: Rc<std::cell::Cell<bool>>,
-}
-
-impl Voice {
-    /// Animate `wave` from the voice level until it falls quiet; a quiet
-    /// wave is drawn once and costs no frame after that.
-    fn animate(&self, wave: &gtk4::DrawingArea) {
-        let quiet = !room::speaking(self.target()) && !room::speaking(self.shown.get());
-        if quiet || !wave.is_mapped() || self.animating.replace(true) {
-            return;
-        }
-        let voice = self.clone();
-        wave.add_tick_callback(move |w, _| {
-            // Hidden: settle at once, so nothing ticks unseen.
-            let target = if w.is_mapped() { voice.target() } else { 0.0 };
-            let prev = voice.shown.get();
-            let next = if !w.is_mapped() {
-                0.0
-            } else if target > prev {
-                prev + (target - prev) * 0.55
-            } else {
-                prev + (target - prev) * 0.12
-            };
-            voice.shown.set(next);
-            let speaking = room::speaking(next);
-            if speaking {
-                voice.ring.add_css_class("speaking");
-                w.add_css_class("speaking");
-            } else {
-                voice.ring.remove_css_class("speaking");
-                w.remove_css_class("speaking");
-            }
-            w.queue_draw();
-            if speaking || room::speaking(target) {
-                return glib::ControlFlow::Continue;
-            }
-            voice.animating.set(false);
-            glib::ControlFlow::Break
-        });
-    }
-
-    fn target(&self) -> f32 {
-        if self.muted.get() { 0.0 } else { room::level(&self.ip) }
+        b.remove_css_class("suggested-action");
     }
 }
 
@@ -1066,7 +841,7 @@ fn set_mute_look(b: &gtk4::ToggleButton) {
     } else {
         ("microphone-sensitivity-high-symbolic", tr!("Mute"))
     };
-    b.set_child(Some(&libadwaita::ButtonContent::builder().icon_name(icon).label(label).build()));
+    b.set_child(Some(&tool_content(icon, &label)));
     if b.is_active() {
         b.add_css_class("destructive-action");
     } else {

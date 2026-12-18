@@ -1216,9 +1216,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "你还不在任何群组中。请在“群组”中创建一个。"
 
-msgid "People in the room"
-msgstr "房间中的人"
-
 msgid "Everyone"
 msgstr "所有人"
 
@@ -1233,9 +1230,6 @@ msgstr "为所有人静音你的麦克风"
 
 msgid "Which camera"
 msgstr "选择摄像头"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "共享屏幕时包含计算机声音"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1268,32 +1262,15 @@ msgstr "加入房间 {group}"
 msgid "Could not join {group}: {error}"
 msgstr "无法加入 {group}：{error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 你正在向房间展示你的屏幕"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 你正在展示你的屏幕 · 1 人正在观看"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 你正在展示你的屏幕 · {count} 人正在观看"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "房间 {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} 人正在说话"
 
 msgid "connecting…"
 msgstr "正在连接…"
 
 msgid "muted"
 msgstr "已静音"
-
-msgid "talking"
-msgstr "正在说话"
 
 msgid "quiet"
 msgstr "安静"
@@ -1304,14 +1281,8 @@ msgstr "正在共享屏幕"
 msgid "In control"
 msgstr "控制中"
 
-msgid "Controls your screen now"
-msgstr "正在控制你的屏幕"
-
 msgid "Watching"
 msgstr "观看中"
-
-msgid "Watching your screen"
-msgstr "正在观看你的屏幕"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1367,9 +1338,6 @@ msgstr "阻止对方使用你的鼠标和键盘"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "让对方使用你的鼠标和键盘"
-
-msgid "Sound level"
-msgstr "音量"
 
 msgid "Unmute"
 msgstr "取消静音"
@@ -3744,3 +3712,48 @@ msgstr "{user} 没有回应"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "与 {user} 的连接已断开。请让对方重新发送文件。"
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "无论谁在说话，都让此人保持大画面"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "全屏"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "退出全屏"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "电脑声音"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "还没有人在看你的屏幕"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "更多"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "你正在共享屏幕"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "你正在共享屏幕 · 1 人观看"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "你正在共享屏幕 · {count} 人观看"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "共享中"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "共享"

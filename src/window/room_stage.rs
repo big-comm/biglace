@@ -1,6 +1,8 @@
-//! The room's video stage, Jitsi-style: everyone in a grid, or whoever is
-//! speaking large with the others in a strip below. A person's camera when
-//! it's on, their photo otherwise; a glowing border on whoever talks.
+//! The room's video stage, Jitsi-style: everyone in a grid, or one person
+//! large with the others in a strip below. A person's camera when it's on,
+//! their photo otherwise; a meter on the right edge that follows their
+//! voice, and their screen and pin actions on a bar that the bottom middle
+//! of the tile reveals.
 
 use gtk4::{gdk, glib, prelude::*};
 use std::cell::{Cell, RefCell};
@@ -9,21 +11,51 @@ use std::rc::Rc;
 use crate::room::{self, camera, MemberView};
 use crate::tr;
 
+/// What a tile's bar asks of the room.
+#[derive(Clone, Copy)]
+pub enum TileAction {
+    /// Show our screen, or stop.
+    Share,
+    /// Open their shared screen.
+    Watch,
+    /// Give them control of our screen, or take it back.
+    Control,
+}
+
+type ActionHook = Rc<RefCell<Option<Box<dyn Fn(TileAction, &MemberView)>>>>;
+
+/// Segments of the voice meter, all lit at the loudest voice.
+const METER_SEGMENTS: u8 = 8;
+
 /// One person on the stage.
 struct Tile {
     ip: String,
     root: gtk4::Overlay,
     picture: gtk4::Picture,
-    avatar: libadwaita::Avatar,
-    name: gtk4::Label,
+    photo: libadwaita::Avatar,
     muted: gtk4::Image,
+    pin_mark: gtk4::Image,
+    badge: gtk4::Box,
+    badge_icon: gtk4::Image,
+    badge_label: gtk4::Label,
+    /// The meter's capsule.
+    capsule: gtk4::Box,
+    meter: gtk4::DrawingArea,
+    /// The voice level the meter shows: rises with the voice at once, falls gently.
+    shown: Rc<Cell<f32>>,
+    /// A tick callback runs on the meter until the voice settles.
+    animating: Rc<Cell<bool>>,
+    btn_share: gtk4::Button,
+    btn_watch: gtk4::Button,
+    btn_control: gtk4::Button,
+    btn_pin: gtk4::ToggleButton,
+    view: Rc<RefCell<MemberView>>,
     /// Last picture shown (redraw only on a new one).
     serial: Cell<u64>,
-    camera: Cell<bool>,
 }
 
 impl Tile {
-    fn new(m: &MemberView) -> Rc<Self> {
+    fn new(m: &MemberView, actions: &ActionHook, pin: impl Fn(&str) + 'static) -> Rc<Self> {
         let picture = gtk4::Picture::builder()
             .content_fit(gtk4::ContentFit::Cover)
             .can_shrink(true)
@@ -31,61 +63,257 @@ impl Tile {
             .vexpand(true)
             .visible(false)
             .build();
-        let avatar = libadwaita::Avatar::new(72, Some(&m.user), true);
-        avatar.set_halign(gtk4::Align::Center);
-        avatar.set_valign(gtk4::Align::Center);
-        crate::avatars::bind(&avatar, &m.user);
-        let back = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-        back.add_css_class("stage-tile-back");
-        back.append(&picture);
-        let root = gtk4::Overlay::new();
+        let photo = libadwaita::Avatar::new(72, Some(&m.user), true);
+        photo.set_halign(gtk4::Align::Center);
+        photo.set_valign(gtk4::Align::Center);
+        crate::avatars::bind(&photo, &m.user);
+        // Sizes the tile: a picture keeps its aspect as the width changes.
+        let frame = gtk4::Picture::builder()
+            .paintable(&gdk::Paintable::new_empty(16, 9))
+            .content_fit(gtk4::ContentFit::Fill)
+            .can_shrink(true)
+            .hexpand(true)
+            .build();
+        frame.add_css_class("stage-tile-back");
+        let root = gtk4::Overlay::builder().accessible_role(gtk4::AccessibleRole::Group).focusable(true).build();
         root.add_css_class("stage-tile");
         root.set_overflow(gtk4::Overflow::Hidden);
-        root.set_child(Some(&back));
-        root.add_overlay(&avatar);
-        let label_box = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
-        label_box.add_css_class("stage-name");
-        label_box.set_halign(gtk4::Align::Start);
-        label_box.set_valign(gtk4::Align::End);
+        root.set_child(Some(&frame));
+        root.add_overlay(&picture);
+        root.add_overlay(&photo);
+
+        // Bottom left: their name with a small photo, and what they do with a screen.
+        let corner = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+        corner.add_css_class("stage-corner");
+        corner.set_halign(gtk4::Align::Start);
+        corner.set_valign(gtk4::Align::End);
+        corner.set_can_target(false);
+        let name_pill = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+        name_pill.add_css_class("stage-name");
+        let small = libadwaita::Avatar::new(20, Some(&m.user), true);
+        crate::avatars::bind(&small, &m.user);
         let muted = gtk4::Image::from_icon_name("microphone-disabled-symbolic");
         muted.set_visible(false);
+        let pin_mark = gtk4::Image::from_icon_name("view-pin-symbolic");
+        pin_mark.set_visible(false);
         let name = gtk4::Label::new(Some(&if m.me { format!("{} ({})", m.user, tr!("you")) } else { m.user.clone() }));
-        label_box.append(&muted);
-        label_box.append(&name);
-        root.add_overlay(&label_box);
+        name_pill.append(&small);
+        name_pill.append(&name);
+        name_pill.append(&pin_mark);
+        name_pill.append(&muted);
+        corner.append(&name_pill);
+        let badge = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
+        badge.add_css_class("screen-tag");
+        badge.set_visible(false);
+        let badge_icon = gtk4::Image::new();
+        let badge_label = gtk4::Label::new(None);
+        badge.append(&badge_icon);
+        badge.append(&badge_label);
+        corner.append(&badge);
+        root.add_overlay(&corner);
+
+        // Top right: this person alone, on the whole screen.
+        let btn_full = gtk4::Button::builder()
+            .icon_name("view-fullscreen-symbolic")
+            .tooltip_text(tr!("Full screen"))
+            .halign(gtk4::Align::End)
+            .valign(gtk4::Align::Start)
+            .css_classes(["stage-full"])
+            .build();
+        root.add_overlay(&btn_full);
+
+        // Right edge: the voice meter, in a capsule that reads over any picture.
+        let meter = gtk4::DrawingArea::builder().content_width(8).content_height(72).can_target(false).build();
+        meter.add_css_class("stage-meter");
+        let shown = Rc::new(Cell::new(0.0_f32));
+        {
+            let shown = shown.clone();
+            meter.set_draw_func(move |w, cr, width, height| draw_meter(w, cr, width, height, shown.get()));
+        }
+        let capsule = gtk4::Box::builder().halign(gtk4::Align::End).valign(gtk4::Align::Center).can_target(false).build();
+        capsule.add_css_class("stage-meter-capsule");
+        capsule.append(&meter);
+        root.add_overlay(&capsule);
+
+        // Bottom middle: the actions, while the pointer is there or the
+        // keyboard is inside the tile.
+        let bar = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+        bar.add_css_class("stage-actions");
+        let button = |icon: &str, label: String| {
+            gtk4::Button::builder()
+                .child(&libadwaita::ButtonContent::builder().icon_name(icon).label(label).build())
+                .visible(false)
+                .build()
+        };
+        let btn_share = button("video-display-symbolic", tr!("Share screen"));
+        let btn_watch = button("video-display-symbolic", tr!("Watch"));
+        let btn_control = button("input-mouse-symbolic", tr!("Give control"));
+        let btn_pin = gtk4::ToggleButton::builder()
+            .child(&libadwaita::ButtonContent::builder().icon_name("view-pin-symbolic").label(tr!("Pin")).build())
+            .tooltip_text(tr!("Keep this person large, whoever speaks"))
+            .build();
+        for b in [&btn_share, &btn_watch, &btn_control] {
+            bar.append(b);
+        }
+        bar.append(&btn_pin);
+        let reveal = gtk4::Revealer::builder()
+            .transition_type(gtk4::RevealerTransitionType::Crossfade)
+            .child(&bar)
+            .halign(gtk4::Align::Center)
+            .valign(gtk4::Align::End)
+            .vexpand(true)
+            .build();
+        let hot = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+        hot.set_halign(gtk4::Align::Center);
+        hot.set_valign(gtk4::Align::End);
+        hot.set_size_request(240, 64);
+        hot.append(&reveal);
+        root.add_overlay(&hot);
+        let (hovered, focused) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(false)));
+        let show = {
+            let (hovered, focused, root) = (hovered.clone(), focused.clone(), root.downgrade());
+            move || {
+                let Some(root) = root.upgrade() else { return };
+                // Focus shows it only to the keyboard: a window opens with focus in a tile.
+                let keyboard = root.root().and_downcast::<gtk4::Window>().is_some_and(|w| w.gets_focus_visible());
+                let on = hovered.get() || (focused.get() && keyboard);
+                reveal.set_reveal_child(on);
+                // The bar covers the name on a low tile.
+                if on {
+                    root.add_css_class("acting");
+                } else {
+                    root.remove_css_class("acting");
+                }
+            }
+        };
+        let motion = gtk4::EventControllerMotion::new();
+        {
+            let (hovered, show) = (hovered.clone(), show.clone());
+            motion.connect_enter(move |_, _, _| {
+                hovered.set(true);
+                show();
+            });
+        }
+        {
+            let show = show.clone();
+            motion.connect_leave(move |_| {
+                hovered.set(false);
+                show();
+            });
+        }
+        hot.add_controller(motion);
+        let focus = gtk4::EventControllerFocus::new();
+        {
+            let (focused, show) = (focused.clone(), show.clone());
+            focus.connect_enter(move |_| {
+                focused.set(true);
+                show();
+            });
+        }
+        focus.connect_leave(move |_| {
+            focused.set(false);
+            show();
+        });
+        root.add_controller(focus);
+
+        let view = Rc::new(RefCell::new(m.clone()));
+        for (b, action) in [(&btn_share, TileAction::Share), (&btn_watch, TileAction::Watch), (&btn_control, TileAction::Control)] {
+            let (actions, view) = (actions.clone(), view.clone());
+            b.connect_clicked(move |_| {
+                let v = view.borrow().clone();
+                if let Some(hook) = actions.borrow().as_ref() {
+                    hook(action, &v);
+                }
+            });
+        }
+        {
+            let ip = m.ip.clone();
+            btn_pin.connect_clicked(move |_| pin(&ip));
+        }
+        {
+            let (picture, user) = (picture.downgrade(), m.user.clone());
+            btn_full.connect_clicked(move |b| {
+                if let Some(picture) = picture.upgrade() {
+                    show_full(b, &picture, &user);
+                }
+            });
+        }
         Rc::new(Self {
             ip: m.ip.clone(),
             root,
             picture,
-            avatar,
-            name,
+            photo,
             muted,
+            pin_mark,
+            badge,
+            badge_icon,
+            badge_label,
+            capsule,
+            meter,
+            shown,
+            animating: Rc::default(),
+            btn_share,
+            btn_watch,
+            btn_control,
+            btn_pin,
+            view,
             serial: Cell::new(0),
-            camera: Cell::new(false),
         })
     }
 
-    fn update(&self, m: &MemberView) {
+    fn update(&self, m: &MemberView, presenting: bool) {
+        *self.view.borrow_mut() = m.clone();
         self.muted.set_visible(m.muted);
-        self.camera.set(m.camera);
+        self.capsule.set_visible(!m.muted);
         if !m.camera {
             self.picture.set_visible(false);
-            self.avatar.set_visible(true);
+            self.photo.set_visible(true);
             self.serial.set(0);
         }
-        let _ = &self.name;
+        let (icon, badge) = if !m.connected {
+            ("content-loading-symbolic", tr!("connecting…"))
+        } else if m.controlling {
+            ("input-mouse-symbolic", tr!("In control"))
+        } else if m.watching.is_some() {
+            ("network-cellular-signal-excellent-symbolic", tr!("Watching"))
+        } else if m.sharing {
+            ("video-display-symbolic", tr!("Sharing screen"))
+        } else {
+            ("", String::new())
+        };
+        self.badge.set_visible(!badge.is_empty());
+        self.badge_icon.set_icon_name(Some(icon));
+        self.badge_label.set_text(&badge);
+        self.btn_share.set_visible(m.me);
+        set_share_look(&self.btn_share, presenting);
+        self.btn_watch.set_visible(m.sharing && !m.me);
+        self.btn_control.set_visible(m.watching.is_some());
+        set_control_look(&self.btn_control, m.controlling);
+        let voice = if m.muted { tr!("muted") } else { tr!("quiet") };
+        self.root.update_property(&[
+            gtk4::accessible::Property::Label(&m.user),
+            gtk4::accessible::Property::Description(&if badge.is_empty() { voice } else { format!("{voice} · {badge}") }),
+        ]);
     }
 
-    /// Show a new camera picture and the speaking glow; returns whether
-    /// they speak.
-    fn refresh(&self) -> bool {
-        let speaking = room::speaking(room::level(&self.ip));
+    fn set_pinned(&self, pinned: bool) {
+        self.pin_mark.set_visible(pinned);
+        self.btn_pin.set_active(pinned);
+        let label = if pinned { tr!("Unpin") } else { tr!("Pin") };
+        self.btn_pin.set_child(Some(&libadwaita::ButtonContent::builder().icon_name("view-pin-symbolic").label(label).build()));
+    }
+
+    /// Show a new camera picture, the speaking glow and the meter; returns
+    /// whether they speak.
+    fn refresh(self: &Rc<Self>) -> bool {
+        let speaking = room::speaking(self.level());
         if speaking {
             self.root.add_css_class("speaking");
         } else {
             self.root.remove_css_class("speaking");
         }
-        if !self.camera.get() {
+        self.animate();
+        if !self.view.borrow().camera {
             return speaking;
         }
         let Some(f) = camera::frame(&self.ip) else { return speaking };
@@ -96,13 +324,144 @@ impl Tile {
         let tex = gdk::MemoryTexture::new(f.width as i32, f.height as i32, gdk::MemoryFormat::R8g8b8a8, &f.data, f.stride);
         self.picture.set_paintable(Some(&tex));
         self.picture.set_visible(true);
-        self.avatar.set_visible(false);
+        self.photo.set_visible(false);
         speaking
+    }
+
+    fn level(&self) -> f32 {
+        if self.view.borrow().muted { 0.0 } else { room::level(&self.ip) }
+    }
+
+    /// Move the meter with the voice until it falls quiet; a quiet meter is
+    /// drawn once and costs no frame after that.
+    fn animate(self: &Rc<Self>) {
+        let quiet = self.level() <= 0.0 && self.shown.get() <= 0.0;
+        if quiet || !self.meter.is_mapped() || self.animating.replace(true) {
+            return;
+        }
+        let tile = Rc::downgrade(self);
+        self.meter.add_tick_callback(move |w, _| {
+            let Some(tile) = tile.upgrade() else { return glib::ControlFlow::Break };
+            // Hidden: settle at once, so nothing ticks unseen.
+            let target = if w.is_mapped() { tile.level() } else { 0.0 };
+            let prev = tile.shown.get();
+            let next = if target > prev { target } else { prev + (target - prev) * 0.15 };
+            // Under half a segment nothing lights: settle there.
+            let next = if target <= 0.0 && next < 0.5 / f32::from(METER_SEGMENTS) { 0.0 } else { next };
+            tile.shown.set(next);
+            w.queue_draw();
+            if next > 0.0 {
+                return glib::ControlFlow::Continue;
+            }
+            tile.animating.set(false);
+            glib::ControlFlow::Break
+        });
     }
 }
 
+/// One person on the whole screen: the tile's picture, kept live by binding
+/// to it, or their photo; Esc or the button leaves.
+fn show_full(from: &gtk4::Button, tile_picture: &gtk4::Picture, user: &str) {
+    let picture = gtk4::Picture::builder().content_fit(gtk4::ContentFit::Contain).can_shrink(true).build();
+    tile_picture.bind_property("paintable", &picture, "paintable").sync_create().build();
+    tile_picture.bind_property("visible", &picture, "visible").sync_create().build();
+    let photo = libadwaita::Avatar::new(160, Some(user), true);
+    photo.set_halign(gtk4::Align::Center);
+    photo.set_valign(gtk4::Align::Center);
+    crate::avatars::bind(&photo, user);
+    tile_picture.bind_property("visible", &photo, "visible").sync_create().invert_boolean().build();
+    let name = gtk4::Label::builder().label(user).halign(gtk4::Align::Start).valign(gtk4::Align::End).build();
+    name.add_css_class("stage-name");
+    name.add_css_class("stage-corner");
+    let exit = gtk4::Button::builder()
+        .icon_name("view-restore-symbolic")
+        .tooltip_text(tr!("Exit full screen"))
+        .halign(gtk4::Align::End)
+        .valign(gtk4::Align::Start)
+        .css_classes(["stage-full"])
+        .build();
+    let overlay = gtk4::Overlay::builder().child(&picture).build();
+    overlay.add_css_class("stage-fullscreen");
+    overlay.add_overlay(&photo);
+    overlay.add_overlay(&name);
+    overlay.add_overlay(&exit);
+    let win = libadwaita::Window::builder().title(user).content(&overlay).build();
+    win.set_transient_for(from.root().and_downcast_ref::<gtk4::Window>());
+    let esc = gtk4::ShortcutController::new();
+    esc.add_shortcut(gtk4::Shortcut::new(
+        gtk4::ShortcutTrigger::parse_string("Escape"),
+        Some(gtk4::CallbackAction::new(|w, _| {
+            if let Some(w) = w.downcast_ref::<gtk4::Window>() {
+                w.close();
+            }
+            glib::Propagation::Stop
+        })),
+    ));
+    win.add_controller(esc);
+    {
+        let win = win.downgrade();
+        exit.connect_clicked(move |_| {
+            if let Some(win) = win.upgrade() {
+                win.close();
+            }
+        });
+    }
+    win.fullscreen();
+    win.present();
+}
+
+/// A vertical meter of `METER_SEGMENTS` segments, lit from the bottom as
+/// far as `level` (0 to 1) reaches, in the widget's CSS color.
+fn draw_meter(w: &gtk4::DrawingArea, cr: &gtk4::cairo::Context, width: i32, height: i32, level: f32) {
+    let gap = 3.0;
+    let n = f64::from(METER_SEGMENTS);
+    let (width, height) = (f64::from(width), f64::from(height));
+    let segment = (height - gap * (n - 1.0)) / n;
+    // Speech sits low on a linear scale: the square root spreads it over the meter.
+    let lit = (f64::from(level).sqrt() * n).round();
+    let color = w.color();
+    let r = (width / 2.0).min(segment / 2.0);
+    for i in 0..METER_SEGMENTS {
+        let i = f64::from(i);
+        let y = height - (i + 1.0) * segment - i * gap;
+        cr.new_sub_path();
+        cr.arc(r, y + r, r, std::f64::consts::PI, 1.5 * std::f64::consts::PI);
+        cr.arc(width - r, y + r, r, 1.5 * std::f64::consts::PI, 0.0);
+        cr.arc(width - r, y + segment - r, r, 0.0, 0.5 * std::f64::consts::PI);
+        cr.arc(r, y + segment - r, r, 0.5 * std::f64::consts::PI, std::f64::consts::PI);
+        cr.close_path();
+        let alpha = if i < lit { 0.95 } else { 0.22 };
+        cr.set_source_rgba(f64::from(color.red()), f64::from(color.green()), f64::from(color.blue()), alpha);
+        let _ = cr.fill();
+    }
+}
+
+pub fn set_share_look(b: &gtk4::Button, presenting: bool) {
+    let (icon, label) = if presenting {
+        ("media-playback-stop-symbolic", tr!("Stop sharing"))
+    } else {
+        ("video-display-symbolic", tr!("Share screen"))
+    };
+    b.set_child(Some(&libadwaita::ButtonContent::builder().icon_name(icon).label(label).build()));
+    b.set_tooltip_text(Some(&if presenting {
+        tr!("Stop showing your screen to the room")
+    } else {
+        tr!("Show your screen to everyone in the room")
+    }));
+}
+
+fn set_control_look(b: &gtk4::Button, controlling: bool) {
+    let label = if controlling { tr!("Take back control") } else { tr!("Give control") };
+    b.set_child(Some(&libadwaita::ButtonContent::builder().icon_name("input-mouse-symbolic").label(label).build()));
+    b.set_tooltip_text(Some(&if controlling {
+        tr!("Stop them from using your mouse and keyboard")
+    } else {
+        tr!("Let them use your mouse and keyboard")
+    }));
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Layout {
+enum Layout {
     Grid,
     Speaker,
 }
@@ -110,6 +469,9 @@ pub enum Layout {
 #[derive(Clone)]
 pub struct Stage {
     pub widget: gtk4::Box,
+    /// Everyone or who's speaking, for the room's menu.
+    pub view_switch: gtk4::Box,
+    btn_speaker: gtk4::ToggleButton,
     grid: gtk4::FlowBox,
     big: gtk4::Box,
     strip: gtk4::Box,
@@ -118,6 +480,9 @@ pub struct Stage {
     layout: Rc<Cell<Layout>>,
     /// Who's large in speaker view, and since when.
     speaker: Rc<RefCell<(String, std::time::Instant)>>,
+    /// Large whoever speaks, until unpinned.
+    pinned: Rc<RefCell<Option<String>>>,
+    actions: ActionHook,
     /// A look is due once a voice may have gone silent without a word.
     recheck: Rc<Cell<bool>>,
     /// The layout, the people in order and who is large, as last placed:
@@ -127,6 +492,19 @@ pub struct Stage {
 
 impl Stage {
     pub fn build() -> Self {
+        let view_switch = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+        view_switch.add_css_class("linked");
+        view_switch.set_halign(gtk4::Align::Center);
+        let btn_grid = gtk4::ToggleButton::builder()
+            .child(&libadwaita::ButtonContent::builder().icon_name("view-grid-symbolic").label(tr!("Everyone")).build())
+            .active(true)
+            .build();
+        let btn_speaker = gtk4::ToggleButton::builder()
+            .child(&libadwaita::ButtonContent::builder().icon_name("view-paged-symbolic").label(tr!("Who's speaking")).build())
+            .group(&btn_grid)
+            .build();
+        view_switch.append(&btn_grid);
+        view_switch.append(&btn_speaker);
         let grid = gtk4::FlowBox::builder()
             .selection_mode(gtk4::SelectionMode::None)
             .homogeneous(true)
@@ -152,6 +530,8 @@ impl Stage {
         widget.append(&views);
         let stage = Self {
             widget,
+            view_switch,
+            btn_speaker: btn_speaker.clone(),
             grid,
             big,
             strip,
@@ -159,9 +539,20 @@ impl Stage {
             tiles: Rc::default(),
             layout: Rc::new(Cell::new(Layout::Grid)),
             speaker: Rc::new(RefCell::new((String::new(), std::time::Instant::now()))),
+            pinned: Rc::default(),
+            actions: Rc::default(),
             recheck: Rc::default(),
             placed: Rc::new(RefCell::new((Layout::Grid, Vec::new(), String::new()))),
         };
+        for (b, layout) in [(&btn_grid, Layout::Grid), (&btn_speaker, Layout::Speaker)] {
+            let stage = stage.clone();
+            b.connect_toggled(move |b| {
+                if b.is_active() {
+                    stage.layout.set(layout);
+                    stage.arrange();
+                }
+            });
+        }
         // Redrawn only when a picture or a voice changes.
         {
             let s = stage.clone();
@@ -181,6 +572,11 @@ impl Stage {
             });
         }
         stage
+    }
+
+    /// `hook` runs what a tile's bar asks for.
+    pub fn on_action(&self, hook: impl Fn(TileAction, &MemberView) + 'static) {
+        *self.actions.borrow_mut() = Some(Box::new(hook));
     }
 
     fn refresh(&self) {
@@ -205,48 +601,78 @@ impl Stage {
         }
     }
 
-    pub fn set_layout(&self, layout: Layout) {
-        self.layout.set(layout);
-        self.arrange();
-    }
-
-    /// The people in the room changed.
-    pub fn update(&self, members: &[MemberView]) {
+    /// The people in the room changed; `presenting`: we show our screen.
+    pub fn update(&self, members: &[MemberView], presenting: bool) {
         {
             let mut tiles = self.tiles.borrow_mut();
-            tiles.retain(|t| members.iter().any(|m| m.ip == t.ip));
+            tiles.retain(|t| {
+                let stays = members.iter().any(|m| m.ip == t.ip);
+                // Grid cells all go when the tiles are placed again; a box keeps its own.
+                if let Some(parent) = t.root.parent().and_downcast::<gtk4::Box>().filter(|_| !stays) {
+                    parent.remove(&t.root);
+                }
+                stays
+            });
             for m in members {
                 match tiles.iter().find(|t| t.ip == m.ip) {
-                    Some(t) => t.update(m),
+                    Some(t) => t.update(m, presenting),
                     None => {
-                        let t = Tile::new(m);
-                        t.update(m);
+                        let stage = self.clone();
+                        let t = Tile::new(m, &self.actions, move |ip| stage.toggle_pin(ip));
+                        t.update(m, presenting);
                         tiles.push(t);
                     }
                 }
             }
         }
+        let gone = self.pinned.borrow().as_ref().is_some_and(|ip| !members.iter().any(|m| &m.ip == ip));
+        if gone {
+            self.set_pinned(None);
+        }
         self.arrange();
+    }
+
+    /// Pin `ip` large in speaker view, or unpin them.
+    fn toggle_pin(&self, ip: &str) {
+        let pin = (self.pinned.borrow().as_deref() != Some(ip)).then(|| ip.to_string());
+        let pinning = pin.is_some();
+        self.set_pinned(pin);
+        if pinning && !self.btn_speaker.is_active() {
+            // Its toggle handler arranges the tiles.
+            self.btn_speaker.set_active(true);
+        } else {
+            self.arrange();
+        }
+    }
+
+    fn set_pinned(&self, ip: Option<String>) {
+        for t in self.tiles.borrow().iter() {
+            t.set_pinned(ip.as_deref() == Some(t.ip.as_str()));
+        }
+        *self.pinned.borrow_mut() = ip;
+    }
+
+    /// Who's large in speaker view: the pinned person, else whoever spoke last.
+    fn large(&self) -> String {
+        self.pinned.borrow().clone().unwrap_or_else(|| self.speaker.borrow().0.clone())
     }
 
     /// Put the tiles where the layout wants them.
     fn arrange(&self) {
-        let placement = (
-            self.layout.get(),
-            self.tiles.borrow().iter().map(|t| t.ip.clone()).collect::<Vec<_>>(),
-            self.speaker.borrow().0.clone(),
-        );
+        let placement = (self.layout.get(), self.tiles.borrow().iter().map(|t| t.ip.clone()).collect::<Vec<_>>(), self.large());
         if *self.placed.borrow() == placement {
             return;
         }
         *self.placed.borrow_mut() = placement;
-        for parent in [self.grid.upcast_ref::<gtk4::Widget>(), self.big.upcast_ref(), self.strip.upcast_ref()] {
-            while let Some(c) = parent.first_child() {
-                if let Some(fb) = parent.downcast_ref::<gtk4::FlowBox>() {
-                    fb.remove(&c);
-                } else if let Some(b) = parent.downcast_ref::<gtk4::Box>() {
-                    b.remove(&c);
-                }
+        // A grid cell outlives its removal while focus is inside it, so the
+        // tile leaves the cell first.
+        while let Some(cell) = self.grid.child_at_index(0) {
+            cell.set_child(None::<&gtk4::Widget>);
+            self.grid.remove(&cell);
+        }
+        for t in self.tiles.borrow().iter() {
+            if let Some(parent) = t.root.parent().and_downcast::<gtk4::Box>() {
+                parent.remove(&t.root);
             }
         }
         let tiles = self.tiles.borrow();
@@ -263,13 +689,14 @@ impl Stage {
                 self.grid.set_min_children_per_line(per_line.min(tiles.len() as u32).max(1));
                 for t in tiles.iter() {
                     t.root.set_size_request(240, 135);
+                    t.root.set_vexpand(false);
                     self.grid.insert(&t.root, -1);
                 }
             }
             Layout::Speaker => {
                 self.views.set_visible_child_name("speaker");
-                let speaker = self.speaker.borrow().0.clone();
-                let main = tiles.iter().find(|t| t.ip == speaker).or_else(|| tiles.first());
+                let large = self.large();
+                let main = tiles.iter().find(|t| t.ip == large).or_else(|| tiles.first());
                 for t in tiles.iter() {
                     if main.is_some_and(|m| Rc::ptr_eq(m, t)) {
                         t.root.set_size_request(480, 270);

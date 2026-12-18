@@ -359,23 +359,43 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
 }
 .stage-tile.speaking { box-shadow: inset 0 0 0 3px @accent_color, 0 0 12px alpha(@accent_color, 0.5); }
 .stage-tile-back { background-color: alpha(black, 0.25); }
+.stage-corner { margin: 10px; transition: opacity 150ms ease; }
+.stage-tile.acting .stage-corner { opacity: 0; }
 .stage-name {
-    margin: 8px;
-    padding: 2px 8px;
-    border-radius: 8px;
+    padding: 3px 10px 3px 3px;
+    border-radius: 999px;
     background-color: alpha(black, 0.55);
     color: white;
     font-size: 0.85em;
     font-weight: 600;
 }
 .stage-big .stage-tile { min-height: 270px; }
-/* Showing your screen to the room. */
-.share-banner {
-    padding: 6px 16px;
-    border-radius: 999px;
-    background-color: alpha(@error_color, 0.14);
-    color: @error_color;
-    font-weight: 700;
+/* The room's photo square, beside its name. */
+.room-icon {
+    padding: 12px;
+    border-radius: 12px;
+    background-color: alpha(@view_fg_color, 0.08);
+    -gtk-icon-size: 24px;
+}
+/* Showing your screen to the room: how many watch, and stop. */
+.share-card {
+    padding: 6px 6px 6px 14px;
+    border-radius: 12px;
+    background-color: alpha(@view_fg_color, 0.06);
+    box-shadow: inset 0 0 0 1px alpha(@view_fg_color, 0.10);
+    font-weight: 600;
+}
+/* The room's controls: one bar, each control's icon over its name. */
+.room-controls {
+    padding: 6px;
+    border-radius: 16px;
+    background-color: alpha(@view_fg_color, 0.06);
+    box-shadow: inset 0 0 0 1px alpha(@view_fg_color, 0.10);
+}
+.room-controls > button, .room-controls > menubutton > button {
+    min-width: 64px;
+    padding: 6px 10px;
+    font-size: 0.85em;
 }
 .screen-tag {
     padding: 2px 10px;
@@ -386,27 +406,36 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
     font-weight: 700;
 }
 .live-pill.controlling { background-color: @success_bg_color; }
-/* Ring around the avatar: lights up and pulses while the person talks. */
-.speaking-ring {
-    padding: 3px;
+.stage-corner .screen-tag { padding: 4px 10px; background-color: alpha(black, 0.55); }
+.screen-tag image { -gtk-icon-size: 12px; }
+/* Voice meter on a tile's right edge, drawn in this color, in a capsule. */
+.stage-meter { color: @success_color; }
+.stage-meter-capsule {
+    margin: 0 10px;
+    padding: 5px 4px;
     border-radius: 999px;
-    box-shadow: 0 0 0 2px transparent;
-    transition: box-shadow 180ms ease-out, background-color 180ms ease-out;
+    background-color: alpha(black, 0.45);
 }
-.speaking-ring.speaking {
-    background-color: alpha(@success_color, 0.18);
-    box-shadow: 0 0 0 2px @success_color, 0 0 12px 2px alpha(@success_color, 0.45);
-    animation: speaking-pulse 1.1s ease-in-out infinite;
+/* A tile's full-screen button, and the full-screen view. */
+.stage-full {
+    margin: 8px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    background-color: alpha(black, 0.55);
+    color: white;
 }
-@keyframes speaking-pulse {
-    0%   { box-shadow: 0 0 0 2px @success_color, 0 0 6px 1px alpha(@success_color, 0.35); }
-    50%  { box-shadow: 0 0 0 2px @success_color, 0 0 16px 4px alpha(@success_color, 0.55); }
-    100% { box-shadow: 0 0 0 2px @success_color, 0 0 6px 1px alpha(@success_color, 0.35); }
+.stage-fullscreen { background-color: black; }
+/* A tile's actions, over its picture. */
+.stage-actions {
+    margin-bottom: 10px;
+    padding: 4px;
+    border-radius: 999px;
+    background-color: alpha(black, 0.6);
+    color: white;
 }
-/* The wave meter takes its colour from here (drawn with the CSS color). */
-.voice-wave { color: @card_fg_color; }
-.voice-wave.speaking { color: @success_color; }
-.room-muted { color: @error_color; }
+.stage-actions button { border-radius: 999px; }
 
 /* "Allow remote access?" */
 .consent-badge {

@@ -1280,9 +1280,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Još niste ni u jednoj grupi. Stvorite je u Grupama."
 
-msgid "People in the room"
-msgstr "Osobe u sobi"
-
 msgid "Everyone"
 msgstr "Svi"
 
@@ -1297,9 +1294,6 @@ msgstr "Utišaj svoj mikrofon za sve"
 
 msgid "Which camera"
 msgstr "Koja kamera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Uključi zvuk računala pri dijeljenju zaslona"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1334,32 +1328,15 @@ msgstr "Uđi u sobu {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Ulazak u {group} nije uspio: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Pokazujete svoj zaslon sobi"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Pokazujete svoj zaslon · gleda 1 osoba"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Pokazujete svoj zaslon · gleda osoba: {count}"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Soba {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · govori: {talking}"
 
 msgid "connecting…"
 msgstr "povezivanje…"
 
 msgid "muted"
 msgstr "utišano"
-
-msgid "talking"
-msgstr "govori"
 
 msgid "quiet"
 msgstr "tiho"
@@ -1370,14 +1347,8 @@ msgstr "Dijeli zaslon"
 msgid "In control"
 msgstr "Upravlja"
 
-msgid "Controls your screen now"
-msgstr "Sada upravlja vašim zaslonom"
-
 msgid "Watching"
 msgstr "Gleda"
-
-msgid "Watching your screen"
-msgstr "Gleda vaš zaslon"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1435,9 +1406,6 @@ msgstr "Spriječi ih da koriste vaš miš i tipkovnicu"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Dopusti im korištenje vašeg miša i tipkovnice"
-
-msgid "Sound level"
-msgstr "Razina zvuka"
 
 msgid "Unmute"
 msgstr "Uključi zvuk"
@@ -3911,3 +3879,48 @@ msgstr "Korisnik {user} nije odgovorio"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Veza s korisnikom {user} je prekinuta. Zatražite da ponovno pošalje datoteke."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Zadrži ovu osobu velikom, tko god govori"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Cijeli zaslon"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Izađi iz cijelog zaslona"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Zvuk računala"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Još nitko ne gleda vaš zaslon"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Više"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Dijelite svoj zaslon"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Dijelite svoj zaslon · gleda 1"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Dijelite svoj zaslon · gledatelji: {count}"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Dijeljenje"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Dijeli"
