@@ -678,7 +678,7 @@ impl RoomsPage {
                 self.announce_streams(&members);
                 self.in_title.set_label(&room_title(&group, call_with.as_deref()));
                 let leave = if call_with.is_some() { tr!("Hang up") } else { tr!("Leave") };
-                self.btn_leave.set_child(Some(&tool_content("call-stop-symbolic", &leave)));
+                set_tool_content(&self.btn_leave, "call-stop-symbolic", &leave);
                 self.in_subtitle.set_label(&if members.len() == 1 {
                     tr!("1 person")
                 } else {
@@ -1024,9 +1024,22 @@ fn tool_content(icon: &str, label: &str) -> gtk4::Box {
     content
 }
 
+/// [`tool_content`] updated in place, as [`super::room_stage::set_content`] does.
+fn set_tool_content(b: &impl IsA<gtk4::Button>, icon: &str, label: &str) {
+    let content = b.child().and_downcast::<gtk4::Box>();
+    let image = content.as_ref().and_then(|c| c.first_child()).and_downcast::<gtk4::Image>();
+    let text = content.as_ref().and_then(|c| c.last_child()).and_downcast::<gtk4::Label>();
+    if let (Some(image), Some(text)) = (image, text) {
+        image.set_icon_name(Some(icon));
+        text.set_label(label);
+    } else {
+        b.set_child(Some(&tool_content(icon, label)));
+    }
+}
+
 fn set_camera_look(b: &gtk4::ToggleButton) {
     let icon = if b.is_active() { "camera-web-symbolic" } else { "camera-disabled-symbolic" };
-    b.set_child(Some(&tool_content(icon, &tr!("Camera"))));
+    set_tool_content(b, icon, &tr!("Camera"));
     b.set_tooltip_text(Some(&if b.is_active() { tr!("Turn off camera") } else { tr!("Turn on camera") }));
 }
 
@@ -1060,7 +1073,7 @@ fn set_live_look(b: &gtk4::Button, on: bool) {
     } else {
         ("media-record-symbolic", tr!("Stream on YouTube"))
     };
-    b.set_child(Some(&libadwaita::ButtonContent::builder().icon_name(icon).label(label).build()));
+    super::room_stage::set_content(b, icon, &label);
 }
 
 /// One rendered picture of the stage, BGRA.
@@ -1092,7 +1105,7 @@ fn stage_picture(stage: &gtk4::Box, paintable: &gtk4::WidgetPaintable) -> Option
 /// The share button under the stage: blue while we show our screen.
 fn set_share_look(b: &gtk4::Button, presenting: bool) {
     let label = if presenting { tr!("Sharing") } else { tr!("Share") };
-    b.set_child(Some(&tool_content("video-display-symbolic", &label)));
+    set_tool_content(b, "video-display-symbolic", &label);
     b.set_tooltip_text(Some(&if presenting {
         tr!("Stop showing your screen to the room")
     } else {
@@ -1111,7 +1124,7 @@ fn set_mute_look(b: &gtk4::ToggleButton) {
     } else {
         ("microphone-sensitivity-high-symbolic", tr!("Mute"))
     };
-    b.set_child(Some(&tool_content(icon, &label)));
+    set_tool_content(b, icon, &label);
     if b.is_active() {
         b.add_css_class("destructive-action");
     } else {

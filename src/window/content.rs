@@ -109,8 +109,8 @@ pub fn build() -> Content {
     health_banner.set_title(&tr!("Server unreachable"));
     toolbar.add_top_bar(&health_banner);
 
-    // Unlike the Headscale notice this one stays useful while connected — the
-    // tunnel is fine, it's name resolution that broke — so apply_state shows it
+    // Unlike the Headscale notice this one stays useful while connected (the
+    // tunnel is fine, name resolution broke), so apply_state shows it
     // in every state. The tooltip carries the fix so the user doesn't have to
     // go digging through `tailscale status`.
     let dns_banner = notice();

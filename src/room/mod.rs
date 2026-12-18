@@ -722,8 +722,9 @@ impl Room {
             .map(|p| p.values().map(|peer| (peer.link.clone(), peer.writer.clone())).collect())
             .unwrap_or_default();
         for (link, w) in peers {
-            let state = self.state_json(&link);
+            // Read under the writer's lock, so the last frame sent carries the last value.
             if let Ok(mut w) = w.lock() {
+                let state = self.state_json(&link);
                 let _ = write_frame(&mut *w, Kind::RoomState, state.as_bytes());
             }
         }
@@ -1053,7 +1054,6 @@ pub fn toggle_mute() {
 pub fn set_live(live: bool) {
     if let Some(room) = room() {
         room.live.store(live, Ordering::Relaxed);
-        // Stored before the send starts, so the last send carries the last value.
         std::thread::spawn(move || {
             room.send_state();
             room.emit_view();

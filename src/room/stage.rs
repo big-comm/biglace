@@ -234,13 +234,11 @@ pub fn watch_own(events: async_channel::Sender<crate::remote::client::Event>) ->
     if Some(peer) != ours.local_addr().ok() {
         return Err("unexpected local connection".into());
     }
-    let identity = Identity { login: tailscale::self_login().unwrap_or_default(), display_name: String::new(), device: String::new() };
+    let identity = Identity { login: String::new(), display_name: String::new(), device: String::new() };
     let _ = std::thread::Builder::new()
         .name("biglace-stage-own".into())
         .spawn(move || watch(theirs, &stage, peer.ip().to_string(), &identity, true));
-    let session = crate::remote::client::watch_stream(ours, events).map_err(|e| format!("{e:?}"))?;
-    session.set_muted(true);
-    Ok(session)
+    crate::remote::client::watch_own_stream(ours, events).map_err(|e| format!("{e:?}"))
 }
 
 /// The share is over: forget it, drop the viewers, tell the room.

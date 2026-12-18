@@ -218,7 +218,7 @@ pub fn open(ip: &str, events: async_channel::Sender<Event>) -> Result<Session, O
         &[("X-BigLace-Screen", super::SCREEN_PROTOCOL)],
         ANSWER_TIMEOUT,
     )?;
-    start_session(stream, reader, events, true)
+    start_session(stream, reader, events, true, false)
 }
 
 /// Ask the paired device `key` on the local network, called `name`, for its
@@ -226,7 +226,7 @@ pub fn open(ip: &str, events: async_channel::Sender<Event>) -> Result<Session, O
 #[cfg(target_os = "linux")]
 pub fn open_lan(key: &str, name: &str, events: async_channel::Sender<Event>) -> Result<Session, OpenError> {
     let (stream, reader) = take_over_lan(key, name, None, false)?;
-    start_session(stream, reader, events, true)
+    start_session(stream, reader, events, true, false)
 }
 
 /// The screen of the paired device `key`, called `name`: its own, or what it
@@ -257,7 +257,7 @@ pub fn open_stage(ip: &str, group: &str, tile: bool, events: async_channel::Send
     #[cfg(target_os = "linux")]
     if let Some(key) = crate::chat::lan_key(ip) {
         let (stream, reader) = take_over_lan(key, &crate::chat::label(key), Some(group), tile)?;
-        return start_session(stream, reader, events, false);
+        return start_session(stream, reader, events, false, false);
     }
     let path = format!("{}{group}", crate::room::STAGE_PREFIX);
     let mut headers = vec![("X-BigLace-Screen", super::SCREEN_PROTOCOL)];
@@ -265,14 +265,15 @@ pub fn open_stage(ip: &str, group: &str, tile: bool, events: async_channel::Send
         headers.push((crate::room::stage::TILE_HEADER, "tile"));
     }
     let (stream, reader) = dial(ip, &path, &headers, Duration::from_secs(10))?;
-    start_session(stream, reader, events, false)
+    start_session(stream, reader, events, false, false)
 }
 
-/// A room share already connected on `stream` (our own, over loopback).
-pub(crate) fn watch_stream(stream: TcpStream, events: async_channel::Sender<Event>) -> Result<Session, OpenError> {
+/// Our own room share, already connected on `stream` over loopback: muted
+/// from its first packet, since its sound already plays here.
+pub(crate) fn watch_own_stream(stream: TcpStream, events: async_channel::Sender<Event>) -> Result<Session, OpenError> {
     let _ = stream.set_nodelay(true);
     let reader = BufReader::new(stream.try_clone().map_err(|e| OpenError::Other(e.to_string()))?);
-    start_session(stream, reader, events, false)
+    start_session(stream, reader, events, false, true)
 }
 
 fn start_session(
@@ -280,6 +281,7 @@ fn start_session(
     reader: BufReader<TcpStream>,
     events: async_channel::Sender<Event>,
     input: bool,
+    muted: bool,
 ) -> Result<Session, OpenError> {
     // The host sends something every second (frames, pongs): this long in
     // silence means it's gone (a restart takes the tunnel down without a
@@ -321,7 +323,7 @@ fn start_session(
     }
 
     // Video: read frames, decode, hand RGBA frames to the window.
-    let muted = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let muted = Arc::new(std::sync::atomic::AtomicBool::new(muted));
     let (muted_r, key_tx) = (muted.clone(), tx.clone());
     let _ = std::thread::Builder::new()
         .name("biglace-viewer-video".into())

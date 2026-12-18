@@ -322,7 +322,7 @@ impl Tile {
                 show_full(b, if screen.is_visible() { &screen } else { &picture }, &user);
             });
         }
-        Rc::new(Self {
+        let tile = Rc::new(Self {
             ip: m.ip.clone(),
             root,
             screen,
@@ -345,7 +345,17 @@ impl Tile {
             btn_pin,
             view,
             serial: Cell::new(0),
-        })
+        });
+        // The newest frame kept while the page was hidden.
+        let weak = Rc::downgrade(&tile);
+        tile.root.connect_map(move |_| {
+            if let Some(tile) = weak.upgrade() {
+                if tile.screen_next.borrow().is_some() {
+                    tile.schedule_screen();
+                }
+            }
+        });
+        tile
     }
 
     fn update(&self, m: &MemberView, presenting: bool) {
@@ -393,7 +403,7 @@ impl Tile {
         self.pin_mark.set_visible(pinned);
         self.btn_pin.set_active(pinned);
         let label = if pinned { tr!("Unpin") } else { tr!("Pin") };
-        self.btn_pin.set_child(Some(&libadwaita::ButtonContent::builder().icon_name("view-pin-symbolic").label(label).build()));
+        set_content(&self.btn_pin, "view-pin-symbolic", &label);
     }
 
     /// Show a new camera picture, the speaking glow and the meter; returns
@@ -437,11 +447,15 @@ impl Tile {
     }
 
     /// A frame of their shared screen; frames closer than [`SCREEN_EVERY`]
-    /// wait, and only the newest is shown.
+    /// wait, only the newest is shown, and none while the tile is hidden.
     fn show_screen(self: &Rc<Self>, frame: client::Frame) {
-        if self.screen_next.replace(Some(frame)).is_some() {
+        if self.screen_next.replace(Some(frame)).is_some() || !self.root.is_mapped() {
             return;
         }
+        self.schedule_screen();
+    }
+
+    fn schedule_screen(self: &Rc<Self>) {
         let due = self.screen_at.get().map_or(Duration::ZERO, |at| (at + SCREEN_EVERY).saturating_duration_since(Instant::now()));
         let tile = Rc::downgrade(self);
         glib::timeout_add_local_once(due, move || {
@@ -635,7 +649,7 @@ fn set_tile_share_look(b: &gtk4::Button, presenting: bool) {
     } else {
         ("video-display-symbolic", tr!("Share screen"))
     };
-    b.set_child(Some(&libadwaita::ButtonContent::builder().icon_name(icon).label(label).build()));
+    set_content(b, icon, &label);
     b.set_tooltip_text(Some(&if presenting {
         tr!("Stop showing your screen to the room")
     } else {
@@ -643,9 +657,20 @@ fn set_tile_share_look(b: &gtk4::Button, presenting: bool) {
     }));
 }
 
+/// Updates the button's icon and label in place: room state arrives on every
+/// change of who is talking, and most of those leave the buttons as they were.
+pub(super) fn set_content(b: &impl IsA<gtk4::Button>, icon: &str, label: &str) {
+    if let Some(content) = b.child().and_downcast::<libadwaita::ButtonContent>() {
+        content.set_icon_name(icon);
+        content.set_label(label);
+    } else {
+        b.set_child(Some(&libadwaita::ButtonContent::builder().icon_name(icon).label(label).build()));
+    }
+}
+
 fn set_control_look(b: &gtk4::Button, controlling: bool) {
     let label = if controlling { tr!("Take back control") } else { tr!("Give control") };
-    b.set_child(Some(&libadwaita::ButtonContent::builder().icon_name("input-mouse-symbolic").label(label).build()));
+    set_content(b, "input-mouse-symbolic", &label);
     b.set_tooltip_text(Some(&if controlling {
         tr!("Stop them from using your mouse and keyboard")
     } else {

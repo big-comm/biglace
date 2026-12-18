@@ -1026,8 +1026,8 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
 
 /// One-shot Github releases check. Compares `crate::BUILD_VERSION` against the
 /// `tag_name` of the latest release and stashes the new version string in
-/// `update_available` for the update notice to pick up. Silent on failure —
-/// no internet, rate-limit, or repo rename should never spam the user.
+/// `update_available` for the update notice to pick up. Silent on failure:
+/// no internet, a rate limit or a repository rename never bothers the user.
 fn spawn_update_check(ctx: &Ctx) {
     let update_available = ctx.update_available.clone();
     let tx = ctx.refresh_tx.clone();

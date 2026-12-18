@@ -41,7 +41,7 @@ pub struct Broadcast {
     video: gst_app::AppSrc,
     mic: gst::Element,
     sink: gst::Element,
-    /// Cut out of every error this reports, since GStreamer's name the location.
+    /// Cut out of every error this reports, since GStreamer's errors name the location.
     secret: String,
 }
 
