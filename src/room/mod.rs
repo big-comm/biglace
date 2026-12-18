@@ -25,6 +25,7 @@ use crate::invite::{self, Participant};
 use crate::remote::{now_us, read_frame, write_frame, Kind};
 use crate::tailscale::{self, Identity};
 
+pub mod broadcast;
 pub mod camera;
 pub mod share_audio;
 pub mod shortcut;
@@ -87,6 +88,8 @@ pub struct MemberView {
     pub controlling: bool,
     /// Their camera is on.
     pub camera: bool,
+    /// Streaming the room live (on YouTube).
+    pub live: bool,
 }
 
 /// What the window learns about the room.
@@ -168,6 +171,7 @@ struct Peer {
     muted: Arc<AtomicBool>,
     sharing: Arc<AtomicBool>,
     camera: Arc<AtomicBool>,
+    live: Arc<AtomicBool>,
     last_voice_us: Arc<AtomicU64>,
 }
 
@@ -185,6 +189,8 @@ struct Room {
     call_with: Option<String>,
     my_ip: String,
     muted: AtomicBool,
+    /// We stream the room live.
+    live: AtomicBool,
     stop: AtomicBool,
     roster: Mutex<Vec<Participant>>,
     peers: Mutex<HashMap<String, Peer>>,
@@ -239,6 +245,7 @@ impl Room {
                             peer.last_voice_us.load(Ordering::Relaxed),
                             peer.sharing.load(Ordering::Relaxed),
                             peer.camera.load(Ordering::Relaxed),
+                            peer.live.load(Ordering::Relaxed),
                         ),
                     )
                 })
@@ -263,6 +270,7 @@ impl Room {
                     watching: watching.map(|w| w.0),
                     controlling: watching.is_some_and(|w| w.1),
                     camera: if me { self.camera_on() } else { live.is_some_and(|l| l.3) },
+                    live: if me { self.live.load(Ordering::Relaxed) } else { live.is_some_and(|l| l.4) },
                     me,
                     muted: if me { me_muted } else { live.map_or(p.muted, |l| l.0) },
                     connected: me || live.is_some(),
@@ -381,6 +389,7 @@ impl Room {
         let writer = Arc::new(Mutex::new(writer));
         let muted = Arc::new(AtomicBool::new(false));
         let sharing = Arc::new(AtomicBool::new(false));
+        let streaming = Arc::new(AtomicBool::new(false));
         let cam = Arc::new(AtomicBool::new(false));
         let last_voice = Arc::new(AtomicU64::new(0));
         let voice_in: Arc<Mutex<Option<voice::Ingress>>> = Arc::default();
@@ -408,6 +417,7 @@ impl Room {
                     muted: muted.clone(),
                     sharing: sharing.clone(),
                     camera: cam.clone(),
+                    live: streaming.clone(),
                     last_voice_us: last_voice.clone(),
                 },
             );
@@ -446,6 +456,7 @@ impl Room {
                         if let Ok(v) = serde_json::from_slice::<serde_json::Value>(&payload) {
                             muted.store(v.get("muted").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             sharing.store(v.get("sharing").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
+                            streaming.store(v.get("live").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             let on = v.get("camera").and_then(|m| m.as_bool()).unwrap_or(false);
                             if !cam.swap(on, Ordering::Relaxed) == on && !on {
                                 decoder = None;
@@ -688,6 +699,7 @@ impl Room {
             "muted": self.muted.load(Ordering::Relaxed),
             "sharing": stage::presenting(),
             "camera": self.camera_on(),
+            "live": self.live.load(Ordering::Relaxed),
             "datagrams": peer.advert(),
         })
         .to_string()
@@ -893,6 +905,7 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         peers: Mutex::new(HashMap::new()),
         dialing: Mutex::new(HashSet::new()),
         my_last_voice_us: AtomicU64::new(0),
+        live: AtomicBool::new(false),
         levels: Mutex::new(HashMap::new()),
         camera: Mutex::new(None),
         wake,
@@ -1026,6 +1039,15 @@ pub fn toggle_mute() {
     }
 }
 
+/// Tell the room we stream it live, or stopped.
+pub fn set_live(live: bool) {
+    if let Some(room) = room() {
+        room.live.store(live, Ordering::Relaxed);
+        room.send_state();
+        room.emit_view();
+    }
+}
+
 /// Mute or unmute our microphone for everyone.
 pub fn set_muted(muted: bool) {
     if let Some(room) = room() {
@@ -1103,6 +1125,7 @@ mod tests {
             peers: Mutex::new(HashMap::new()),
             dialing: Mutex::new(HashSet::new()),
             my_last_voice_us: AtomicU64::new(0),
+            live: AtomicBool::new(false),
             levels: Mutex::new(HashMap::new()),
             camera: Mutex::new(None),
             wake,
@@ -1401,6 +1424,7 @@ mod tests {
             peers: Mutex::default(),
             dialing: Mutex::default(),
             my_last_voice_us: AtomicU64::new(0),
+            live: AtomicBool::new(false),
             levels: Mutex::default(),
             camera: Mutex::default(),
             wake,

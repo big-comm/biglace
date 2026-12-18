@@ -3907,3 +3907,47 @@ msgstr "共有中"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "共有"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "YouTube でライブ配信中"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "YouTube で配信"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "配信を停止"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "YouTube Studio のストリームキーを貼り付けてください（作成、ライブ配信を開始、ストリーム）。次回のためにキーリングに保存されます。"
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "ストリームキー"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "ライブ配信を開始"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "ライブ配信を開始できませんでした: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "ストリームキーを保存できませんでした: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube の配信が停止しました: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "キーを変更"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} がこのルームを YouTube でライブ配信しています"

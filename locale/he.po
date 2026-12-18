@@ -3805,3 +3805,47 @@ msgstr "משתף"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "שיתוף"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "בשידור חי ב-YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "שידור ב-YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "הפסקת השידור"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "יש להדביק את מפתח השידור מ-YouTube Studio (יצירה, שידור חי, שידור). הוא נשמר במחזיק המפתחות שלך לפעם הבאה."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "מפתח שידור"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "עלייה לשידור חי"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "לא ניתן לעלות לשידור חי: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "לא ניתן לשמור את מפתח השידור: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "השידור ב-YouTube נעצר: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "החלפת מפתח"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} משדר את החדר בשידור חי ב-YouTube"

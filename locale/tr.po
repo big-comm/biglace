@@ -3909,3 +3909,47 @@ msgstr "Paylaşılıyor"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "Paylaş"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "YouTube'da canlı"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "YouTube'da yayınla"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Yayını durdur"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "YouTube Studio'daki yayın anahtarını yapıştırın (Oluştur, Canlı yayın başlat, Yayın). Bir dahaki sefere anahtarlığınızda kalır."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Yayın anahtarı"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Canlı yayına geç"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Canlı yayına geçilemedi: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Yayın anahtarı saklanamadı: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube yayını durdu: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Anahtarı değiştir"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} odayı YouTube'da canlı yayınlıyor"

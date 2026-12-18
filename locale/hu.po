@@ -3957,3 +3957,47 @@ msgstr "Megosztod"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "Megosztás"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Élőben a YouTube-on"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Közvetítés a YouTube-on"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Közvetítés leállítása"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Illeszd be a streamkulcsot a YouTube Studióból (Létrehozás, Élő közvetítés indítása, Stream). A kulcstartódban marad a következő alkalomra."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Streamkulcs"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Élő adás indítása"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Nem sikerült élő adást indítani: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Nem sikerült megőrizni a streamkulcsot: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "A YouTube-közvetítés leállt: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Kulcs cseréje"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} élőben közvetíti a szobát a YouTube-on"

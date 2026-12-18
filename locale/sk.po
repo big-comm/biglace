@@ -3916,3 +3916,47 @@ msgstr "Zdieľa sa"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "Zdieľať"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Naživo na YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Vysielať na YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Zastaviť vysielanie"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Vložte kľúč streamu z YouTube Štúdia (Vytvoriť, Spustiť živý prenos, Stream). Zostane vo vašej kľúčenke na budúce."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Kľúč streamu"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Spustiť naživo"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Nepodarilo sa spustiť živý prenos: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Kľúč streamu sa nepodarilo uložiť: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "Stream na YouTube sa zastavil: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Zmeniť kľúč"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} vysiela miestnosť naživo na YouTube"

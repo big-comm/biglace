@@ -3924,3 +3924,47 @@ msgstr "Dijeljenje"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "Dijeli"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Uživo na YouTubeu"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Emitiraj na YouTubeu"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Zaustavi emitiranje"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Zalijepite ključ streama iz YouTube Studija (Izradi, Emitiraj uživo, Stream). Ostaje u vašem privjesku ključeva za sljedeći put."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Ključ streama"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Kreni uživo"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Nije moguće krenuti uživo: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Ključ streama nije moguće sačuvati: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "Emitiranje na YouTubeu je zaustavljeno: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Promijeni ključ"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} emitira sobu uživo na YouTubeu"

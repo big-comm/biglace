@@ -3757,3 +3757,47 @@ msgstr "共享中"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "共享"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "正在 YouTube 直播"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "在 YouTube 上直播"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "停止直播"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "粘贴 YouTube 工作室中的串流密钥（创建、开始直播、串流）。它会保存在你的密钥环中，供下次使用。"
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "串流密钥"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "开始直播"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "无法开始直播：{error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "无法保存串流密钥：{error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube 直播已停止：{error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "更换密钥"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} 正在 YouTube 上直播此房间"

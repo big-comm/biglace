@@ -3900,3 +3900,47 @@ msgstr "Jagamine käib"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "Jaga"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Otse YouTube'is"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Voogedasta YouTube'i"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Lõpeta voogedastus"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Kleebi voo võti YouTube Studiost (Loo, Mine otse-eetrisse, Voog). See jääb järgmiseks korraks sinu võtmerõngasse."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Voo võti"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Mine otse-eetrisse"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Otse-eetrisse minek ebaõnnestus: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Voo võtme salvestamine ebaõnnestus: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube'i voog peatus: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Vaheta võti"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} edastab ruumi otse YouTube'i"

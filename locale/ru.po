@@ -3940,3 +3940,47 @@ msgstr "Идёт показ"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "Показать"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "В эфире на YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Транслировать на YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Остановить трансляцию"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Вставьте ключ трансляции из Творческой студии YouTube (Создать, Начать трансляцию, Трансляция). Он сохранится в вашей связке ключей на следующий раз."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Ключ трансляции"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Выйти в эфир"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Не удалось выйти в эфир: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Не удалось сохранить ключ трансляции: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "Трансляция на YouTube остановлена: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Сменить ключ"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} транслирует комнату в прямом эфире на YouTube"

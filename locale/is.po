@@ -3920,3 +3920,47 @@ msgstr "Deilir"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "Deila"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Í beinni á YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Streyma á YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Hætta streymi"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Límdu streymislykilinn úr YouTube Studio (Búa til, Fara í beina útsendingu, Streymi). Hann geymist í lyklakippunni þinni til næsta skiptis."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Streymislykill"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Fara í beina útsendingu"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Ekki tókst að fara í beina útsendingu: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Ekki tókst að geyma streymislykilinn: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube-streymið stöðvaðist: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Skipta um lykil"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} streymir herberginu beint á YouTube"

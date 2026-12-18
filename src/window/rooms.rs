@@ -7,6 +7,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::invite::{self, RoomInfo};
+use crate::room::broadcast::{self, Broadcast};
 use crate::room::{self, MemberView, RoomEvent};
 use crate::tr;
 use crate::trf;
@@ -66,6 +67,14 @@ pub struct RoomsPage {
     presenting: Rc<std::cell::Cell<bool>>,
     /// Told whenever the room (or our mute) changes.
     room_hook: RoomHook,
+    /// "Live on YouTube", while anyone in the room streams it.
+    live_pill: gtk4::Box,
+    /// Stream the room on YouTube (or stop).
+    btn_live: gtk4::Button,
+    /// Our stream's frame timer; removing it ends the stream.
+    live: Rc<RefCell<Option<glib::SourceId>>>,
+    /// Who streams the room, to announce a new stream once.
+    streaming: Rc<RefCell<std::collections::HashSet<String>>>,
 }
 
 type RoomHook = Rc<RefCell<Option<Box<dyn Fn(Option<(String, bool)>)>>>>;
@@ -158,9 +167,19 @@ impl RoomsPage {
         share_card.append(&gtk4::Image::from_icon_name("video-display-symbolic"));
         share_card.append(&share_text);
         share_card.append(&btn_stop);
+        let live_pill = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+        live_pill.add_css_class("live-pill");
+        live_pill.set_valign(gtk4::Align::Center);
+        live_pill.set_visible(false);
+        let dot = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+        dot.add_css_class("live-dot");
+        dot.set_valign(gtk4::Align::Center);
+        live_pill.append(&dot);
+        live_pill.append(&gtk4::Label::new(Some(&tr!("Live on YouTube"))));
         let heading = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
         heading.append(&room_icon);
         heading.append(&names);
+        heading.append(&live_pill);
         heading.append(&share_card);
         let in_box = gtk4::Box::new(gtk4::Orientation::Vertical, 18);
         in_box.set_margin_top(18);
@@ -202,6 +221,9 @@ impl RoomsPage {
         more.set_margin_end(6);
         more.append(&stage.view_switch);
         more.append(&camera_pick);
+        let btn_live = gtk4::Button::new();
+        set_live_look(&btn_live, false);
+        more.append(&btn_live);
         let btn_more = gtk4::MenuButton::builder()
             .child(&tool_content("view-more-symbolic", &tr!("More")))
             .popover(&gtk4::Popover::builder().child(&more).build())
@@ -303,6 +325,10 @@ impl RoomsPage {
             sharing: Rc::default(),
             presenting: Rc::default(),
             room_hook: Rc::default(),
+            live_pill,
+            btn_live,
+            live: Rc::default(),
+            streaming: Rc::default(),
         };
         {
             let page = page.clone();
@@ -378,6 +404,15 @@ impl RoomsPage {
         {
             let page = page.clone();
             page.btn_share.clone().connect_clicked(move |_| page.toggle_share());
+        }
+        {
+            let page = page.clone();
+            page.btn_live.clone().connect_clicked(move |b| {
+                if let Some(p) = b.ancestor(gtk4::Popover::static_type()).and_downcast::<gtk4::Popover>() {
+                    p.popdown();
+                }
+                page.toggle_live();
+            });
         }
         btn_stop.connect_clicked(|_| {
             std::thread::spawn(room::stage::stop);
@@ -521,6 +556,7 @@ impl RoomsPage {
             watching: None,
             controlling: false,
             camera: false,
+            live: false,
         };
         self.on_event(RoomEvent::State {
             group: Some("familia".into()),
@@ -631,6 +667,7 @@ impl RoomsPage {
                 });
                 self.fill_control(&members);
                 self.announce_shares(&members);
+                self.announce_streams(&members);
                 self.in_title.set_label(&room_title(&group, call_with.as_deref()));
                 let leave = if call_with.is_some() { tr!("Hang up") } else { tr!("Leave") };
                 self.btn_leave.set_child(Some(&tool_content("call-stop-symbolic", &leave)));
@@ -669,6 +706,12 @@ impl RoomsPage {
                 self.btn_chat.set_visible(false);
                 self.show_chat(false);
                 self.sharing.borrow_mut().clear();
+                self.streaming.borrow_mut().clear();
+                self.live_pill.set_visible(false);
+                if let Some(timer) = self.live.take() {
+                    big_gtk_kit::source::remove(timer);
+                    set_live_look(&self.btn_live, false);
+                }
                 self.presenting.set(false);
                 self.stage.update("", &[], false);
                 self.stack.set_visible_child_name("lobby");
@@ -724,6 +767,141 @@ impl RoomsPage {
                 super::show_toast(&page.toast, &trf!("Could not share the screen: {error}", "error" => e), 6);
             }
         });
+    }
+
+    /// Go live on YouTube with the saved stream key (asked the first time), or stop.
+    fn toggle_live(&self) {
+        if let Some(timer) = self.live.take() {
+            big_gtk_kit::source::remove(timer);
+            self.went_live(false);
+            return;
+        }
+        self.btn_live.set_sensitive(false);
+        let page = self.clone();
+        super::run_in_background(
+            // Without a keyring the key is asked for, and saving it says why it can't be kept.
+            || -> Result<Option<Broadcast>, String> {
+                match crate::secrets::load_youtube_key() {
+                    Ok(Some(key)) => Broadcast::youtube(&key).map(Some),
+                    Ok(None) | Err(_) => Ok(None),
+                }
+            },
+            move |r| {
+                page.btn_live.set_sensitive(true);
+                match r {
+                    Ok(Some(live)) => page.stream(live),
+                    Ok(None) => page.ask_stream_key(),
+                    Err(e) => super::show_toast(&page.toast, &trf!("Could not go live: {error}", "error" => e), 6),
+                }
+            },
+        );
+    }
+
+    /// The stream key, pasted once from YouTube Studio and kept in the keyring.
+    fn ask_stream_key(&self) {
+        let alert = big_gtk_kit::alert::Alert::new(
+            Some(&self.toast),
+            Some(&tr!("Stream on YouTube")),
+            Some(&tr!("Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time.")),
+        );
+        let entry = big_gtk_kit::password::password_row(
+            libadwaita::PasswordEntryRow::builder().title(tr!("Stream key")).activates_default(true),
+        );
+        let list = gtk4::ListBox::builder()
+            .selection_mode(gtk4::SelectionMode::None)
+            .css_classes(["boxed-list"])
+            .build();
+        list.append(&entry);
+        alert.dialog().set_extra_child(Some(&list));
+        alert.add_responses(&[("cancel", &tr!("Cancel")), ("go-live", &tr!("Go live"))]);
+        alert.dialog().set_response_appearance("go-live", libadwaita::ResponseAppearance::Suggested);
+        alert.set_default_response(Some("go-live"));
+        alert.dialog().set_close_response("cancel");
+        let page = self.clone();
+        alert.choose(move |response| {
+            let key = entry.text().trim().to_string();
+            if response != "go-live" || key.is_empty() {
+                return;
+            }
+            page.btn_live.set_sensitive(false);
+            super::run_in_background(
+                move || (crate::secrets::save_youtube_key(&key).map_err(|e| e.to_string()), Broadcast::youtube(&key)),
+                move |(saved, live)| {
+                    page.btn_live.set_sensitive(true);
+                    if let Err(e) = saved {
+                        super::show_toast(&page.toast, &trf!("Could not keep the stream key: {error}", "error" => e), 6);
+                    }
+                    match live {
+                        Ok(live) => page.stream(live),
+                        Err(e) => super::show_toast(&page.toast, &trf!("Could not go live: {error}", "error" => e), 6),
+                    }
+                },
+            );
+        });
+    }
+
+    /// Feed the stage, as this window shows it, to the stream until it is
+    /// stopped or fails.
+    fn stream(&self, live: Broadcast) {
+        let page = self.clone();
+        let paintable = gtk4::WidgetPaintable::new(Some(&self.stage.widget));
+        let mut last: Option<StagePicture> = None;
+        let mut mic_muted = None;
+        let timer = glib::timeout_add_local(
+            std::time::Duration::from_millis(u64::from(1000 / broadcast::FRAME_RATE)),
+            move || {
+                if let Some(error) = live.failure() {
+                    page.live.take();
+                    page.went_live(false);
+                    page.stream_failed(&error);
+                    return glib::ControlFlow::Break;
+                }
+                let muted = page.btn_mute.is_active();
+                if mic_muted != Some(muted) {
+                    live.set_mic_muted(muted);
+                    mic_muted = Some(muted);
+                }
+                // Hidden (another page open): the last picture holds.
+                if let Some(picture) = stage_picture(&page.stage.widget, &paintable) {
+                    last = Some(picture);
+                }
+                if let Some(p) = &last {
+                    live.push(p.width, p.height, p.stride, p.data.clone());
+                }
+                glib::ControlFlow::Continue
+            },
+        );
+        *self.live.borrow_mut() = Some(timer);
+        self.went_live(true);
+    }
+
+    fn went_live(&self, on: bool) {
+        set_live_look(&self.btn_live, on);
+        std::thread::spawn(move || room::set_live(on));
+    }
+
+    /// The stream ended on its own (a refused key, a dropped link): say why,
+    /// with a way to paste another key.
+    fn stream_failed(&self, error: &str) {
+        let t = libadwaita::Toast::builder()
+            .title(glib::markup_escape_text(&trf!("The YouTube stream stopped: {error}", "error" => error)).as_str())
+            .button_label(tr!("Change key"))
+            .timeout(0)
+            .build();
+        let page = self.clone();
+        t.connect_button_clicked(move |_| page.ask_stream_key());
+        self.toast.add_toast(t);
+    }
+
+    /// Someone starts streaming the room: everyone learns they are on air.
+    fn announce_streams(&self, members: &[MemberView]) {
+        self.live_pill.set_visible(members.iter().any(|m| m.live));
+        let now: std::collections::HashSet<String> =
+            members.iter().filter(|m| m.live && !m.me).map(|m| m.ip.clone()).collect();
+        let before = self.streaming.replace(now.clone());
+        for m in members.iter().filter(|m| now.contains(&m.ip) && !before.contains(&m.ip)) {
+            super::show_toast(&self.toast, &trf!("{user} is streaming the room live on YouTube", "user" => m.user), 8);
+        }
     }
 
     /// Someone starts showing their screen: say so, with "Watch".
@@ -834,6 +1012,41 @@ impl RoomsPage {
 }
 
 /// The share button under the stage: blue while we show our screen.
+fn set_live_look(b: &gtk4::Button, on: bool) {
+    let (icon, label) = if on {
+        ("media-playback-stop-symbolic", tr!("Stop streaming"))
+    } else {
+        ("media-record-symbolic", tr!("Stream on YouTube"))
+    };
+    b.set_child(Some(&libadwaita::ButtonContent::builder().icon_name(icon).label(label).build()));
+}
+
+/// One rendered picture of the stage, BGRA.
+struct StagePicture {
+    width: u32,
+    height: u32,
+    stride: usize,
+    data: glib::Bytes,
+}
+
+/// The stage drawn off screen at its size on screen; `None` while it is not shown.
+fn stage_picture(stage: &gtk4::Box, paintable: &gtk4::WidgetPaintable) -> Option<StagePicture> {
+    let (width, height) = (stage.width(), stage.height());
+    if width <= 0 || height <= 0 || !stage.is_mapped() {
+        return None;
+    }
+    let snapshot = gtk4::Snapshot::new();
+    paintable.snapshot(&snapshot, f64::from(width), f64::from(height));
+    let node = snapshot.to_node()?;
+    let renderer = stage.native()?.renderer()?;
+    let area = gtk4::graphene::Rect::new(0.0, 0.0, width as f32, height as f32);
+    let texture = renderer.render_texture(&node, Some(&area));
+    let mut download = gtk4::gdk::TextureDownloader::new(&texture);
+    download.set_format(gtk4::gdk::MemoryFormat::B8g8r8a8Premultiplied);
+    let (data, stride) = download.download_bytes();
+    Some(StagePicture { width: texture.width() as u32, height: texture.height() as u32, stride, data })
+}
+
 fn set_share_look(b: &gtk4::Button, presenting: bool) {
     let label = if presenting { tr!("Sharing") } else { tr!("Share") };
     b.set_child(Some(&tool_content("video-display-symbolic", &label)));

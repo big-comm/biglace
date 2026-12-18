@@ -3864,3 +3864,47 @@ msgstr "공유 중"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "공유"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "YouTube 라이브 중"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "YouTube로 스트리밍"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "스트리밍 중지"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "YouTube 스튜디오의 스트림 키를 붙여넣으세요(만들기, 라이브 스트리밍 시작, 스트림). 다음을 위해 키링에 보관됩니다."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "스트림 키"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "라이브 시작"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "라이브를 시작할 수 없습니다: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "스트림 키를 보관할 수 없습니다: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube 스트림이 중지되었습니다: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "키 변경"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user}님이 이 룸을 YouTube에서 라이브 스트리밍하고 있습니다"

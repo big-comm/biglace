@@ -168,3 +168,22 @@ pub fn clear(panel_url: &str, username: &str) {
         }
     }
 }
+
+// ── YouTube stream key: one per installation, pasted once.
+
+fn youtube_entry() -> keyring::Result<Entry> {
+    Entry::new("biglace-youtube", "stream-key")
+}
+
+/// The stream key saved for YouTube; `Ok(None)` until one is.
+pub fn load_youtube_key() -> keyring::Result<Option<String>> {
+    match youtube_entry()?.get_password() {
+        Ok(key) => Ok(Some(key)),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(err) => Err(err),
+    }
+}
+
+pub fn save_youtube_key(key: &str) -> keyring::Result<()> {
+    youtube_entry()?.set_password(key)
+}

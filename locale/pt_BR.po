@@ -4034,3 +4034,47 @@ msgstr "Compartilhando"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "Compartilhar"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Ao vivo no YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Transmitir no YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Parar a transmissão"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Cole a chave de transmissão do YouTube Studio (Criar, Transmitir ao vivo, Stream). Ela fica guardada no seu chaveiro para a próxima vez."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Chave de transmissão"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Entrar ao vivo"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Não foi possível entrar ao vivo: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Não foi possível guardar a chave de transmissão: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "A transmissão no YouTube parou: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Trocar a chave"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} está transmitindo a sala ao vivo no YouTube"

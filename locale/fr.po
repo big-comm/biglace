@@ -3997,3 +3997,47 @@ msgstr "Partage en cours"
 #: src/window/rooms.rs
 msgid "Share"
 msgstr "Partager"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "En direct sur YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Diffuser sur YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Arrêter la diffusion"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Collez la clé de flux de YouTube Studio (Créer, Passer au direct, Diffusion). Elle reste dans votre trousseau pour la prochaine fois."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Clé de flux"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Passer au direct"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Impossible de passer au direct : {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Impossible de conserver la clé de flux : {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "La diffusion YouTube s'est arrêtée : {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Changer de clé"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} diffuse le salon en direct sur YouTube"
