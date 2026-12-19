@@ -449,7 +449,7 @@ impl Tile {
         self.serial.set(f.serial);
         let tex = gdk::MemoryTexture::new(f.width as i32, f.height as i32, gdk::MemoryFormat::R8g8b8a8, &f.data, f.stride);
         self.picture.set_paintable(Some(&tex));
-        if !self.picture.is_visible() {
+        if !self.picture.get_visible() {
             self.picture.set_visible(true);
             self.place_camera();
         }
@@ -464,6 +464,10 @@ impl Tile {
             self.picture.set_visible(false);
             // Shown again with the next picture once the share ends.
             self.serial.set(0);
+            // Our camera on the whole screen would be captured too.
+            if let Some(win) = self.full.upgrade().and_then(|p| p.root()).and_downcast::<gtk4::Window>() {
+                win.close();
+            }
         }
         self.photo.set_visible(!on_screen && !self.picture.get_visible());
         // Our own screen on the whole screen would show itself, over and over.
@@ -500,7 +504,7 @@ impl Tile {
             tile.screen_at.set(Some(Instant::now()));
             let tex = gdk::MemoryTexture::new(f.width as i32, f.height as i32, gdk::MemoryFormat::R8g8b8a8, &f.data, f.stride);
             tile.screen.set_paintable(Some(&tex));
-            if !tile.screen.is_visible() {
+            if !tile.screen.get_visible() {
                 tile.screen.set_visible(true);
                 tile.place_camera();
             }
