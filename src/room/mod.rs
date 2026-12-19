@@ -251,7 +251,6 @@ struct Room {
     /// Our camera's recent RTP packets per layer, and the sequence of our
     /// last camera datagram.
     camera_history: Mutex<CameraHistory>,
-    camera_sequence: AtomicU64,
     /// Spreads our camera's datagrams so a picture never leaves as one burst.
     pacer: pacer::Pacer,
 }
@@ -664,8 +663,7 @@ impl Room {
                     if !budget.take(now) {
                         break;
                     }
-                    let Some(sequence) = datagram::next_sequence(&self.camera_sequence) else { break };
-                    self.pacer.send(link.clone(), sequence, packet, camera::layer_kbps(layer));
+                    self.pacer.send_repair(link.clone(), packet, camera::layer_kbps(layer));
                 }
             }
             Some(datagram::Datagram::Keyframe) => {
@@ -790,8 +788,7 @@ impl Room {
                     })
                     .unwrap_or_default();
                 for link in links {
-                    let Some(sequence) = datagram::next_sequence(&self.camera_sequence) else { return };
-                    self.pacer.send(link, sequence, packet, camera::layer_kbps(layer));
+                    self.pacer.send(link, packet, camera::layer_kbps(layer));
                 }
             }
             camera::Encoded::Picture(payload) => {
@@ -1142,7 +1139,6 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         sound_sequence: AtomicU64::new(0),
         camera_layers: AtomicU8::new(1),
         camera_history: Mutex::new(camera_history()),
-        camera_sequence: AtomicU64::new(0),
         pacer: pacer::Pacer::new(),
     });
     let mic = start_capture(&room, &mic_desc(MIC_CAPTURE), Room::broadcast);
@@ -1451,7 +1447,6 @@ mod tests {
             sound_sequence: AtomicU64::new(0),
             camera_layers: AtomicU8::new(1),
             camera_history: Mutex::new(camera_history()),
-            camera_sequence: AtomicU64::new(0),
             pacer: pacer::Pacer::new(),
         };
         assert!(room.admits("100.64.0.2"));
@@ -1756,7 +1751,6 @@ mod tests {
             sound_sequence: AtomicU64::new(0),
             camera_layers: AtomicU8::new(1),
             camera_history: Mutex::new(camera_history()),
-            camera_sequence: AtomicU64::new(0),
             pacer: pacer::Pacer::new(),
         })
     }

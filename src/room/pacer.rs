@@ -5,10 +5,11 @@
 //! rate, as WebRTC's pacer does. Voice is sent apart and never waits.
 
 use std::collections::VecDeque;
+use std::sync::atomic::AtomicU64;
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use super::datagram::PeerLink;
+use super::datagram::{next_sequence, PeerLink};
 
 /// Packets leave at this multiple of their layer's rate (in tenths): fast
 /// enough that a keyframe is gone within a few frames, slow enough to pass
@@ -23,10 +24,12 @@ const MOST_BEHIND: Duration = Duration::from_millis(250);
 
 struct Paced {
     link: Arc<PeerLink>,
-    sequence: u32,
     packet: Vec<u8>,
     kbps: u32,
     queued: Instant,
+    /// A packet the peer asked for again: it has a deadline, so it goes
+    /// before the pictures still waiting.
+    repair: bool,
 }
 
 /// One peer's packets: each path has its own bottleneck, so one peer's
@@ -38,14 +41,29 @@ struct Lane {
 }
 
 impl Lane {
-    /// Send what is due by `now`; the time the next packet is due, if any.
-    fn send_due(&mut self, now: Instant) -> Option<Instant> {
+    fn push(&mut self, paced: Paced) {
+        let mut at = self.waiting.len();
+        if paced.repair {
+            at = self.waiting.iter().position(|p| !p.repair).unwrap_or(at);
+        }
+        self.waiting.insert(at, paced);
+    }
+
+    /// Send what is due by `now`, numbered from `sequence`; the time the next
+    /// packet is due, if any. Numbers are taken as packets leave, so a repair
+    /// sent ahead never pushes the ones behind it out of the receiver's
+    /// replay window.
+    fn send_due(&mut self, now: Instant, sequence: &AtomicU64) -> Option<Instant> {
         while let Some(paced) = self.waiting.front() {
             let late = now.duration_since(paced.queued) >= MOST_BEHIND;
             if self.free_at > now && !late {
-                return Some(self.free_at);
+                return Some(self.free_at.min(paced.queued + MOST_BEHIND));
             }
-            self.link.send_video(paced.sequence, &paced.packet);
+            let Some(number) = next_sequence(sequence) else {
+                self.waiting.clear();
+                return None;
+            };
+            self.link.send_video(number, &paced.packet);
             self.free_at = self.free_at.max(now) + spacing(paced.packet.len(), paced.kbps);
             if late {
                 self.free_at = now;
@@ -60,20 +78,28 @@ impl Lane {
 /// first packet and ends with the room.
 pub struct Pacer {
     queue: Mutex<Option<mpsc::Sender<Paced>>>,
+    sequence: Arc<AtomicU64>,
 }
 
 impl Pacer {
     pub fn new() -> Self {
-        Self { queue: Mutex::new(None) }
+        Self { queue: Mutex::new(None), sequence: Arc::new(AtomicU64::new(0)) }
     }
 
-    /// Send `packet` to `link` as datagram `sequence`, paced for a layer of
-    /// `kbps`.
-    pub fn send(&self, link: Arc<PeerLink>, sequence: u32, packet: &[u8], kbps: u32) {
-        let paced = Paced { link, sequence, packet: packet.to_vec(), kbps, queued: Instant::now() };
+    /// Send `packet` to `link`, paced for a layer of `kbps`.
+    pub fn send(&self, link: Arc<PeerLink>, packet: &[u8], kbps: u32) {
+        self.queue(Paced { link, packet: packet.to_vec(), kbps, queued: Instant::now(), repair: false });
+    }
+
+    /// Send `packet` to `link` again, ahead of the pictures still waiting.
+    pub fn send_repair(&self, link: Arc<PeerLink>, packet: &[u8], kbps: u32) {
+        self.queue(Paced { link, packet: packet.to_vec(), kbps, queued: Instant::now(), repair: true });
+    }
+
+    fn queue(&self, paced: Paced) {
         let Ok(mut queue) = self.queue.lock() else { return };
         if queue.is_none() {
-            *queue = start();
+            *queue = start(self.sequence.clone());
         }
         let refused = match queue.as_ref() {
             Some(sender) => sender.send(paced).err().map(|e| e.0),
@@ -82,14 +108,16 @@ impl Pacer {
         drop(queue);
         // No thread to pace with (logged where it failed): unpaced beats unsent.
         if let Some(paced) = refused {
-            paced.link.send_video(paced.sequence, &paced.packet);
+            if let Some(number) = next_sequence(&self.sequence) {
+                paced.link.send_video(number, &paced.packet);
+            }
         }
     }
 }
 
-fn start() -> Option<mpsc::Sender<Paced>> {
+fn start(sequence: Arc<AtomicU64>) -> Option<mpsc::Sender<Paced>> {
     let (sender, receiver) = mpsc::channel::<Paced>();
-    let started = std::thread::Builder::new().name("camera-pacer".into()).spawn(move || pace(&receiver));
+    let started = std::thread::Builder::new().name("camera-pacer".into()).spawn(move || pace(&receiver, &sequence));
     match started {
         Ok(_) => Some(sender),
         Err(e) => {
@@ -99,7 +127,7 @@ fn start() -> Option<mpsc::Sender<Paced>> {
     }
 }
 
-fn pace(receiver: &mpsc::Receiver<Paced>) {
+fn pace(receiver: &mpsc::Receiver<Paced>, sequence: &AtomicU64) {
     let mut lanes: Vec<Lane> = Vec::new();
     let mut next_due: Option<Instant> = None;
     loop {
@@ -117,11 +145,11 @@ fn pace(receiver: &mpsc::Receiver<Paced>) {
         let now = Instant::now();
         for paced in arrived.into_iter().chain(receiver.try_iter()) {
             match lanes.iter_mut().find(|lane| Arc::ptr_eq(&lane.link, &paced.link)) {
-                Some(lane) => lane.waiting.push_back(paced),
+                Some(lane) => lane.push(paced),
                 None => lanes.push(Lane { link: paced.link.clone(), free_at: now, waiting: VecDeque::from([paced]) }),
             }
         }
-        next_due = lanes.iter_mut().filter_map(|lane| lane.send_due(now)).min();
+        next_due = lanes.iter_mut().filter_map(|lane| lane.send_due(Instant::now(), sequence)).min();
         lanes.retain(|lane| !lane.waiting.is_empty() || lane.free_at > now);
     }
 }
@@ -150,18 +178,35 @@ mod tests {
     #[test]
     fn lane_spreads_then_flushes_late() {
         let link = Arc::new(PeerLink::new(std::net::Ipv4Addr::LOCALHOST.into(), None));
+        let sequence = AtomicU64::new(0);
         let start = Instant::now();
-        let paced = |sequence, queued| Paced { link: link.clone(), sequence, packet: vec![0; 1200], kbps: 2000, queued };
+        let paced = |kbps, repair| Paced { link: link.clone(), packet: vec![0; 1200], kbps, queued: start, repair };
         let mut lane = Lane { link: link.clone(), free_at: start, waiting: VecDeque::new() };
-        lane.waiting.extend([paced(1, start), paced(2, start), paced(3, start)]);
+        for _ in 0..3 {
+            lane.push(paced(2000, false));
+        }
 
         let step = Duration::from_micros(2080);
-        assert_eq!(lane.send_due(start), Some(start + step), "one packet, then wait its share");
+        assert_eq!(lane.send_due(start, &sequence), Some(start + step), "one packet, then wait its share");
         assert_eq!(lane.waiting.len(), 2);
-        assert_eq!(lane.send_due(start + step), Some(start + step * 2));
+        assert_eq!(lane.send_due(start + step, &sequence), Some(start + step * 2));
         assert_eq!(lane.waiting.len(), 1);
 
-        assert_eq!(lane.send_due(start + step + MOST_BEHIND), None, "a packet waiting too long goes at once");
+        assert_eq!(lane.send_due(start + step + MOST_BEHIND, &sequence), None, "a packet waiting too long goes at once");
         assert!(lane.waiting.is_empty());
+        assert_eq!(sequence.into_inner(), 3, "one number per packet sent");
+    }
+
+    #[test]
+    fn repairs_skip_waiting_pictures() {
+        let link = Arc::new(PeerLink::new(std::net::Ipv4Addr::LOCALHOST.into(), None));
+        let paced = |kbps, repair| Paced { link: link.clone(), packet: vec![0; 1200], kbps, queued: Instant::now(), repair };
+        let mut lane = Lane { link: link.clone(), free_at: Instant::now(), waiting: VecDeque::new() };
+        lane.push(paced(700, false));
+        lane.push(paced(700, false));
+        lane.push(paced(1, true));
+        lane.push(paced(2, true));
+        let order: Vec<u32> = lane.waiting.iter().map(|p| p.kbps).collect();
+        assert_eq!(order, [1, 2, 700, 700], "repairs first, in the order asked");
     }
 }
