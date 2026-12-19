@@ -1159,7 +1159,7 @@ impl RoomsPage {
         }
         self.btn_live.set_sensitive(false);
         let page = self.clone();
-        let screens = self.stage.live_screens();
+        let (screens, group) = (self.stage.live_screens(), self.group.borrow().clone());
         super::run_in_background(
             // Without a keyring the key is asked for, and saving it says why it can't be kept.
             move || -> Result<Option<Broadcast>, String> {
@@ -1171,7 +1171,7 @@ impl RoomsPage {
             move |r| {
                 page.btn_live.set_sensitive(true);
                 match r {
-                    Ok(Some(live)) => page.stream(live, None),
+                    Ok(Some(live)) => page.stream(live, None, group),
                     Ok(None) => page.ask_stream_key(),
                     Err(e) => super::show_toast(&page.toast, &trf!("Could not go live: {error}", "error" => e), 6),
                 }
@@ -1209,6 +1209,7 @@ impl RoomsPage {
                 return;
             }
             page.btn_live.set_sensitive(false);
+            let group = page.group.borrow().clone();
             super::run_in_background(
                 {
                     let (key, screens) = (key.clone(), page.stage.live_screens());
@@ -1217,7 +1218,7 @@ impl RoomsPage {
                 move |r| {
                     page.btn_live.set_sensitive(true);
                     match r {
-                        Ok(live) => page.stream(live, Some(key)),
+                        Ok(live) => page.stream(live, Some(key), group),
                         Err(e) => super::show_toast(&page.toast, &trf!("Could not go live: {error}", "error" => e), 6),
                     }
                 },
@@ -1229,9 +1230,9 @@ impl RoomsPage {
     /// stopped or fails. The room hears of it, and a `new_key` is kept, only
     /// once YouTube has taken a few seconds of it: a wrong key is refused
     /// right after connecting.
-    fn stream(&self, live: Broadcast, mut new_key: Option<String>) {
-        // Left the room while it connected: the stream ends here.
-        if self.group.borrow().is_none() {
+    fn stream(&self, live: Broadcast, mut new_key: Option<String>, group: Option<String>) {
+        // Left the room of `group` while it connected: the stream ends here.
+        if group.is_none() || *self.group.borrow() != group {
             return;
         }
         // A second start (another key while live) replaces the first stream.
@@ -1239,15 +1240,21 @@ impl RoomsPage {
             big_gtk_kit::source::remove(timer);
             room::set_live(false);
         }
+        // The microphone, muted on the stream from its start, follows the room's at once.
+        let mute = live.mic_mute();
+        mute(self.btn_mute.is_active());
+        let follow = self.btn_mute.connect_toggled(move |b| mute(b.is_active()));
+        let mute_follow = std::mem::DropGuard::new((self.btn_mute.clone(), follow), |(button, id)| button.disconnect(id));
+        self.stage.start_live();
         let page = self.clone();
         let mut look = None;
-        let mut mic_muted = None;
         let mut announced = false;
         let started = std::time::Instant::now();
         // The pictures move on the stream's own thread; this follows the room.
         let timer = glib::timeout_add_local(
             std::time::Duration::from_millis(250),
             move || {
+                let _ = &mute_follow;
                 if let Some(error) = live.failure() {
                     page.live.take();
                     page.went_live(false);
@@ -1268,11 +1275,6 @@ impl RoomsPage {
                             },
                         );
                     }
-                }
-                let muted = page.btn_mute.is_active();
-                if mic_muted != Some(muted) {
-                    live.set_mic_muted(muted);
-                    mic_muted = Some(muted);
                 }
                 let now = page.stage.live_look();
                 if look.as_ref() != Some(&now) {
@@ -1371,7 +1373,7 @@ impl RoomsPage {
             return;
         }
         let Some(group) = self.group.borrow().clone() else { return };
-        let win = super::remote_ui::open_stage_viewer(ip, user, &group, &self.toast);
+        let win = super::remote_ui::open_stage_viewer(ip, user, &group, &self.toast, self.stage.live_screens());
         self.watched.borrow_mut().insert(ip.to_string(), win.downgrade());
         self.stage.pause_screen(ip);
         let (stage, watched, ip) = (self.stage.clone(), self.watched.clone(), ip.to_string());

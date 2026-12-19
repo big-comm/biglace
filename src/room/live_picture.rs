@@ -97,20 +97,20 @@ pub fn arrange(count: usize, large: Option<usize>) -> Vec<Rect> {
             .collect();
     };
     let big = fit_16_9(Rect { height: inner.height - STRIP_HEIGHT - GAP, ..inner });
-    let small_width = STRIP_HEIGHT * 16 / 9;
-    // As many as fit across; the rest share the strip's last place.
-    let across = (count_i - 1).min((inner.width + GAP) / (small_width + GAP)).max(1);
-    let left = inner.x + (inner.width - (across * (small_width + GAP) - GAP)) / 2;
-    let strip_y = inner.y + inner.height - STRIP_HEIGHT;
+    // Everyone else in one row: narrower tiles when they don't fit.
+    let others = count_i - 1;
+    let small = fit_16_9(Rect { x: 0, y: 0, width: (inner.width - GAP * (others - 1)) / others, height: STRIP_HEIGHT });
+    let left = inner.x + (inner.width - (others * (small.width + GAP) - GAP)) / 2;
+    let strip_y = inner.y + inner.height - STRIP_HEIGHT + (STRIP_HEIGHT - small.height) / 2;
     let mut placed = 0;
     (0..count)
         .map(|i| {
             if i == large {
                 return big;
             }
-            let x = left + placed.min(across - 1) * (small_width + GAP);
+            let x = left + placed * (small.width + GAP);
             placed += 1;
-            Rect { x, y: strip_y, width: small_width, height: STRIP_HEIGHT }
+            Rect { x, y: strip_y, ..small }
         })
         .collect()
 }
@@ -397,12 +397,10 @@ mod tests {
                     assert!((t.width * 9 / 16 - t.height).abs() <= 1, "{count}, {large:?}: tile {i} not 16:9: {t:?}");
                     assert!(t.on_canvas() == Some(*t), "{count}, {large:?}: tile {i} off the canvas: {t:?}");
                 }
-                if large.is_none() {
-                    for (i, a) in tiles.iter().enumerate() {
-                        for b in &tiles[i + 1..] {
-                            let apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
-                            assert!(apart, "{count}: {a:?} over {b:?}");
-                        }
+                for (i, a) in tiles.iter().enumerate() {
+                    for b in &tiles[i + 1..] {
+                        let apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+                        assert!(apart, "{count}, {large:?}: {a:?} over {b:?}");
                     }
                 }
             }

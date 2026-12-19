@@ -32,7 +32,7 @@ fn pipeline_desc(sink: &str) -> String {
          ! x264enc tune=zerolatency speed-preset=veryfast bitrate={VIDEO_KBPS} key-int-max={} \
          ! video/x-h264,profile=main ! h264parse ! queue ! mux. \
          pulsesrc device=\"{speakers}\" ! {audio} ! mix. \
-         pulsesrc ! {audio} ! volume name=mic ! mix. \
+         pulsesrc ! {audio} ! volume name=mic mute=true ! mix. \
          audiomixer name=mix ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
          flvmux name=mux streamable=true ! {sink}",
         FRAME_RATE * 2,
@@ -99,9 +99,10 @@ impl Broadcast {
         *self.scene.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = scene;
     }
 
-    /// Our microphone goes silent on the stream while muted in the room.
-    pub fn set_mic_muted(&self, muted: bool) {
-        self.mic.set_property("mute", muted);
+    /// Mutes our microphone on the stream, where it starts muted, or not.
+    pub fn mic_mute(&self) -> impl Fn(bool) + 'static {
+        let mic = self.mic.clone();
+        move |muted| mic.set_property("mute", muted)
     }
 
     /// Bytes the ingest has taken so far (0 for a sink that doesn't count).
@@ -151,13 +152,32 @@ mod tests {
         }
     }
 
+    /// The average brightness of each video frame in the FLV file at `path`.
+    fn frame_shades(path: &std::path::Path) -> Vec<u8> {
+        let desc = "filesrc name=file ! flvdemux ! h264parse ! avdec_h264 ! videoconvert \
+                    ! video/x-raw,format=GRAY8 ! appsink name=frames sync=false";
+        let pipeline = crate::pipeline::parse(desc).unwrap();
+        crate::pipeline::element::<gst::Element>(&pipeline, "file").unwrap().set_property("location", path);
+        let frames: gstreamer_app::AppSink = crate::pipeline::element(&pipeline, "frames").unwrap();
+        crate::pipeline::play(&pipeline).unwrap();
+        let mut shades = Vec::new();
+        while let Ok(sample) = frames.pull_sample() {
+            let map = sample.buffer().unwrap().map_readable().unwrap();
+            let sum: u64 = map.iter().map(|&b| u64::from(b)).sum();
+            shades.push((sum / map.len().max(1) as u64) as u8);
+        }
+        let _ = pipeline.set_state(gst::State::Null);
+        shades
+    }
+
     /// A few seconds of stage pictures and sound come out as an FLV file
-    /// with both an H.264 and an AAC stream (what YouTube's ingest takes).
+    /// with both an H.264 and an AAC stream (what YouTube's ingest takes),
+    /// at the stream's rate and with every change of the picture in it.
     #[test]
     fn stage_and_sound_make_an_flv() {
         let _turn = crate::remote::heavy_test();
         if gst::init().is_err()
-            || ["x264enc", "avenc_aac", "flvmux", "pulsesrc"].iter().any(|e| gst::ElementFactory::find(e).is_none())
+            || ["x264enc", "avenc_aac", "flvmux", "pulsesrc", "avdec_h264"].iter().any(|e| gst::ElementFactory::find(e).is_none())
         {
             return;
         }
@@ -183,9 +203,15 @@ mod tests {
         assert_eq!(live.failure(), None);
         drop(live);
         let flv = std::fs::read(&out).unwrap();
+        let shades = frame_shades(&out);
         std::fs::remove_dir_all(&dir).unwrap();
         // FLV header: "FLV", version 1, flags 0x05 (audio and video).
         assert_eq!(&flv[..5], b"FLV\x01\x05");
-        assert!(flv.len() > 10_000, "only {} bytes", flv.len());
+        // Two seconds at 30 a second, the picture changing every frame; a
+        // frozen picture repeats one shade.
+        let mut distinct = shades.clone();
+        distinct.dedup();
+        assert!(shades.len() >= 50, "{} frames in two seconds", shades.len());
+        assert!(distinct.len() >= 30, "{} changes in {} frames", distinct.len(), shades.len());
     }
 }

@@ -294,13 +294,13 @@ enum Dial {
 }
 
 pub fn open_viewer(ip: &str, name: &str, toast: &libadwaita::ToastOverlay, caps: HostCaps) {
-    open_viewer_as(Dial::Screen(ip.to_string()), name, toast, caps);
+    open_viewer_as(Dial::Screen(ip.to_string()), name, toast, caps, None);
 }
 
 /// The screen of the paired device `key` on the local network.
 #[cfg(target_os = "linux")]
 pub fn open_lan_viewer(key: &str, name: &str, toast: &libadwaita::ToastOverlay, caps: HostCaps) {
-    open_viewer_as(Dial::Lan(key.to_string()), name, toast, caps);
+    open_viewer_as(Dial::Lan(key.to_string()), name, toast, caps, None);
 }
 
 /// How long a restarted computer has to come back.
@@ -345,11 +345,25 @@ fn confirm_power(win: &libadwaita::Window, action: &'static str, name: &str, ses
 
 /// Watch the screen `name` shows to the voice room of `group` (view only,
 /// with "Request control").
-pub fn open_stage_viewer(ip: &str, name: &str, group: &str, toast: &libadwaita::ToastOverlay) -> libadwaita::Window {
-    open_viewer_as(Dial::Stage { ip: ip.to_string(), group: group.to_string() }, name, toast, HostCaps::default())
+/// Its frames also go to `screens`, for the live stream, while its tile lets go.
+pub fn open_stage_viewer(
+    ip: &str,
+    name: &str,
+    group: &str,
+    toast: &libadwaita::ToastOverlay,
+    screens: crate::room::live_picture::Screens,
+) -> libadwaita::Window {
+    let dial = Dial::Stage { ip: ip.to_string(), group: group.to_string() };
+    open_viewer_as(dial, name, toast, HostCaps::default(), Some((ip.to_string(), screens)))
 }
 
-fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps: HostCaps) -> libadwaita::Window {
+fn open_viewer_as(
+    dial: Dial,
+    name: &str,
+    toast: &libadwaita::ToastOverlay,
+    caps: HostCaps,
+    copy_frames: Option<(String, crate::room::live_picture::Screens)>,
+) -> libadwaita::Window {
     let power = caps.power;
     let watching = matches!(dial, Dial::Stage { .. });
     let win = libadwaita::Window::builder()
@@ -697,6 +711,12 @@ fn open_viewer_as(dial: Dial, name: &str, toast: &libadwaita::ToastOverlay, caps
                             title.set_subtitle(&line);
                         }
                         client::Event::Frame(f) => {
+                            if let Some((ip, screens)) = &copy_frames {
+                                let picture = crate::room::live_picture::Picture { width: f.width, height: f.height, stride: f.stride, data: f.data.clone() };
+                                if let Ok(mut screens) = screens.lock() {
+                                    screens.insert(ip.clone(), picture);
+                                }
+                            }
                             video.set((f.width, f.height));
                             let tex = gdk::MemoryTexture::new(
                                 f.width as i32,

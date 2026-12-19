@@ -849,6 +849,8 @@ pub struct Stage {
     arranged: ArrangedHook,
     /// The newest frame of each screen shown in a tile, for the live picture.
     live_screens: live_picture::Screens,
+    /// The room is on a live stream: tiles keep up out of sight.
+    live: Rc<Cell<bool>>,
 }
 
 /// The tiles' count and layout, all that decides the room's width.
@@ -950,6 +952,7 @@ impl Stage {
             next_feed: Rc::default(),
             arranged: Rc::default(),
             live_screens: live_picture::Screens::default(),
+            live: Rc::default(),
         };
         for (b, layout) in [(&btn_grid, Layout::Grid), (&btn_speaker, Layout::Speaker)] {
             let stage = stage.clone();
@@ -1010,7 +1013,7 @@ impl Stage {
     }
 
     fn refresh(&self) {
-        if !self.widget.is_mapped() {
+        if !self.widget.is_mapped() && !self.live.get() {
             return;
         }
         let mut speaking = false;
@@ -1095,6 +1098,11 @@ impl Stage {
     /// Connect to every screen shared in the room, ours included, and let
     /// go of those no longer shared.
     fn follow_screens(&self) {
+        // A screen no longer shared leaves the stream, whoever brought its frames.
+        if let Ok(mut screens) = self.live_screens.lock() {
+            let tiles = self.tiles.borrow();
+            screens.retain(|ip, _| tiles.iter().any(|t| t.ip == *ip && t.view.borrow().sharing));
+        }
         let wanted: Vec<(String, bool)> = {
             let paused = self.paused.borrow();
             self.tiles
@@ -1329,8 +1337,13 @@ impl Stage {
         Some(live_picture::Scene::new(tiles, under, over))
     }
 
-    /// The stream ended: cameras follow the window alone again.
+    pub fn start_live(&self) {
+        self.live.set(true);
+    }
+
+    /// The stream ended: the tiles follow the window alone again.
     pub fn end_live(&self) {
+        self.live.set(false);
         for t in self.tiles.borrow().iter() {
             t.live_height.set(0);
         }
