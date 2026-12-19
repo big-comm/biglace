@@ -63,7 +63,7 @@ impl Dock {
 
 /// Lay `controls` over the bottom of `area` and show them as described above.
 /// `menus`: the popovers of their menu buttons.
-pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, menus: Vec<gtk4::Popover>) {
+pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, menus: &[gtk4::Popover]) {
     let controls = controls.clone().upcast::<gtk4::Widget>();
     controls.add_css_class("room-dock");
     controls.set_valign(gtk4::Align::End);
@@ -77,6 +77,14 @@ pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, m
     });
 
     let motion = gtk4::EventControllerMotion::new();
+    // A pointer back from a closed menu enters without moving.
+    {
+        let (dock, area) = (dock.clone(), area.downgrade());
+        motion.connect_enter(move |_, _, y| {
+            let Some(area) = area.upgrade() else { return };
+            dock.set_near(y >= f64::from(area.height()) - ZONE);
+        });
+    }
     {
         let (dock, area) = (dock.clone(), area.downgrade());
         motion.connect_motion(move |_, _, y| {
@@ -118,7 +126,7 @@ pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, m
     }
     controls.add_controller(focus);
 
-    for menu in &menus {
+    for menu in menus {
         let weak = Rc::downgrade(&dock);
         menu.connect_closed(move |_| {
             if let Some(dock) = weak.upgrade() {
@@ -127,12 +135,28 @@ pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, m
         });
     }
 
-    // Entering the room shows them once, so they are found.
+    // Entering the room shows them once, so they are found. The keyboard
+    // also moves between them after a click left the focus there, with no
+    // focus entering: the window's focus-visible tells.
     {
         let dock = dock.clone();
-        area.connect_map(move |_| {
+        let watching = Cell::new(false);
+        area.connect_map(move |area| {
             dock.show();
             dock.hide_later();
+            let Some(window) = area.root().and_downcast::<gtk4::Window>() else { return };
+            if watching.replace(true) {
+                return;
+            }
+            let dock = Rc::downgrade(&dock);
+            window.connect_focus_visible_notify(move |_| {
+                let Some(dock) = dock.upgrade().filter(|d| d.focused.get()) else { return };
+                if dock.held() {
+                    dock.show();
+                } else {
+                    dock.hide_later();
+                }
+            });
         });
     }
     area.connect_unmap(move |_| dock.fade.cancel());

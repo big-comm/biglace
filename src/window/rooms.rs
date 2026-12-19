@@ -167,13 +167,25 @@ impl ChatToast {
 
 /// Let the room's conversation grow to `width` px: it takes that much while
 /// the room is wide enough, and shrinks with it (the window's least width
-/// stays the same). Returns the width set.
-fn set_chat_width(split: &libadwaita::OverlaySplitView, width: i32) -> i32 {
-    let most = ((f64::from(split.width()) * CHAT_MOST_SHARE) as i32).max(CHAT_LEAST_WIDTH);
-    let width = width.clamp(CHAT_LEAST_WIDTH, most);
+/// stays the same).
+fn grow_chat(split: &libadwaita::OverlaySplitView, width: i32) {
+    split.set_sidebar_width_unit(libadwaita::LengthUnit::Px);
     split.set_min_sidebar_width(f64::from(CHAT_LEAST_WIDTH));
     split.set_max_sidebar_width(f64::from(width));
     split.set_sidebar_width_fraction(CHAT_MOST_SHARE);
+}
+
+/// `grow_chat` to `width` as far as the room allows now, telling `edge`'s
+/// screen reader; returns the width set.
+fn set_chat_width(split: &libadwaita::OverlaySplitView, edge: &gtk4::Widget, width: i32) -> i32 {
+    let most = ((f64::from(split.width()) * CHAT_MOST_SHARE) as i32).max(CHAT_LEAST_WIDTH);
+    let width = width.clamp(CHAT_LEAST_WIDTH, most);
+    grow_chat(split, width);
+    edge.update_property(&[
+        gtk4::accessible::Property::ValueMin(f64::from(CHAT_LEAST_WIDTH)),
+        gtk4::accessible::Property::ValueMax(f64::from(most)),
+        gtk4::accessible::Property::ValueNow(f64::from(width)),
+    ]);
     width
 }
 
@@ -356,8 +368,8 @@ impl RoomsPage {
         let in_room = {
             let area = gtk4::Overlay::builder().child(&in_room).build();
             area.add_overlay(&chat_toast.revealer);
-            let menus = [btn_more.popover(), btn_control.popover()].into_iter().flatten().collect();
-            super::room_dock::follow_pointer(&area, &controls, menus);
+            let menus: Vec<gtk4::Popover> = [btn_more.popover(), btn_control.popover()].into_iter().flatten().collect();
+            super::room_dock::follow_pointer(&area, &controls, &menus);
             area
         };
 
@@ -381,7 +393,10 @@ impl RoomsPage {
             .css_classes(["room-chat-edge"])
             .build();
         chat_edge.set_cursor_from_name(Some("col-resize"));
-        chat_edge.update_property(&[gtk4::accessible::Property::Label(&tr!("Conversation width"))]);
+        chat_edge.update_property(&[
+            gtk4::accessible::Property::Label(&tr!("Conversation width")),
+            gtk4::accessible::Property::Orientation(gtk4::Orientation::Vertical),
+        ]);
         let chat_side = gtk4::Overlay::builder().child(&chat.toolbar).build();
         chat_side.add_overlay(&chat_edge);
         let chat_split = libadwaita::OverlaySplitView::builder()
@@ -389,16 +404,13 @@ impl RoomsPage {
             .content(&in_room)
             .sidebar(&chat_side)
             .show_sidebar(false)
-            .sidebar_width_unit(libadwaita::LengthUnit::Px)
             .min_sidebar_width(320.0)
             .max_sidebar_width(420.0)
             .sidebar_width_fraction(0.33)
             .build();
         let saved = cfg.borrow().room_chat_width;
         if saved > 0 {
-            chat_split.set_min_sidebar_width(f64::from(CHAT_LEAST_WIDTH));
-            chat_split.set_max_sidebar_width(f64::from(saved));
-            chat_split.set_sidebar_width_fraction(CHAT_MOST_SHARE);
+            grow_chat(&chat_split, i32::try_from(saved).unwrap_or(i32::MAX));
         }
         let room_with_chat = room_bin::RoomBin::new(&chat_split);
         let narrow = libadwaita::Breakpoint::new(
@@ -484,7 +496,7 @@ impl RoomsPage {
                 let cfg = cfg.clone();
                 move |width: i32| {
                     let mut cfg = cfg.borrow_mut();
-                    cfg.room_chat_width = u32::try_from(width).unwrap_or(0);
+                    cfg.room_chat_width = width.unsigned_abs();
                     crate::config::save_or_warn(&cfg);
                 }
             };
@@ -511,11 +523,11 @@ impl RoomsPage {
                 });
             }
             {
-                let (dragged, split) = (dragged.clone(), chat_split.downgrade());
+                let (dragged, split, edge) = (dragged.clone(), chat_split.downgrade(), chat_edge.downgrade());
                 drag.connect_drag_update(move |_, dx, _| {
-                    let Some(split) = split.upgrade() else { return };
+                    let (Some(split), Some(edge)) = (split.upgrade(), edge.upgrade()) else { return };
                     if dx != 0.0 {
-                        dragged.set(Some(set_chat_width(&split, start.get() - widening(&split) * dx as i32)));
+                        dragged.set(Some(set_chat_width(&split, edge.upcast_ref(), start.get() - widening(&split) * dx as i32)));
                     }
                 });
             }
@@ -529,20 +541,28 @@ impl RoomsPage {
             }
             chat_split.add_controller(drag);
             let keys = gtk4::EventControllerKey::new();
+            // Saved once the key is let go, not on every repeat while held.
+            let keyed = Rc::new(std::cell::Cell::new(None::<i32>));
             {
-                let (split, side) = (chat_split.downgrade(), chat_side.downgrade());
+                let (keyed, split, side, edge) = (keyed.clone(), chat_split.downgrade(), chat_side.downgrade(), chat_edge.downgrade());
                 keys.connect_key_pressed(move |_, key, _, _| {
                     let toward_room = match key {
                         gtk4::gdk::Key::Left => 1,
                         gtk4::gdk::Key::Right => -1,
                         _ => return glib::Propagation::Proceed,
                     };
-                    if let (Some(split), Some(side)) = (split.upgrade(), side.upgrade()) {
-                        save(set_chat_width(&split, side.width() + toward_room * widening(&split) * CHAT_WIDTH_STEP));
+                    if let (Some(split), Some(side), Some(edge)) = (split.upgrade(), side.upgrade(), edge.upgrade()) {
+                        let width = side.width() + toward_room * widening(&split) * CHAT_WIDTH_STEP;
+                        keyed.set(Some(set_chat_width(&split, edge.upcast_ref(), width)));
                     }
                     glib::Propagation::Stop
                 });
             }
+            keys.connect_key_released(move |_, _, _, _| {
+                if let Some(width) = keyed.take() {
+                    save(width);
+                }
+            });
             chat_edge.add_controller(keys);
         }
         {

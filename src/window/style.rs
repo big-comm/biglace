@@ -383,8 +383,8 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
     box-shadow: inset 0 0 0 1px alpha(@view_fg_color, 0.10);
     font-weight: 600;
 }
-/* The room's controls: one bar, each control's icon over its name. */
-/* Over the stage: see-through enough to keep the room in view. */
+/* The room's controls, each icon over its name, over the stage: see-through
+   enough to keep the room in view. */
 .room-dock {
     padding: 6px;
     border-radius: 16px;
