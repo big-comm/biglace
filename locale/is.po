@@ -1386,9 +1386,6 @@ msgstr "Engin myndavél fannst í þessari tölvu"
 msgid "Stop sharing"
 msgstr "Hætta að deila"
 
-msgid "Share screen"
-msgstr "Deila skjá"
-
 msgid "Stop showing your screen to the room"
 msgstr "Hætta að sýna herberginu skjáinn þinn"
 
@@ -3991,3 +3988,31 @@ msgstr "Ekki er hægt að nota hljóðnemann: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Breidd samtalsins"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Rétta upp hönd"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Taka niður hönd"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Taka niður höndina"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Biddu um orðið; höndin fer niður þegar þú talar"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} rétti upp hönd"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Hönd á lofti"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "hönd á lofti"

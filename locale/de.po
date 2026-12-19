@@ -1423,9 +1423,6 @@ msgstr "Keine Kamera auf diesem Computer gefunden"
 msgid "Stop sharing"
 msgstr "Teilen beenden"
 
-msgid "Share screen"
-msgstr "Bildschirm teilen"
-
 msgid "Stop showing your screen to the room"
 msgstr "Dem Raum deinen Bildschirm nicht mehr zeigen"
 
@@ -4063,3 +4060,31 @@ msgstr "Das Mikrofon kann nicht verwendet werden: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Breite der Unterhaltung"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Hand heben"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Hand senken"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Deine Hand senken"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Um das Wort bitten; die Hand senkt sich, sobald du sprichst"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} hat die Hand gehoben"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Hand gehoben"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "Hand gehoben"

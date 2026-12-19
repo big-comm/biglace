@@ -1393,9 +1393,6 @@ msgstr "На цьому комп’ютері не знайдено камер"
 msgid "Stop sharing"
 msgstr "Зупинити показ"
 
-msgid "Share screen"
-msgstr "Показати екран"
-
 msgid "Stop showing your screen to the room"
 msgstr "Припинити показ вашого екрана кімнаті"
 
@@ -4007,3 +4004,31 @@ msgstr "Не вдається використати мікрофон: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Ширина розмови"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Підняти руку"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Опустити руку"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Опустити руку"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Попросіть слова; рука опуститься, щойно ви заговорите"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} піднімає руку"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Руку піднято"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "руку піднято"

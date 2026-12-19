@@ -1383,9 +1383,6 @@ msgstr "V tomto počítači nebyla nalezena žádná kamera"
 msgid "Stop sharing"
 msgstr "Ukončit sdílení"
 
-msgid "Share screen"
-msgstr "Sdílet obrazovku"
-
 msgid "Stop showing your screen to the room"
 msgstr "Přestat ukazovat obrazovku místnosti"
 
@@ -3968,3 +3965,31 @@ msgstr "Mikrofon nelze použít: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Šířka konverzace"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Zvednout ruku"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Spustit ruku"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Spustit ruku"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Požádejte o slovo; ruka se spustí, jakmile promluvíte"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} zvedá ruku"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Ruka zvednutá"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "ruka zvednutá"

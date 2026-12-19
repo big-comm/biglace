@@ -1428,9 +1428,6 @@ msgstr "Δεν βρέθηκε κάμερα σε αυτόν τον υπολογι
 msgid "Stop sharing"
 msgstr "Διακοπή κοινής χρήσης"
 
-msgid "Share screen"
-msgstr "Κοινή χρήση οθόνης"
-
 msgid "Stop showing your screen to the room"
 msgstr "Σταματήστε να δείχνετε την οθόνη σας στο δωμάτιο"
 
@@ -4085,3 +4082,31 @@ msgstr "Δεν είναι δυνατή η χρήση του μικροφώνου
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Πλάτος συνομιλίας"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Σήκωμα χεριού"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Κατέβασμα χεριού"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Κατεβάστε το χέρι σας"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Ζητήστε τον λόγο· το χέρι κατεβαίνει μόλις μιλήσετε"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "Ο/Η {user} σήκωσε το χέρι"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Σηκωμένο χέρι"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "σηκωμένο χέρι"

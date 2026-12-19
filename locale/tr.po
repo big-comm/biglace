@@ -1386,9 +1386,6 @@ msgstr "Bu bilgisayarda kamera bulunamadı"
 msgid "Stop sharing"
 msgstr "Paylaşımı durdur"
 
-msgid "Share screen"
-msgstr "Ekranı paylaş"
-
 msgid "Stop showing your screen to the room"
 msgstr "Ekranınızı odaya göstermeyi durdurun"
 
@@ -3980,3 +3977,31 @@ msgstr "Mikrofon kullanılamıyor: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Sohbet genişliği"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "El kaldır"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Eli indir"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Elinizi indirin"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Söz isteyin; konuştuğunuzda el iner"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} el kaldırdı"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "El kaldırıldı"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "el kaldırıldı"

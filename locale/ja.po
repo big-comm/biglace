@@ -1396,9 +1396,6 @@ msgstr "このコンピューターにカメラが見つかりません"
 msgid "Stop sharing"
 msgstr "共有を停止"
 
-msgid "Share screen"
-msgstr "画面を共有"
-
 msgid "Stop showing your screen to the room"
 msgstr "ルームへの画面表示を停止"
 
@@ -3978,3 +3975,31 @@ msgstr "マイクを使用できません: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "会話の幅"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "手を挙げる"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "手を下ろす"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "手を下ろす"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "発言を求めます。話し始めると手は自動で下がります"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} さんが手を挙げました"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "挙手中"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "挙手中"

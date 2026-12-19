@@ -1372,9 +1372,6 @@ msgstr "이 컴퓨터에서 카메라를 찾을 수 없습니다"
 msgid "Stop sharing"
 msgstr "공유 중지"
 
-msgid "Share screen"
-msgstr "화면 공유"
-
 msgid "Stop showing your screen to the room"
 msgstr "룸에 내 화면 보여 주기 중지"
 
@@ -3935,3 +3932,31 @@ msgstr "마이크를 사용할 수 없습니다: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "대화 너비"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "손 들기"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "손 내리기"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "손 내리기"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "발언을 요청합니다. 말하기 시작하면 내려갑니다"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} 님이 손을 들었습니다"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "손 든 상태"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "손 든 상태"

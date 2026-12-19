@@ -1321,9 +1321,6 @@ msgstr "此电脑上未找到摄像头"
 msgid "Stop sharing"
 msgstr "停止共享"
 
-msgid "Share screen"
-msgstr "共享屏幕"
-
 msgid "Stop showing your screen to the room"
 msgstr "停止向房间展示你的屏幕"
 
@@ -3828,3 +3825,31 @@ msgstr "无法使用麦克风：{error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "对话宽度"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "举手"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "放下手"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "放下你的手"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "请求发言；你开始说话后会自动放下"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} 举手了"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "已举手"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "已举手"

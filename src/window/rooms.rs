@@ -13,6 +13,7 @@ use crate::tr;
 use crate::trf;
 
 const CHAT_CHIME: &str = "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga";
+const HAND_CHIME: &str = "/usr/share/sounds/freedesktop/stereo/message.oga";
 /// A YouTube stream counts as live once it has run this long and sent
 /// this much, so a key YouTube refuses reaches neither the room nor the keyring.
 const LIVE_CONFIRMED_AFTER: std::time::Duration = std::time::Duration::from_secs(5);
@@ -40,6 +41,8 @@ pub struct RoomsPage {
     in_title: gtk4::Label,
     in_subtitle: gtk4::Label,
     btn_mute: gtk4::ToggleButton,
+    /// Raise our hand to speak, or lower it.
+    btn_hand: gtk4::ToggleButton,
     /// "Leave", or "Hang up" in a call.
     btn_leave: gtk4::Button,
     /// Show my screen to the room (or stop).
@@ -75,6 +78,8 @@ pub struct RoomsPage {
     /// In a call with this person (the group then is the call's key).
     call_with: Rc<RefCell<Option<String>>>,
     sharing: Rc<RefCell<std::collections::HashSet<String>>>,
+    /// Who had a hand up, to announce a new one once.
+    hands: Rc<RefCell<std::collections::HashSet<String>>>,
     presenting: Rc<std::cell::Cell<bool>>,
     /// Told whenever the room (or our mute) changes.
     room_hook: RoomHook,
@@ -334,6 +339,8 @@ impl RoomsPage {
         set_camera_look(&btn_camera);
         let btn_share = gtk4::Button::new();
         set_share_look(&btn_share, false);
+        let btn_hand = gtk4::ToggleButton::new();
+        set_hand_look(&btn_hand);
         let control_list = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
         control_list.set_margin_top(6);
         control_list.set_margin_bottom(6);
@@ -377,6 +384,7 @@ impl RoomsPage {
         controls.append(&btn_camera);
         controls.append(&btn_share);
         controls.append(&btn_control);
+        controls.append(&btn_hand);
         controls.append(&btn_more);
         controls.append(&btn_leave);
         let clamp = libadwaita::Clamp::builder().maximum_size(ROOM_LEAST_WIDTH).unit(libadwaita::LengthUnit::Px).child(&in_box).build();
@@ -491,6 +499,7 @@ impl RoomsPage {
             in_title,
             in_subtitle,
             btn_mute,
+            btn_hand,
             btn_leave: btn_leave.clone(),
             btn_share,
             share_card,
@@ -512,6 +521,7 @@ impl RoomsPage {
             group: Rc::default(),
             call_with: Rc::default(),
             sharing: Rc::default(),
+            hands: Rc::default(),
             presenting: Rc::default(),
             room_hook: Rc::default(),
             live_pill,
@@ -522,7 +532,6 @@ impl RoomsPage {
         {
             let page = page.clone();
             stage.on_action(move |action, m| match action {
-                super::room_stage::TileAction::Share => page.toggle_share(),
                 super::room_stage::TileAction::Watch => page.watch_screen(&m.ip, &m.user),
                 super::room_stage::TileAction::Control => match (m.controlling, m.watching) {
                     (true, _) => {
@@ -759,6 +768,15 @@ impl RoomsPage {
             });
         }
         {
+            let syncing = page.syncing.clone();
+            page.btn_hand.connect_toggled(move |b| {
+                set_hand_look(b);
+                if !syncing.get() {
+                    room::set_hand(b.is_active());
+                }
+            });
+        }
+        {
             let page = page.clone();
             btn_leave.connect_clicked(move |_| {
                 let page = page.clone();
@@ -885,6 +903,7 @@ impl RoomsPage {
             camera: false,
             live: false,
             tiles: true,
+            hand: (user == "maria").then_some(1),
         };
         self.on_event(RoomEvent::State {
             group: Some("familia".into()),
@@ -1014,7 +1033,14 @@ impl RoomsPage {
                 self.btn_mute.set_active(muted);
                 self.syncing.set(false);
                 set_mute_look(&self.btn_mute);
-                self.stage.update(&group, &members, presenting);
+                let hand = members.iter().find(|m| m.me).is_some_and(|m| m.hand.is_some());
+                if self.btn_hand.is_active() != hand {
+                    self.syncing.set(true);
+                    self.btn_hand.set_active(hand);
+                    self.syncing.set(false);
+                }
+                self.announce_hands(&members);
+                self.stage.update(&group, &members);
                 // Our camera button follows what the room says.
                 let mine = members.iter().find(|m| m.me).is_some_and(|m| m.camera);
                 if self.btn_camera.is_active() != mine {
@@ -1052,7 +1078,7 @@ impl RoomsPage {
                 self.syncing.set(true);
                 self.share_sound.set_active(false);
                 self.syncing.set(false);
-                self.stage.update("", &[], false);
+                self.stage.update("", &[]);
                 self.stack.set_visible_child_name("lobby");
                 self.refresh();
             }
@@ -1293,6 +1319,27 @@ impl RoomsPage {
         }
     }
 
+    /// Someone else raised a hand: a short sound and a notice, once per raise.
+    fn announce_hands(&self, members: &[MemberView]) {
+        let now: std::collections::HashSet<String> =
+            members.iter().filter(|m| m.hand.is_some() && !m.me).map(|m| m.ip.clone()).collect();
+        let before = self.hands.replace(now.clone());
+        let mut raised = members.iter().filter(|m| now.contains(&m.ip) && !before.contains(&m.ip)).peekable();
+        if raised.peek().is_none() {
+            return;
+        }
+        let chime = gtk4::MediaFile::for_filename(HAND_CHIME);
+        chime.play();
+        self.chime.replace(Some(chime));
+        for m in raised {
+            let t = libadwaita::Toast::builder()
+                .title(glib::markup_escape_text(&trf!("{user} raised their hand", "user" => m.user)).as_str())
+                .timeout(5)
+                .build();
+            self.toast.add_toast(t);
+        }
+    }
+
     /// `user`'s shared screen in its own window; its tile lets go meanwhile,
     /// so the sound doesn't come twice.
     fn watch_screen(&self, ip: &str, user: &str) {
@@ -1471,6 +1518,13 @@ fn set_on_look(b: &impl IsA<gtk4::Widget>, on: bool) {
     } else {
         b.remove_css_class("suggested-action");
     }
+}
+
+fn set_hand_look(b: &gtk4::ToggleButton) {
+    let label = if b.is_active() { tr!("Lower hand") } else { tr!("Raise hand") };
+    set_tool_content(b, "org.communitybig.biglace-hand-symbolic", &label);
+    set_on_look(b, b.is_active());
+    b.set_tooltip_text(Some(&if b.is_active() { tr!("Lower your hand") } else { tr!("Ask to speak; it lowers once you talk") }));
 }
 
 fn set_mute_look(b: &gtk4::ToggleButton) {

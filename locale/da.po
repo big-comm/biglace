@@ -1404,9 +1404,6 @@ msgstr "Intet kamera fundet på denne computer"
 msgid "Stop sharing"
 msgstr "Stop deling"
 
-msgid "Share screen"
-msgstr "Del skærm"
-
 msgid "Stop showing your screen to the room"
 msgstr "Stop med at vise din skærm for rummet"
 
@@ -4016,3 +4013,31 @@ msgstr "Mikrofonen kan ikke bruges: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Samtalens bredde"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Ræk hånden op"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Tag hånden ned"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Tag din hånd ned"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Bed om ordet; hånden tages ned, når du taler"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} rakte hånden op"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Hånd rakt op"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "hånd rakt op"

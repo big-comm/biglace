@@ -1336,9 +1336,6 @@ msgstr "לא נמצאה מצלמה במחשב זה"
 msgid "Stop sharing"
 msgstr "הפסקת שיתוף"
 
-msgid "Share screen"
-msgstr "שיתוף מסך"
-
 msgid "Stop showing your screen to the room"
 msgstr "הפסק להציג את המסך שלך לחדר"
 
@@ -3876,3 +3873,31 @@ msgstr "לא ניתן להשתמש במיקרופון: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "רוחב השיחה"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "הרמת יד"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "הורדת יד"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "הורדת היד שלך"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "בקשת רשות דיבור; היד יורדת כשמתחילים לדבר"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} הרים/ה יד"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "יד מורמת"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "יד מורמת"

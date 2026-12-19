@@ -18,8 +18,6 @@ use crate::tr;
 /// What a tile's bar asks of the room.
 #[derive(Clone, Copy)]
 pub enum TileAction {
-    /// Show our screen, or stop.
-    Share,
     /// Open their shared screen.
     Watch,
     /// Give them control of our screen, or take it back.
@@ -49,7 +47,8 @@ struct Tile {
     picture: gtk4::Picture,
     photo: libadwaita::Avatar,
     muted: gtk4::Image,
-    pin_mark: gtk4::Image,
+    /// Their raised hand, top left.
+    hand: gtk4::Label,
     badge: gtk4::Box,
     badge_icon: gtk4::Image,
     badge_label: gtk4::Label,
@@ -60,10 +59,13 @@ struct Tile {
     shown: Rc<Cell<f32>>,
     /// A tick callback runs on the meter until the voice settles.
     animating: Rc<Cell<bool>>,
-    btn_share: gtk4::Button,
+    /// The bottom middle, where the actions show: there only when one applies.
+    actions_area: gtk4::Box,
     btn_watch: gtk4::Button,
     btn_control: gtk4::Button,
     btn_pin: gtk4::ToggleButton,
+    /// The pointer is over the tile: the pin shows.
+    hovered: Rc<Cell<bool>>,
     btn_full: gtk4::Button,
     /// Their camera on the whole screen, while it is there.
     full: Rc<glib::WeakRef<gtk4::Picture>>,
@@ -170,12 +172,9 @@ impl Tile {
         crate::avatars::bind(&small, &m.user);
         let muted = gtk4::Image::from_icon_name("microphone-disabled-symbolic");
         muted.set_visible(false);
-        let pin_mark = gtk4::Image::from_icon_name("view-pin-symbolic");
-        pin_mark.set_visible(false);
         let name = gtk4::Label::new(Some(&if m.me { format!("{} ({})", m.user, tr!("you")) } else { m.user.clone() }));
         name_pill.append(&small);
         name_pill.append(&name);
-        name_pill.append(&pin_mark);
         name_pill.append(&muted);
         corner.append(&name_pill);
         let badge = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
@@ -197,6 +196,43 @@ impl Tile {
             .css_classes(["stage-full"])
             .build();
         root.add_overlay(&btn_full);
+
+        // Top left: their raised hand, and the pin, shown on hover or while pinned.
+        let top_left = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
+        top_left.add_css_class("stage-top-left");
+        top_left.set_halign(gtk4::Align::Start);
+        top_left.set_valign(gtk4::Align::Start);
+        let hand = gtk4::Label::builder().label("✋").visible(false).css_classes(["stage-hand"]).build();
+        hand.update_property(&[gtk4::accessible::Property::Label(&tr!("Hand raised"))]);
+        let btn_pin = gtk4::ToggleButton::builder()
+            .icon_name("view-pin-symbolic")
+            .tooltip_text(tr!("Keep this person large, whoever speaks"))
+            .visible(false)
+            .css_classes(["stage-full"])
+            .build();
+        btn_pin.update_property(&[gtk4::accessible::Property::Label(&tr!("Pin"))]);
+        top_left.append(&btn_pin);
+        top_left.append(&hand);
+        root.add_overlay(&top_left);
+        let pointer_in = Rc::new(Cell::new(false));
+        {
+            let tile_motion = gtk4::EventControllerMotion::new();
+            let (on, pin) = (pointer_in.clone(), btn_pin.downgrade());
+            tile_motion.connect_enter(move |_, _, _| {
+                on.set(true);
+                if let Some(pin) = pin.upgrade() {
+                    pin.set_visible(true);
+                }
+            });
+            let (on, pin) = (pointer_in.clone(), btn_pin.downgrade());
+            tile_motion.connect_leave(move |_| {
+                on.set(false);
+                if let Some(pin) = pin.upgrade() {
+                    pin.set_visible(pin.is_active());
+                }
+            });
+            root.add_controller(tile_motion);
+        }
 
         // Right edge: the voice meter, in a capsule that reads over any picture.
         let meter = gtk4::DrawingArea::builder().content_width(8).content_height(72).can_target(false).build();
@@ -221,17 +257,11 @@ impl Tile {
                 .visible(false)
                 .build()
         };
-        let btn_share = button("video-display-symbolic", tr!("Share screen"));
         let btn_watch = button("video-display-symbolic", tr!("Watch"));
         let btn_control = button("input-mouse-symbolic", tr!("Give control"));
-        let btn_pin = gtk4::ToggleButton::builder()
-            .child(&libadwaita::ButtonContent::builder().icon_name("view-pin-symbolic").label(tr!("Pin")).build())
-            .tooltip_text(tr!("Keep this person large, whoever speaks"))
-            .build();
-        for b in [&btn_share, &btn_watch, &btn_control] {
+        for b in [&btn_watch, &btn_control] {
             bar.append(b);
         }
-        bar.append(&btn_pin);
         let reveal = gtk4::Revealer::builder()
             .transition_type(gtk4::RevealerTransitionType::Crossfade)
             .child(&bar)
@@ -308,7 +338,7 @@ impl Tile {
             });
             screen.add_controller(click);
         }
-        for (b, action) in [(&btn_share, TileAction::Share), (&btn_watch, TileAction::Watch), (&btn_control, TileAction::Control)] {
+        for (b, action) in [(&btn_watch, TileAction::Watch), (&btn_control, TileAction::Control)] {
             let (actions, view) = (actions.clone(), view.clone());
             b.connect_clicked(move |_| {
                 let v = view.borrow().clone();
@@ -342,7 +372,7 @@ impl Tile {
             picture,
             photo,
             muted,
-            pin_mark,
+            hand,
             badge,
             badge_icon,
             badge_label,
@@ -350,10 +380,11 @@ impl Tile {
             meter,
             shown,
             animating: Rc::default(),
-            btn_share,
+            actions_area: hot,
             btn_watch,
             btn_control,
             btn_pin,
+            hovered: pointer_in,
             btn_full,
             full,
             view,
@@ -371,9 +402,19 @@ impl Tile {
         tile
     }
 
-    fn update(&self, m: &MemberView, presenting: bool) {
+    fn update(&self, m: &MemberView) {
         *self.view.borrow_mut() = m.clone();
         self.muted.set_visible(m.muted);
+        // The hand waves in once, as it goes up.
+        let up = m.hand.is_some();
+        if up != self.hand.get_visible() {
+            self.hand.set_visible(up);
+            if up {
+                self.hand.add_css_class("raised");
+            } else {
+                self.hand.remove_css_class("raised");
+            }
+        }
         self.capsule.set_visible(!m.muted);
         if !m.camera {
             self.picture.set_visible(false);
@@ -394,12 +435,18 @@ impl Tile {
         self.badge.set_visible(!badge.is_empty());
         self.badge_icon.set_icon_name(Some(icon));
         self.badge_label.set_text(&badge);
-        self.btn_share.set_visible(m.me);
-        set_tile_share_look(&self.btn_share, presenting);
         self.btn_watch.set_visible(m.sharing && !m.me);
         self.btn_control.set_visible(m.watching.is_some());
+        let acts = self.btn_watch.get_visible() || self.btn_control.get_visible();
+        self.actions_area.set_visible(acts);
+        if !acts {
+            // Hidden under the pointer, it never hears it leave.
+            self.root.remove_css_class("acting");
+        }
         set_control_look(&self.btn_control, m.controlling);
-        let voice = if m.muted {
+        let voice = if m.hand.is_some() {
+            tr!("hand raised")
+        } else if m.muted {
             tr!("muted")
         } else if m.talking {
             tr!("talking")
@@ -413,10 +460,10 @@ impl Tile {
     }
 
     fn set_pinned(&self, pinned: bool) {
-        self.pin_mark.set_visible(pinned);
         self.btn_pin.set_active(pinned);
+        self.btn_pin.set_visible(pinned || self.hovered.get());
         let label = if pinned { tr!("Unpin") } else { tr!("Pin") };
-        set_content(&self.btn_pin, "view-pin-symbolic", &label);
+        self.btn_pin.update_property(&[gtk4::accessible::Property::Label(&label)]);
     }
 
     /// Show a new camera picture, the speaking glow and the meter; returns
@@ -686,20 +733,6 @@ fn draw_meter(w: &gtk4::DrawingArea, cr: &gtk4::cairo::Context, width: i32, heig
     }
 }
 
-fn set_tile_share_look(b: &gtk4::Button, presenting: bool) {
-    let (icon, label) = if presenting {
-        ("media-playback-stop-symbolic", tr!("Stop sharing"))
-    } else {
-        ("video-display-symbolic", tr!("Share screen"))
-    };
-    set_content(b, icon, &label);
-    b.set_tooltip_text(Some(&if presenting {
-        tr!("Stop showing your screen to the room")
-    } else {
-        tr!("Show your screen to everyone in the room")
-    }));
-}
-
 /// Updates the button's icon and label in place: room state arrives on every
 /// change of who is talking, and most of those leave the buttons as they were.
 pub(super) fn set_content(b: &impl IsA<gtk4::Button>, icon: &str, label: &str) {
@@ -960,8 +993,8 @@ impl Stage {
         }
     }
 
-    /// The people in the room of `group` changed; `presenting`: we show our screen.
-    pub fn update(&self, group: &str, members: &[MemberView], presenting: bool) {
+    /// The people in the room of `group` changed.
+    pub fn update(&self, group: &str, members: &[MemberView]) {
         group.clone_into(&mut self.group.borrow_mut());
         {
             let mut tiles = self.tiles.borrow_mut();
@@ -975,15 +1008,21 @@ impl Stage {
             });
             for m in members {
                 match tiles.iter().find(|t| t.ip == m.ip) {
-                    Some(t) => t.update(m, presenting),
+                    Some(t) => t.update(m),
                     None => {
                         let stage = self.clone();
                         let t = Tile::new(m, &self.actions, move |ip| stage.toggle_pin(ip));
-                        t.update(m, presenting);
+                        t.update(m);
                         tiles.push(t);
                     }
                 }
             }
+            // Raised hands first, in the order they went up; the rest as the room lists them.
+            let place = |t: &Rc<Tile>| {
+                let listed = members.iter().position(|m| m.ip == t.ip).unwrap_or(usize::MAX);
+                (t.view.borrow().hand.unwrap_or(u64::MAX), listed)
+            };
+            tiles.sort_by_cached_key(place);
         }
         let gone = self.pinned.borrow().as_ref().is_some_and(|ip| !members.iter().any(|m| &m.ip == ip));
         if gone {

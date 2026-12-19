@@ -1389,9 +1389,6 @@ msgstr "Na ovom računalu nije pronađena kamera"
 msgid "Stop sharing"
 msgstr "Zaustavi dijeljenje"
 
-msgid "Share screen"
-msgstr "Dijeli zaslon"
-
 msgid "Stop showing your screen to the room"
 msgstr "Prestani pokazivati svoj zaslon sobi"
 
@@ -3995,3 +3992,31 @@ msgstr "Mikrofon se ne može koristiti: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Širina razgovora"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Podigni ruku"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Spusti ruku"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Spusti svoju ruku"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Zatraži riječ; ruka se spušta kad progovoriš"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} diže ruku"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Ruka podignuta"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "ruka podignuta"

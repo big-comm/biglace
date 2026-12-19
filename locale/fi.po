@@ -1387,9 +1387,6 @@ msgstr "Tästä tietokoneesta ei löytynyt kameraa"
 msgid "Stop sharing"
 msgstr "Lopeta jakaminen"
 
-msgid "Share screen"
-msgstr "Jaa näyttö"
-
 msgid "Stop showing your screen to the room"
 msgstr "Lopeta näyttösi näyttäminen huoneelle"
 
@@ -3993,3 +3990,31 @@ msgstr "Mikrofonia ei voi käyttää: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Keskustelun leveys"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Nosta käsi"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Laske käsi"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Laske kätesi"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Pyydä puheenvuoroa; käsi laskeutuu, kun puhut"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} nosti kätensä"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Käsi nostettu"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "käsi nostettu"

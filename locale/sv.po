@@ -1397,9 +1397,6 @@ msgstr "Ingen kamera hittades på den här datorn"
 msgid "Stop sharing"
 msgstr "Sluta dela"
 
-msgid "Share screen"
-msgstr "Dela skärm"
-
 msgid "Stop showing your screen to the room"
 msgstr "Sluta visa din skärm för rummet"
 
@@ -4002,3 +3999,31 @@ msgstr "Mikrofonen kan inte användas: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Konversationens bredd"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Räck upp handen"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Sänk handen"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Sänk din hand"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Begär ordet; handen sänks när du pratar"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} räckte upp handen"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Handen uppräckt"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "handen uppräckt"

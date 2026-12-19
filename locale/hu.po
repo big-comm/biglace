@@ -1396,9 +1396,6 @@ msgstr "Nem található kamera ezen a számítógépen"
 msgid "Stop sharing"
 msgstr "Megosztás leállítása"
 
-msgid "Share screen"
-msgstr "Képernyő megosztása"
-
 msgid "Stop showing your screen to the room"
 msgstr "Képernyő megmutatásának leállítása a szobában"
 
@@ -4028,3 +4025,31 @@ msgstr "A mikrofon nem használható: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "A beszélgetés szélessége"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Kéz felemelése"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Kéz leengedése"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Kéz leengedése"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Kérj szót; amint megszólalsz, a jelentkezés megszűnik"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} jelentkezett"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Kéz felemelve"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "kéz felemelve"

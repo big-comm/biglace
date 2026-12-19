@@ -1378,9 +1378,6 @@ msgstr "Selles arvutis ei leitud kaamerat"
 msgid "Stop sharing"
 msgstr "Lõpeta jagamine"
 
-msgid "Share screen"
-msgstr "Jaga ekraani"
-
 msgid "Stop showing your screen to the room"
 msgstr "Lõpeta ruumile oma ekraani näitamine"
 
@@ -3971,3 +3968,31 @@ msgstr "Mikrofoni ei saa kasutada: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Vestluse laius"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Tõsta käsi"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Lase käsi alla"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Lase oma käsi alla"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Palu sõna; käsi langeb, kui hakkad rääkima"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} tõstis käe"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Käsi tõstetud"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "käsi tõstetud"

@@ -1406,9 +1406,6 @@ msgstr "Nu s-a găsit nicio cameră pe acest calculator"
 msgid "Stop sharing"
 msgstr "Oprește partajarea"
 
-msgid "Share screen"
-msgstr "Partajează ecranul"
-
 msgid "Stop showing your screen to the room"
 msgstr "Nu mai arătați ecranul camerei"
 
@@ -4034,3 +4031,31 @@ msgstr "Microfonul nu poate fi folosit: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Lățimea conversației"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Ridică mâna"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Coboară mâna"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Coborâți mâna"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Cereți cuvântul; mâna coboară când vorbiți"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} a ridicat mâna"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Mână ridicată"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "mână ridicată"

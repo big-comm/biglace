@@ -1399,9 +1399,6 @@ msgstr "Nie znaleziono kamery na tym komputerze"
 msgid "Stop sharing"
 msgstr "Zatrzymaj udostępnianie"
 
-msgid "Share screen"
-msgstr "Udostępnij ekran"
-
 msgid "Stop showing your screen to the room"
 msgstr "Przestań pokazywać swój ekran w pokoju"
 
@@ -4013,3 +4010,31 @@ msgstr "Nie można użyć mikrofonu: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Szerokość rozmowy"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Podnieś rękę"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Opuść rękę"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Opuść swoją rękę"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Poproś o głos; ręka opadnie, gdy zaczniesz mówić"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} podnosi rękę"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Ręka podniesiona"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "ręka podniesiona"

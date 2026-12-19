@@ -45,6 +45,8 @@ pub const PATH_PREFIX: &str = "/v1/room/";
 const HEARTBEAT: Duration = Duration::from_secs(5);
 /// "Talking" lasts this long after the last voice packet.
 const TALKING_HOLD_US: u64 = 400_000;
+/// Speaking this long after raising a hand lowers it: the floor was taken.
+const HAND_LOWERS_AFTER_US: u64 = 2_000_000;
 /// A peer that stops reading for this long is dropped.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -92,6 +94,9 @@ pub struct MemberView {
     pub camera: bool,
     /// Streaming the room live (on YouTube).
     pub live: bool,
+    /// Their hand is up, since this time on our clock (µs): the room's
+    /// queue to speak, in this order.
+    pub hand: Option<u64>,
     /// Their BigLace shows a shared screen in its room tile without counting
     /// the tile as a watcher. Older ones would list every tile as one.
     pub tiles: bool,
@@ -180,6 +185,8 @@ struct Peer {
     camera: Arc<AtomicBool>,
     live: Arc<AtomicBool>,
     tiles: Arc<AtomicBool>,
+    /// When we learned its hand went up (µs, our clock), or 0.
+    hand_since_us: Arc<AtomicU64>,
     last_voice_us: Arc<AtomicU64>,
     layers: Arc<CameraLayers>,
 }
@@ -217,6 +224,10 @@ struct Room {
     muted: AtomicBool,
     /// We stream the room live.
     live: AtomicBool,
+    /// When our hand went up (µs), or 0.
+    hand_since_us: AtomicU64,
+    /// When our current stretch of speech began (µs).
+    speech_since_us: AtomicU64,
     stop: AtomicBool,
     roster: Mutex<Vec<Participant>>,
     peers: Mutex<HashMap<String, Peer>>,
@@ -290,6 +301,7 @@ impl Room {
                             peer.camera.load(Ordering::Relaxed),
                             peer.live.load(Ordering::Relaxed),
                             peer.tiles.load(Ordering::Relaxed),
+                            peer.hand_since_us.load(Ordering::Relaxed),
                         ),
                     )
                 })
@@ -316,6 +328,8 @@ impl Room {
                     camera: if me { self.camera_on() } else { peer.is_some_and(|l| l.3) },
                     live: if me { self.live.load(Ordering::Relaxed) } else { peer.is_some_and(|l| l.4) },
                     tiles: me || peer.is_some_and(|l| l.5),
+                    hand: Some(if me { self.hand_since_us.load(Ordering::Relaxed) } else { peer.map_or(0, |l| l.6) })
+                        .filter(|&since| since != 0),
                     me,
                     muted: if me { me_muted } else { peer.map_or(p.muted, |l| l.0) },
                     connected: me || peer.is_some(),
@@ -436,6 +450,7 @@ impl Room {
         let sharing = Arc::new(AtomicBool::new(false));
         let live = Arc::new(AtomicBool::new(false));
         let tiles = Arc::new(AtomicBool::new(false));
+        let hand = Arc::new(AtomicU64::new(0));
         let cam = Arc::new(AtomicBool::new(false));
         let last_voice = Arc::new(AtomicU64::new(0));
         let voice_in: Arc<Mutex<Option<voice::Ingress>>> = Arc::default();
@@ -468,6 +483,7 @@ impl Room {
                     camera: cam.clone(),
                     live: live.clone(),
                     tiles: tiles.clone(),
+                    hand_since_us: hand.clone(),
                     last_voice_us: last_voice.clone(),
                     layers: layers.clone(),
                 },
@@ -509,6 +525,11 @@ impl Room {
                             sharing.store(v.get("sharing").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             live.store(v.get("live").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             tiles.store(v.get("tiles").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
+                            if v.get("hand").and_then(|m| m.as_bool()) == Some(true) {
+                                let _ = hand.compare_exchange(0, now_us(), Ordering::Relaxed, Ordering::Relaxed);
+                            } else {
+                                hand.store(0, Ordering::Relaxed);
+                            }
                             // Started and stopped here, outside the lock the
                             // datagram thread takes, so a pipeline starting
                             // never holds up the room's voice.
@@ -700,12 +721,34 @@ impl Room {
     /// count as talking.
     fn heard_speech(&self, key: &str) {
         if key == self.my_ip {
-            self.heard_voice(&self.my_last_voice_us);
+            self.heard_own_speech();
             return;
         }
         let last = self.peers.lock().ok().and_then(|p| p.get(key).map(|peer| peer.last_voice_us.clone()));
         if let Some(last) = last {
             self.heard_voice(&last);
+        }
+    }
+
+    /// We speak: a stretch of speech begun after our hand went up lowers it
+    /// once it lasts [`HAND_LOWERS_AFTER_US`].
+    fn heard_own_speech(&self) {
+        let now = now_us();
+        if now.saturating_sub(self.my_last_voice_us.load(Ordering::Relaxed)) >= TALKING_HOLD_US {
+            self.speech_since_us.store(now, Ordering::Relaxed);
+        }
+        self.heard_voice(&self.my_last_voice_us);
+        let raised = self.hand_since_us.load(Ordering::Relaxed);
+        let since = self.speech_since_us.load(Ordering::Relaxed);
+        let heard = !self.muted.load(Ordering::Relaxed);
+        let lowers = heard && raised != 0 && since >= raised && now.saturating_sub(since) >= HAND_LOWERS_AFTER_US;
+        if lowers && self.hand_since_us.compare_exchange(raised, 0, Ordering::Relaxed, Ordering::Relaxed).is_ok() {
+            if let Some(room) = room() {
+                std::thread::spawn(move || {
+                    room.send_state();
+                    room.emit_view();
+                });
+            }
         }
     }
 
@@ -897,6 +940,7 @@ impl Room {
             "camera_layers": self.camera_layers.load(Ordering::Relaxed),
             "camera_layer": camera_layer,
             "live": self.live.load(Ordering::Relaxed),
+            "hand": self.hand_since_us.load(Ordering::Relaxed) != 0,
             "tiles": true,
             "pc_sound": self.pc_sound.lock().is_ok_and(|p| p.is_some()),
             "datagrams": peer.advert(),
@@ -1127,6 +1171,8 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         dialing: Mutex::new(HashSet::new()),
         my_last_voice_us: AtomicU64::new(0),
         live: AtomicBool::new(false),
+        hand_since_us: AtomicU64::new(0),
+        speech_since_us: AtomicU64::new(0),
         levels: Mutex::new(HashMap::new()),
         camera: Mutex::new(None),
         pc_sound: Mutex::new(None),
@@ -1355,6 +1401,17 @@ pub fn set_live(live: bool) {
     }
 }
 
+/// Raise our hand to speak, or lower it.
+pub fn set_hand(raised: bool) {
+    if let Some(room) = room() {
+        room.hand_since_us.store(if raised { now_us().max(1) } else { 0 }, Ordering::Relaxed);
+        std::thread::spawn(move || {
+            room.send_state();
+            room.emit_view();
+        });
+    }
+}
+
 /// Mute or unmute our microphone for everyone.
 pub fn set_muted(muted: bool) {
     if let Some(room) = room() {
@@ -1435,6 +1492,8 @@ mod tests {
             dialing: Mutex::new(HashSet::new()),
             my_last_voice_us: AtomicU64::new(0),
             live: AtomicBool::new(false),
+            hand_since_us: AtomicU64::new(0),
+            speech_since_us: AtomicU64::new(0),
             levels: Mutex::new(HashMap::new()),
             camera: Mutex::new(None),
             pc_sound: Mutex::new(None),
@@ -1726,6 +1785,26 @@ mod tests {
         assert!(played >= 1_500, "{played} ms of sound out of 1600");
     }
 
+    /// Speech that began after the hand went up and lasts lowers it; speech
+    /// already going when it went up, or into a muted microphone, does not.
+    #[test]
+    fn speaking_lowers_raised_hand() {
+        let lowered = |raised_ago: u64, speaking_for: u64, muted: bool| {
+            let room = test_room("familia", Vec::new(), std::sync::mpsc::sync_channel(1).0);
+            let now = now_us();
+            room.muted.store(muted, Ordering::Relaxed);
+            room.hand_since_us.store(now - raised_ago, Ordering::Relaxed);
+            room.speech_since_us.store(now - speaking_for, Ordering::Relaxed);
+            room.my_last_voice_us.store(now, Ordering::Relaxed);
+            room.heard_own_speech();
+            room.hand_since_us.load(Ordering::Relaxed) == 0
+        };
+        assert!(lowered(5_000_000, 3_000_000, false));
+        assert!(!lowered(5_000_000, 1_000_000, false), "too short a stretch");
+        assert!(!lowered(1_000_000, 3_000_000, false), "already speaking when raised");
+        assert!(!lowered(5_000_000, 3_000_000, true), "muted");
+    }
+
     /// A room of us alone (100.64.0.1) for the tests.
     fn test_room(group: &str, roster: Vec<Participant>, wake: std::sync::mpsc::SyncSender<()>) -> Arc<Room> {
         Arc::new(Room {
@@ -1739,6 +1818,8 @@ mod tests {
             dialing: Mutex::default(),
             my_last_voice_us: AtomicU64::new(0),
             live: AtomicBool::new(false),
+            hand_since_us: AtomicU64::new(0),
+            speech_since_us: AtomicU64::new(0),
             levels: Mutex::default(),
             camera: Mutex::default(),
             pc_sound: Mutex::default(),

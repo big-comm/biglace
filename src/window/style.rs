@@ -431,6 +431,24 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
     color: white;
 }
 .stage-fullscreen { background-color: black; }
+/* Top left of a tile: the pin, and a raised hand that waves in as it goes up. */
+.stage-top-left { margin: 8px; }
+.stage-top-left .stage-full { margin: 0; }
+.stage-hand {
+    padding: 0 8px;
+    border-radius: 8px;
+    min-height: 32px;
+    background-color: alpha(black, 0.55);
+    font-size: 1.3em;
+}
+.stage-hand.raised { animation: hand-wave 900ms ease-in-out; }
+@keyframes hand-wave {
+    0% { opacity: 0; transform: scale(0.4); }
+    30% { opacity: 1; transform: scale(1.2) rotate(-15deg); }
+    55% { transform: rotate(15deg); }
+    80% { transform: rotate(-8deg); }
+    100% { transform: none; }
+}
 /* A tile's actions, over its picture. */
 .stage-actions {
     margin-bottom: 10px;

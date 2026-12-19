@@ -1407,9 +1407,6 @@ msgstr "Geen camera gevonden op deze computer"
 msgid "Stop sharing"
 msgstr "Delen stoppen"
 
-msgid "Share screen"
-msgstr "Scherm delen"
-
 msgid "Stop showing your screen to the room"
 msgstr "Stoppen met je scherm tonen aan de ruimte"
 
@@ -4035,3 +4032,31 @@ msgstr "De microfoon kan niet worden gebruikt: {error}"
 #: src/window/rooms.rs
 msgid "Conversation width"
 msgstr "Breedte van het gesprek"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Hand opsteken"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Hand laten zakken"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Je hand laten zakken"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Vraag het woord; je hand zakt zodra je praat"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} heeft de hand opgestoken"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Hand opgestoken"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "hand opgestoken"
