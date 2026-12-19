@@ -734,13 +734,14 @@ impl Room {
     /// once it lasts [`HAND_LOWERS_AFTER_US`].
     fn heard_own_speech(&self) {
         let now = now_us();
-        if now.saturating_sub(self.my_last_voice_us.load(Ordering::Relaxed)) >= TALKING_HOLD_US {
+        let heard = !self.muted.load(Ordering::Relaxed);
+        // Speech into a muted microphone starts nothing: the count begins once it is heard.
+        if !heard || now.saturating_sub(self.my_last_voice_us.load(Ordering::Relaxed)) >= TALKING_HOLD_US {
             self.speech_since_us.store(now, Ordering::Relaxed);
         }
         self.heard_voice(&self.my_last_voice_us);
         let raised = self.hand_since_us.load(Ordering::Relaxed);
         let since = self.speech_since_us.load(Ordering::Relaxed);
-        let heard = !self.muted.load(Ordering::Relaxed);
         let lowers = heard && raised != 0 && since >= raised && now.saturating_sub(since) >= HAND_LOWERS_AFTER_US;
         if lowers && self.hand_since_us.compare_exchange(raised, 0, Ordering::Relaxed, Ordering::Relaxed).is_ok() {
             if let Some(room) = room() {

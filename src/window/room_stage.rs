@@ -64,8 +64,8 @@ struct Tile {
     btn_watch: gtk4::Button,
     btn_control: gtk4::Button,
     btn_pin: gtk4::ToggleButton,
-    /// The pointer is over the tile: the pin shows.
-    hovered: Rc<Cell<bool>>,
+    /// Shows the actions and the pin as the pointer, the keyboard and the state allow.
+    show_chrome: Rc<dyn Fn()>,
     btn_full: gtk4::Button,
     /// Their camera on the whole screen, while it is there.
     full: Rc<glib::WeakRef<gtk4::Picture>>,
@@ -214,25 +214,6 @@ impl Tile {
         top_left.append(&btn_pin);
         top_left.append(&hand);
         root.add_overlay(&top_left);
-        let pointer_in = Rc::new(Cell::new(false));
-        {
-            let tile_motion = gtk4::EventControllerMotion::new();
-            let (on, pin) = (pointer_in.clone(), btn_pin.downgrade());
-            tile_motion.connect_enter(move |_, _, _| {
-                on.set(true);
-                if let Some(pin) = pin.upgrade() {
-                    pin.set_visible(true);
-                }
-            });
-            let (on, pin) = (pointer_in.clone(), btn_pin.downgrade());
-            tile_motion.connect_leave(move |_| {
-                on.set(false);
-                if let Some(pin) = pin.upgrade() {
-                    pin.set_visible(pin.is_active());
-                }
-            });
-            root.add_controller(tile_motion);
-        }
 
         // Right edge: the voice meter, in a capsule that reads over any picture.
         let meter = gtk4::DrawingArea::builder().content_width(8).content_height(72).can_target(false).build();
@@ -275,14 +256,21 @@ impl Tile {
         hot.set_size_request(240, 64);
         hot.append(&reveal);
         root.add_overlay(&hot);
-        let (hovered, focused) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(false)));
-        let show = {
-            let (hovered, focused, root) = (hovered.clone(), focused.clone(), root.downgrade());
-            move || {
+        let (hovered, focused, pointer_in) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(false)), Rc::new(Cell::new(false)));
+        // The one place that shows the actions and the pin.
+        let show: Rc<dyn Fn()> = {
+            let (hovered, focused, pointer_in, root) = (hovered.clone(), focused.clone(), pointer_in.clone(), root.downgrade());
+            let (hot, pin) = (hot.downgrade(), btn_pin.downgrade());
+            Rc::new(move || {
                 let Some(root) = root.upgrade() else { return };
                 // Focus shows it only to the keyboard: a window opens with focus in a tile.
                 let keyboard = root.root().and_downcast::<gtk4::Window>().is_some_and(|w| w.gets_focus_visible());
-                let on = hovered.get() || (focused.get() && keyboard);
+                let keyed = focused.get() && keyboard;
+                if let Some(pin) = pin.upgrade() {
+                    pin.set_visible(pin.is_active() || pointer_in.get() || keyed);
+                }
+                let acts = hot.upgrade().is_some_and(|h| h.get_visible());
+                let on = acts && (hovered.get() || keyed);
                 reveal.set_reveal_child(on);
                 // The bar covers the name on a low tile.
                 if on {
@@ -290,8 +278,22 @@ impl Tile {
                 } else {
                     root.remove_css_class("acting");
                 }
-            }
+            })
         };
+        {
+            let tile_motion = gtk4::EventControllerMotion::new();
+            let (on, show_enter) = (pointer_in.clone(), show.clone());
+            tile_motion.connect_enter(move |_, _, _| {
+                on.set(true);
+                show_enter();
+            });
+            let (on, show_leave) = (pointer_in, show.clone());
+            tile_motion.connect_leave(move |_| {
+                on.set(false);
+                show_leave();
+            });
+            root.add_controller(tile_motion);
+        }
         let motion = gtk4::EventControllerMotion::new();
         {
             let (hovered, show) = (hovered.clone(), show.clone());
@@ -316,10 +318,13 @@ impl Tile {
                 show();
             });
         }
-        focus.connect_leave(move |_| {
-            focused.set(false);
-            show();
-        });
+        {
+            let show = show.clone();
+            focus.connect_leave(move |_| {
+                focused.set(false);
+                show();
+            });
+        }
         root.add_controller(focus);
 
         let view = Rc::new(RefCell::new(m.clone()));
@@ -384,7 +389,7 @@ impl Tile {
             btn_watch,
             btn_control,
             btn_pin,
-            hovered: pointer_in,
+            show_chrome: show,
             btn_full,
             full,
             view,
@@ -437,31 +442,26 @@ impl Tile {
         self.badge_label.set_text(&badge);
         self.btn_watch.set_visible(m.sharing && !m.me);
         self.btn_control.set_visible(m.watching.is_some());
-        let acts = self.btn_watch.get_visible() || self.btn_control.get_visible();
-        self.actions_area.set_visible(acts);
-        if !acts {
-            // Hidden under the pointer, it never hears it leave.
-            self.root.remove_css_class("acting");
-        }
+        self.actions_area.set_visible(self.btn_watch.get_visible() || self.btn_control.get_visible());
+        (self.show_chrome)();
         set_control_look(&self.btn_control, m.controlling);
-        let voice = if m.hand.is_some() {
-            tr!("hand raised")
-        } else if m.muted {
+        let voice = if m.muted {
             tr!("muted")
         } else if m.talking {
             tr!("talking")
         } else {
             tr!("quiet")
         };
+        let hand = if m.hand.is_some() { tr!("hand raised") } else { String::new() };
         self.root.update_property(&[
             gtk4::accessible::Property::Label(&m.user),
-            gtk4::accessible::Property::Description(&if badge.is_empty() { voice } else { format!("{voice} · {badge}") }),
+            gtk4::accessible::Property::Description(&[voice, hand, badge].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ")),
         ]);
     }
 
     fn set_pinned(&self, pinned: bool) {
         self.btn_pin.set_active(pinned);
-        self.btn_pin.set_visible(pinned || self.hovered.get());
+        (self.show_chrome)();
         let label = if pinned { tr!("Unpin") } else { tr!("Pin") };
         self.btn_pin.update_property(&[gtk4::accessible::Property::Label(&label)]);
     }
