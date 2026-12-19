@@ -439,6 +439,9 @@ impl Tile {
             let shown = (tile * self.root.scale_factor()).max(full);
             room::show_camera(&self.ip, u32::try_from(shown).unwrap_or(0));
         }
+        if self.own_screen_shown() {
+            return speaking;
+        }
         let Some(f) = camera::frame(&self.ip) else { return speaking };
         if f.serial == self.serial.get() {
             return speaking;
@@ -457,6 +460,11 @@ impl Tile {
     /// shows when neither is there.
     fn place_camera(&self) {
         let on_screen = self.screen.is_visible();
+        if self.own_screen_shown() {
+            self.picture.set_visible(false);
+            // Shown again with the next picture once the share ends.
+            self.serial.set(0);
+        }
         self.photo.set_visible(!on_screen && !self.picture.is_visible());
         // Our own screen on the whole screen would show itself, over and over.
         self.btn_full.set_visible(!(on_screen && self.view.borrow().me));
@@ -466,6 +474,12 @@ impl Tile {
             self.picture.remove_css_class("stage-pip");
         }
         self.root.queue_allocate();
+    }
+
+    /// Our own share captures this window, so our camera over it would
+    /// reach the others twice: once in the screen, once on its own.
+    fn own_screen_shown(&self) -> bool {
+        self.view.borrow().me && self.screen.is_visible()
     }
 
     /// A frame of their shared screen; frames closer than [`SCREEN_EVERY`]
@@ -580,9 +594,10 @@ pub fn preview_picture(width: u32, height: u32, back: [u8; 3]) -> glib::Bytes {
 }
 
 /// Where the camera floats over a shared screen in a tile of `width` by
-/// `height`: about a quarter of the tile across, at `(x, y)` of the free room.
+/// `height`: under a third of the tile across, at `(x, y)` of the free room.
+/// It grows with the tile, so a larger tile asks for a sharper camera.
 fn pip_place(width: i32, height: i32, (x, y): (f64, f64)) -> (i32, i32, i32, i32) {
-    let w = (width * 28 / 100).clamp(96.min(width), 320);
+    let w = (width * 30 / 100).max(96.min(width));
     let h = w * 9 / 16;
     let free = |all: i32, own: i32| f64::from((all - own - 2 * PIP_MARGIN).max(0));
     (PIP_MARGIN + (x * free(width, w)) as i32, PIP_MARGIN + (y * free(height, h)) as i32, w, h)
@@ -1202,5 +1217,19 @@ impl Stage {
             *self.speaker.borrow_mut() = (ip, std::time::Instant::now());
             self.arrange();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The camera over a share on a full window must reach the 720p layer;
+    /// on a small tile it stays at the smallest.
+    #[test]
+    fn camera_over_share_follows_tile() {
+        let height = |width| u32::try_from(pip_place(width, width * 9 / 16, (0.0, 0.0)).3).unwrap_or(0);
+        assert_eq!(camera::layer_for(height(2560)), 1);
+        assert_eq!(camera::layer_for(height(1280)), 0);
     }
 }
