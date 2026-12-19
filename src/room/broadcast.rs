@@ -18,21 +18,20 @@ const FRAME_RATE: u32 = 30;
 /// YouTube's recommendation for 720p at 30 per second is 1.5 to 4 Mbit/s.
 const VIDEO_KBPS: u32 = 3000;
 
-/// `sink` after the live picture (`appsrc name=video`) and the computer's
-/// sound mixed with the microphone, muxed as FLV.
-fn pipeline_desc(sink: &str) -> String {
+/// `sink` after the live picture (`appsrc name=video`) and the sound of
+/// `speakers` (a monitor source) mixed with the microphone, muxed as FLV.
+fn pipeline_desc(sink: &str, speakers: &str) -> String {
     let audio = "audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=2";
-    // The speakers, which play the room's voices and, looped back, the
-    // shared sound: while it is shared the default output is the share.
-    let speakers = super::share_audio::real_sink().map_or_else(|| "@DEFAULT_MONITOR@".to_owned(), |s| format!("{s}.monitor"));
+    // On the pipeline's own clock: a microphone's clock runs behind the
+    // buffers it stamps, and the mixer drops every one of them as late.
     format!(
         "appsrc name=video is-live=true format=time do-timestamp=true \
            caps=video/x-raw,format={format},width={width},height={height},framerate={FRAME_RATE}/1,pixel-aspect-ratio=1/1 \
          ! queue max-size-buffers=2 leaky=downstream ! videoconvert \
          ! x264enc tune=zerolatency speed-preset=veryfast bitrate={VIDEO_KBPS} key-int-max={} \
          ! video/x-h264,profile=main ! h264parse ! queue ! mux. \
-         pulsesrc device=\"{speakers}\" ! {audio} ! mix. \
-         pulsesrc ! {audio} ! volume name=mic mute=true ! mix. \
+         pulsesrc device=\"{speakers}\" provide-clock=false ! {audio} ! mix. \
+         pulsesrc provide-clock=false ! {audio} ! volume name=mic mute=true ! mix. \
          audiomixer name=mix ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
          flvmux name=mux streamable=true ! {sink}",
         FRAME_RATE * 2,
@@ -68,15 +67,18 @@ impl Broadcast {
     /// `screens` are the room's shared screens, as their tiles get them.
     pub fn youtube(stream_key: &str, screens: Screens) -> Result<Self, String> {
         let secret = stream_key.trim();
-        Self::start("rtmp2sink name=sink", secret, screens, |sink| {
+        // The speakers, which play the room's voices and, looped back, the
+        // shared sound: while it is shared the default output is the share.
+        let speakers = super::share_audio::real_sink().map_or_else(|| "@DEFAULT_MONITOR@".to_owned(), |s| format!("{s}.monitor"));
+        Self::start("rtmp2sink name=sink", &speakers, secret, screens, |sink| {
             sink.set_property("location", format!("{YOUTUBE_INGEST}/{secret}"));
         })
         .map_err(|e| redact(&e, secret))
     }
 
-    fn start(sink: &str, secret: &str, screens: Screens, set_up: impl FnOnce(&gst::Element)) -> Result<Self, String> {
+    fn start(sink: &str, speakers: &str, secret: &str, screens: Screens, set_up: impl FnOnce(&gst::Element)) -> Result<Self, String> {
         gst::init().map_err(|e| e.to_string())?;
-        let pipeline = crate::pipeline::parse(&pipeline_desc(sink)).map_err(|e| e.to_string())?;
+        let pipeline = crate::pipeline::parse(&pipeline_desc(sink, speakers)).map_err(|e| e.to_string())?;
         let video: gst_app::AppSrc = crate::pipeline::element(&pipeline, "video").map_err(|e| e.to_string())?;
         let mic = crate::pipeline::element(&pipeline, "mic").map_err(|e| e.to_string())?;
         let sink = crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?;
@@ -170,9 +172,63 @@ mod tests {
         shades
     }
 
+    /// The loudness (RMS, dBFS) of the sound in the FLV file at `path`
+    /// after its first `skip_ms`, and how many seconds of it decoded. The
+    /// AAC frames are read from the FLV tags here: flvdemux loses the codec
+    /// data when flvmux repeats its metadata.
+    fn sound_level(path: &std::path::Path, skip_ms: u32) -> (f64, f64) {
+        let flv = std::fs::read(path).unwrap();
+        let (mut config, mut frames) = (None, Vec::new());
+        // After the 9-byte header and the first previous-tag size: tags of
+        // type, 24-bit size, 24+8-bit time, stream id, body, then its size.
+        let mut at = 13;
+        while let Some(head) = flv.get(at..at + 11) {
+            let size = usize::from(head[1]) << 16 | usize::from(head[2]) << 8 | usize::from(head[3]);
+            let time = u32::from(head[7]) << 24 | u32::from(head[4]) << 16 | u32::from(head[5]) << 8 | u32::from(head[6]);
+            let body = &flv[at + 11..at + 11 + size];
+            // Audio, AAC (format 10): a sequence header (0) or a raw frame (1).
+            if head[0] == 8 && body[0] >> 4 == 10 {
+                match body[1] {
+                    0 => config = Some(body[2..].to_vec()),
+                    _ if time >= skip_ms => frames.push(body[2..].to_vec()),
+                    _ => {}
+                }
+            }
+            at += 11 + size + 4;
+        }
+        let config = gst::Buffer::from_slice(config.expect("an AAC sequence header"));
+        let desc = "appsrc name=aac format=time ! aacparse ! avdec_aac ! audioconvert ! audio/x-raw,format=F32LE,channels=1 \
+                    ! appsink name=sound sync=false";
+        let pipeline = crate::pipeline::parse(desc).unwrap();
+        let aac: gst_app::AppSrc = crate::pipeline::element(&pipeline, "aac").unwrap();
+        aac.set_caps(Some(&gst::Caps::builder("audio/mpeg").field("mpegversion", 4).field("stream-format", "raw").field("codec_data", config).build()));
+        let sound: gst_app::AppSink = crate::pipeline::element(&pipeline, "sound").unwrap();
+        crate::pipeline::play(&pipeline).unwrap();
+        for frame in frames {
+            aac.push_buffer(gst::Buffer::from_slice(frame)).unwrap();
+        }
+        aac.end_of_stream().unwrap();
+        let (mut sum, mut count, mut rate) = (0.0, 0usize, 1);
+        while let Some(sample) = sound.try_pull_sample(gst::ClockTime::from_seconds(5)) {
+            if let Some(caps_rate) = sample.caps().and_then(|caps| caps.structure(0)?.get::<i32>("rate").ok()) {
+                rate = caps_rate;
+            }
+            let map = sample.buffer().unwrap().map_readable().unwrap();
+            let (samples, _) = map.as_chunks::<4>();
+            for bytes in samples {
+                let value = f64::from(f32::from_le_bytes(*bytes));
+                sum += value * value;
+            }
+            count += samples.len();
+        }
+        let _ = pipeline.set_state(gst::State::Null);
+        (10.0 * (sum / count.max(1) as f64).log10(), count as f64 / f64::from(rate.max(1)))
+    }
+
     /// A few seconds of stage pictures and sound come out as an FLV file
     /// with both an H.264 and an AAC stream (what YouTube's ingest takes),
-    /// at the stream's rate and with every change of the picture in it.
+    /// at the stream's rate, with every change of the picture and the
+    /// speakers' sound in it beside the (muted) microphone.
     #[test]
     fn stage_and_sound_make_an_flv() {
         let _turn = crate::remote::heavy_test();
@@ -183,10 +239,22 @@ mod tests {
         }
         let dir = std::env::temp_dir().join(format!("biglace-broadcast-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
+        let _remove = std::mem::DropGuard::new(dir.clone(), |dir| drop(std::fs::remove_dir_all(dir)));
         let out = dir.join("live.flv");
-        let screens = Screens::default();
-        let started = Broadcast::start("filesink name=sink", "", screens.clone(), |sink| sink.set_property("location", &out));
+        // The speakers: an output of the test's own that plays a tone, its
+        // sine at 0.3 of full scale -13.5 dBFS RMS.
+        let speakers = format!("biglace_test_{}", std::process::id());
+        let pactl = |args: &[&str]| crate::subprocess::stdout("pactl", args, std::time::Duration::from_secs(5));
         // No sound server here (a build machine): nothing to prove.
+        let Ok(module) = pactl(&["load-module", "module-null-sink", &format!("sink_name={speakers}")]) else { return };
+        let _unload = std::mem::DropGuard::new(module.trim().to_owned(), |module| drop(pactl(&["unload-module", &module])));
+        let tone = crate::pipeline::parse(&format!("audiotestsrc is-live=true freq=440 volume=0.3 ! pulsesink device={speakers}")).unwrap();
+        let tone = std::mem::DropGuard::new(tone, |tone| {
+            let _ = tone.set_state(gst::State::Null);
+        });
+        crate::pipeline::play(&tone).unwrap();
+        let screens = Screens::default();
+        let started = Broadcast::start("filesink name=sink", &format!("{speakers}.monitor"), "", screens.clone(), |sink| sink.set_property("location", &out));
         let Ok(live) = started else { return };
         let tiles = live_picture::arrange(1, None);
         live.show(Scene::new(
@@ -201,10 +269,14 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(33));
         }
         assert_eq!(live.failure(), None);
+        // A capture's clock runs behind its own buffers there, and the mixer
+        // drops them all: on some machines only, so the clock is checked too.
+        let clock = live.pipeline.clock().map(|clock| clock.type_().name().to_owned());
+        assert_eq!(clock.as_deref(), Some("GstSystemClock"), "the stream's clock");
         drop(live);
         let flv = std::fs::read(&out).unwrap();
         let shades = frame_shades(&out);
-        std::fs::remove_dir_all(&dir).unwrap();
+        let (level, seconds) = sound_level(&out, 1000);
         // FLV header: "FLV", version 1, flags 0x05 (audio and video).
         assert_eq!(&flv[..5], b"FLV\x01\x05");
         // Two seconds at 30 a second, the picture changing every frame; a
@@ -213,5 +285,8 @@ mod tests {
         distinct.dedup();
         assert!(shades.len() >= 50, "{} frames in two seconds", shades.len());
         assert!(distinct.len() >= 30, "{} changes in {} frames", distinct.len(), shades.len());
+        // The tone, whole: the stream's second second, at the tone's level.
+        assert!(seconds >= 0.8, "{seconds:.2} s of sound after the first second");
+        assert!((level + 13.5).abs() < 3.0, "speakers' tone at {level:.1} dBFS on the stream");
     }
 }
