@@ -459,13 +459,13 @@ impl Tile {
     /// The camera fills the tile, or floats over a shared screen; the photo
     /// shows when neither is there.
     fn place_camera(&self) {
-        let on_screen = self.screen.is_visible();
+        let on_screen = self.screen.get_visible();
         if self.own_screen_shown() {
             self.picture.set_visible(false);
             // Shown again with the next picture once the share ends.
             self.serial.set(0);
         }
-        self.photo.set_visible(!on_screen && !self.picture.is_visible());
+        self.photo.set_visible(!on_screen && !self.picture.get_visible());
         // Our own screen on the whole screen would show itself, over and over.
         self.btn_full.set_visible(!(on_screen && self.view.borrow().me));
         if on_screen {
@@ -479,7 +479,7 @@ impl Tile {
     /// Our own share captures this window, so our camera over it would
     /// reach the others twice: once in the screen, once on its own.
     fn own_screen_shown(&self) -> bool {
-        self.view.borrow().me && self.screen.is_visible()
+        self.view.borrow().me && self.screen.get_visible()
     }
 
     /// A frame of their shared screen; frames closer than [`SCREEN_EVERY`]
@@ -597,7 +597,8 @@ pub fn preview_picture(width: u32, height: u32, back: [u8; 3]) -> glib::Bytes {
 /// `height`: under a third of the tile across, at `(x, y)` of the free room.
 /// It grows with the tile, so a larger tile asks for a sharper camera.
 fn pip_place(width: i32, height: i32, (x, y): (f64, f64)) -> (i32, i32, i32, i32) {
-    let w = (width * 30 / 100).max(96.min(width));
+    let fits = (height - 2 * PIP_MARGIN).max(0) * 16 / 9;
+    let w = (width * 30 / 100).min(fits).max(96.min(width));
     let h = w * 9 / 16;
     let free = |all: i32, own: i32| f64::from((all - own - 2 * PIP_MARGIN).max(0));
     (PIP_MARGIN + (x * free(width, w)) as i32, PIP_MARGIN + (y * free(height, h)) as i32, w, h)
@@ -1231,5 +1232,7 @@ mod tests {
         let height = |width| u32::try_from(pip_place(width, width * 9 / 16, (0.0, 0.0)).3).unwrap_or(0);
         assert_eq!(camera::layer_for(height(2560)), 1);
         assert_eq!(camera::layer_for(height(1280)), 0);
+        let (_, y, _, h) = pip_place(2560, 360, (0.0, 1.0));
+        assert!(y + h <= 360 - PIP_MARGIN, "a wide, short tile holds the whole camera");
     }
 }
