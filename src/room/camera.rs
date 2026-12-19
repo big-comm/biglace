@@ -54,10 +54,10 @@ pub const RTP_MTU: usize = 1150;
 const SIZE_WAIT: std::time::Duration = std::time::Duration::from_secs(3);
 
 /// The smallest layer that shows sharp in a picture `height` device pixels
-/// tall (a quarter of upscaling passes), else the largest.
+/// tall (a tenth of upscaling passes), else the largest.
 pub fn layer_for(height: u32) -> u8 {
     let mut layer = 0;
-    while layer + 1 < LAYER_COUNT && LAYERS[usize::from(layer)].height * 5 / 4 < height {
+    while layer + 1 < LAYER_COUNT && LAYERS[usize::from(layer)].height * 11 / 10 < height {
         layer += 1;
     }
     layer
@@ -780,10 +780,10 @@ mod tests {
     #[test]
     fn layer_by_shown_height() {
         assert_eq!(layer_for(0), 0);
-        assert_eq!(layer_for(450), 0);
-        assert_eq!(layer_for(451), 1);
-        assert_eq!(layer_for(900), 1);
-        assert_eq!(layer_for(901), 2);
+        assert_eq!(layer_for(396), 0);
+        assert_eq!(layer_for(397), 1, "a 400 pixel tile takes 720p, not 360p stretched");
+        assert_eq!(layer_for(792), 1);
+        assert_eq!(layer_for(793), 2);
         assert_eq!(layer_for(2160), 2);
         assert_eq!(layers_for_source(720, true), 2);
         assert_eq!(layers_for_source(240, true), 1);
