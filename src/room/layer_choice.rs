@@ -118,7 +118,7 @@ impl State {
 mod tests {
     use super::*;
 
-    /// One window of `received` packets with `missed` asked again, ending at `end_us`.
+    /// One window of `received` packets with `missed` asked again, from `start_us`.
     fn window(choice: &LayerChoice, start_us: u64, received: u32, missed: u32) -> bool {
         window_of(choice, LAYER_COUNT, start_us, received, missed)
     }

@@ -19,6 +19,9 @@ const VIDEO_KBPS: u32 = 2500;
 /// computer's sound mixed with the microphone, muxed as FLV.
 fn pipeline_desc(sink: &str) -> String {
     let audio = "audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=2";
+    // The speakers, which play the room's voices and, looped back, the
+    // shared sound: while it is shared the default output is the share.
+    let speakers = super::share_audio::real_sink().map_or_else(|| "@DEFAULT_MONITOR@".to_owned(), |s| format!("{s}.monitor"));
     format!(
         "appsrc name=video is-live=true format=time do-timestamp=true \
            caps=video/x-raw,format=BGRA,framerate={FRAME_RATE}/1 \
@@ -27,7 +30,7 @@ fn pipeline_desc(sink: &str) -> String {
          ! queue max-size-buffers=2 leaky=downstream \
          ! x264enc tune=zerolatency speed-preset=veryfast bitrate={VIDEO_KBPS} key-int-max={} \
          ! video/x-h264,profile=main ! h264parse ! queue ! mux. \
-         pulsesrc device=@DEFAULT_MONITOR@ ! {audio} ! mix. \
+         pulsesrc device=\"{speakers}\" ! {audio} ! mix. \
          pulsesrc ! {audio} ! volume name=mic ! mix. \
          audiomixer name=mix ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
          flvmux name=mux streamable=true ! {sink}",

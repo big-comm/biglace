@@ -85,6 +85,7 @@ fn gpu() -> bool {
     use crate::remote::host::encoder::{usable, Encoder};
     usable().first() == Some(&Encoder::VaH264) && gst::ElementFactory::find("vapostproc").is_some()
 }
+
 /// The least time between keyframe requests, asked or honored (µs).
 const KEYFRAME_EVERY_US: u64 = 1_000_000;
 

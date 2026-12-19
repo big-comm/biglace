@@ -839,6 +839,15 @@ impl Stage {
             });
         }
         stage.widget.connect_map(|_| room::room_view_changed());
+        // Out of sight, their cameras need no more than the first layer.
+        {
+            let tiles = stage.tiles.clone();
+            stage.widget.connect_unmap(move |_| {
+                for t in tiles.borrow().iter().filter(|t| !t.view.borrow().me) {
+                    room::show_camera(&t.ip, 0);
+                }
+            });
+        }
         #[cfg(debug_assertions)]
         if room::preview() {
             glib::timeout_add_local(std::time::Duration::from_millis(50), || {

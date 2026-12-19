@@ -1272,8 +1272,8 @@ pub fn set_camera(on: bool, path: Option<String>, light: bool) -> Result<(), Str
     room.camera_layers.store(capture.layers(), Ordering::Relaxed);
     if let Ok(mut c) = room.camera.lock() {
         let (weak, id) = (Arc::downgrade(&room), capture.id());
-        // Stored first: an error already waiting reaches `camera_failed`,
-        // which looks the capture up by id.
+        // Under the camera's lock: an error already waiting reaches
+        // `camera_failed`, which looks the capture up by id, once it is stored.
         capture.on_error(move |error| {
             // Its own streaming thread can't stop the pipeline it runs in.
             let weak = weak.clone();

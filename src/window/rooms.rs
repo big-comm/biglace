@@ -45,7 +45,7 @@ pub struct RoomsPage {
     /// While we show our screen: how many watch, and stop.
     share_card: gtk4::Box,
     share_text: gtk4::Label,
-    /// Share the computer's sound along with the screen.
+    /// Share the computer's sound with the room.
     share_sound: gtk4::ToggleButton,
     /// Give control of our screen to one of the people watching it.
     btn_control: gtk4::MenuButton,
@@ -395,13 +395,17 @@ impl RoomsPage {
                 let path = page.cameras.borrow().get(page.camera_pick.selected() as usize).map(|d| d.path.clone());
                 let (page2, b) = (page.clone(), b.clone());
                 let light = page.cfg.borrow().camera_30_fps;
+                // One switch at a time, so the last click is what holds.
+                b.set_sensitive(false);
                 super::run_in_background(move || room::set_camera(on, path, light), move |r| {
+                    b.set_sensitive(true);
                     if let Err(e) = r {
                         page2.syncing.set(true);
                         b.set_active(false);
                         page2.syncing.set(false);
                         set_camera_look(&b);
                         super::show_toast(&page2.toast, &trf!("Could not turn on the camera: {error}", "error" => e), 6);
+                        page2.load_cameras();
                     }
                 });
             });
