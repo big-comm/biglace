@@ -776,7 +776,8 @@ impl TileShape {
                 let across = i32::try_from(per_line(self.count)).unwrap_or(1);
                 let rows = i32::try_from(self.count.div_ceil(per_line(self.count))).unwrap_or(1);
                 let tile_height = (height - TILE_GAP * (rows - 1)) / rows;
-                across * tile_height * 16 / 9 + TILE_GAP * (across - 1)
+                // Never so narrow that the grid wraps into more rows.
+                (across * tile_height * 16 / 9).max(across * GRID_TILE_LEAST.0) + TILE_GAP * (across - 1)
             }
             Layout::Speaker if self.count > 1 => (height - STRIP_TILE.1 - TILE_GAP) * 16 / 9,
             Layout::Speaker => height * 16 / 9,
@@ -786,6 +787,8 @@ impl TileShape {
 
 /// Gap between tiles (px), across and down.
 const TILE_GAP: i32 = 8;
+/// A grid tile at its smallest.
+const GRID_TILE_LEAST: (i32, i32) = (240, 135);
 /// A small tile in speaker view.
 const STRIP_TILE: (i32, i32) = (160, 90);
 
@@ -1149,7 +1152,7 @@ impl Stage {
                 self.views.set_visible_child_name("grid");
                 self.grid.set_max_children_per_line(u32::try_from(per_line(tiles.len())).unwrap_or(1));
                 for t in tiles.iter() {
-                    t.root.set_size_request(240, 135);
+                    t.root.set_size_request(GRID_TILE_LEAST.0, GRID_TILE_LEAST.1);
                     t.root.set_vexpand(false);
                     self.grid.insert(&t.root, -1);
                 }

@@ -37,6 +37,9 @@ struct State {
     window_start_us: u64,
     /// The layer the current window counts; losses belong to what arrives.
     window_layer: Option<u8>,
+    /// When the last packet came: a camera paused longer than a window
+    /// starts a new one.
+    last_packet_us: u64,
     received: u32,
     missed: u32,
     steady_since_us: u64,
@@ -56,6 +59,7 @@ impl LayerChoice {
                 cap: LAYER_COUNT - 1,
                 window_start_us: 0,
                 window_layer: None,
+                last_packet_us: 0,
                 received: 0,
                 missed: 0,
                 steady_since_us: 0,
@@ -95,7 +99,12 @@ impl LayerChoice {
         if state.window_layer.is_none() {
             state.steady_since_us = now_us;
         }
-        if state.window_layer != Some(layer) {
+        let paused = now_us.saturating_sub(state.last_packet_us) > WINDOW_US;
+        state.last_packet_us = now_us;
+        if paused && state.window_layer.is_some() {
+            state.steady_since_us = now_us;
+        }
+        if state.window_layer != Some(layer) || paused {
             state.window_layer = Some(layer);
             state.window_start_us = now_us;
             state.received = 0;
@@ -353,5 +362,22 @@ mod tests {
         assert_eq!(choice.layer(3), 2, "the first layer's losses cap nothing");
         window(&choice, 1 + WINDOW_US, 200, 0);
         assert_eq!(choice.layer(3), 2);
+    }
+
+    /// A camera paused for a minute proves nothing about the layer it
+    /// comes back on.
+    #[test]
+    fn pause_proves_nothing() {
+        let choice = LayerChoice::new();
+        choice.shown_at(1080);
+        choice.received(1, LAYER_COUNT, choice.layer(LAYER_COUNT));
+        window(&choice, 1, 200, 20);
+        let mut at = 1 + WINDOW_US;
+        let first = windows_until_moved(&choice, &mut at, 0, 20).expect("raised");
+        choice.received(at, LAYER_COUNT, choice.layer(LAYER_COUNT));
+        at += PROVEN_US + WINDOW_US;
+        assert!(windows_until_moved(&choice, &mut at, 20, 1).is_some(), "the raise fails");
+        let second = windows_until_moved(&choice, &mut at, 0, 40).expect("raised again");
+        assert!(second >= first * 2, "{second} windows after {first}");
     }
 }
