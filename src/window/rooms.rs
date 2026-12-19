@@ -171,21 +171,31 @@ impl ChatToast {
 fn grow_chat(split: &libadwaita::OverlaySplitView, width: i32) {
     split.set_sidebar_width_unit(libadwaita::LengthUnit::Px);
     split.set_min_sidebar_width(f64::from(CHAT_LEAST_WIDTH));
-    split.set_max_sidebar_width(f64::from(width));
+    split.set_max_sidebar_width(f64::from(width.max(CHAT_LEAST_WIDTH)));
     split.set_sidebar_width_fraction(CHAT_MOST_SHARE);
 }
 
-/// `grow_chat` to `width` as far as the room allows now, telling `edge`'s
-/// screen reader; returns the width set.
-fn set_chat_width(split: &libadwaita::OverlaySplitView, edge: &gtk4::Widget, width: i32) -> i32 {
-    let most = ((f64::from(split.width()) * CHAT_MOST_SHARE) as i32).max(CHAT_LEAST_WIDTH);
-    let width = width.clamp(CHAT_LEAST_WIDTH, most);
-    grow_chat(split, width);
+/// The widest the room's conversation may be now.
+fn chat_most(split: &libadwaita::OverlaySplitView) -> i32 {
+    ((f64::from(split.width()) * CHAT_MOST_SHARE) as i32).max(CHAT_LEAST_WIDTH)
+}
+
+/// Tell `edge`'s screen reader the conversation is `width` px of `most`.
+fn tell_chat_width(edge: &gtk4::Widget, width: i32, most: i32) {
     edge.update_property(&[
         gtk4::accessible::Property::ValueMin(f64::from(CHAT_LEAST_WIDTH)),
         gtk4::accessible::Property::ValueMax(f64::from(most)),
         gtk4::accessible::Property::ValueNow(f64::from(width)),
     ]);
+}
+
+/// `grow_chat` to `width` as far as the room allows now, telling `edge`;
+/// returns the width set.
+fn set_chat_width(split: &libadwaita::OverlaySplitView, edge: &gtk4::Widget, width: i32) -> i32 {
+    let most = chat_most(split);
+    let width = width.clamp(CHAT_LEAST_WIDTH, most);
+    grow_chat(split, width);
+    tell_chat_width(edge, width, most);
     width
 }
 
@@ -488,8 +498,12 @@ impl RoomsPage {
             });
         }
         {
-            let btn_chat = btn_chat.clone();
-            chat_toast.button.connect_clicked(move |_| btn_chat.set_active(true));
+            let btn_chat = btn_chat.downgrade();
+            chat_toast.button.connect_clicked(move |_| {
+                if let Some(btn_chat) = btn_chat.upgrade() {
+                    btn_chat.set_active(true);
+                }
+            });
         }
         {
             let save = {
@@ -564,6 +578,17 @@ impl RoomsPage {
                 }
             });
             chat_edge.add_controller(keys);
+            // Reached by the keyboard: its width as it is now.
+            let focus = gtk4::EventControllerFocus::new();
+            {
+                let (split, side) = (chat_split.downgrade(), chat_side.downgrade());
+                focus.connect_enter(move |c| {
+                    if let (Some(split), Some(side), Some(edge)) = (split.upgrade(), side.upgrade(), c.widget()) {
+                        tell_chat_width(&edge, side.width(), chat_most(&split));
+                    }
+                });
+            }
+            chat_edge.add_controller(focus);
         }
         {
             let page = page.clone();
