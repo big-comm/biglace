@@ -1084,6 +1084,7 @@ impl RoomsPage {
                 if let Some(timer) = self.live.take() {
                     big_gtk_kit::source::remove(timer);
                     set_live_look(&self.btn_live, false);
+                    self.stage.end_live();
                 }
                 self.presenting.set(false);
                 self.syncing.set(true);
@@ -1381,6 +1382,8 @@ impl RoomsPage {
         // its own handlers hold it, so `destroy` would not come.
         win.connect_close_request(move |_| {
             watched.borrow_mut().remove(&ip);
+            // Its last frame leaves the stream; the tile brings the screen back.
+            stage.forget_live_screen(&ip);
             stage.resume_screen(&ip);
             glib::Propagation::Proceed
         });

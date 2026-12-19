@@ -746,7 +746,6 @@ fn set_control_look(b: &gtk4::Button, controlling: bool) {
     }));
 }
 
-/// A shared screen coming into its tile.
 /// The live picture is dark whatever the window's style, as video is:
 /// libadwaita's dark window background, its tiles and pills over it.
 const LIVE_BACK: gdk::RGBA = gdk::RGBA::new(0.133, 0.133, 0.149, 1.0);
@@ -800,6 +799,7 @@ fn render_live_layer(snapshot: gtk4::Snapshot) -> Option<glib::Bytes> {
     Some(glib::Bytes::from_owned(packed))
 }
 
+/// A shared screen coming into its tile.
 struct Feed {
     id: u64,
     /// Set once the connection opens; dropping it closes the connection.
@@ -1130,9 +1130,7 @@ impl Stage {
     }
 
     fn clear_screen(&self, ip: &str) {
-        if let Ok(mut screens) = self.live_screens.lock() {
-            screens.remove(ip);
-        }
+        self.forget_live_screen(ip);
         if let Some(t) = self.tile(ip) {
             t.clear_screen();
         }
@@ -1335,6 +1333,12 @@ impl Stage {
             .map(|(t, rect)| live_picture::Tile { ip: t.ip.clone(), rect, camera: t.camera, me: t.me, pip: t.pip })
             .collect();
         Some(live_picture::Scene::new(tiles, under, over))
+    }
+
+    pub fn forget_live_screen(&self, ip: &str) {
+        if let Ok(mut screens) = self.live_screens.lock() {
+            screens.remove(ip);
+        }
     }
 
     pub fn start_live(&self) {
