@@ -83,6 +83,8 @@ pub struct RoomsPage {
     sharing: Rc<RefCell<std::collections::HashSet<String>>>,
     /// Who had a hand up, to announce a new one once.
     hands: Rc<RefCell<std::collections::HashSet<String>>>,
+    /// The window watching each person's shared screen: one per screen.
+    watched: Rc<RefCell<std::collections::HashMap<String, glib::WeakRef<libadwaita::Window>>>>,
     presenting: Rc<std::cell::Cell<bool>>,
     /// Told whenever the room (or our mute) changes.
     room_hook: RoomHook,
@@ -525,6 +527,7 @@ impl RoomsPage {
             call_with: Rc::default(),
             sharing: Rc::default(),
             hands: Rc::default(),
+            watched: Rc::default(),
             presenting: Rc::default(),
             room_hook: Rc::default(),
             live_pill,
@@ -1351,13 +1354,19 @@ impl RoomsPage {
     /// `user`'s shared screen in its own window; its tile lets go meanwhile,
     /// so the sound doesn't come twice.
     fn watch_screen(&self, ip: &str, user: &str) {
+        if let Some(open) = self.watched.borrow().get(ip).and_then(|w| w.upgrade()) {
+            open.present();
+            return;
+        }
         let Some(group) = self.group.borrow().clone() else { return };
         let win = super::remote_ui::open_stage_viewer(ip, user, &group, &self.toast);
+        self.watched.borrow_mut().insert(ip.to_string(), win.downgrade());
         self.stage.pause_screen(ip);
-        let (stage, ip) = (self.stage.clone(), ip.to_string());
+        let (stage, watched, ip) = (self.stage.clone(), self.watched.clone(), ip.to_string());
         // The viewer closes itself with `close()`; it is never disposed while
         // its own handlers hold it, so `destroy` would not come.
         win.connect_close_request(move |_| {
+            watched.borrow_mut().remove(&ip);
             stage.resume_screen(&ip);
             glib::Propagation::Proceed
         });
