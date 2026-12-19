@@ -2,7 +2,7 @@
 //! pointer is near the bottom, a menu of theirs is open or the keyboard is
 //! in them, and faded out a while after, so the stage gets the whole height.
 
-use gtk4::prelude::*;
+use gtk4::{glib, prelude::*};
 use big_gtk_kit::timer::OnceTimer;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -13,8 +13,8 @@ const ZONE: f64 = 140.0;
 const STAY_SECONDS: u32 = 5;
 
 struct Dock {
-    controls: gtk4::Widget,
-    menus: Vec<gtk4::Popover>,
+    controls: glib::WeakRef<gtk4::Widget>,
+    menus: Vec<glib::WeakRef<gtk4::Popover>>,
     near: Cell<bool>,
     focused: Cell<bool>,
     fade: OnceTimer,
@@ -23,12 +23,18 @@ struct Dock {
 impl Dock {
     fn show(&self) {
         self.fade.cancel();
-        self.controls.remove_css_class("room-dock-hidden");
-        self.controls.set_can_target(true);
+        if let Some(controls) = self.controls.upgrade() {
+            controls.remove_css_class("room-dock-hidden");
+            controls.set_can_target(true);
+        }
     }
 
+    /// The keyboard holds them only while it moves the focus: a click
+    /// leaves the focus on its button too.
     fn held(&self) -> bool {
-        self.near.get() || self.focused.get() || self.menus.iter().any(|m| m.is_visible())
+        let keyboard = self.focused.get()
+            && self.controls.upgrade().and_then(|c| c.root()).and_downcast::<gtk4::Window>().is_some_and(|w| w.gets_focus_visible());
+        self.near.get() || keyboard || self.menus.iter().filter_map(glib::WeakRef::upgrade).any(|m| m.is_visible())
     }
 
     /// Fade out after `STAY_SECONDS`, unless something holds them then.
@@ -36,11 +42,10 @@ impl Dock {
         let dock = Rc::downgrade(self);
         self.fade.arm_seconds(STAY_SECONDS, move || {
             let Some(dock) = dock.upgrade() else { return };
-            if !dock.held() {
-                dock.controls.add_css_class("room-dock-hidden");
-                // Faded buttons must not catch the clicks meant for the tiles.
-                dock.controls.set_can_target(false);
-            }
+            let Some(controls) = dock.controls.upgrade().filter(|_| !dock.held()) else { return };
+            controls.add_css_class("room-dock-hidden");
+            // Faded buttons must not catch the clicks meant for the tiles.
+            controls.set_can_target(false);
         });
     }
 
@@ -63,7 +68,13 @@ pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, m
     controls.add_css_class("room-dock");
     controls.set_valign(gtk4::Align::End);
     area.add_overlay(&controls);
-    let dock = Rc::new(Dock { controls: controls.clone(), menus, near: Cell::new(false), focused: Cell::new(false), fade: OnceTimer::new() });
+    let dock = Rc::new(Dock {
+        controls: controls.downgrade(),
+        menus: menus.iter().map(ObjectExt::downgrade).collect(),
+        near: Cell::new(false),
+        focused: Cell::new(false),
+        fade: OnceTimer::new(),
+    });
 
     let motion = gtk4::EventControllerMotion::new();
     {
@@ -107,7 +118,7 @@ pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, m
     }
     controls.add_controller(focus);
 
-    for menu in &dock.menus {
+    for menu in &menus {
         let weak = Rc::downgrade(&dock);
         menu.connect_closed(move |_| {
             if let Some(dock) = weak.upgrade() {
@@ -117,8 +128,12 @@ pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, m
     }
 
     // Entering the room shows them once, so they are found.
-    area.connect_map(move |_| {
-        dock.show();
-        dock.hide_later();
-    });
+    {
+        let dock = dock.clone();
+        area.connect_map(move |_| {
+            dock.show();
+            dock.hide_later();
+        });
+    }
+    area.connect_unmap(move |_| dock.fade.cancel());
 }

@@ -101,10 +101,10 @@ struct ChatToast {
 
 /// How long a message shows over the room.
 const CHAT_TOAST_STAY: std::time::Duration = std::time::Duration::from_secs(3);
-/// The room's conversation is never narrower than this (px), and leaves the
-/// room at least `ROOM_LEAST_WIDTH`.
+/// The room's conversation, resized, is never narrower than this (px) nor
+/// wider than this share of the room's width.
 const CHAT_LEAST_WIDTH: i32 = 280;
-const ROOM_LEAST_WIDTH: i32 = 360;
+const CHAT_MOST_SHARE: f64 = 0.6;
 /// One arrow key press moves the conversation's edge this far (px).
 const CHAT_WIDTH_STEP: i32 = 24;
 
@@ -125,7 +125,9 @@ impl ChatToast {
         content.append(&avatar);
         content.append(&lines);
         let button = gtk4::Button::builder().child(&content).css_classes(["room-chat-toast"]).build();
+        // Hidden, it still takes its place: it must not catch clicks there.
         let revealer = gtk4::Revealer::builder()
+            .can_target(false)
             .transition_type(gtk4::RevealerTransitionType::Crossfade)
             .child(&button)
             .halign(gtk4::Align::End)
@@ -144,11 +146,14 @@ impl ChatToast {
         self.name.set_label(&name);
         self.text.set_label(&text);
         self.revealer.set_reveal_child(true);
-        self.button.announce(&format!("{name}: {text}"), gtk4::AccessibleAnnouncementPriority::Medium);
+        self.revealer.set_can_target(true);
+        // Screen readers speak what the widget with the focus announces.
+        let focused = self.button.root().and_then(|r| r.focus()).unwrap_or_else(|| self.button.clone().upcast());
+        focused.announce(&format!("{name}: {text}"), gtk4::AccessibleAnnouncementPriority::Medium);
         let toast = Rc::downgrade(self);
         self.timer.arm(CHAT_TOAST_STAY, move || {
             if let Some(toast) = toast.upgrade() {
-                toast.revealer.set_reveal_child(false);
+                toast.hide();
             }
         });
     }
@@ -156,22 +161,19 @@ impl ChatToast {
     fn hide(&self) {
         self.timer.cancel();
         self.revealer.set_reveal_child(false);
+        self.revealer.set_can_target(false);
     }
 }
 
-/// Give the room's conversation `width` px, within what the window allows.
+/// Let the room's conversation grow to `width` px: it takes that much while
+/// the room is wide enough, and shrinks with it (the window's least width
+/// stays the same). Returns the width set.
 fn set_chat_width(split: &libadwaita::OverlaySplitView, width: i32) -> i32 {
-    let most = (split.width() - ROOM_LEAST_WIDTH).max(CHAT_LEAST_WIDTH);
+    let most = ((f64::from(split.width()) * CHAT_MOST_SHARE) as i32).max(CHAT_LEAST_WIDTH);
     let width = width.clamp(CHAT_LEAST_WIDTH, most);
-    let w = f64::from(width);
-    // Set in the order that never leaves the least above the most.
-    if w > split.max_sidebar_width() {
-        split.set_max_sidebar_width(w);
-        split.set_min_sidebar_width(w);
-    } else {
-        split.set_min_sidebar_width(w);
-        split.set_max_sidebar_width(w);
-    }
+    split.set_min_sidebar_width(f64::from(CHAT_LEAST_WIDTH));
+    split.set_max_sidebar_width(f64::from(width));
+    split.set_sidebar_width_fraction(CHAT_MOST_SHARE);
     width
 }
 
@@ -387,10 +389,17 @@ impl RoomsPage {
             .content(&in_room)
             .sidebar(&chat_side)
             .show_sidebar(false)
+            .sidebar_width_unit(libadwaita::LengthUnit::Px)
             .min_sidebar_width(320.0)
             .max_sidebar_width(420.0)
             .sidebar_width_fraction(0.33)
             .build();
+        let saved = cfg.borrow().room_chat_width;
+        if saved > 0 {
+            chat_split.set_min_sidebar_width(f64::from(CHAT_LEAST_WIDTH));
+            chat_split.set_max_sidebar_width(f64::from(saved));
+            chat_split.set_sidebar_width_fraction(CHAT_MOST_SHARE);
+        }
         let room_with_chat = room_bin::RoomBin::new(&chat_split);
         let narrow = libadwaita::Breakpoint::new(
             // Room controls + the chat side by side need about this much;
@@ -471,14 +480,6 @@ impl RoomsPage {
             chat_toast.button.connect_clicked(move |_| btn_chat.set_active(true));
         }
         {
-            let saved = cfg.borrow().room_chat_width;
-            if saved > 0 {
-                let split = chat_split.clone();
-                // Once the window has its width to fit it in.
-                chat_split.connect_map(move |_| {
-                    set_chat_width(&split, i32::try_from(saved).unwrap_or(i32::MAX));
-                });
-            }
             let save = {
                 let cfg = cfg.clone();
                 move |width: i32| {
@@ -487,44 +488,57 @@ impl RoomsPage {
                     crate::config::save_or_warn(&cfg);
                 }
             };
+            // Toward the room widens it: leftward, or rightward right to left.
+            let widening = |split: &libadwaita::OverlaySplitView| if split.direction() == gtk4::TextDirection::Rtl { -1 } else { 1 };
+            // On the split view, which stays put while the edge moves under the pointer.
             let drag = gtk4::GestureDrag::new();
             let start = Rc::new(std::cell::Cell::new(0));
+            let dragged = Rc::new(std::cell::Cell::new(None::<i32>));
             {
-                let (start, side) = (start.clone(), chat_side.downgrade());
-                drag.connect_drag_begin(move |_, _, _| {
-                    if let Some(side) = side.upgrade() {
-                        start.set(side.width());
+                let (start, dragged, side, edge) = (start.clone(), dragged.clone(), chat_side.downgrade(), chat_edge.downgrade());
+                drag.connect_drag_begin(move |gesture, x, y| {
+                    let on_edge = gesture.widget().and_then(|w| w.pick(x, y, gtk4::PickFlags::DEFAULT)).zip(edge.upgrade()).is_some_and(|(hit, edge)| hit == edge.upcast::<gtk4::Widget>());
+                    match side.upgrade().filter(|_| on_edge) {
+                        Some(side) => {
+                            gesture.set_state(gtk4::EventSequenceState::Claimed);
+                            start.set(side.width());
+                            dragged.set(None);
+                        }
+                        None => {
+                            gesture.set_state(gtk4::EventSequenceState::Denied);
+                        }
                     }
                 });
             }
             {
-                let split = chat_split.downgrade();
+                let (dragged, split) = (dragged.clone(), chat_split.downgrade());
                 drag.connect_drag_update(move |_, dx, _| {
-                    if let Some(split) = split.upgrade() {
-                        set_chat_width(&split, start.get() - dx as i32);
+                    let Some(split) = split.upgrade() else { return };
+                    if dx != 0.0 {
+                        dragged.set(Some(set_chat_width(&split, start.get() - widening(&split) * dx as i32)));
                     }
                 });
             }
             {
-                let (save, side) = (save.clone(), chat_side.downgrade());
+                let save = save.clone();
                 drag.connect_drag_end(move |_, _, _| {
-                    if let Some(side) = side.upgrade() {
-                        save(side.width());
+                    if let Some(width) = dragged.take() {
+                        save(width);
                     }
                 });
             }
-            chat_edge.add_controller(drag);
+            chat_split.add_controller(drag);
             let keys = gtk4::EventControllerKey::new();
             {
                 let (split, side) = (chat_split.downgrade(), chat_side.downgrade());
                 keys.connect_key_pressed(move |_, key, _, _| {
-                    let step = match key {
-                        gtk4::gdk::Key::Left => CHAT_WIDTH_STEP,
-                        gtk4::gdk::Key::Right => -CHAT_WIDTH_STEP,
+                    let toward_room = match key {
+                        gtk4::gdk::Key::Left => 1,
+                        gtk4::gdk::Key::Right => -1,
                         _ => return glib::Propagation::Proceed,
                     };
                     if let (Some(split), Some(side)) = (split.upgrade(), side.upgrade()) {
-                        save(set_chat_width(&split, side.width() + step));
+                        save(set_chat_width(&split, side.width() + toward_room * widening(&split) * CHAT_WIDTH_STEP));
                     }
                     glib::Propagation::Stop
                 });
@@ -934,6 +948,7 @@ impl RoomsPage {
                 *self.call_with.borrow_mut() = None;
                 self.chat_news.set(0);
                 self.chat_badge.set_visible(false);
+                self.chat_toast.hide();
                 self.btn_chat.set_active(false);
                 self.btn_chat.set_visible(false);
                 self.show_chat(false);
