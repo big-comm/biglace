@@ -32,6 +32,7 @@ pub mod shortcut;
 pub mod stage;
 mod datagram;
 mod layer_choice;
+mod pacer;
 mod resend;
 mod voice;
 
@@ -251,6 +252,8 @@ struct Room {
     /// last camera datagram.
     camera_history: Mutex<CameraHistory>,
     camera_sequence: AtomicU64,
+    /// Spreads our camera's datagrams so a picture never leaves as one burst.
+    pacer: pacer::Pacer,
 }
 
 type CameraHistory = [resend::ResendHistory; camera::LAYER_COUNT as usize];
@@ -652,17 +655,17 @@ impl Room {
                 }
             }
             Some(datagram::Datagram::Resend(sequences)) => {
-                let layer = usize::from(self.layer_for_peer(&layers));
+                let layer = self.layer_for_peer(&layers);
                 let (Ok(history), Ok(mut budget)) = (self.camera_history.lock(), resends.lock()) else {
                     return;
                 };
                 let now = now_us();
-                for packet in sequences.iter().filter_map(|&s| history[layer].get(s)) {
+                for packet in sequences.iter().filter_map(|&s| history[usize::from(layer)].get(s)) {
                     if !budget.take(now) {
                         break;
                     }
                     let Some(sequence) = datagram::next_sequence(&self.camera_sequence) else { break };
-                    link.send_video(sequence, packet);
+                    self.pacer.send(link.clone(), sequence, packet, camera::layer_kbps(layer));
                 }
             }
             Some(datagram::Datagram::Keyframe) => {
@@ -788,7 +791,7 @@ impl Room {
                     .unwrap_or_default();
                 for link in links {
                     let Some(sequence) = datagram::next_sequence(&self.camera_sequence) else { return };
-                    link.send_video(sequence, packet);
+                    self.pacer.send(link, sequence, packet, camera::layer_kbps(layer));
                 }
             }
             camera::Encoded::Picture(payload) => {
@@ -1140,6 +1143,7 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         camera_layers: AtomicU8::new(1),
         camera_history: Mutex::new(camera_history()),
         camera_sequence: AtomicU64::new(0),
+        pacer: pacer::Pacer::new(),
     });
     let mic = start_capture(&room, &mic_desc(MIC_CAPTURE), Room::broadcast);
     match &mic {
@@ -1448,6 +1452,7 @@ mod tests {
             camera_layers: AtomicU8::new(1),
             camera_history: Mutex::new(camera_history()),
             camera_sequence: AtomicU64::new(0),
+            pacer: pacer::Pacer::new(),
         };
         assert!(room.admits("100.64.0.2"));
         assert!(!room.admits("100.64.0.3"), "another device of the network");
@@ -1752,6 +1757,7 @@ mod tests {
             camera_layers: AtomicU8::new(1),
             camera_history: Mutex::new(camera_history()),
             camera_sequence: AtomicU64::new(0),
+            pacer: pacer::Pacer::new(),
         })
     }
 

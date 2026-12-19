@@ -19,6 +19,11 @@ pub fn layer_name(layer: u8) -> String {
     format!("{}x{} up to {} fps", l.width, l.height, l.max_fps)
 }
 
+/// The bit rate (kbit/s) a layer is encoded at.
+pub fn layer_kbps(layer: u8) -> u32 {
+    LAYERS[usize::from(layer.min(LAYER_COUNT - 1))].kbps
+}
+
 /// One size our camera is encoded in, with its own RTP payload type.
 struct Layer {
     width: u32,
@@ -86,6 +91,9 @@ fn gpu() -> bool {
     usable().first() == Some(&Encoder::VaH264) && gst::ElementFactory::find("vapostproc").is_some()
 }
 
+/// Seconds between keyframes no one asked for: the phone app never asks,
+/// it waits for the next one after a lost picture.
+const KEYFRAME_BACKSTOP_SECONDS: u32 = 4;
 /// The least time between keyframe requests, asked or honored (µs).
 const KEYFRAME_EVERY_US: u64 = 1_000_000;
 
@@ -397,8 +405,9 @@ fn capture_desc(src: &str, gpu: bool, most_fps: u32) -> String {
         let Layer { width, height, kbps, payload_type, max_fps } = *layer;
         let fps = max_fps.min(most_fps);
         let rate = if fps < most_fps { format!("videorate drop-only=true max-rate={fps} ! ") } else { String::new() };
-        // Two seconds between keyframes, at the most frames a second.
-        let keyframe_every = fps * 2;
+        // A desktop receiver that misses a picture asks for a keyframe, so a
+        // timed one is a backstop: each costs many times a frame.
+        let keyframe_every = fps * KEYFRAME_BACKSTOP_SECONDS;
         let encode = if gpu {
             format!(
                 "vapostproc add-borders=true ! video/x-raw(memory:VAMemory),width={width},height={height},pixel-aspect-ratio=1/1 \
