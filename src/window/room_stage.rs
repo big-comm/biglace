@@ -761,6 +761,29 @@ fn per_line(count: usize) -> usize {
     }
 }
 
+/// The tiles' count and layout, all that decides the room's width.
+#[derive(Clone, Copy)]
+pub struct TileShape {
+    count: usize,
+    layout: Layout,
+}
+
+impl TileShape {
+    /// How wide the stage is when its tiles, 16:9, fill `height` pixels.
+    pub fn width_for_height(self, height: i32) -> i32 {
+        match self.layout {
+            Layout::Grid => {
+                let across = i32::try_from(per_line(self.count)).unwrap_or(1);
+                let rows = i32::try_from(self.count.div_ceil(per_line(self.count))).unwrap_or(1);
+                let tile_height = (height - TILE_GAP * (rows - 1)) / rows;
+                across * tile_height * 16 / 9 + TILE_GAP * (across - 1)
+            }
+            Layout::Speaker if self.count > 1 => (height - STRIP_TILE.1 - TILE_GAP) * 16 / 9,
+            Layout::Speaker => height * 16 / 9,
+        }
+    }
+}
+
 /// Gap between tiles (px), across and down.
 const TILE_GAP: i32 = 8;
 /// A small tile in speaker view.
@@ -882,19 +905,9 @@ impl Stage {
         *self.arranged.borrow_mut() = Some(Box::new(hook));
     }
 
-    /// How wide the stage is when its tiles, 16:9, fill `height` pixels.
-    pub fn width_for_height(&self, height: i32) -> i32 {
-        let count = self.tiles.borrow().len().max(1);
-        match self.layout.get() {
-            Layout::Grid => {
-                let across = i32::try_from(per_line(count)).unwrap_or(1);
-                let rows = i32::try_from(count.div_ceil(per_line(count))).unwrap_or(1);
-                let tile_height = (height - TILE_GAP * (rows - 1)) / rows;
-                across * tile_height * 16 / 9 + TILE_GAP * (across - 1)
-            }
-            Layout::Speaker if count > 1 => (height - STRIP_TILE.1 - TILE_GAP) * 16 / 9,
-            Layout::Speaker => height * 16 / 9,
-        }
+    /// How the tiles are laid out now, to size the room by.
+    pub fn shape(&self) -> TileShape {
+        TileShape { count: self.tiles.borrow().len().max(1), layout: self.layout.get() }
     }
 
     /// `hook` runs what a tile's bar asks for.

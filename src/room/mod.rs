@@ -647,7 +647,7 @@ impl Room {
                 }
                 drop(decoder);
                 drop(replaced);
-                if layers.choice.received(now_us(), layers.offered.load(Ordering::Relaxed)) {
+                if layers.choice.received(now_us(), layers.offered.load(Ordering::Relaxed), layer) {
                     self.ask_layers();
                 }
             }

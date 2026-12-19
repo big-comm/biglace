@@ -387,12 +387,13 @@ impl RoomsPage {
             .build();
         // The tiles grow until they fill the window's height, as wide as
         // that lets them: a larger tile also asks for a sharper camera.
+        let shape = Rc::new(std::cell::Cell::new(stage.shape()));
         let fit = {
-            let (clamp, heading, page) = (clamp.downgrade(), heading.downgrade(), in_room.vadjustment().downgrade());
-            move |stage: &super::room_stage::Stage| {
+            let (clamp, heading, page, shape) = (clamp.downgrade(), heading.downgrade(), in_room.vadjustment().downgrade(), shape.clone());
+            move || {
                 let (Some(clamp), Some(heading), Some(page)) = (clamp.upgrade(), heading.upgrade(), page.upgrade()) else { return };
                 let free = page.page_size() as i32 - heading.measure(gtk4::Orientation::Vertical, -1).1 - ROOM_CHROME_HEIGHT;
-                let most = stage.width_for_height(free).max(ROOM_LEAST_WIDTH) + ROOM_SIDE_MARGINS;
+                let most = shape.get().width_for_height(free).max(ROOM_LEAST_WIDTH) + ROOM_SIDE_MARGINS;
                 // Tightening would hand the tiles less than they were sized for.
                 clamp.set_tightening_threshold(most);
                 clamp.set_maximum_size(most);
@@ -400,14 +401,17 @@ impl RoomsPage {
         };
         let fit = Rc::new(fit);
         {
-            let (fit, stage) = (fit.clone(), stage.clone());
-            in_room.vadjustment().connect_page_size_notify(move |_| fit(&stage));
+            let fit = fit.clone();
+            in_room.vadjustment().connect_page_size_notify(move |_| fit());
         }
         for shown in [live_pill.upcast_ref::<gtk4::Widget>(), share_card.upcast_ref()] {
-            let (fit, stage) = (fit.clone(), stage.clone());
-            shown.connect_visible_notify(move |_| fit(&stage));
+            let fit = fit.clone();
+            shown.connect_visible_notify(move |_| fit());
         }
-        stage.on_arranged(move |stage| fit(stage));
+        stage.on_arranged(move |stage| {
+            shape.set(stage.shape());
+            fit();
+        });
         let chat_toast = Rc::new(ChatToast::build());
         let in_room = {
             let area = gtk4::Overlay::builder().child(&in_room).build();

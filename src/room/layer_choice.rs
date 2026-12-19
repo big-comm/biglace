@@ -1,6 +1,6 @@
 //! Which layer of a peer's camera to ask for: the one its tile needs here
-//! (see `camera::layer_for`), lowered while the connection loses packets
-//! and raised again once it holds. A raise the connection can't carry
+//! (see `camera::layer_for`), lowered while the layer that arrives loses
+//! packets and raised again once it holds. A raise the connection can't carry
 //! waits twice as long before the next try.
 
 use std::sync::Mutex;
@@ -35,6 +35,8 @@ struct State {
     /// The highest layer the connection allows.
     cap: u8,
     window_start_us: u64,
+    /// The layer the current window counts; losses belong to what arrives.
+    window_layer: Option<u8>,
     received: u32,
     missed: u32,
     steady_since_us: u64,
@@ -53,6 +55,7 @@ impl LayerChoice {
                 height: 0,
                 cap: LAYER_COUNT - 1,
                 window_start_us: 0,
+                window_layer: None,
                 received: 0,
                 missed: 0,
                 steady_since_us: 0,
@@ -75,13 +78,7 @@ impl LayerChoice {
         let mut state = self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let before = state.wanted();
         state.height = height;
-        let changed = state.wanted() != before;
-        // Losses counted so far belong to the layer it leaves.
-        if changed {
-            state.received = 0;
-            state.missed = 0;
-        }
-        changed
+        state.wanted() != before
     }
 
     /// A packet of its camera was asked for again.
@@ -90,20 +87,26 @@ impl LayerChoice {
         state.missed = state.missed.saturating_add(1);
     }
 
-    /// A packet of its camera, which sends `offered` layers, arrived at
-    /// `now_us`. Returns whether the connection moved the layer we ask for.
-    pub fn received(&self, now_us: u64, offered: u8) -> bool {
+    /// A packet of `layer` of its camera, which sends `offered` layers,
+    /// arrived at `now_us`. Returns whether the connection moved the layer
+    /// we ask for.
+    pub fn received(&self, now_us: u64, offered: u8, layer: u8) -> bool {
         let mut state = self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        state.received = state.received.saturating_add(1);
-        if state.window_start_us == 0 {
-            state.window_start_us = now_us;
+        if state.window_layer.is_none() {
             state.steady_since_us = now_us;
         }
+        if state.window_layer != Some(layer) {
+            state.window_layer = Some(layer);
+            state.window_start_us = now_us;
+            state.received = 0;
+            state.missed = 0;
+        }
+        state.received = state.received.saturating_add(1);
         if now_us.saturating_sub(state.window_start_us) < WINDOW_US || state.received.saturating_add(state.missed) < MIN_PACKETS {
             return false;
         }
         let before = state.asked(offered);
-        state.judge(now_us, before, offered);
+        state.judge(now_us, layer, offered);
         state.window_start_us = now_us;
         state.received = 0;
         state.missed = 0;
@@ -120,8 +123,8 @@ impl State {
         self.wanted().min(offered.saturating_sub(1))
     }
 
-    /// Move the cap by the window that just ended, received at `layer` of
-    /// the `offered`.
+    /// Move the cap by the window of `layer` (of the `offered`) that just
+    /// ended at `now_us`.
     fn judge(&mut self, now_us: u64, layer: u8, offered: u8) {
         let total = self.received.saturating_add(self.missed);
         let loss = f64::from(self.missed) / f64::from(total);
@@ -163,16 +166,20 @@ mod tests {
         window_of(choice, LAYER_COUNT, start_us, received, missed)
     }
 
-    /// The same from a camera that sends `offered` layers.
+    /// The same from a camera that sends `offered` layers, each packet of
+    /// the layer asked for then.
     fn window_of(choice: &LayerChoice, offered: u8, start_us: u64, received: u32, missed: u32) -> bool {
-        for _ in 0..missed {
-            choice.missed();
-        }
         let mut moved = false;
         for i in 0..received {
-            moved |= choice.received(start_us + u64::from(i) * WINDOW_US / u64::from(received), offered);
+            moved |= choice.received(start_us + u64::from(i) * WINDOW_US / u64::from(received), offered, choice.layer(offered));
+            // Asked again once the window counts its layer.
+            if i == 0 {
+                for _ in 0..missed {
+                    choice.missed();
+                }
+            }
         }
-        moved | choice.received(start_us + WINDOW_US, offered)
+        moved | choice.received(start_us + WINDOW_US, offered, choice.layer(offered))
     }
 
     #[test]
@@ -192,7 +199,7 @@ mod tests {
     fn loss_lowers_then_recovers() {
         let choice = LayerChoice::new();
         choice.shown_at(1080);
-        choice.received(1, LAYER_COUNT);
+        choice.received(1, LAYER_COUNT, choice.layer(LAYER_COUNT));
         assert!(window(&choice, 1, 200, 20), "10% asked again lowers it");
         assert_eq!(choice.layer(3), 1);
         let mut at = 1 + WINDOW_US;
@@ -213,7 +220,7 @@ mod tests {
     fn sparse_window_keeps_layer() {
         let choice = LayerChoice::new();
         choice.shown_at(1080);
-        choice.received(1, LAYER_COUNT);
+        choice.received(1, LAYER_COUNT, choice.layer(LAYER_COUNT));
         assert!(!window(&choice, 1, 10, 10), "too few packets to judge");
         assert_eq!(choice.layer(3), 2);
     }
@@ -224,7 +231,7 @@ mod tests {
     fn sparse_stream_recovers() {
         let choice = LayerChoice::new();
         choice.shown_at(1080);
-        choice.received(1, LAYER_COUNT);
+        choice.received(1, LAYER_COUNT, choice.layer(LAYER_COUNT));
         assert!(window(&choice, 1, 200, 20));
         assert_eq!(choice.layer(3), 1);
         let mut at = 1 + WINDOW_US;
@@ -242,7 +249,7 @@ mod tests {
         let choice = LayerChoice::new();
         choice.shown_at(1080);
         assert_eq!(choice.layer(2), 1);
-        choice.received(1, 2);
+        choice.received(1, 2, 1);
         assert!(window_of(&choice, 2, 1, 200, 20));
         assert_eq!(choice.layer(2), 0);
     }
@@ -265,7 +272,7 @@ mod tests {
     fn first_layer_loss_spares_larger() {
         let choice = LayerChoice::new();
         choice.shown_at(300);
-        choice.received(1, LAYER_COUNT);
+        choice.received(1, LAYER_COUNT, choice.layer(LAYER_COUNT));
         window(&choice, 1, 200, 40);
         assert!(choice.shown_at(1440));
         assert_eq!(choice.layer(3), 2);
@@ -276,7 +283,7 @@ mod tests {
     fn light_loss_still_raises() {
         let choice = LayerChoice::new();
         choice.shown_at(1080);
-        choice.received(1, LAYER_COUNT);
+        choice.received(1, LAYER_COUNT, choice.layer(LAYER_COUNT));
         window(&choice, 1, 200, 20);
         assert_eq!(choice.layer(3), 1);
         let mut at = 1 + WINDOW_US;
@@ -288,7 +295,7 @@ mod tests {
     fn failed_raise_waits_longer() {
         let choice = LayerChoice::new();
         choice.shown_at(1080);
-        choice.received(1, LAYER_COUNT);
+        choice.received(1, LAYER_COUNT, choice.layer(LAYER_COUNT));
         window(&choice, 1, 200, 20);
         let mut at = 1 + WINDOW_US;
         let first = windows_until_moved(&choice, &mut at, 0, 20).expect("raised");
@@ -304,12 +311,12 @@ mod tests {
     fn resize_starts_a_new_count() {
         let choice = LayerChoice::new();
         choice.shown_at(300);
-        choice.received(1, LAYER_COUNT);
+        choice.received(1, LAYER_COUNT, choice.layer(LAYER_COUNT));
         for _ in 0..30 {
             choice.missed();
         }
         for i in 0..150 {
-            choice.received(2 + i * 1000, LAYER_COUNT);
+            choice.received(2 + i * 1000, LAYER_COUNT, 0);
         }
         assert!(choice.shown_at(1440));
         window(&choice, WINDOW_US / 2, 200, 0);
@@ -321,7 +328,7 @@ mod tests {
     fn small_tile_proves_nothing() {
         let choice = LayerChoice::new();
         choice.shown_at(1080);
-        choice.received(1, LAYER_COUNT);
+        choice.received(1, LAYER_COUNT, choice.layer(LAYER_COUNT));
         window(&choice, 1, 200, 20);
         let mut at = 1 + WINDOW_US;
         let first = windows_until_moved(&choice, &mut at, 0, 20).expect("raised");
@@ -334,5 +341,17 @@ mod tests {
         assert!(windows_until_moved(&choice, &mut at, 20, 1).is_some(), "the raise fails");
         let second = windows_until_moved(&choice, &mut at, 0, 40).expect("raised again");
         assert!(second >= first * 2, "{second} windows after {first}");
+    }
+
+    /// Guards: regression: a peer's camera, once it offers more layers,
+    /// was judged by the losses of the one it sent before.
+    #[test]
+    fn more_layers_start_clean() {
+        let choice = LayerChoice::new();
+        choice.shown_at(1080);
+        window_of(&choice, 1, 1, 200, 40);
+        assert_eq!(choice.layer(3), 2, "the first layer's losses cap nothing");
+        window(&choice, 1 + WINDOW_US, 200, 0);
+        assert_eq!(choice.layer(3), 2);
     }
 }
