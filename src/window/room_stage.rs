@@ -27,6 +27,7 @@ pub enum TileAction {
 }
 
 type ActionHook = Rc<RefCell<Option<Box<dyn Fn(TileAction, &MemberView)>>>>;
+type ArrangedHook = Rc<RefCell<Option<Box<dyn Fn()>>>>;
 
 /// Segments of the voice meter, all lit at the loudest voice.
 const METER_SEGMENTS: u8 = 8;
@@ -746,7 +747,24 @@ pub struct Stage {
     /// sound, so its tile lets go while any is open.
     paused: Rc<RefCell<HashMap<String, usize>>>,
     next_feed: Rc<Cell<u64>>,
+    /// Runs once the tiles were placed anew.
+    arranged: ArrangedHook,
 }
+
+/// Grid tiles per line for `count` people.
+fn per_line(count: usize) -> usize {
+    match count {
+        0..=1 => 1,
+        2..=4 => 2,
+        5..=9 => 3,
+        _ => 4,
+    }
+}
+
+/// Gap between tiles (px), across and down.
+const TILE_GAP: i32 = 8;
+/// A small tile in speaker view.
+const STRIP_TILE: (i32, i32) = (160, 90);
 
 impl Stage {
     pub fn build() -> Self {
@@ -768,8 +786,8 @@ impl Stage {
             .homogeneous(true)
             .min_children_per_line(1)
             .max_children_per_line(4)
-            .column_spacing(8)
-            .row_spacing(8)
+            .column_spacing(TILE_GAP.unsigned_abs())
+            .row_spacing(TILE_GAP.unsigned_abs())
             .valign(gtk4::Align::Start)
             .build();
         let big = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
@@ -814,6 +832,7 @@ impl Stage {
             feeds: Rc::default(),
             paused: Rc::default(),
             next_feed: Rc::default(),
+            arranged: Rc::default(),
         };
         for (b, layout) in [(&btn_grid, Layout::Grid), (&btn_speaker, Layout::Speaker)] {
             let stage = stage.clone();
@@ -856,6 +875,25 @@ impl Stage {
             });
         }
         stage
+    }
+
+    /// `hook` runs each time the tiles are placed anew.
+    pub fn on_arranged(&self, hook: impl Fn() + 'static) {
+        *self.arranged.borrow_mut() = Some(Box::new(hook));
+    }
+
+    /// How wide the stage is when its tiles, 16:9, fill `height` pixels.
+    pub fn width_for_height(&self, height: i32) -> i32 {
+        let count = self.tiles.borrow().len().max(1);
+        match self.layout.get() {
+            Layout::Grid => {
+                let across = i32::try_from(per_line(count)).unwrap_or(1);
+                let rows = i32::try_from(count.div_ceil(per_line(count))).unwrap_or(1);
+                let tile_height = (height - TILE_GAP * (rows - 1)) / rows;
+                across * tile_height * 16 / 9 + TILE_GAP * (across - 1)
+            }
+            Layout::Speaker => (height - STRIP_TILE.1 - TILE_GAP) * 16 / 9,
+        }
     }
 
     /// `hook` runs what a tile's bar asks for.
@@ -1095,13 +1133,7 @@ impl Stage {
         match self.layout.get() {
             Layout::Grid => {
                 self.views.set_visible_child_name("grid");
-                let per_line = match tiles.len() {
-                    0..=1 => 1,
-                    2..=4 => 2,
-                    5..=9 => 3,
-                    _ => 4,
-                };
-                self.grid.set_max_children_per_line(per_line);
+                self.grid.set_max_children_per_line(u32::try_from(per_line(tiles.len())).unwrap_or(1));
                 for t in tiles.iter() {
                     t.root.set_size_request(240, 135);
                     t.root.set_vexpand(false);
@@ -1118,12 +1150,16 @@ impl Stage {
                         t.root.set_vexpand(true);
                         self.big.append(&t.root);
                     } else {
-                        t.root.set_size_request(160, 90);
+                        t.root.set_size_request(STRIP_TILE.0, STRIP_TILE.1);
                         t.root.set_vexpand(false);
                         self.strip.append(&t.root);
                     }
                 }
             }
+        }
+        drop(tiles);
+        if let Some(hook) = self.arranged.borrow().as_ref() {
+            hook();
         }
     }
 

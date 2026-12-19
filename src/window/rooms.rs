@@ -104,6 +104,11 @@ const CHAT_TOAST_STAY: std::time::Duration = std::time::Duration::from_secs(3);
 /// The room's conversation, resized, is never narrower than this (px) nor
 /// wider than this share of the room's width.
 const CHAT_LEAST_WIDTH: i32 = 280;
+/// The room never narrower than this (px) for its tiles' sake.
+const ROOM_LEAST_WIDTH: i32 = 720;
+/// The room's margins and gap around its heading and stage, down and across.
+const ROOM_CHROME_HEIGHT: i32 = 18 + 18 + 18;
+const ROOM_SIDE_MARGINS: i32 = 12 + 12;
 const CHAT_MOST_SHARE: f64 = 0.6;
 /// One arrow key press moves the conversation's edge this far (px).
 const CHAT_WIDTH_STEP: i32 = 24;
@@ -374,12 +379,28 @@ impl RoomsPage {
         controls.append(&btn_control);
         controls.append(&btn_more);
         controls.append(&btn_leave);
-        let in_room = libadwaita::Clamp::builder().maximum_size(1200).child(&in_box).build();
+        let clamp = libadwaita::Clamp::builder().maximum_size(ROOM_LEAST_WIDTH).child(&in_box).build();
         let in_room = gtk4::ScrolledWindow::builder()
             .hscrollbar_policy(gtk4::PolicyType::Never)
             .vexpand(true)
-            .child(&in_room)
+            .child(&clamp)
             .build();
+        // The tiles grow until they fill the window's height, as wide as
+        // that lets them: a larger tile also asks for a sharper camera.
+        let fit = {
+            let (clamp, heading, stage_fit, page) = (clamp.downgrade(), heading.downgrade(), stage.clone(), in_room.vadjustment());
+            move || {
+                let (Some(clamp), Some(heading)) = (clamp.upgrade(), heading.upgrade()) else { return };
+                let free = page.page_size() as i32 - heading.measure(gtk4::Orientation::Vertical, -1).1 - ROOM_CHROME_HEIGHT;
+                clamp.set_maximum_size(stage_fit.width_for_height(free).max(ROOM_LEAST_WIDTH) + ROOM_SIDE_MARGINS);
+            }
+        };
+        let fit = Rc::new(fit);
+        {
+            let fit = fit.clone();
+            in_room.vadjustment().connect_page_size_notify(move |_| fit());
+        }
+        stage.on_arranged(move || fit());
         let chat_toast = Rc::new(ChatToast::build());
         let in_room = {
             let area = gtk4::Overlay::builder().child(&in_room).build();

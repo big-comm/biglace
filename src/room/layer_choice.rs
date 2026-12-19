@@ -1,6 +1,7 @@
 //! Which layer of a peer's camera to ask for: the one its tile needs here
 //! (see `camera::layer_for`), lowered while the connection loses packets
-//! and raised again once it holds.
+//! and raised again once it holds. A raise the connection can't carry
+//! waits twice as long before the next try.
 
 use std::sync::Mutex;
 
@@ -13,9 +14,15 @@ const WINDOW_US: u64 = 2_000_000;
 const MIN_PACKETS: u32 = 50;
 /// Asked again above this share of a window's packets: one layer down.
 const LOSSY: f64 = 0.05;
-/// At most this share for `STEADY_US`: one layer back up.
-const CLEAN: f64 = 0.01;
+/// At most this share for the steady time: one layer back up. Some links
+/// lose a packet or two in a hundred at any rate, and resends cover those.
+const CLEAN: f64 = 0.02;
+/// The steady time before a raise, doubled by each failed one up to
+/// `STEADY_MOST_US`.
 const STEADY_US: u64 = 10_000_000;
+const STEADY_MOST_US: u64 = 160_000_000;
+/// A raised layer held this long proved itself: the steady time resets.
+const PROVEN_US: u64 = 60_000_000;
 
 /// What we ask one peer's camera for.
 pub struct LayerChoice {
@@ -31,6 +38,10 @@ struct State {
     received: u32,
     missed: u32,
     steady_since_us: u64,
+    /// The steady time the next raise waits for.
+    steady_us: u64,
+    /// When the cap last went up; 0 before.
+    raised_at_us: u64,
 }
 
 impl LayerChoice {
@@ -43,6 +54,8 @@ impl LayerChoice {
                 received: 0,
                 missed: 0,
                 steady_since_us: 0,
+                steady_us: STEADY_US,
+                raised_at_us: 0,
             }),
         }
     }
@@ -81,7 +94,7 @@ impl LayerChoice {
             return false;
         }
         let before = state.asked(offered);
-        state.judge(now_us, before);
+        state.judge(now_us, before, offered);
         state.window_start_us = now_us;
         state.received = 0;
         state.missed = 0;
@@ -98,17 +111,31 @@ impl State {
         self.wanted().min(offered.saturating_sub(1))
     }
 
-    /// Move the cap by the window that just ended, received at `layer`.
-    fn judge(&mut self, now_us: u64, layer: u8) {
+    /// Move the cap by the window that just ended, received at `layer` of
+    /// the `offered`.
+    fn judge(&mut self, now_us: u64, layer: u8, offered: u8) {
         let total = self.received.saturating_add(self.missed);
         let loss = f64::from(self.missed) / f64::from(total);
+        if self.raised_at_us != 0 && now_us.saturating_sub(self.raised_at_us) >= PROVEN_US {
+            self.steady_us = STEADY_US;
+            self.raised_at_us = 0;
+        }
         if loss > LOSSY {
-            self.cap = layer.saturating_sub(1);
+            // The first layer has none below: its losses can't cap a larger
+            // tile's layer later.
+            if layer > 0 {
+                if self.raised_at_us != 0 {
+                    self.steady_us = (self.steady_us * 2).min(STEADY_MOST_US);
+                }
+                self.cap = layer - 1;
+                self.raised_at_us = 0;
+            }
             self.steady_since_us = now_us;
         } else if loss > CLEAN {
             self.steady_since_us = now_us;
-        } else if self.cap < LAYER_COUNT - 1 && now_us.saturating_sub(self.steady_since_us) >= STEADY_US {
+        } else if self.cap < layer_for(self.height).min(offered.saturating_sub(1)) && now_us.saturating_sub(self.steady_since_us) >= self.steady_us {
             self.cap += 1;
+            self.raised_at_us = now_us;
             self.steady_since_us = now_us;
         }
     }
@@ -205,5 +232,56 @@ mod tests {
         choice.received(1, 2);
         assert!(window_of(&choice, 2, 1, 200, 20));
         assert_eq!(choice.layer(2), 0);
+    }
+
+    /// Windows from `at` until the layer moves, at most `most`; how many it took.
+    fn windows_until_moved(choice: &LayerChoice, at: &mut u64, missed: u32, most: u32) -> Option<u32> {
+        for n in 1..=most {
+            let moved = window(choice, *at, 200, missed);
+            *at += WINDOW_US;
+            if moved {
+                return Some(n);
+            }
+        }
+        None
+    }
+
+    /// Guards: regression: losses while a small tile took the first layer
+    /// kept the full screen at it.
+    #[test]
+    fn first_layer_loss_spares_larger() {
+        let choice = LayerChoice::new();
+        choice.shown_at(300);
+        choice.received(1, LAYER_COUNT);
+        window(&choice, 1, 200, 40);
+        assert!(choice.shown_at(1440));
+        assert_eq!(choice.layer(3), 2);
+    }
+
+    /// A link that loses 1.5% at any rate still climbs back.
+    #[test]
+    fn light_loss_still_raises() {
+        let choice = LayerChoice::new();
+        choice.shown_at(1080);
+        choice.received(1, LAYER_COUNT);
+        window(&choice, 1, 200, 20);
+        assert_eq!(choice.layer(3), 1);
+        let mut at = 1 + WINDOW_US;
+        assert!(windows_until_moved(&choice, &mut at, 3, 8).is_some());
+        assert_eq!(choice.layer(3), 2);
+    }
+
+    #[test]
+    fn failed_raise_waits_longer() {
+        let choice = LayerChoice::new();
+        choice.shown_at(1080);
+        choice.received(1, LAYER_COUNT);
+        window(&choice, 1, 200, 20);
+        let mut at = 1 + WINDOW_US;
+        let first = windows_until_moved(&choice, &mut at, 0, 20).expect("raised");
+        assert!(windows_until_moved(&choice, &mut at, 20, 1).is_some(), "the raise fails");
+        assert_eq!(choice.layer(3), 1);
+        let second = windows_until_moved(&choice, &mut at, 0, 40).expect("raised again");
+        assert!(second >= first * 2, "{second} windows after {first}");
     }
 }
