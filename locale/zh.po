@@ -3824,3 +3824,7 @@ msgstr "每秒帧数更少，减轻电脑和网络连接的负担"
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "无法使用麦克风：{error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "对话宽度"

@@ -3991,3 +3991,7 @@ msgstr "Manje sličica u sekundi, za manje opterećeno računalo i vezu"
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "Mikrofon se ne može koristiti: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Širina razgovora"

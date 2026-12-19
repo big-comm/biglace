@@ -90,6 +90,15 @@ const CSS: &str = r#"
    viewport would clip the list's own edge. */
 .scrolling-list > viewport > list.boxed-list { background: none; box-shadow: none; }
 .room-chat { background-color: @window_bg_color; }
+.room-chat-toast {
+    padding: 8px 14px 8px 8px;
+    border-radius: 14px;
+    background-color: alpha(@window_bg_color, 0.82);
+    box-shadow: 0 2px 10px alpha(black, 0.30), inset 0 0 0 1px alpha(@view_fg_color, 0.10);
+}
+.room-chat-toast:hover { background-color: alpha(@window_bg_color, 0.92); }
+/* The conversation's edge, dragged to resize it. */
+.room-chat-edge:hover, .room-chat-edge:focus-visible { background-color: alpha(@accent_bg_color, 0.5); }
 /* New message in the room's conversation while it is closed. */
 .room-chat-badge { margin: -6px -10px 0 0; font-size: 0.7em; min-width: 16px; padding: 0 5px; }
 button.room-chat-news { animation: room-chat-news 0.7s ease-in-out 3; }
@@ -375,13 +384,16 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
     font-weight: 600;
 }
 /* The room's controls: one bar, each control's icon over its name. */
-.room-controls {
+/* Over the stage: see-through enough to keep the room in view. */
+.room-dock {
     padding: 6px;
     border-radius: 16px;
-    background-color: alpha(@view_fg_color, 0.06);
-    box-shadow: inset 0 0 0 1px alpha(@view_fg_color, 0.10);
+    background-color: alpha(@window_bg_color, 0.78);
+    box-shadow: 0 2px 10px alpha(black, 0.30), inset 0 0 0 1px alpha(@view_fg_color, 0.10);
+    transition: opacity 250ms ease-out;
 }
-.room-controls > button, .room-controls > menubutton > button {
+.room-dock.room-dock-hidden { opacity: 0; }
+.room-dock > button, .room-dock > menubutton > button {
     min-width: 64px;
     padding: 6px 10px;
     font-size: 0.85em;

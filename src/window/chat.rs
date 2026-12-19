@@ -2018,7 +2018,7 @@ fn short_time(at_ms: u64) -> String {
 }
 
 /// One line about a message: its file, or its text.
-fn message_line(m: &Message, max_chars: usize) -> String {
+pub(super) fn message_line(m: &Message, max_chars: usize) -> String {
     if m.deleted {
         return tr!("🗑 Message deleted");
     }

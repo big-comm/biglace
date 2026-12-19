@@ -3931,3 +3931,7 @@ msgstr "초당 프레임 수를 줄여 컴퓨터와 연결의 부담을 덜어 �
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "마이크를 사용할 수 없습니다: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "대화 너비"

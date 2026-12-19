@@ -4009,3 +4009,7 @@ msgstr "Meno fotogrammi al secondo, per alleggerire il computer e la connessione
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "Impossibile usare il microfono: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Larghezza della conversazione"

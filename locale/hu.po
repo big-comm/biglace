@@ -4024,3 +4024,7 @@ msgstr "Kevesebb képkocka másodpercenként, a számítógép és a kapcsolat k
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "A mikrofon nem használható: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "A beszélgetés szélessége"

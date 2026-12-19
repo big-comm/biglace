@@ -3964,3 +3964,7 @@ msgstr "Méně snímků za sekundu pro méně vytížený počítač i připojen
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "Mikrofon nelze použít: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Šířka konverzace"

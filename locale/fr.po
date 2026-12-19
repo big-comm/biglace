@@ -4064,3 +4064,7 @@ msgstr "Moins d'images par seconde, pour alléger l'ordinateur et la connexion"
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "Impossible d'utiliser le micro : {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Largeur de la conversation"

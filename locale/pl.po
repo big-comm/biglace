@@ -4009,3 +4009,7 @@ msgstr "Mniej klatek na sekundę, by odciążyć komputer i połączenie"
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "Nie można użyć mikrofonu: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Szerokość rozmowy"

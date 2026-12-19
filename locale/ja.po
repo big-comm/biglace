@@ -3974,3 +3974,7 @@ msgstr "1 秒あたりのフレーム数を減らし、コンピューターと�
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "マイクを使用できません: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "会話の幅"

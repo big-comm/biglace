@@ -4003,3 +4003,7 @@ msgstr "Менше кадрів за секунду — менше навант�
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "Не вдається використати мікрофон: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Ширина розмови"

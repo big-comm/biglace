@@ -3976,3 +3976,7 @@ msgstr "Saniyede daha az kare; bilgisayarı ve bağlantıyı daha az yorar"
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "Mikrofon kullanılamıyor: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Sohbet genişliği"

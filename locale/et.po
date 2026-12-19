@@ -3967,3 +3967,7 @@ msgstr "Vähem kaadreid sekundis, et arvuti ja ühendus oleksid vähem koormatud
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "Mikrofoni ei saa kasutada: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Vestluse laius"

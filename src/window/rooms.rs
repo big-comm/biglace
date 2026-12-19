@@ -29,6 +29,8 @@ pub struct RoomsPage {
     /// The short sound of a message in the room's conversation, while it plays.
     chime: Rc<RefCell<Option<gtk4::MediaFile>>>,
     chat_split: libadwaita::OverlaySplitView,
+    /// Who wrote in the room's conversation while it was closed, for a moment.
+    chat_toast: Rc<ChatToast>,
     pub toolbar: libadwaita::ToolbarView,
     pub menu_btn: gtk4::MenuButton,
     stack: gtk4::Stack,
@@ -84,6 +86,93 @@ pub struct RoomsPage {
     live: Rc<RefCell<Option<glib::SourceId>>>,
     /// Who streams the room, to announce a new stream once.
     streaming: Rc<RefCell<std::collections::HashSet<String>>>,
+}
+
+/// A message in the room's conversation, shown over the room while the
+/// conversation is closed; a click opens it.
+struct ChatToast {
+    revealer: gtk4::Revealer,
+    button: gtk4::Button,
+    avatar: libadwaita::Avatar,
+    name: gtk4::Label,
+    text: gtk4::Label,
+    timer: big_gtk_kit::timer::OnceTimer,
+}
+
+/// How long a message shows over the room.
+const CHAT_TOAST_STAY: std::time::Duration = std::time::Duration::from_secs(3);
+/// The room's conversation is never narrower than this (px), and leaves the
+/// room at least `ROOM_LEAST_WIDTH`.
+const CHAT_LEAST_WIDTH: i32 = 280;
+const ROOM_LEAST_WIDTH: i32 = 360;
+/// One arrow key press moves the conversation's edge this far (px).
+const CHAT_WIDTH_STEP: i32 = 24;
+
+impl ChatToast {
+    fn build() -> Self {
+        let avatar = libadwaita::Avatar::new(32, None, true);
+        let name = gtk4::Label::builder().xalign(0.0).css_classes(["heading"]).build();
+        let text = gtk4::Label::builder()
+            .xalign(0.0)
+            .ellipsize(gtk4::pango::EllipsizeMode::End)
+            .max_width_chars(40)
+            .css_classes(["dimmed"])
+            .build();
+        let lines = gtk4::Box::new(gtk4::Orientation::Vertical, 2);
+        lines.append(&name);
+        lines.append(&text);
+        let content = gtk4::Box::new(gtk4::Orientation::Horizontal, 10);
+        content.append(&avatar);
+        content.append(&lines);
+        let button = gtk4::Button::builder().child(&content).css_classes(["room-chat-toast"]).build();
+        let revealer = gtk4::Revealer::builder()
+            .transition_type(gtk4::RevealerTransitionType::Crossfade)
+            .child(&button)
+            .halign(gtk4::Align::End)
+            .valign(gtk4::Align::Start)
+            .margin_top(12)
+            .margin_end(12)
+            .build();
+        Self { revealer, button, avatar, name, text, timer: big_gtk_kit::timer::OnceTimer::new() }
+    }
+
+    fn show(self: &Rc<Self>, m: &crate::chat::Message) {
+        let name = crate::chat::label(&m.from);
+        let text = super::chat::message_line(m, 120);
+        crate::avatars::bind(&self.avatar, &m.from);
+        self.avatar.set_text(Some(&name));
+        self.name.set_label(&name);
+        self.text.set_label(&text);
+        self.revealer.set_reveal_child(true);
+        self.button.announce(&format!("{name}: {text}"), gtk4::AccessibleAnnouncementPriority::Medium);
+        let toast = Rc::downgrade(self);
+        self.timer.arm(CHAT_TOAST_STAY, move || {
+            if let Some(toast) = toast.upgrade() {
+                toast.revealer.set_reveal_child(false);
+            }
+        });
+    }
+
+    fn hide(&self) {
+        self.timer.cancel();
+        self.revealer.set_reveal_child(false);
+    }
+}
+
+/// Give the room's conversation `width` px, within what the window allows.
+fn set_chat_width(split: &libadwaita::OverlaySplitView, width: i32) -> i32 {
+    let most = (split.width() - ROOM_LEAST_WIDTH).max(CHAT_LEAST_WIDTH);
+    let width = width.clamp(CHAT_LEAST_WIDTH, most);
+    let w = f64::from(width);
+    // Set in the order that never leaves the least above the most.
+    if w > split.max_sidebar_width() {
+        split.set_max_sidebar_width(w);
+        split.set_min_sidebar_width(w);
+    } else {
+        split.set_min_sidebar_width(w);
+        split.set_max_sidebar_width(w);
+    }
+    width
 }
 
 type RoomHook = Rc<RefCell<Option<Box<dyn Fn(Option<(String, bool)>)>>>>;
@@ -246,7 +335,6 @@ impl RoomsPage {
         let btn_leave = gtk4::Button::builder().css_classes(["destructive-action"]).build();
         btn_leave.set_child(Some(&tool_content("call-stop-symbolic", &tr!("Leave"))));
         let controls = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
-        controls.add_css_class("room-controls");
         controls.set_halign(gtk4::Align::Center);
         controls.set_margin_bottom(16);
         controls.append(&btn_mute);
@@ -262,11 +350,13 @@ impl RoomsPage {
             .vexpand(true)
             .child(&in_room)
             .build();
+        let chat_toast = Rc::new(ChatToast::build());
         let in_room = {
-            let column = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-            column.append(&in_room);
-            column.append(&controls);
-            column
+            let area = gtk4::Overlay::builder().child(&in_room).build();
+            area.add_overlay(&chat_toast.revealer);
+            let menus = [btn_more.popover(), btn_control.popover()].into_iter().flatten().collect();
+            super::room_dock::follow_pointer(&area, &controls, menus);
+            area
         };
 
         let loading = libadwaita::Spinner::new();
@@ -280,10 +370,22 @@ impl RoomsPage {
         chat.embed();
         // Solid: over the room (narrow windows) nothing shows through it.
         chat.toolbar.add_css_class("room-chat");
+        // Its edge toward the room drags (or takes the arrow keys) to resize it.
+        let chat_edge = gtk4::Box::builder()
+            .width_request(8)
+            .halign(gtk4::Align::Start)
+            .focusable(true)
+            .accessible_role(gtk4::AccessibleRole::Separator)
+            .css_classes(["room-chat-edge"])
+            .build();
+        chat_edge.set_cursor_from_name(Some("col-resize"));
+        chat_edge.update_property(&[gtk4::accessible::Property::Label(&tr!("Conversation width"))]);
+        let chat_side = gtk4::Overlay::builder().child(&chat.toolbar).build();
+        chat_side.add_overlay(&chat_edge);
         let chat_split = libadwaita::OverlaySplitView::builder()
             .sidebar_position(gtk4::PackType::End)
             .content(&in_room)
-            .sidebar(&chat.toolbar)
+            .sidebar(&chat_side)
             .show_sidebar(false)
             .min_sidebar_width(320.0)
             .max_sidebar_width(420.0)
@@ -311,7 +413,8 @@ impl RoomsPage {
             chat_news: Rc::default(),
             chat_badge,
             chime: Rc::default(),
-            chat_split,
+            chat_split: chat_split.clone(),
+            chat_toast: chat_toast.clone(),
             toolbar,
             menu_btn,
             stack,
@@ -362,6 +465,71 @@ impl RoomsPage {
                     (false, None) => {}
                 },
             });
+        }
+        {
+            let btn_chat = btn_chat.clone();
+            chat_toast.button.connect_clicked(move |_| btn_chat.set_active(true));
+        }
+        {
+            let saved = cfg.borrow().room_chat_width;
+            if saved > 0 {
+                let split = chat_split.clone();
+                // Once the window has its width to fit it in.
+                chat_split.connect_map(move |_| {
+                    set_chat_width(&split, i32::try_from(saved).unwrap_or(i32::MAX));
+                });
+            }
+            let save = {
+                let cfg = cfg.clone();
+                move |width: i32| {
+                    let mut cfg = cfg.borrow_mut();
+                    cfg.room_chat_width = u32::try_from(width).unwrap_or(0);
+                    crate::config::save_or_warn(&cfg);
+                }
+            };
+            let drag = gtk4::GestureDrag::new();
+            let start = Rc::new(std::cell::Cell::new(0));
+            {
+                let (start, side) = (start.clone(), chat_side.downgrade());
+                drag.connect_drag_begin(move |_, _, _| {
+                    if let Some(side) = side.upgrade() {
+                        start.set(side.width());
+                    }
+                });
+            }
+            {
+                let split = chat_split.downgrade();
+                drag.connect_drag_update(move |_, dx, _| {
+                    if let Some(split) = split.upgrade() {
+                        set_chat_width(&split, start.get() - dx as i32);
+                    }
+                });
+            }
+            {
+                let (save, side) = (save.clone(), chat_side.downgrade());
+                drag.connect_drag_end(move |_, _, _| {
+                    if let Some(side) = side.upgrade() {
+                        save(side.width());
+                    }
+                });
+            }
+            chat_edge.add_controller(drag);
+            let keys = gtk4::EventControllerKey::new();
+            {
+                let (split, side) = (chat_split.downgrade(), chat_side.downgrade());
+                keys.connect_key_pressed(move |_, key, _, _| {
+                    let step = match key {
+                        gtk4::gdk::Key::Left => CHAT_WIDTH_STEP,
+                        gtk4::gdk::Key::Right => -CHAT_WIDTH_STEP,
+                        _ => return glib::Propagation::Proceed,
+                    };
+                    if let (Some(split), Some(side)) = (split.upgrade(), side.upgrade()) {
+                        save(set_chat_width(&split, side.width() + step));
+                    }
+                    glib::Propagation::Stop
+                });
+            }
+            chat_edge.add_controller(keys);
         }
         {
             let page = page.clone();
@@ -503,8 +671,8 @@ impl RoomsPage {
             let rx = crate::chat::events();
             glib::spawn_future_local(async move {
                 while let Ok(ev) = rx.recv().await {
-                    if let crate::chat::ChatEvent::Incoming { conv, .. } = ev {
-                        page.chat_message_arrived(&conv);
+                    if let crate::chat::ChatEvent::Incoming { conv, message } = ev {
+                        page.chat_message_arrived(&conv, &message);
                     }
                 }
             });
@@ -670,7 +838,7 @@ impl RoomsPage {
         self.group.borrow().as_deref().map(crate::chat::ConvId::group)
     }
 
-    fn chat_message_arrived(&self, conv: &crate::chat::ConvId) {
+    fn chat_message_arrived(&self, conv: &crate::chat::ConvId, message: &crate::chat::Message) {
         if self.conversation().as_ref() != Some(conv) {
             return;
         }
@@ -682,6 +850,7 @@ impl RoomsPage {
         if self.chat_split.shows_sidebar() {
             return;
         }
+        self.chat_toast.show(message);
         self.chat_news.set(self.chat_news.get().saturating_add(1));
         self.chat_badge.set_label(&self.chat_news.get().to_string());
         self.chat_badge.set_visible(true);
@@ -699,6 +868,9 @@ impl RoomsPage {
     fn show_chat(&self, on: bool) {
         let conv = self.conversation().filter(|_| on);
         self.chat_split.set_show_sidebar(conv.is_some());
+        if conv.is_some() {
+            self.chat_toast.hide();
+        }
         self.chat.show_only(conv.as_ref());
     }
 

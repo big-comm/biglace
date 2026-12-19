@@ -4101,3 +4101,7 @@ msgstr "Menos quadros por segundo, para aliviar o computador e a conexão"
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "Não foi possível usar o microfone: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Largura da conversa"

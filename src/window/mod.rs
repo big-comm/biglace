@@ -18,6 +18,7 @@ mod peer_row;
 mod phone_link;
 mod phone_signin;
 mod remote_ui;
+mod room_dock;
 mod room_stage;
 mod rooms;
 mod sidebar;

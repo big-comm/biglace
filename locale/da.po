@@ -4012,3 +4012,7 @@ msgstr "Færre billeder i sekundet for en lettere belastet computer og forbindel
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "Mikrofonen kan ikke bruges: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Samtalens bredde"

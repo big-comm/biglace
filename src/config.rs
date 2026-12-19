@@ -84,6 +84,10 @@ pub struct Config {
     /// Our camera sends at most 30 frames a second, even where it could 60.
     #[serde(default)]
     pub camera_30_fps: bool,
+    /// The room's conversation is this wide (px), as last dragged; 0: its
+    /// default width.
+    #[serde(default)]
+    pub room_chat_width: u32,
     /// We turned the GNOME extension on once, when we first found it; since
     /// then it is on or off as the person leaves it.
     #[serde(default)]

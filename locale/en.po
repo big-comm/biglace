@@ -3972,3 +3972,7 @@ msgstr "Fewer frames a second, for a lighter computer and connection"
 #: src/room/mod.rs
 msgid "The microphone can't be used: {error}"
 msgstr "The microphone can't be used: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Conversation width"
