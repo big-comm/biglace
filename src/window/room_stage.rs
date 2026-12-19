@@ -27,7 +27,7 @@ pub enum TileAction {
 }
 
 type ActionHook = Rc<RefCell<Option<Box<dyn Fn(TileAction, &MemberView)>>>>;
-type ArrangedHook = Rc<RefCell<Option<Box<dyn Fn()>>>>;
+type ArrangedHook = Rc<RefCell<Option<Box<dyn Fn(&Stage)>>>>;
 
 /// Segments of the voice meter, all lit at the loudest voice.
 const METER_SEGMENTS: u8 = 8;
@@ -878,7 +878,7 @@ impl Stage {
     }
 
     /// `hook` runs each time the tiles are placed anew.
-    pub fn on_arranged(&self, hook: impl Fn() + 'static) {
+    pub fn on_arranged(&self, hook: impl Fn(&Stage) + 'static) {
         *self.arranged.borrow_mut() = Some(Box::new(hook));
     }
 
@@ -892,7 +892,8 @@ impl Stage {
                 let tile_height = (height - TILE_GAP * (rows - 1)) / rows;
                 across * tile_height * 16 / 9 + TILE_GAP * (across - 1)
             }
-            Layout::Speaker => (height - STRIP_TILE.1 - TILE_GAP) * 16 / 9,
+            Layout::Speaker if count > 1 => (height - STRIP_TILE.1 - TILE_GAP) * 16 / 9,
+            Layout::Speaker => height * 16 / 9,
         }
     }
 
@@ -1159,7 +1160,7 @@ impl Stage {
         }
         drop(tiles);
         if let Some(hook) = self.arranged.borrow().as_ref() {
-            hook();
+            hook(self);
         }
     }
 

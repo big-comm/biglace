@@ -54,9 +54,9 @@ use crate::tray;
 use crate::trf;
 
 /// The sidebar's width: a share of the window, within these bounds.
-const SIDEBAR_MIN: f64 = 220.0;
-const SIDEBAR_MAX: f64 = 280.0;
-const SIDEBAR_FRACTION: f64 = 0.26;
+const SIDEBAR_MIN: f64 = 180.0;
+const SIDEBAR_MAX: f64 = 220.0;
+const SIDEBAR_FRACTION: f64 = 0.2;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum AppState {
@@ -1531,10 +1531,20 @@ fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesDialog, gtk4::Button) {
 
 // ─── Menu (hamburger) ────────────────────────────────────────────────────────
 
+/// Where each main menu holds its own network mode switch.
+const NETWORK_MODE_SLOT: &str = "network-mode";
+
 fn setup_menu(ctx: &Ctx) {
     let menu = gtk4::gio::Menu::new();
-    // Sections: what you do with the network, then joining it, then the
-    // app itself.
+    // Sections: how this device connects, what you do with the network,
+    // then joining it, the app itself and leaving the connection.
+    big_gtk_kit::menu::append_shared_section(&menu, None, "network-mode", || {
+        let mode = gtk4::gio::Menu::new();
+        let item = gtk4::gio::MenuItem::new(None, None);
+        item.set_attribute_value("custom", Some(&NETWORK_MODE_SLOT.to_variant()));
+        mode.append_item(&item);
+        mode
+    });
     big_gtk_kit::menu::append_shared_section(&menu, None, "people", || {
         let people = gtk4::gio::Menu::new();
         people.append(Some(&tr!("Connect a phone")), Some("win.pair-phone"));
@@ -1566,11 +1576,39 @@ fn setup_menu(ctx: &Ctx) {
         app_section.append(Some(&tr!("About BigLace")), Some("win.about"));
         app_section
     });
-    ctx.ui.content.btn_menu.set_menu_model(Some(&menu));
-    ctx.ui.groups.menu_btn.set_menu_model(Some(&menu));
-    ctx.ui.rooms.menu_btn.set_menu_model(Some(&menu));
-    ctx.ui.chat.menu_btn.set_menu_model(Some(&menu));
-    ctx.ui.invites.menu_btn.set_menu_model(Some(&menu));
+    big_gtk_kit::menu::append_shared_section(&menu, None, "connection", || {
+        let connection = gtk4::gio::Menu::new();
+        let item = gtk4::gio::MenuItem::new(Some(&tr!("Disconnect")), Some("win.disconnect"));
+        item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+        connection.append_item(&item);
+        connection
+    });
+    for button in [
+        &ctx.ui.content.btn_menu,
+        &ctx.ui.groups.menu_btn,
+        &ctx.ui.rooms.menu_btn,
+        &ctx.ui.chat.menu_btn,
+        &ctx.ui.invites.menu_btn,
+    ] {
+        button.set_menu_model(Some(&menu));
+        if let Some(popover) = button.popover().and_downcast::<gtk4::PopoverMenu>() {
+            popover.add_child(&sidebar::network_mode_switch(&ctx.ui.sidebar.switch_lan), NETWORK_MODE_SLOT);
+        }
+    }
+
+    {
+        // Shown in the menu while connected over the internet; Connect stays
+        // in the sidebar for the other way.
+        let action = gtk4::gio::SimpleAction::new("disconnect", None);
+        action.set_enabled(false);
+        let connect = ctx.ui.sidebar.btn_connect.downgrade();
+        action.connect_activate(move |_, _| {
+            if let Some(connect) = connect.upgrade() {
+                connect.emit_clicked();
+            }
+        });
+        ctx.ui.win.add_action(&action);
+    }
 
     {
         let action = gtk4::gio::SimpleAction::new("about", None);
@@ -2665,7 +2703,10 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
 
     // ── Connect / Disconnect button ──
     // On the local network its switch is the way back to BigScale.
-    ui.sidebar.btn_connect.set_visible(!lan_only);
+    ui.sidebar.btn_connect.set_visible(!lan_only && state != AppState::Connected);
+    if let Some(act) = ui.win.lookup_action("disconnect").and_downcast::<gtk4::gio::SimpleAction>() {
+        act.set_enabled(!lan_only && state == AppState::Connected);
+    }
     ui.sidebar.btn_connect.remove_css_class("suggested-action");
     ui.sidebar
         .btn_connect

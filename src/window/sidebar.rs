@@ -83,6 +83,28 @@ impl Sidebar {
 
 /// Our photo with a little camera on its corner: it's clickable, and
 /// that's where the picture is changed.
+/// How this device connects, over the internet or on the local network: the
+/// two never run together. Both buttons mirror `switch_lan` in Preferences,
+/// confirmation included. One per main menu, at its top.
+pub fn network_mode_switch(switch_lan: &gtk4::Switch) -> gtk4::Box {
+    let mode = gtk4::Box::builder().css_classes(["linked"]).homogeneous(true).build();
+    let mode_button = |label: &str, hint: &str| {
+        // Wraps rather than cut: some languages are long.
+        let text = gtk4::Label::builder().label(label).wrap(true).justify(gtk4::Justification::Center).build();
+        let button = gtk4::ToggleButton::builder().child(&text).tooltip_text(hint).build();
+        button.update_property(&[gtk4::accessible::Property::Label(label), gtk4::accessible::Property::Description(hint)]);
+        mode.append(&button);
+        button
+    };
+    let over_internet = mode_button(&tr!("Over the internet"), &tr!("Your devices anywhere, through your network's server"));
+    let on_lan = mode_button(&tr!("Local network"), &tr!("Only devices on this same network, no server"));
+    // Grouped, a click on the chosen one does nothing; the bindings keep exactly one chosen.
+    on_lan.set_group(Some(&over_internet));
+    switch_lan.bind_property("active", &on_lan, "active").bidirectional().sync_create().build();
+    switch_lan.bind_property("active", &over_internet, "active").bidirectional().invert_boolean().sync_create().build();
+    mode
+}
+
 fn with_camera(avatar: &libadwaita::Avatar) -> gtk4::Overlay {
     let camera = gtk4::Image::from_icon_name("camera-photo-symbolic");
     camera.set_pixel_size(10);
@@ -468,24 +490,6 @@ pub fn build() -> Sidebar {
              becomes reachable by the other peers in your account."
         ))
         .build();
-    // How this device connects, a click away above Connect: the two never run
-    // together. Both buttons mirror the switch in Preferences, confirmation included.
-    let mode = gtk4::Box::builder().css_classes(["linked"]).homogeneous(true).margin_start(6).margin_end(6).build();
-    let mode_button = |label: &str, hint: &str| {
-        // Wraps rather than cut: the sidebar is narrow and some languages are long.
-        let text = gtk4::Label::builder().label(label).wrap(true).justify(gtk4::Justification::Center).build();
-        let button = gtk4::ToggleButton::builder().child(&text).tooltip_text(hint).build();
-        button.update_property(&[gtk4::accessible::Property::Label(label), gtk4::accessible::Property::Description(hint)]);
-        mode.append(&button);
-        button
-    };
-    let over_internet = mode_button(&tr!("Over the internet"), &tr!("Your devices anywhere, through your network's server"));
-    let on_lan = mode_button(&tr!("Local network"), &tr!("Only devices on this same network, no server"));
-    // Grouped, a click on the chosen one does nothing; the bindings keep exactly one chosen.
-    on_lan.set_group(Some(&over_internet));
-    switch_lan.bind_property("active", &on_lan, "active").bidirectional().sync_create().build();
-    switch_lan.bind_property("active", &over_internet, "active").bidirectional().invert_boolean().sync_create().build();
-    bottom_full.append(&mode);
     bottom_full.append(&btn_connect);
 
     // The rail keeps only our photo (same menu).

@@ -379,7 +379,7 @@ impl RoomsPage {
         controls.append(&btn_control);
         controls.append(&btn_more);
         controls.append(&btn_leave);
-        let clamp = libadwaita::Clamp::builder().maximum_size(ROOM_LEAST_WIDTH).child(&in_box).build();
+        let clamp = libadwaita::Clamp::builder().maximum_size(ROOM_LEAST_WIDTH).unit(libadwaita::LengthUnit::Px).child(&in_box).build();
         let in_room = gtk4::ScrolledWindow::builder()
             .hscrollbar_policy(gtk4::PolicyType::Never)
             .vexpand(true)
@@ -388,19 +388,26 @@ impl RoomsPage {
         // The tiles grow until they fill the window's height, as wide as
         // that lets them: a larger tile also asks for a sharper camera.
         let fit = {
-            let (clamp, heading, stage_fit, page) = (clamp.downgrade(), heading.downgrade(), stage.clone(), in_room.vadjustment());
-            move || {
-                let (Some(clamp), Some(heading)) = (clamp.upgrade(), heading.upgrade()) else { return };
+            let (clamp, heading, page) = (clamp.downgrade(), heading.downgrade(), in_room.vadjustment().downgrade());
+            move |stage: &super::room_stage::Stage| {
+                let (Some(clamp), Some(heading), Some(page)) = (clamp.upgrade(), heading.upgrade(), page.upgrade()) else { return };
                 let free = page.page_size() as i32 - heading.measure(gtk4::Orientation::Vertical, -1).1 - ROOM_CHROME_HEIGHT;
-                clamp.set_maximum_size(stage_fit.width_for_height(free).max(ROOM_LEAST_WIDTH) + ROOM_SIDE_MARGINS);
+                let most = stage.width_for_height(free).max(ROOM_LEAST_WIDTH) + ROOM_SIDE_MARGINS;
+                // Tightening would hand the tiles less than they were sized for.
+                clamp.set_tightening_threshold(most);
+                clamp.set_maximum_size(most);
             }
         };
         let fit = Rc::new(fit);
         {
-            let fit = fit.clone();
-            in_room.vadjustment().connect_page_size_notify(move |_| fit());
+            let (fit, stage) = (fit.clone(), stage.clone());
+            in_room.vadjustment().connect_page_size_notify(move |_| fit(&stage));
         }
-        stage.on_arranged(move || fit());
+        for shown in [live_pill.upcast_ref::<gtk4::Widget>(), share_card.upcast_ref()] {
+            let (fit, stage) = (fit.clone(), stage.clone());
+            shown.connect_visible_notify(move |_| fit(&stage));
+        }
+        stage.on_arranged(move |stage| fit(stage));
         let chat_toast = Rc::new(ChatToast::build());
         let in_room = {
             let area = gtk4::Overlay::builder().child(&in_room).build();
@@ -627,8 +634,7 @@ impl RoomsPage {
             btn_chat.connect_toggled(move |b| {
                 page.show_chat(b.is_active());
                 if b.is_active() {
-                    page.chat_news.set(0);
-                    page.chat_badge.set_visible(false);
+                    page.set_chat_news(0);
                     // Once the conversation has slid in.
                     let chat = page.chat.clone();
                     glib::idle_add_local_once(move || chat.focus_composer());
@@ -942,17 +948,20 @@ impl RoomsPage {
             return;
         }
         self.chat_toast.show(message);
-        self.chat_news.set(self.chat_news.get().saturating_add(1));
-        self.chat_badge.set_label(&self.chat_news.get().to_string());
-        self.chat_badge.set_visible(true);
-        // Restart the pulse for every message.
-        self.btn_chat.remove_css_class("room-chat-news");
-        let btn = self.btn_chat.downgrade();
-        glib::idle_add_local_once(move || {
-            if let Some(btn) = btn.upgrade() {
-                btn.add_css_class("room-chat-news");
-            }
-        });
+        self.set_chat_news(self.chat_news.get().saturating_add(1));
+    }
+
+    /// `count` messages came while the conversation was closed: the button
+    /// takes the accent and shows how many.
+    fn set_chat_news(&self, count: u32) {
+        self.chat_news.set(count);
+        self.chat_badge.set_label(&count.to_string());
+        self.chat_badge.set_visible(count > 0);
+        if count > 0 {
+            self.btn_chat.add_css_class("suggested-action");
+        } else {
+            self.btn_chat.remove_css_class("suggested-action");
+        }
     }
 
     /// Show (or hide) the group's conversation beside the room.
@@ -1023,8 +1032,7 @@ impl RoomsPage {
             RoomEvent::State { group: None, .. } => {
                 *self.group.borrow_mut() = None;
                 *self.call_with.borrow_mut() = None;
-                self.chat_news.set(0);
-                self.chat_badge.set_visible(false);
+                self.set_chat_news(0);
                 self.chat_toast.hide();
                 self.btn_chat.set_active(false);
                 self.btn_chat.set_visible(false);

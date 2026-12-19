@@ -99,13 +99,14 @@ const CSS: &str = r#"
 .room-chat-toast:hover { background-color: alpha(@window_bg_color, 0.92); }
 /* The conversation's edge, dragged to resize it. */
 .room-chat-edge:hover, .room-chat-edge:focus-visible { background-color: alpha(@accent_bg_color, 0.5); }
-/* New message in the room's conversation while it is closed. */
-.room-chat-badge { margin: -6px -10px 0 0; font-size: 0.7em; min-width: 16px; padding: 0 5px; }
-button.room-chat-news { animation: room-chat-news 0.7s ease-in-out 3; }
-@keyframes room-chat-news {
-    0%   { background-color: transparent; }
-    50%  { background-color: alpha(@accent_bg_color, 0.45); }
-    100% { background-color: transparent; }
+/* New messages in the room's conversation while it is closed. */
+.room-chat-badge {
+    margin: -6px -10px 0 0;
+    font-size: 0.7em;
+    min-width: 16px;
+    padding: 0 5px;
+    background-color: @destructive_bg_color;
+    color: @destructive_fg_color;
 }
 window.media-viewer, window.media-viewer > * { background-color: black; }
 .media-viewer-bar {

@@ -21,7 +21,7 @@ const CLEAN: f64 = 0.02;
 /// `STEADY_MOST_US`.
 const STEADY_US: u64 = 10_000_000;
 const STEADY_MOST_US: u64 = 160_000_000;
-/// A raised layer held this long proved itself: the steady time resets.
+/// A raised layer received this long proved itself: the steady time resets.
 const PROVEN_US: u64 = 60_000_000;
 
 /// What we ask one peer's camera for.
@@ -40,8 +40,10 @@ struct State {
     steady_since_us: u64,
     /// The steady time the next raise waits for.
     steady_us: u64,
-    /// When the cap last went up; 0 before.
-    raised_at_us: u64,
+    /// Whether the cap went up and has not proved itself yet.
+    raised: bool,
+    /// Time received at the raised cap since.
+    proven_us: u64,
 }
 
 impl LayerChoice {
@@ -55,7 +57,8 @@ impl LayerChoice {
                 missed: 0,
                 steady_since_us: 0,
                 steady_us: STEADY_US,
-                raised_at_us: 0,
+                raised: false,
+                proven_us: 0,
             }),
         }
     }
@@ -72,7 +75,13 @@ impl LayerChoice {
         let mut state = self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let before = state.wanted();
         state.height = height;
-        state.wanted() != before
+        let changed = state.wanted() != before;
+        // Losses counted so far belong to the layer it leaves.
+        if changed {
+            state.received = 0;
+            state.missed = 0;
+        }
+        changed
     }
 
     /// A packet of its camera was asked for again.
@@ -116,26 +125,30 @@ impl State {
     fn judge(&mut self, now_us: u64, layer: u8, offered: u8) {
         let total = self.received.saturating_add(self.missed);
         let loss = f64::from(self.missed) / f64::from(total);
-        if self.raised_at_us != 0 && now_us.saturating_sub(self.raised_at_us) >= PROVEN_US {
-            self.steady_us = STEADY_US;
-            self.raised_at_us = 0;
+        if self.raised && layer == self.cap && loss <= LOSSY {
+            self.proven_us = self.proven_us.saturating_add(now_us.saturating_sub(self.window_start_us));
+            if self.proven_us >= PROVEN_US {
+                self.steady_us = STEADY_US;
+                self.raised = false;
+            }
         }
         if loss > LOSSY {
             // The first layer has none below: its losses can't cap a larger
             // tile's layer later.
             if layer > 0 {
-                if self.raised_at_us != 0 {
+                if self.raised && layer == self.cap {
                     self.steady_us = (self.steady_us * 2).min(STEADY_MOST_US);
                 }
                 self.cap = layer - 1;
-                self.raised_at_us = 0;
+                self.raised = false;
             }
             self.steady_since_us = now_us;
         } else if loss > CLEAN {
             self.steady_since_us = now_us;
         } else if self.cap < layer_for(self.height).min(offered.saturating_sub(1)) && now_us.saturating_sub(self.steady_since_us) >= self.steady_us {
             self.cap += 1;
-            self.raised_at_us = now_us;
+            self.raised = true;
+            self.proven_us = 0;
             self.steady_since_us = now_us;
         }
     }
@@ -281,6 +294,44 @@ mod tests {
         let first = windows_until_moved(&choice, &mut at, 0, 20).expect("raised");
         assert!(windows_until_moved(&choice, &mut at, 20, 1).is_some(), "the raise fails");
         assert_eq!(choice.layer(3), 1);
+        let second = windows_until_moved(&choice, &mut at, 0, 40).expect("raised again");
+        assert!(second >= first * 2, "{second} windows after {first}");
+    }
+
+    /// Guards: regression: losses on the small tile's layer, counted when
+    /// it went full screen, capped the full screen's layer.
+    #[test]
+    fn resize_starts_a_new_count() {
+        let choice = LayerChoice::new();
+        choice.shown_at(300);
+        choice.received(1, LAYER_COUNT);
+        for _ in 0..30 {
+            choice.missed();
+        }
+        for i in 0..150 {
+            choice.received(2 + i * 1000, LAYER_COUNT);
+        }
+        assert!(choice.shown_at(1440));
+        window(&choice, WINDOW_US / 2, 200, 0);
+        assert_eq!(choice.layer(3), 2);
+    }
+
+    /// Time on a smaller tile does not prove a raised layer.
+    #[test]
+    fn small_tile_proves_nothing() {
+        let choice = LayerChoice::new();
+        choice.shown_at(1080);
+        choice.received(1, LAYER_COUNT);
+        window(&choice, 1, 200, 20);
+        let mut at = 1 + WINDOW_US;
+        let first = windows_until_moved(&choice, &mut at, 0, 20).expect("raised");
+        choice.shown_at(300);
+        for _ in 0..40 {
+            window(&choice, at, 200, 0);
+            at += WINDOW_US;
+        }
+        choice.shown_at(1080);
+        assert!(windows_until_moved(&choice, &mut at, 20, 1).is_some(), "the raise fails");
         let second = windows_until_moved(&choice, &mut at, 0, 40).expect("raised again");
         assert!(second >= first * 2, "{second} windows after {first}");
     }
