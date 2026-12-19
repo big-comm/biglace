@@ -12,6 +12,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use crate::remote::client;
+use crate::room::live_picture::{self, per_line, pip_place, PIP_MARGIN};
 use crate::room::{self, camera, MemberView};
 use crate::tr;
 
@@ -32,8 +33,6 @@ const METER_SEGMENTS: u8 = 8;
 /// A shared screen in a tile changes at most this often (about 15 times a
 /// second); the window that watches it shows every frame.
 const SCREEN_EVERY: Duration = Duration::from_millis(66);
-/// Space between the camera over a shared screen and the tile's edges.
-const PIP_MARGIN: i32 = 10;
 
 /// One person on the stage.
 struct Tile {
@@ -72,6 +71,12 @@ struct Tile {
     view: Rc<RefCell<MemberView>>,
     /// Last picture shown (redraw only on a new one).
     serial: Cell<u64>,
+    /// The camera over a shared screen, as fractions of the free room
+    /// across and down.
+    pip: Rc<Cell<(f64, f64)>>,
+    /// Their camera's height on the live stream (0: not streaming), so a
+    /// covered window doesn't lower the layer the stream shows.
+    live_height: Rc<Cell<u32>>,
 }
 
 impl Tile {
@@ -111,8 +116,6 @@ impl Tile {
         root.add_overlay(&picture);
         root.add_overlay(&photo);
         picture.set_overflow(gtk4::Overflow::Hidden);
-        // The camera over a shared screen, as fractions of the free room
-        // across and down.
         let pip = Rc::new(Cell::new((0.0, 0.0)));
         {
             let (screen, picture, pip) = (screen.downgrade(), picture.downgrade(), pip.clone());
@@ -144,7 +147,7 @@ impl Tile {
                 }
                 start.set(pip_start.get());
             });
-            let (tile, pip) = (root.downgrade(), pip);
+            let (tile, pip) = (root.downgrade(), pip.clone());
             drag.connect_drag_update(move |g, dx, dy| {
                 let Some(tile) = tile.upgrade() else { return };
                 g.set_state(gtk4::EventSequenceState::Claimed);
@@ -394,6 +397,8 @@ impl Tile {
             full,
             view,
             serial: Cell::new(0),
+            pip,
+            live_height: Rc::default(),
         });
         // The newest frame kept while the page was hidden.
         let weak = Rc::downgrade(&tile);
@@ -482,7 +487,7 @@ impl Tile {
             let tile = if self.picture.is_visible() { self.picture.height() } else { self.root.height() };
             let full = self.full.upgrade().map_or(0, |p| p.height() * p.scale_factor());
             let shown = (tile * self.root.scale_factor()).max(full);
-            room::show_camera(&self.ip, u32::try_from(shown).unwrap_or(0));
+            room::show_camera(&self.ip, u32::try_from(shown).unwrap_or(0).max(self.live_height.get()));
         }
         if self.own_screen_shown() {
             return speaking;
@@ -642,17 +647,6 @@ pub fn preview_picture(width: u32, height: u32, back: [u8; 3]) -> glib::Bytes {
     glib::Bytes::from_owned(data)
 }
 
-/// Where the camera floats over a shared screen in a tile of `width` by
-/// `height`: under a third of the tile across, at `(x, y)` of the free room.
-/// It grows with the tile, so a larger tile asks for a sharper camera.
-fn pip_place(width: i32, height: i32, (x, y): (f64, f64)) -> (i32, i32, i32, i32) {
-    let fits = (height - 2 * PIP_MARGIN).max(0) * 16 / 9;
-    let w = (width * 30 / 100).min(fits).max(96.min(width));
-    let h = w * 9 / 16;
-    let free = |all: i32, own: i32| f64::from((all - own - 2 * PIP_MARGIN).max(0));
-    (PIP_MARGIN + (x * free(width, w)) as i32, PIP_MARGIN + (y * free(height, h)) as i32, w, h)
-}
-
 /// One person on the whole screen: the tile's picture, kept live by binding
 /// to it, or their photo; Esc or the button leaves.
 fn show_full(from: &gtk4::Button, tile_picture: &gtk4::Picture, user: &str) -> gtk4::Picture {
@@ -753,6 +747,59 @@ fn set_control_look(b: &gtk4::Button, controlling: bool) {
 }
 
 /// A shared screen coming into its tile.
+/// The live picture is dark whatever the window's style, as video is:
+/// libadwaita's dark window background, its tiles and pills over it.
+const LIVE_BACK: gdk::RGBA = gdk::RGBA::new(0.133, 0.133, 0.149, 1.0);
+const LIVE_TILE: gdk::RGBA = gdk::RGBA::new(0.20, 0.20, 0.216, 1.0);
+const LIVE_MONOGRAM: gdk::RGBA = gdk::RGBA::new(0.36, 0.36, 0.40, 1.0);
+const LIVE_PILL: gdk::RGBA = gdk::RGBA::new(0.0, 0.0, 0.0, 0.55);
+/// The tiles' corners, as `.stage-tile` rounds them.
+const LIVE_RADIUS: f32 = 14.0;
+
+/// What the live picture draws around the pictures: a change draws its
+/// layers again.
+#[derive(PartialEq)]
+pub struct LiveLook {
+    /// Speaker view's large tile.
+    large: Option<usize>,
+    accent: gdk::RGBA,
+    tiles: Vec<TileLook>,
+}
+
+#[derive(PartialEq)]
+struct TileLook {
+    ip: String,
+    user: String,
+    me: bool,
+    camera: bool,
+    screen: bool,
+    muted: bool,
+    hand: bool,
+    speaking: bool,
+    pip: (f64, f64),
+    photo: Option<gdk::Paintable>,
+}
+
+/// `snapshot` as the live picture's RGBA, premultiplied; none when it is empty.
+fn render_live_layer(snapshot: gtk4::Snapshot) -> Option<glib::Bytes> {
+    let node = snapshot.to_node()?;
+    let display = gdk::Display::default()?;
+    let renderer = gtk4::gsk::CairoRenderer::new();
+    renderer.realize_for_display(&display).ok()?;
+    let canvas = gtk4::graphene::Rect::new(0.0, 0.0, live_picture::WIDTH as f32, live_picture::HEIGHT as f32);
+    let texture = renderer.render_texture(node, Some(&canvas));
+    renderer.unrealize();
+    let mut downloader = gdk::TextureDownloader::new(&texture);
+    downloader.set_format(gdk::MemoryFormat::R8g8b8a8Premultiplied);
+    let (bytes, stride) = downloader.download_bytes();
+    let row = live_picture::WIDTH as usize * 4;
+    if stride == row {
+        return Some(bytes);
+    }
+    let packed: Vec<u8> = bytes.chunks(stride).flat_map(|line| &line[..row]).copied().collect();
+    Some(glib::Bytes::from_owned(packed))
+}
+
 struct Feed {
     id: u64,
     /// Set once the connection opens; dropping it closes the connection.
@@ -800,16 +847,8 @@ pub struct Stage {
     next_feed: Rc<Cell<u64>>,
     /// Runs once the tiles were placed anew.
     arranged: ArrangedHook,
-}
-
-/// Grid tiles per line for `count` people.
-fn per_line(count: usize) -> usize {
-    match count {
-        0..=1 => 1,
-        2..=4 => 2,
-        5..=9 => 3,
-        _ => 4,
-    }
+    /// The newest frame of each screen shown in a tile, for the live picture.
+    live_screens: live_picture::Screens,
 }
 
 /// The tiles' count and layout, all that decides the room's width.
@@ -910,6 +949,7 @@ impl Stage {
             paused: Rc::default(),
             next_feed: Rc::default(),
             arranged: Rc::default(),
+            live_screens: live_picture::Screens::default(),
         };
         for (b, layout) in [(&btn_grid, Layout::Grid), (&btn_speaker, Layout::Speaker)] {
             let stage = stage.clone();
@@ -940,7 +980,7 @@ impl Stage {
             let tiles = stage.tiles.clone();
             stage.widget.connect_unmap(move |_| {
                 for t in tiles.borrow().iter().filter(|t| !t.view.borrow().me) {
-                    room::show_camera(&t.ip, 0);
+                    room::show_camera(&t.ip, t.live_height.get());
                 }
             });
         }
@@ -1072,14 +1112,21 @@ impl Stage {
             dropped
         };
         for ip in dropped {
-            if let Some(t) = self.tile(&ip) {
-                t.clear_screen();
-            }
+            self.clear_screen(&ip);
         }
         for (ip, me) in wanted {
             if !self.feeds.borrow().contains_key(&ip) {
                 self.open_feed(&ip, me);
             }
+        }
+    }
+
+    fn clear_screen(&self, ip: &str) {
+        if let Ok(mut screens) = self.live_screens.lock() {
+            screens.remove(ip);
+        }
+        if let Some(t) = self.tile(ip) {
+            t.clear_screen();
         }
     }
 
@@ -1134,6 +1181,10 @@ impl Stage {
                 match event {
                     client::Event::Frame(f) => {
                         shown = true;
+                        let picture = live_picture::Picture { width: f.width, height: f.height, stride: f.stride, data: f.data.clone() };
+                        if let Ok(mut screens) = stage.live_screens.lock() {
+                            screens.insert(ip.clone(), picture);
+                        }
                         if let Some(t) = stage.tile(&ip) {
                             t.show_screen(f);
                         }
@@ -1146,9 +1197,7 @@ impl Stage {
                 return;
             }
             stage.feeds.borrow_mut().remove(&ip);
-            if let Some(t) = stage.tile(&ip) {
-                t.clear_screen();
-            }
+            stage.clear_screen(&ip);
             // A share that was showing and dropped: try again shortly. One
             // that never opened waits for the room to change.
             if shown {
@@ -1183,6 +1232,215 @@ impl Stage {
     /// Who's large in speaker view: the pinned person, else whoever spoke last.
     fn large(&self) -> String {
         self.pinned.borrow().clone().unwrap_or_else(|| self.speaker.borrow().0.clone())
+    }
+
+    /// The screens the live picture shows, kept up to date by the tiles.
+    pub fn live_screens(&self) -> live_picture::Screens {
+        self.live_screens.clone()
+    }
+
+    /// What the live picture draws around the pictures, as of now.
+    pub fn live_look(&self) -> LiveLook {
+        let tiles = self.tiles.borrow();
+        let screens: Vec<String> = self.live_screens.lock().map(|s| s.keys().cloned().collect()).unwrap_or_default();
+        LiveLook {
+            large: if self.layout.get() == Layout::Speaker { self.main_tile(&tiles) } else { None },
+            accent: libadwaita::StyleManager::default().accent_color_rgba(),
+            tiles: tiles
+                .iter()
+                .map(|t| {
+                    let m = t.view.borrow();
+                    TileLook {
+                        ip: m.ip.clone(),
+                        user: m.user.clone(),
+                        me: m.me,
+                        camera: m.camera,
+                        screen: screens.contains(&m.ip),
+                        muted: m.muted,
+                        hand: m.hand.is_some(),
+                        speaking: t.root.has_css_class("speaking"),
+                        pip: t.pip.get(),
+                        photo: t.photo.custom_image(),
+                    }
+                })
+                .collect(),
+        }
+    }
+
+    /// The live picture of `look`: where each picture goes, what lies under
+    /// them (tiles, photos) and over them (rounded corners, names, hands).
+    pub fn live_scene(&self, look: &LiveLook) -> Option<live_picture::Scene> {
+        let rects = live_picture::arrange(look.tiles.len(), look.large);
+        let canvas = gtk4::graphene::Rect::new(0.0, 0.0, live_picture::WIDTH as f32, live_picture::HEIGHT as f32);
+        let under = gtk4::Snapshot::new();
+        under.append_color(&LIVE_BACK, &canvas);
+        let over = gtk4::Snapshot::new();
+        for (t, r) in look.tiles.iter().zip(&rects) {
+            let area = gtk4::graphene::Rect::new(r.x as f32, r.y as f32, r.width as f32, r.height as f32);
+            let rounded = gtk4::gsk::RoundedRect::from_rect(area, LIVE_RADIUS);
+            under.push_rounded_clip(&rounded);
+            under.append_color(if t.screen { &gdk::RGBA::BLACK } else { &LIVE_TILE }, &area);
+            under.pop();
+            if !t.screen {
+                self.draw_live_photo(&under, t, &area);
+            }
+            // Pictures are square-cornered: the background rounds them.
+            let corners = gtk4::gsk::PathBuilder::new();
+            corners.add_rect(&area);
+            corners.add_rounded_rect(&rounded);
+            over.append_fill(&corners.to_path(), gtk4::gsk::FillRule::EvenOdd, &LIVE_BACK);
+            if t.screen && t.camera && !t.me {
+                let (x, y, width, height) = pip_place(r.width, r.height, t.pip);
+                let pip = gtk4::graphene::Rect::new((r.x + x) as f32, (r.y + y) as f32, width as f32, height as f32);
+                let frame = gtk4::gsk::RoundedRect::from_rect(pip.inset_r(-2.0, -2.0), 0.0);
+                over.append_border(&frame, &[2.0; 4], &[gdk::RGBA::new(1.0, 1.0, 1.0, 0.85); 4]);
+            }
+            if t.speaking {
+                over.append_border(&rounded, &[3.0; 4], &[look.accent; 4]);
+            }
+            self.draw_live_name(&over, t, &area);
+            if t.hand {
+                self.draw_live_hand(&over, &area);
+            }
+        }
+        let under = render_live_layer(under)?;
+        // Nothing over the pictures (no one in the room): nothing to blend.
+        let over = render_live_layer(over).unwrap_or_else(|| glib::Bytes::from_static(&[]));
+        for (t, r) in look.tiles.iter().zip(&rects) {
+            let height = if !t.camera || (t.screen && t.me) {
+                0
+            } else if t.screen {
+                pip_place(r.width, r.height, t.pip).3
+            } else {
+                r.height
+            };
+            if let Some(tile) = self.tile(&t.ip) {
+                tile.live_height.set(u32::try_from(height).unwrap_or(0));
+            }
+        }
+        // The cameras' layers follow the stream's sizes from the next look on.
+        room::room_view_changed();
+        let tiles = look
+            .tiles
+            .iter()
+            .zip(rects)
+            .map(|(t, rect)| live_picture::Tile { ip: t.ip.clone(), rect, camera: t.camera, me: t.me, pip: t.pip })
+            .collect();
+        Some(live_picture::Scene::new(tiles, under, over))
+    }
+
+    /// The stream ended: cameras follow the window alone again.
+    pub fn end_live(&self) {
+        for t in self.tiles.borrow().iter() {
+            t.live_height.set(0);
+        }
+        room::room_view_changed();
+    }
+
+    /// Their name, bottom left, muted beside it, as on the tile.
+    fn draw_live_name(&self, snapshot: &gtk4::Snapshot, t: &TileLook, area: &gtk4::graphene::Rect) {
+        const MARGIN: f32 = 10.0;
+        const PAD: f32 = 10.0;
+        const ICON: f32 = 16.0;
+        let layout = self.widget.create_pango_layout(Some(&t.user));
+        let mut font = layout.context().font_description().unwrap_or_default();
+        font.set_weight(gtk4::pango::Weight::Semibold);
+        font.set_absolute_size(14.0 * f64::from(gtk4::pango::SCALE));
+        layout.set_font_description(Some(&font));
+        let icon_room = if t.muted { ICON + 6.0 } else { 0.0 };
+        let room_for_text = area.width() - 2.0 * MARGIN - 2.0 * PAD - icon_room;
+        if room_for_text < 20.0 {
+            return;
+        }
+        layout.set_width((room_for_text * gtk4::pango::SCALE as f32) as i32);
+        layout.set_ellipsize(gtk4::pango::EllipsizeMode::End);
+        let (_, text) = layout.pixel_extents();
+        let height = text.height().max(ICON as i32) as f32 + 6.0;
+        let width = text.width() as f32 + 2.0 * PAD + icon_room;
+        let pill = gtk4::graphene::Rect::new(area.x() + MARGIN, area.y() + area.height() - MARGIN - height, width, height);
+        snapshot.push_rounded_clip(&gtk4::gsk::RoundedRect::from_rect(pill, height / 2.0));
+        snapshot.append_color(&LIVE_PILL, &pill);
+        snapshot.pop();
+        snapshot.save();
+        snapshot.translate(&gtk4::graphene::Point::new(pill.x() + PAD, pill.y() + (height - text.height() as f32) / 2.0 - text.y() as f32));
+        snapshot.append_layout(&layout, &gdk::RGBA::WHITE);
+        snapshot.restore();
+        if t.muted {
+            let Some(display) = gdk::Display::default() else { return };
+            let icon = gtk4::IconTheme::for_display(&display).lookup_icon(
+                "microphone-disabled-symbolic",
+                &[],
+                ICON as i32,
+                1,
+                gtk4::TextDirection::None,
+                gtk4::IconLookupFlags::empty(),
+            );
+            snapshot.save();
+            snapshot.translate(&gtk4::graphene::Point::new(pill.x() + pill.width() - PAD - ICON, pill.y() + (height - ICON) / 2.0));
+            icon.snapshot_symbolic(snapshot, f64::from(ICON), f64::from(ICON), &[gdk::RGBA::WHITE]);
+            snapshot.restore();
+        }
+    }
+
+    /// Their photo in the middle of `area`, sized with it, or their
+    /// initials in a quiet circle.
+    fn draw_live_photo(&self, snapshot: &gtk4::Snapshot, t: &TileLook, area: &gtk4::graphene::Rect) {
+        let side = (area.height() * 0.42).clamp(32.0, 200.0);
+        let place = gtk4::graphene::Rect::new(area.x() + (area.width() - side) / 2.0, area.y() + (area.height() - side) / 2.0, side, side);
+        snapshot.push_rounded_clip(&gtk4::gsk::RoundedRect::from_rect(place, side / 2.0));
+        if let Some(image) = &t.photo {
+            snapshot.save();
+            snapshot.translate(&gtk4::graphene::Point::new(place.x(), place.y()));
+            image.snapshot(snapshot, f64::from(side), f64::from(side));
+            snapshot.restore();
+            snapshot.pop();
+            return;
+        }
+        snapshot.append_color(&LIVE_MONOGRAM, &place);
+        snapshot.pop();
+        let initials: String = t.user.split_whitespace().take(2).filter_map(|w| w.chars().next()).flat_map(char::to_uppercase).collect();
+        let layout = self.widget.create_pango_layout(Some(&initials));
+        let mut font = layout.context().font_description().unwrap_or_default();
+        font.set_weight(gtk4::pango::Weight::Semibold);
+        font.set_absolute_size(f64::from(side * 0.4) * f64::from(gtk4::pango::SCALE));
+        layout.set_font_description(Some(&font));
+        let (_, text) = layout.pixel_extents();
+        snapshot.save();
+        snapshot.translate(&gtk4::graphene::Point::new(
+            place.x() + (side - text.width() as f32) / 2.0 - text.x() as f32,
+            place.y() + (side - text.height() as f32) / 2.0 - text.y() as f32,
+        ));
+        snapshot.append_layout(&layout, &gdk::RGBA::WHITE);
+        snapshot.restore();
+    }
+
+    /// The raised hand, top left, as on the tile.
+    fn draw_live_hand(&self, snapshot: &gtk4::Snapshot, area: &gtk4::graphene::Rect) {
+        let layout = self.widget.create_pango_layout(Some("✋"));
+        let mut font = layout.context().font_description().unwrap_or_default();
+        font.set_absolute_size(20.0 * f64::from(gtk4::pango::SCALE));
+        layout.set_font_description(Some(&font));
+        let (_, text) = layout.pixel_extents();
+        let height = (text.height() as f32 + 8.0).max(32.0);
+        let pill = gtk4::graphene::Rect::new(area.x() + 8.0, area.y() + 8.0, text.width() as f32 + 16.0, height);
+        snapshot.push_rounded_clip(&gtk4::gsk::RoundedRect::from_rect(pill, 8.0));
+        snapshot.append_color(&LIVE_PILL, &pill);
+        snapshot.pop();
+        snapshot.save();
+        snapshot.translate(&gtk4::graphene::Point::new(pill.x() + 8.0 - text.x() as f32, pill.y() + (height - text.height() as f32) / 2.0 - text.y() as f32));
+        snapshot.append_layout(&layout, &gdk::RGBA::WHITE);
+        snapshot.restore();
+    }
+
+    /// The large tile's place in `tiles`: before anyone speaks, someone
+    /// else, not us, unless we're alone.
+    fn main_tile(&self, tiles: &[Rc<Tile>]) -> Option<usize> {
+        let large = self.large();
+        tiles
+            .iter()
+            .position(|t| t.ip == large)
+            .or_else(|| tiles.iter().position(|t| !t.view.borrow().me))
+            .or_else(|| (!tiles.is_empty()).then_some(0))
     }
 
     /// Put the tiles where the layout wants them.
@@ -1220,15 +1478,9 @@ impl Stage {
             }
             Layout::Speaker => {
                 self.views.set_visible_child_name("speaker");
-                let large = self.large();
-                // Before anyone speaks: someone else, not us, unless we're alone.
-                let main = tiles
-                    .iter()
-                    .find(|t| t.ip == large)
-                    .or_else(|| tiles.iter().find(|t| !t.view.borrow().me))
-                    .or_else(|| tiles.first());
-                for t in tiles.iter() {
-                    if main.is_some_and(|m| Rc::ptr_eq(m, t)) {
+                let main = self.main_tile(&tiles);
+                for (i, t) in tiles.iter().enumerate() {
+                    if main == Some(i) {
                         t.root.set_size_request(480, 270);
                         t.root.set_vexpand(true);
                         self.big.append(&t.root);

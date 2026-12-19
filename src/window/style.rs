@@ -342,7 +342,6 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
 
 /* ── Voice rooms ── */
 /* Video stage: grid or speaker view. */
-/* Opaque: the YouTube stream draws the stage alone and must look as here. */
 .room-stage { min-height: 140px; background-color: @window_bg_color; }
 /* The room sizes its tiles to the cell: no padding of the cell's own. */
 .room-stage flowboxchild { padding: 0; }

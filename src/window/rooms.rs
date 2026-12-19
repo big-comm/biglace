@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::invite::{self, RoomInfo};
-use crate::room::broadcast::{self, Broadcast};
+use crate::room::broadcast::Broadcast;
 use crate::room::{self, MemberView, RoomEvent};
 use crate::tr;
 use crate::trf;
@@ -1159,11 +1159,12 @@ impl RoomsPage {
         }
         self.btn_live.set_sensitive(false);
         let page = self.clone();
+        let screens = self.stage.live_screens();
         super::run_in_background(
             // Without a keyring the key is asked for, and saving it says why it can't be kept.
-            || -> Result<Option<Broadcast>, String> {
+            move || -> Result<Option<Broadcast>, String> {
                 match crate::secrets::load_youtube_key() {
-                    Ok(Some(key)) => Broadcast::youtube(&key).map(Some),
+                    Ok(Some(key)) => Broadcast::youtube(&key, screens).map(Some),
                     Ok(None) | Err(_) => Ok(None),
                 }
             },
@@ -1210,8 +1211,8 @@ impl RoomsPage {
             page.btn_live.set_sensitive(false);
             super::run_in_background(
                 {
-                    let key = key.clone();
-                    move || Broadcast::youtube(&key)
+                    let (key, screens) = (key.clone(), page.stage.live_screens());
+                    move || Broadcast::youtube(&key, screens)
                 },
                 move |r| {
                     page.btn_live.set_sensitive(true);
@@ -1224,7 +1225,7 @@ impl RoomsPage {
         });
     }
 
-    /// Feed the stage, as this window shows it, to the stream until it is
+    /// Show the stage on the stream, as it changes, until the stream is
     /// stopped or fails. The room hears of it, and a `new_key` is kept, only
     /// once YouTube has taken a few seconds of it: a wrong key is refused
     /// right after connecting.
@@ -1239,13 +1240,13 @@ impl RoomsPage {
             room::set_live(false);
         }
         let page = self.clone();
-        let paintable = gtk4::WidgetPaintable::new(Some(&self.stage.widget));
-        let mut last: Option<StagePicture> = None;
+        let mut look = None;
         let mut mic_muted = None;
         let mut announced = false;
         let started = std::time::Instant::now();
+        // The pictures move on the stream's own thread; this follows the room.
         let timer = glib::timeout_add_local(
-            std::time::Duration::from_millis(u64::from(1000 / broadcast::FRAME_RATE)),
+            std::time::Duration::from_millis(250),
             move || {
                 if let Some(error) = live.failure() {
                     page.live.take();
@@ -1273,12 +1274,13 @@ impl RoomsPage {
                     live.set_mic_muted(muted);
                     mic_muted = Some(muted);
                 }
-                // Hidden (another page open): the last picture holds.
-                if let Some(picture) = stage_picture(&page.stage.widget, &paintable) {
-                    last = Some(picture);
-                }
-                if let Some(p) = &last {
-                    live.push(p.width, p.height, p.stride, p.data.clone());
+                let now = page.stage.live_look();
+                if look.as_ref() != Some(&now) {
+                    // Not drawn (no display yet): tried again on the next tick.
+                    if let Some(scene) = page.stage.live_scene(&now) {
+                        live.show(scene);
+                        look = Some(now);
+                    }
                 }
                 glib::ControlFlow::Continue
             },
@@ -1290,6 +1292,9 @@ impl RoomsPage {
     fn went_live(&self, on: bool) {
         set_live_look(&self.btn_live, on);
         room::set_live(on);
+        if !on {
+            self.stage.end_live();
+        }
     }
 
     /// The stream ended on its own (a refused key, a dropped link): say why,
@@ -1495,32 +1500,6 @@ fn set_live_look(b: &gtk4::Button, on: bool) {
         ("media-record-symbolic", tr!("Stream on YouTube"))
     };
     super::room_stage::set_content(b, icon, &label);
-}
-
-/// One rendered picture of the stage, BGRA.
-struct StagePicture {
-    width: u32,
-    height: u32,
-    stride: usize,
-    data: glib::Bytes,
-}
-
-/// The stage drawn off screen at its size on screen; `None` while it is not shown.
-fn stage_picture(stage: &gtk4::Box, paintable: &gtk4::WidgetPaintable) -> Option<StagePicture> {
-    let (width, height) = (stage.width(), stage.height());
-    if width <= 0 || height <= 0 || !stage.is_mapped() {
-        return None;
-    }
-    let snapshot = gtk4::Snapshot::new();
-    paintable.snapshot(&snapshot, f64::from(width), f64::from(height));
-    let node = snapshot.to_node()?;
-    let renderer = stage.native()?.renderer()?;
-    let area = gtk4::graphene::Rect::new(0.0, 0.0, width as f32, height as f32);
-    let texture = renderer.render_texture(&node, Some(&area));
-    let mut download = gtk4::gdk::TextureDownloader::new(&texture);
-    download.set_format(gtk4::gdk::MemoryFormat::B8g8r8a8Premultiplied);
-    let (data, stride) = download.download_bytes();
-    Some(StagePicture { width: texture.width() as u32, height: texture.height() as u32, stride, data })
 }
 
 /// The share button under the stage: blue while we show our screen.

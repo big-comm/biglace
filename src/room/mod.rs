@@ -27,6 +27,7 @@ use crate::tailscale::{self, Identity};
 
 pub mod broadcast;
 pub mod camera;
+pub mod live_picture;
 pub mod share_audio;
 pub mod shortcut;
 pub mod stage;

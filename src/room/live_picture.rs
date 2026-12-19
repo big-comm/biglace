@@ -1,0 +1,472 @@
+//! The picture the room streams live, put together on a canvas of its own:
+//! each person's newest camera and shared-screen frame scaled into place at
+//! the stream's rate, between two layers the window draws once per change
+//! of the room (backgrounds and photos under, names and hands over). A
+//! window the compositor stops painting (covered, minimized) would freeze a
+//! copy of itself; this goes on.
+
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use gstreamer as gst;
+use gstreamer_video as gst_video;
+use gtk4::glib::Bytes;
+
+pub const WIDTH: i32 = 1280;
+pub const HEIGHT: i32 = 720;
+/// Around the tiles and between them.
+const GAP: i32 = 8;
+/// The small tiles under the large one in speaker view.
+const STRIP_HEIGHT: i32 = 144;
+/// Space between the camera over a shared screen and the tile's edges.
+pub const PIP_MARGIN: i32 = 10;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Rect {
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+    pub height: i32,
+}
+
+impl Rect {
+    /// The part of it on the canvas.
+    fn on_canvas(self) -> Option<Self> {
+        let (x0, y0) = (self.x.max(0), self.y.max(0));
+        let (x1, y1) = ((self.x + self.width).min(WIDTH), (self.y + self.height).min(HEIGHT));
+        (x1 > x0 && y1 > y0).then_some(Self { x: x0, y: y0, width: x1 - x0, height: y1 - y0 })
+    }
+}
+
+/// Grid tiles per line for `count` people.
+pub fn per_line(count: usize) -> usize {
+    match count {
+        0..=1 => 1,
+        2..=4 => 2,
+        5..=9 => 3,
+        _ => 4,
+    }
+}
+
+/// Where the camera floats over a shared screen in a tile of `width` by
+/// `height`: under a third of the tile across, at `(x, y)` of the free room.
+/// It grows with the tile, so a larger tile asks for a sharper camera.
+pub fn pip_place(width: i32, height: i32, (x, y): (f64, f64)) -> (i32, i32, i32, i32) {
+    let fits = (height - 2 * PIP_MARGIN).max(0) * 16 / 9;
+    let w = (width * 30 / 100).min(fits).max(96.min(width));
+    let h = w * 9 / 16;
+    let free = |all: i32, own: i32| f64::from((all - own - 2 * PIP_MARGIN).max(0));
+    (PIP_MARGIN + (x * free(width, w)) as i32, PIP_MARGIN + (y * free(height, h)) as i32, w, h)
+}
+
+/// The largest 16:9 rectangle inside `area`, centered in it.
+fn fit_16_9(area: Rect) -> Rect {
+    let width = area.width.min(area.height * 16 / 9).max(0);
+    let height = width * 9 / 16;
+    Rect { x: area.x + (area.width - width) / 2, y: area.y + (area.height - height) / 2, width, height }
+}
+
+/// The tiles' places on the canvas for `count` people, in their order: a
+/// grid, or with `large` that one over a strip of the others (speaker view).
+pub fn arrange(count: usize, large: Option<usize>) -> Vec<Rect> {
+    let inner = Rect { x: GAP, y: GAP, width: WIDTH - 2 * GAP, height: HEIGHT - 2 * GAP };
+    let count_i = i32::try_from(count).unwrap_or(i32::MAX);
+    let Some(large) = large.filter(|&l| l < count && count > 1) else {
+        let across = i32::try_from(per_line(count)).unwrap_or(1);
+        let rows = ((count_i + across - 1) / across).max(1);
+        let cell = fit_16_9(Rect {
+            x: 0,
+            y: 0,
+            width: (inner.width - GAP * (across - 1)) / across,
+            height: (inner.height - GAP * (rows - 1)) / rows,
+        });
+        let used_width = cell.width * across + GAP * (across - 1);
+        let used_height = cell.height * rows + GAP * (rows - 1);
+        let left = inner.x + (inner.width - used_width) / 2;
+        let top = inner.y + (inner.height - used_height) / 2;
+        return (0..count_i)
+            .map(|i| {
+                let (column, row) = (i % across, i / across);
+                // A last row that isn't full is centered.
+                let in_row = (count_i - row * across).min(across);
+                let shift = (across - in_row) * (cell.width + GAP) / 2;
+                Rect { x: left + shift + column * (cell.width + GAP), y: top + row * (cell.height + GAP), ..cell }
+            })
+            .collect();
+    };
+    let big = fit_16_9(Rect { height: inner.height - STRIP_HEIGHT - GAP, ..inner });
+    let small_width = STRIP_HEIGHT * 16 / 9;
+    // As many as fit across; the rest share the strip's last place.
+    let across = (count_i - 1).min((inner.width + GAP) / (small_width + GAP)).max(1);
+    let left = inner.x + (inner.width - (across * (small_width + GAP) - GAP)) / 2;
+    let strip_y = inner.y + inner.height - STRIP_HEIGHT;
+    let mut placed = 0;
+    (0..count)
+        .map(|i| {
+            if i == large {
+                return big;
+            }
+            let x = left + placed.min(across - 1) * (small_width + GAP);
+            placed += 1;
+            Rect { x, y: strip_y, width: small_width, height: STRIP_HEIGHT }
+        })
+        .collect()
+}
+
+/// One person on the canvas: their shared screen fills the tile,
+/// letterboxed, under their camera; or their camera fills it.
+pub struct Tile {
+    pub ip: String,
+    pub rect: Rect,
+    pub camera: bool,
+    /// Our own screen shows this window, our camera in it: not twice.
+    pub me: bool,
+    /// Where their camera floats over the screen (`pip_place`'s fractions).
+    pub pip: (f64, f64),
+}
+
+/// The room as the stream shows it, until it changes.
+pub struct Scene {
+    tiles: Vec<Tile>,
+    /// Under the pictures: RGBA, premultiplied, the whole canvas.
+    under: Bytes,
+    /// Over the pictures: RGBA, premultiplied, the whole canvas.
+    over: Bytes,
+    /// Where `over` covers anything, so the rest is never blended.
+    over_rects: Vec<Rect>,
+}
+
+/// Side of the squares `over` is looked through in, for what it covers.
+const BLOCK: i32 = 16;
+
+impl Scene {
+    /// `under` and `over` are the canvas's size in RGBA, premultiplied.
+    pub fn new(tiles: Vec<Tile>, under: Bytes, over: Bytes) -> Self {
+        let row = WIDTH as usize * 4;
+        let mut over_rects = Vec::new();
+        if over.len() == row * HEIGHT as usize {
+            for top in (0..HEIGHT).step_by(BLOCK as usize) {
+                let height = BLOCK.min(HEIGHT - top);
+                let covers = |left: i32| {
+                    (top..top + height).any(|y| {
+                        let start = y as usize * row + left as usize * 4;
+                        over[start..start + BLOCK.min(WIDTH - left) as usize * 4].as_chunks::<4>().0.iter().any(|px| px[3] != 0)
+                    })
+                };
+                let mut run: Option<Rect> = None;
+                for left in (0..WIDTH).step_by(BLOCK as usize) {
+                    let width = BLOCK.min(WIDTH - left);
+                    match (covers(left), run.as_mut()) {
+                        (true, Some(r)) => r.width += width,
+                        (true, None) => run = Some(Rect { x: left, y: top, width, height }),
+                        (false, _) => over_rects.extend(run.take()),
+                    }
+                }
+                over_rects.extend(run);
+            }
+        }
+        Self { tiles, under, over, over_rects }
+    }
+
+    /// Nothing yet: a black canvas.
+    pub fn empty() -> Self {
+        Self { tiles: Vec::new(), under: Bytes::from_static(&[]), over: Bytes::from_static(&[]), over_rects: Vec::new() }
+    }
+}
+
+/// A picture to scale in: RGBA rows of `stride` bytes.
+#[derive(Clone)]
+pub struct Picture {
+    pub width: u32,
+    pub height: u32,
+    pub stride: usize,
+    pub data: Bytes,
+}
+
+/// The newest shared-screen frame per person, as their tile got it.
+pub type Screens = Arc<Mutex<HashMap<String, Picture>>>;
+
+/// How a picture takes its place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum Fit {
+    /// Fills the place, its overflow cut off (a camera).
+    Cover,
+    /// Whole inside the place, centered (a screen).
+    Contain,
+}
+
+/// The part of a `width` by `height` picture shown, and where, for `place`.
+fn fit(width: i32, height: i32, place: Rect, how: Fit) -> (Rect, Rect) {
+    let whole = Rect { x: 0, y: 0, width, height };
+    // Wider than the place, compared without rounding.
+    let wider = i64::from(width) * i64::from(place.height) > i64::from(height) * i64::from(place.width);
+    let scaled = |a: i32, b: i32, c: i32| i32::try_from(i64::from(a) * i64::from(b) / i64::from(c.max(1))).unwrap_or(a);
+    match (how, wider) {
+        (Fit::Cover, true) => {
+            let shown = scaled(height, place.width, place.height);
+            (Rect { x: (width - shown) / 2, width: shown, ..whole }, place)
+        }
+        (Fit::Cover, false) => {
+            let shown = scaled(width, place.height, place.width);
+            (Rect { y: (height - shown) / 2, height: shown, ..whole }, place)
+        }
+        (Fit::Contain, true) => {
+            let tall = scaled(height, place.width, width);
+            (whole, Rect { y: place.y + (place.height - tall) / 2, height: tall, ..place })
+        }
+        (Fit::Contain, false) => {
+            let wide = scaled(width, place.height, height);
+            (whole, Rect { x: place.x + (place.width - wide) / 2, width: wide, ..place })
+        }
+    }
+}
+
+fn rgba_info(width: u32, height: u32, stride: i32) -> Option<gst_video::VideoInfo> {
+    gst_video::VideoInfo::builder(gst_video::VideoFormat::Rgba, width, height).stride(&[stride]).build().ok()
+}
+
+/// The cameras' and screens' format: the scaler only scales them in, and
+/// one converting formats would write whole rows, over its neighbors.
+pub const FORMAT: gst_video::VideoFormat = gst_video::VideoFormat::Rgba;
+
+fn canvas_info() -> Option<gst_video::VideoInfo> {
+    gst_video::VideoInfo::builder(FORMAT, WIDTH as u32, HEIGHT as u32).build().ok()
+}
+
+/// What a scaler was made for: the picture's size and stride, and its place.
+type ScalerKey = (u32, u32, usize, Rect, Fit);
+
+/// Paints scenes, keeping a scaler per picture size and place.
+#[derive(Default)]
+struct Painter {
+    scalers: HashMap<ScalerKey, gst_video::VideoConverter>,
+}
+
+impl Painter {
+    /// One frame of `scene` with each person's newest pictures.
+    fn paint(&mut self, scene: &Scene, screens: &HashMap<String, Picture>) -> Option<gst::Buffer> {
+        let canvas = canvas_info()?;
+        let mut buffer = gst::Buffer::with_size(canvas.size()).ok()?;
+        let mut used = Vec::new();
+        {
+            let out = buffer.get_mut()?;
+            let mut frame = gst_video::VideoFrameRef::from_buffer_ref_writable(out, &canvas).ok()?;
+            let plane = frame.plane_data_mut(0).ok()?;
+            if scene.under.len() == plane.len() {
+                plane.copy_from_slice(&scene.under);
+            } else {
+                plane.fill(0);
+            }
+            for tile in &scene.tiles {
+                let camera = if tile.camera { super::camera::frame(&tile.ip) } else { None };
+                let camera = camera.map(|f| Picture { width: f.width, height: f.height, stride: f.stride, data: f.data });
+                match (screens.get(&tile.ip), camera) {
+                    (Some(screen), camera) => {
+                        used.push(self.scale(screen, tile.rect, Fit::Contain, &mut frame));
+                        if let (Some(camera), false) = (camera, tile.me) {
+                            let (x, y, width, height) = pip_place(tile.rect.width, tile.rect.height, tile.pip);
+                            let place = Rect { x: tile.rect.x + x, y: tile.rect.y + y, width, height };
+                            used.push(self.scale(&camera, place, Fit::Cover, &mut frame));
+                        }
+                    }
+                    (None, Some(camera)) => used.push(self.scale(&camera, tile.rect, Fit::Cover, &mut frame)),
+                    (None, None) => {}
+                }
+            }
+            let plane = frame.plane_data_mut(0).ok()?;
+            for rect in scene.over_rects.iter().filter_map(|r| r.on_canvas()) {
+                blend_over(plane, &scene.over, rect);
+            }
+        }
+        // A scaler not used this frame belongs to a picture or place gone.
+        self.scalers.retain(|key, _| used.contains(&Some(*key)));
+        Some(buffer)
+    }
+
+    /// Scale `picture` into `place` of `frame`; the scaler's key, once it drew.
+    fn scale(
+        &mut self,
+        picture: &Picture,
+        place: Rect,
+        how: Fit,
+        frame: &mut gst_video::VideoFrameRef<&mut gst::BufferRef>,
+    ) -> Option<ScalerKey> {
+        let (width, height) = (i32::try_from(picture.width).ok()?, i32::try_from(picture.height).ok()?);
+        let stride = i32::try_from(picture.stride).ok()?;
+        if width == 0 || height == 0 || picture.data.len() < picture.stride * picture.height as usize {
+            return None;
+        }
+        let input = rgba_info(picture.width, picture.height, stride)?;
+        let key = (picture.width, picture.height, picture.stride, place, how);
+        if let std::collections::hash_map::Entry::Vacant(slot) = self.scalers.entry(key) {
+            let (from, to) = fit(width, height, place, how);
+            // Off the canvas: a place is only ever partly off by rounding.
+            let to = to.on_canvas()?;
+            let mut config = gst_video::VideoConverterConfig::new();
+            config.set_src_x(from.x);
+            config.set_src_y(from.y);
+            config.set_src_width(Some(from.width));
+            config.set_src_height(Some(from.height));
+            config.set_dest_x(to.x);
+            config.set_dest_y(to.y);
+            config.set_dest_width(Some(to.width));
+            config.set_dest_height(Some(to.height));
+            config.set_fill_border(false);
+            config.set_threads(1);
+            let scaler = gst_video::VideoConverter::new(&input, &canvas_info()?, Some(config)).ok()?;
+            slot.insert(scaler);
+        }
+        let source = gst::Buffer::from_slice(picture.data.clone());
+        let source = gst_video::VideoFrameRef::from_buffer_ref_readable(source.as_ref(), &input).ok()?;
+        self.scalers.get(&key)?.frame_ref(&source, frame);
+        Some(key)
+    }
+}
+
+/// Lay premultiplied `over` on `canvas` (both the whole canvas) within `rect`.
+fn blend_over(canvas: &mut [u8], over: &[u8], rect: Rect) {
+    let row = WIDTH as usize * 4;
+    if over.len() < row * HEIGHT as usize || canvas.len() < over.len() {
+        return;
+    }
+    for y in rect.y..rect.y + rect.height {
+        let start = y as usize * row + rect.x as usize * 4;
+        let end = start + rect.width as usize * 4;
+        for (to, from) in canvas[start..end].as_chunks_mut::<4>().0.iter_mut().zip(over[start..end].as_chunks::<4>().0) {
+            let keep = 255 - u16::from(from[3]);
+            if keep == 255 {
+                continue;
+            }
+            for (to, from) in to.iter_mut().zip(from) {
+                *to = from.saturating_add(((u16::from(*to) * keep + 127) / 255) as u8);
+            }
+        }
+    }
+}
+
+/// Paints the newest `scene` with `screens` `rate` times a second into
+/// `push`, from a thread of its own, until `stop`.
+pub fn paint_live(
+    scene: Arc<Mutex<Arc<Scene>>>,
+    screens: Screens,
+    rate: u32,
+    stop: Arc<AtomicBool>,
+    push: impl Fn(gst::Buffer) + Send + 'static,
+) -> std::io::Result<()> {
+    std::thread::Builder::new().name("live picture".into()).spawn(move || {
+        let mut painter = Painter::default();
+        let every = Duration::from_secs(1) / rate.max(1);
+        let mut next = Instant::now();
+        while !stop.load(Ordering::Relaxed) {
+            let current = scene.lock().map(|s| s.clone()).ok();
+            let newest = screens.lock().map(|s| s.clone()).unwrap_or_default();
+            if let Some(buffer) = current.and_then(|s| painter.paint(&s, &newest)) {
+                push(buffer);
+            }
+            next += every;
+            let now = Instant::now();
+            // Behind (a busy machine): the next frame is due now, not a burst.
+            if next < now {
+                next = now;
+            }
+            std::thread::sleep(next - now);
+        }
+    })?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tiles_fill_the_canvas() {
+        // One person: 1264 by 704 inside the gap holds 16:9 by its height
+        // (704 * 16 / 9 = 1251), centered across.
+        let alone = arrange(1, None)[0];
+        assert_eq!((alone.width, alone.height), (1251, 703));
+        assert_eq!(alone.x, GAP + (1264 - 1251) / 2, "centered: {alone:?}");
+        for count in 1..=12 {
+            for large in [None, Some(0), Some(count - 1)] {
+                let tiles = arrange(count, large);
+                assert_eq!(tiles.len(), count, "{count} people, large {large:?}");
+                for (i, t) in tiles.iter().enumerate() {
+                    assert!(t.width > 0 && t.height > 0, "{count}, {large:?}: tile {i} empty");
+                    assert!((t.width * 9 / 16 - t.height).abs() <= 1, "{count}, {large:?}: tile {i} not 16:9: {t:?}");
+                    assert!(t.on_canvas() == Some(*t), "{count}, {large:?}: tile {i} off the canvas: {t:?}");
+                }
+                if large.is_none() {
+                    for (i, a) in tiles.iter().enumerate() {
+                        for b in &tiles[i + 1..] {
+                            let apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+                            assert!(apart, "{count}: {a:?} over {b:?}");
+                        }
+                    }
+                }
+            }
+        }
+        let speaker = arrange(3, Some(1));
+        assert!(speaker[1].height > speaker[0].height * 2, "the large one is large: {speaker:?}");
+        // Three in a 2x2 grid: the last row's one is centered.
+        let three = arrange(3, None);
+        assert_eq!(three[2].x * 2 + three[2].width, WIDTH, "{three:?}");
+    }
+
+    /// Expected values worked by hand from each picture's and place's sides.
+    #[test]
+    fn pictures_fit_their_place() {
+        let place = Rect { x: 10, y: 20, width: 160, height: 90 };
+        // A 4:3 camera fills a 16:9 place, its top and bottom cut.
+        assert_eq!(fit(640, 480, place, Fit::Cover), (Rect { x: 0, y: 60, width: 640, height: 360 }, place));
+        // A tall one covers by its middle rows; a wide screen sits whole between bars.
+        assert_eq!(fit(1080, 1920, place, Fit::Cover).0, Rect { x: 0, y: 656, width: 1080, height: 607 });
+        assert_eq!(fit(2560, 1080, place, Fit::Contain), (Rect { x: 0, y: 0, width: 2560, height: 1080 }, Rect { x: 10, y: 31, width: 160, height: 67 }));
+        assert_eq!(fit(1080, 1080, place, Fit::Contain).1, Rect { x: 45, y: 20, width: 90, height: 90 });
+    }
+
+    /// A screen lands in its tile, a name lies over it, and a tile without
+    /// a picture keeps what lies under it.
+    #[test]
+    fn frame_paints_pictures_between_layers() {
+        gst::init().expect("GStreamer");
+        let canvas = (WIDTH * HEIGHT * 4) as usize;
+        let under = [10u8, 20, 30, 255].repeat(canvas / 4);
+        let mut over = vec![0u8; canvas];
+        let name = Rect { x: 20, y: 300, width: 40, height: 10 };
+        for y in name.y..name.y + name.height {
+            for x in name.x..name.x + name.width {
+                let o = ((y * WIDTH + x) * 4) as usize;
+                over[o..o + 4].copy_from_slice(&[0, 0, 0, 128]);
+            }
+        }
+        let tiles = arrange(2, None);
+        let green = Picture { width: 64, height: 36, stride: 64 * 4, data: Bytes::from_owned([0u8, 200, 0, 255].repeat(64 * 36)) };
+        let screens = HashMap::from([("a".to_string(), green)]);
+        let scene = Scene::new(
+            vec![
+                Tile { ip: "a".into(), rect: tiles[0], camera: false, me: false, pip: (0.0, 0.0) },
+                Tile { ip: "b".into(), rect: tiles[1], camera: false, me: false, pip: (0.0, 0.0) },
+            ],
+            Bytes::from_owned(under),
+            Bytes::from_owned(over),
+        );
+        // The name's 16-pixel squares: x 16..64, y 288..320.
+        assert_eq!(scene.over_rects, vec![Rect { x: 16, y: 288, width: 48, height: 16 }, Rect { x: 16, y: 304, width: 48, height: 16 }]);
+        let buffer = Painter::default().paint(&scene, &screens).expect("a frame");
+        let map = buffer.map_readable().expect("readable");
+        let at = |x: i32, y: i32| {
+            let o = ((y * WIDTH + x) * 4) as usize;
+            [map[o], map[o + 1], map[o + 2], map[o + 3]]
+        };
+        let middle = |r: Rect| (r.x + r.width / 2, r.y + r.height / 2);
+        let (ax, ay) = middle(tiles[0]);
+        assert_eq!(at(ax, ay), [0, 200, 0, 255], "the screen fills its tile");
+        let (bx, by) = middle(tiles[1]);
+        assert_eq!(at(bx, by), [10, 20, 30, 255], "no picture: what lies under shows");
+        assert_eq!(at(GAP / 2, GAP / 2), [10, 20, 30, 255], "the background between tiles");
+        // Half-transparent black over green: half the green stays.
+        assert_eq!(at(name.x + 1, name.y + 1), [0, 100, 0, 255], "the name lies over the picture");
+    }
+}

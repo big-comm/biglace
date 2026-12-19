@@ -1,22 +1,25 @@
-//! The room, live on YouTube: pictures of the stage as this window shows
+//! The room, live on YouTube: the stage as the room's live picture paints
 //! it, with what plays on this computer (the room's voices among it) and
 //! our microphone, encoded once and sent over RTMPS.
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 use gstreamer as gst;
 use gstreamer::prelude::*;
 use gstreamer_app as gst_app;
 
+use super::live_picture::{self, Scene, Screens};
+
 /// YouTube's TLS ingest; the stream key completes it.
 const YOUTUBE_INGEST: &str = "rtmps://a.rtmps.youtube.com:443/live2";
-/// Pictures pushed per second; YouTube wants a steady rate.
-pub const FRAME_RATE: u32 = 15;
-const WIDTH: u32 = 1280;
-const HEIGHT: u32 = 720;
-/// YouTube's recommendation for 720p at this rate is 1.5 to 4 Mbit/s.
-const VIDEO_KBPS: u32 = 2500;
+/// Pictures per second, as the room's cameras send them; YouTube wants a steady rate.
+const FRAME_RATE: u32 = 30;
+/// YouTube's recommendation for 720p at 30 per second is 1.5 to 4 Mbit/s.
+const VIDEO_KBPS: u32 = 3000;
 
-/// `sink` after the stage's pictures (BGRA from `appsrc name=video`) and the
-/// computer's sound mixed with the microphone, muxed as FLV.
+/// `sink` after the live picture (`appsrc name=video`) and the computer's
+/// sound mixed with the microphone, muxed as FLV.
 fn pipeline_desc(sink: &str) -> String {
     let audio = "audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=2";
     // The speakers, which play the room's voices and, looped back, the
@@ -24,32 +27,37 @@ fn pipeline_desc(sink: &str) -> String {
     let speakers = super::share_audio::real_sink().map_or_else(|| "@DEFAULT_MONITOR@".to_owned(), |s| format!("{s}.monitor"));
     format!(
         "appsrc name=video is-live=true format=time do-timestamp=true \
-           caps=video/x-raw,format=BGRA,framerate={FRAME_RATE}/1 \
-         ! videoconvert ! videoscale add-borders=true \
-         ! video/x-raw,width={WIDTH},height={HEIGHT},pixel-aspect-ratio=1/1 \
-         ! queue max-size-buffers=2 leaky=downstream \
+           caps=video/x-raw,format={format},width={width},height={height},framerate={FRAME_RATE}/1,pixel-aspect-ratio=1/1 \
+         ! queue max-size-buffers=2 leaky=downstream ! videoconvert \
          ! x264enc tune=zerolatency speed-preset=veryfast bitrate={VIDEO_KBPS} key-int-max={} \
          ! video/x-h264,profile=main ! h264parse ! queue ! mux. \
          pulsesrc device=\"{speakers}\" ! {audio} ! mix. \
          pulsesrc ! {audio} ! volume name=mic ! mix. \
          audiomixer name=mix ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
          flvmux name=mux streamable=true ! {sink}",
-        FRAME_RATE * 2
+        FRAME_RATE * 2,
+        format = live_picture::FORMAT.to_str(),
+        width = live_picture::WIDTH,
+        height = live_picture::HEIGHT,
     )
 }
 
 /// A live broadcast; dropping it ends the stream.
 pub struct Broadcast {
     pipeline: gst::Pipeline,
-    video: gst_app::AppSrc,
     mic: gst::Element,
     sink: gst::Element,
+    /// What the live picture paints, until replaced.
+    scene: Arc<Mutex<Arc<Scene>>>,
+    /// Ends the live picture's thread.
+    stop: Arc<AtomicBool>,
     /// Cut out of every error this reports, since GStreamer's errors name the location.
     secret: String,
 }
 
 impl Drop for Broadcast {
     fn drop(&mut self) {
+        self.stop.store(true, Ordering::Relaxed);
         let _ = self.pipeline.set_state(gst::State::Null);
     }
 }
@@ -57,15 +65,16 @@ impl Drop for Broadcast {
 impl Broadcast {
     /// Go live on YouTube with `stream_key`. The key is set as a property,
     /// never parsed as part of the pipeline.
-    pub fn youtube(stream_key: &str) -> Result<Self, String> {
+    /// `screens` are the room's shared screens, as their tiles get them.
+    pub fn youtube(stream_key: &str, screens: Screens) -> Result<Self, String> {
         let secret = stream_key.trim();
-        Self::start("rtmp2sink name=sink", secret, |sink| {
+        Self::start("rtmp2sink name=sink", secret, screens, |sink| {
             sink.set_property("location", format!("{YOUTUBE_INGEST}/{secret}"));
         })
         .map_err(|e| redact(&e, secret))
     }
 
-    fn start(sink: &str, secret: &str, set_up: impl FnOnce(&gst::Element)) -> Result<Self, String> {
+    fn start(sink: &str, secret: &str, screens: Screens, set_up: impl FnOnce(&gst::Element)) -> Result<Self, String> {
         gst::init().map_err(|e| e.to_string())?;
         let pipeline = crate::pipeline::parse(&pipeline_desc(sink)).map_err(|e| e.to_string())?;
         let video: gst_app::AppSrc = crate::pipeline::element(&pipeline, "video").map_err(|e| e.to_string())?;
@@ -73,35 +82,21 @@ impl Broadcast {
         let sink = crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?;
         set_up(&sink);
         crate::pipeline::play(&pipeline).map_err(|e| e.to_string())?;
-        Ok(Self { pipeline, video, mic, sink, secret: secret.to_string() })
+        let scene = Arc::new(Mutex::new(Arc::new(Scene::empty())));
+        let stop = Arc::new(AtomicBool::new(false));
+        let push = move |buffer| {
+            let _ = video.push_buffer(buffer);
+        };
+        let painting = live_picture::paint_live(scene.clone(), screens, FRAME_RATE, stop.clone(), push);
+        let live = Self { pipeline, mic, sink, scene, stop, secret: secret.to_string() };
+        painting.map_err(|e| e.to_string())?;
+        Ok(live)
     }
 
-    /// One picture of the stage: BGRA rows of `stride` bytes.
-    pub fn push(&self, width: u32, height: u32, stride: usize, data: gst::glib::Bytes) {
-        let format = gstreamer_video::VideoFormat::Bgra;
-        let info = gstreamer_video::VideoInfo::builder(format, width, height)
-            .fps(gst::Fraction::new(FRAME_RATE as i32, 1))
-            .build();
-        if let Ok(caps) = info.and_then(|i| i.to_caps()) {
-            if self.video.caps().as_ref() != Some(&caps) {
-                self.video.set_caps(Some(&caps));
-            }
-        }
-        // Caps carry no stride: padded rows are described on the buffer.
-        let mut buffer = gst::Buffer::from_slice(data);
-        let Some(meta_target) = buffer.get_mut() else { return };
-        let described = gstreamer_video::VideoMeta::add_full(
-            meta_target,
-            gstreamer_video::VideoFrameFlags::empty(),
-            format,
-            width,
-            height,
-            &[0],
-            &[stride as i32],
-        );
-        if described.is_ok() {
-            let _ = self.video.push_buffer(buffer);
-        }
+    /// The room as it now looks, from the next picture on.
+    pub fn show(&self, scene: Scene) {
+        let scene = Arc::new(scene);
+        *self.scene.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = scene;
     }
 
     /// Our microphone goes silent on the stream while muted in the room.
@@ -169,13 +164,21 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("biglace-broadcast-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let out = dir.join("live.flv");
-        let started = Broadcast::start("filesink name=sink", "", |sink| sink.set_property("location", &out));
+        let screens = Screens::default();
+        let started = Broadcast::start("filesink name=sink", "", screens.clone(), |sink| sink.set_property("location", &out));
         // No sound server here (a build machine): nothing to prove.
         let Ok(live) = started else { return };
-        for i in 0..(FRAME_RATE * 2) {
-            let shade = (i * 8) as u8;
-            live.push(320, 180, 320 * 4, gst::glib::Bytes::from_owned(vec![shade; 320 * 180 * 4]));
-            std::thread::sleep(std::time::Duration::from_millis(u64::from(1000 / FRAME_RATE)));
+        let tiles = live_picture::arrange(1, None);
+        live.show(Scene::new(
+            vec![live_picture::Tile { ip: "a".into(), rect: tiles[0], camera: false, me: false, pip: (0.0, 0.0) }],
+            gst::glib::Bytes::from_static(&[]),
+            gst::glib::Bytes::from_static(&[]),
+        ));
+        for i in 0..60u32 {
+            let shade = (i * 4) as u8;
+            let picture = live_picture::Picture { width: 320, height: 180, stride: 320 * 4, data: gst::glib::Bytes::from_owned(vec![shade; 320 * 180 * 4]) };
+            screens.lock().unwrap().insert("a".into(), picture);
+            std::thread::sleep(std::time::Duration::from_millis(33));
         }
         assert_eq!(live.failure(), None);
         drop(live);
