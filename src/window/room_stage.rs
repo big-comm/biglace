@@ -211,8 +211,8 @@ impl Tile {
             .css_classes(["stage-full"])
             .build();
         btn_pin.update_property(&[gtk4::accessible::Property::Label(&tr!("Pin"))]);
-        top_left.append(&btn_pin);
         top_left.append(&hand);
+        top_left.append(&btn_pin);
         root.add_overlay(&top_left);
 
         // Right edge: the voice meter, in a capsule that reads over any picture.
@@ -462,8 +462,6 @@ impl Tile {
     fn set_pinned(&self, pinned: bool) {
         self.btn_pin.set_active(pinned);
         (self.show_chrome)();
-        let label = if pinned { tr!("Unpin") } else { tr!("Pin") };
-        self.btn_pin.update_property(&[gtk4::accessible::Property::Label(&label)]);
     }
 
     /// Show a new camera picture, the speaking glow and the meter; returns
@@ -1194,6 +1192,10 @@ impl Stage {
             return;
         }
         *self.placed.borrow_mut() = placement;
+        // Moving the tiles drops the keyboard focus inside them; it comes back after.
+        let focused = self.grid.root().and_then(|r| r.focus()).filter(|w| {
+            self.tiles.borrow().iter().any(|t| w == &t.root || w.is_ancestor(&t.root))
+        });
         // A grid cell outlives its removal while focus is inside it, so the
         // tile leaves the cell first.
         while let Some(cell) = self.grid.child_at_index(0) {
@@ -1219,7 +1221,12 @@ impl Stage {
             Layout::Speaker => {
                 self.views.set_visible_child_name("speaker");
                 let large = self.large();
-                let main = tiles.iter().find(|t| t.ip == large).or_else(|| tiles.first());
+                // Before anyone speaks: someone else, not us, unless we're alone.
+                let main = tiles
+                    .iter()
+                    .find(|t| t.ip == large)
+                    .or_else(|| tiles.iter().find(|t| !t.view.borrow().me))
+                    .or_else(|| tiles.first());
                 for t in tiles.iter() {
                     if main.is_some_and(|m| Rc::ptr_eq(m, t)) {
                         t.root.set_size_request(480, 270);
@@ -1234,6 +1241,9 @@ impl Stage {
             }
         }
         drop(tiles);
+        if let Some(widget) = focused {
+            widget.grab_focus();
+        }
         if let Some(hook) = self.arranged.borrow().as_ref() {
             hook(self);
         }

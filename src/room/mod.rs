@@ -526,7 +526,11 @@ impl Room {
                             live.store(v.get("live").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             tiles.store(v.get("tiles").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             if v.get("hand").and_then(|m| m.as_bool()) == Some(true) {
-                                let _ = hand.compare_exchange(0, now_us(), Ordering::Relaxed, Ordering::Relaxed);
+                                // An age, not a time: every peer then agrees on who
+                                // raised first, whatever their clocks say.
+                                let age_ms = v.get("hand_ms").and_then(|m| m.as_u64()).unwrap_or(0);
+                                let since = now_us().saturating_sub(age_ms.saturating_mul(1000)).max(1);
+                                let _ = hand.compare_exchange(0, since, Ordering::Relaxed, Ordering::Relaxed);
                             } else {
                                 hand.store(0, Ordering::Relaxed);
                             }
@@ -934,6 +938,7 @@ impl Room {
 
     /// What `peer` needs to know about us, asking it for `camera_layer`.
     fn state_json(&self, peer: &datagram::PeerLink, camera_layer: u8) -> String {
+        let hand_since = self.hand_since_us.load(Ordering::Relaxed);
         serde_json::json!({
             "muted": self.muted.load(Ordering::Relaxed),
             "sharing": stage::presenting(),
@@ -941,7 +946,8 @@ impl Room {
             "camera_layers": self.camera_layers.load(Ordering::Relaxed),
             "camera_layer": camera_layer,
             "live": self.live.load(Ordering::Relaxed),
-            "hand": self.hand_since_us.load(Ordering::Relaxed) != 0,
+            "hand": hand_since != 0,
+            "hand_ms": now_us().saturating_sub(hand_since) / 1000,
             "tiles": true,
             "pc_sound": self.pc_sound.lock().is_ok_and(|p| p.is_some()),
             "datagrams": peer.advert(),

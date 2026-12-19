@@ -14,6 +14,9 @@ use crate::trf;
 
 const CHAT_CHIME: &str = "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga";
 const HAND_CHIME: &str = "/usr/share/sounds/freedesktop/stereo/message.oga";
+/// A hand up longer than this was raised before we saw it (we joined, or they
+/// came back): it shows on the tile without a sound or a notice.
+const HAND_NEWS_US: u64 = 10_000_000;
 /// A YouTube stream counts as live once it has run this long and sent
 /// this much, so a key YouTube refuses reaches neither the room nor the keyring.
 const LIVE_CONFIRMED_AFTER: std::time::Duration = std::time::Duration::from_secs(5);
@@ -1069,6 +1072,7 @@ impl RoomsPage {
                 self.show_chat(false);
                 self.sharing.borrow_mut().clear();
                 self.streaming.borrow_mut().clear();
+                self.hands.borrow_mut().clear();
                 self.live_pill.set_visible(false);
                 if let Some(timer) = self.live.take() {
                     big_gtk_kit::source::remove(timer);
@@ -1324,7 +1328,11 @@ impl RoomsPage {
         let now: std::collections::HashSet<String> =
             members.iter().filter(|m| m.hand.is_some() && !m.me).map(|m| m.ip.clone()).collect();
         let before = self.hands.replace(now.clone());
-        let mut raised = members.iter().filter(|m| now.contains(&m.ip) && !before.contains(&m.ip)).peekable();
+        let fresh_after = crate::remote::now_us().saturating_sub(HAND_NEWS_US);
+        let mut raised = members
+            .iter()
+            .filter(|m| now.contains(&m.ip) && !before.contains(&m.ip) && m.hand.is_some_and(|since| since > fresh_after))
+            .peekable();
         if raised.peek().is_none() {
             return;
         }
