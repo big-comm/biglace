@@ -175,9 +175,15 @@ fn grow_chat(split: &libadwaita::OverlaySplitView, width: i32) {
     split.set_sidebar_width_fraction(CHAT_MOST_SHARE);
 }
 
-/// The widest the room's conversation may be now.
+/// The widest the room's conversation may be now: beside the room, the split
+/// view also leaves the room its least width.
 fn chat_most(split: &libadwaita::OverlaySplitView) -> i32 {
-    ((f64::from(split.width()) * CHAT_MOST_SHARE) as i32).max(CHAT_LEAST_WIDTH)
+    let total = split.width();
+    let mut most = (f64::from(total) * CHAT_MOST_SHARE) as i32;
+    if let Some(room) = split.content().filter(|_| !split.is_collapsed()) {
+        most = most.min(total - room.measure(gtk4::Orientation::Horizontal, -1).0);
+    }
+    most.max(CHAT_LEAST_WIDTH)
 }
 
 /// Tell `edge`'s screen reader the conversation is `width` px of `most`.
@@ -523,7 +529,8 @@ impl RoomsPage {
             {
                 let (start, dragged, side, edge) = (start.clone(), dragged.clone(), chat_side.downgrade(), chat_edge.downgrade());
                 drag.connect_drag_begin(move |gesture, x, y| {
-                    let on_edge = gesture.widget().and_then(|w| w.pick(x, y, gtk4::PickFlags::DEFAULT)).zip(edge.upgrade()).is_some_and(|(hit, edge)| hit == edge.upcast::<gtk4::Widget>());
+                    let hit = gesture.widget().and_then(|w| w.pick(x, y, gtk4::PickFlags::DEFAULT));
+                    let on_edge = edge.upgrade().is_some_and(|edge| hit.as_ref() == Some(edge.upcast_ref()));
                     match side.upgrade().filter(|_| on_edge) {
                         Some(side) => {
                             gesture.set_state(gtk4::EventSequenceState::Claimed);

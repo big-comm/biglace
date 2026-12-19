@@ -31,9 +31,10 @@ impl Dock {
     /// The keyboard holds them only while it moves the focus: a click
     /// leaves the focus on its button too.
     fn held(&self) -> bool {
-        let keyboard = self.focused.get()
-            && self.controls.upgrade().and_then(|c| c.root()).and_downcast::<gtk4::Window>().is_some_and(|w| w.gets_focus_visible());
-        self.near.get() || keyboard || self.menus.iter().filter_map(glib::WeakRef::upgrade).any(|m| m.is_visible())
+        let window = self.controls.upgrade().and_then(|c| c.root()).and_downcast::<gtk4::Window>();
+        let keyboard = self.focused.get() && window.is_some_and(|w| w.gets_focus_visible());
+        let menu_open = self.menus.iter().filter_map(glib::WeakRef::upgrade).any(|m| m.is_visible());
+        self.near.get() || keyboard || menu_open
     }
 
     /// Fade out after `STAY_SECONDS`, unless something holds them then.
@@ -205,5 +206,9 @@ pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, m
             });
         });
     }
-    area.connect_unmap(move |_| dock.fade.cancel());
+    // The pointer may leave with the page, no crossing told.
+    area.connect_unmap(move |_| {
+        dock.near.set(false);
+        dock.fade.cancel();
+    });
 }
