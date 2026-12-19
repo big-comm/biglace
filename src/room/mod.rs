@@ -248,8 +248,7 @@ struct Room {
     sound_sequence: AtomicU64,
     /// How many layers our camera sends.
     camera_layers: AtomicU8,
-    /// Our camera's recent RTP packets per layer, and the sequence of our
-    /// last camera datagram.
+    /// Our camera's recent RTP packets per layer.
     camera_history: Mutex<CameraHistory>,
     /// Spreads our camera's datagrams so a picture never leaves as one burst.
     pacer: pacer::Pacer,
@@ -787,8 +786,9 @@ impl Room {
                             .collect()
                     })
                     .unwrap_or_default();
+                let packet: Arc<[u8]> = Arc::from(packet);
                 for link in links {
-                    self.pacer.send(link, packet, camera::layer_kbps(layer));
+                    self.pacer.send(link, packet.clone(), camera::layer_kbps(layer));
                 }
             }
             camera::Encoded::Picture(payload) => {

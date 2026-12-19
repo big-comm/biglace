@@ -21,10 +21,13 @@ const WIRE_OVERHEAD: u64 = 100;
 /// A packet that waited this long goes at once: a late picture is still
 /// better than an older one.
 const MOST_BEHIND: Duration = Duration::from_millis(250);
+/// Packets due this soon leave together, so the thread wakes about once per
+/// this span rather than once per packet.
+const BURST: Duration = Duration::from_millis(5);
 
 struct Paced {
     link: Arc<PeerLink>,
-    packet: Vec<u8>,
+    packet: Arc<[u8]>,
     kbps: u32,
     queued: Instant,
     /// A packet the peer asked for again: it has a deadline, so it goes
@@ -55,9 +58,11 @@ impl Lane {
     /// replay window.
     fn send_due(&mut self, now: Instant, sequence: &AtomicU64) -> Option<Instant> {
         while let Some(paced) = self.waiting.front() {
-            let late = now.duration_since(paced.queued) >= MOST_BEHIND;
-            if self.free_at > now && !late {
-                return Some(self.free_at.min(paced.queued + MOST_BEHIND));
+            // Repairs go first, so the oldest packet may wait behind them.
+            let oldest = self.waiting.iter().map(|p| p.queued).min().unwrap_or(paced.queued);
+            let late = now.duration_since(oldest) >= MOST_BEHIND;
+            if self.free_at > now + BURST && !late {
+                return Some(self.free_at.min(oldest + MOST_BEHIND));
             }
             let Some(number) = next_sequence(sequence) else {
                 self.waiting.clear();
@@ -65,48 +70,52 @@ impl Lane {
             };
             self.link.send_video(number, &paced.packet);
             self.free_at = self.free_at.max(now) + spacing(paced.packet.len(), paced.kbps);
-            if late {
-                self.free_at = now;
-            }
             self.waiting.pop_front();
         }
         None
     }
 }
 
+enum Thread {
+    NotStarted,
+    Running(mpsc::Sender<Paced>),
+    /// It could not start (logged once): packets go unpaced, as unpaced
+    /// beats unsent.
+    Failed,
+}
+
 /// The room's camera datagrams on their way out; its thread starts with the
 /// first packet and ends with the room.
 pub struct Pacer {
-    queue: Mutex<Option<mpsc::Sender<Paced>>>,
+    thread: Mutex<Thread>,
     sequence: Arc<AtomicU64>,
 }
 
 impl Pacer {
     pub fn new() -> Self {
-        Self { queue: Mutex::new(None), sequence: Arc::new(AtomicU64::new(0)) }
+        Self { thread: Mutex::new(Thread::NotStarted), sequence: Arc::new(AtomicU64::new(0)) }
     }
 
     /// Send `packet` to `link`, paced for a layer of `kbps`.
-    pub fn send(&self, link: Arc<PeerLink>, packet: &[u8], kbps: u32) {
-        self.queue(Paced { link, packet: packet.to_vec(), kbps, queued: Instant::now(), repair: false });
+    pub fn send(&self, link: Arc<PeerLink>, packet: Arc<[u8]>, kbps: u32) {
+        self.queue(Paced { link, packet, kbps, queued: Instant::now(), repair: false });
     }
 
     /// Send `packet` to `link` again, ahead of the pictures still waiting.
     pub fn send_repair(&self, link: Arc<PeerLink>, packet: &[u8], kbps: u32) {
-        self.queue(Paced { link, packet: packet.to_vec(), kbps, queued: Instant::now(), repair: true });
+        self.queue(Paced { link, packet: Arc::from(packet), kbps, queued: Instant::now(), repair: true });
     }
 
     fn queue(&self, paced: Paced) {
-        let Ok(mut queue) = self.queue.lock() else { return };
-        if queue.is_none() {
-            *queue = start(self.sequence.clone());
+        let Ok(mut thread) = self.thread.lock() else { return };
+        if matches!(*thread, Thread::NotStarted) {
+            *thread = start(self.sequence.clone());
         }
-        let refused = match queue.as_ref() {
-            Some(sender) => sender.send(paced).err().map(|e| e.0),
-            None => Some(paced),
+        let refused = match &*thread {
+            Thread::Running(sender) => sender.send(paced).err().map(|e| e.0),
+            Thread::NotStarted | Thread::Failed => Some(paced),
         };
-        drop(queue);
-        // No thread to pace with (logged where it failed): unpaced beats unsent.
+        drop(thread);
         if let Some(paced) = refused {
             if let Some(number) = next_sequence(&self.sequence) {
                 paced.link.send_video(number, &paced.packet);
@@ -115,14 +124,14 @@ impl Pacer {
     }
 }
 
-fn start(sequence: Arc<AtomicU64>) -> Option<mpsc::Sender<Paced>> {
+fn start(sequence: Arc<AtomicU64>) -> Thread {
     let (sender, receiver) = mpsc::channel::<Paced>();
     let started = std::thread::Builder::new().name("camera-pacer".into()).spawn(move || pace(&receiver, &sequence));
     match started {
-        Ok(_) => Some(sender),
+        Ok(_) => Thread::Running(sender),
         Err(e) => {
             crate::tailscale::dbg(&format!("room: camera sent unpaced, no thread: {e}"));
-            None
+            Thread::Failed
         }
     }
 }
@@ -167,8 +176,8 @@ fn spacing(length: usize, kbps: u32) -> Duration {
 mod tests {
     use super::*;
 
-    /// Oracle, by hand: 1200 bytes plus 100 of overhead is 10 400 bits; at
-    /// 2.5 × 2000 kbit/s = 5 Mbit/s that is 2.08 ms.
+    /// 1200 bytes plus 100 of overhead is 10 400 bits; at 2.5 × 2000 kbit/s
+    /// = 5 Mbit/s that is 2.08 ms.
     #[test]
     fn spacing_follows_layer_rate() {
         assert_eq!(spacing(1200, 2000), Duration::from_micros(2080));
@@ -180,13 +189,14 @@ mod tests {
         let link = Arc::new(PeerLink::new(std::net::Ipv4Addr::LOCALHOST.into(), None));
         let sequence = AtomicU64::new(0);
         let start = Instant::now();
-        let paced = |kbps, repair| Paced { link: link.clone(), packet: vec![0; 1200], kbps, queued: start, repair };
+        let paced = |kbps, repair| Paced { link: link.clone(), packet: Arc::from([0; 1200]), kbps, queued: start, repair };
         let mut lane = Lane { link: link.clone(), free_at: start, waiting: VecDeque::new() };
         for _ in 0..3 {
-            lane.push(paced(2000, false));
+            lane.push(paced(700, false));
         }
 
-        let step = Duration::from_micros(2080);
+        // 10 400 bits at 2.5 × 700 kbit/s, longer than a burst.
+        let step = Duration::from_micros(5942);
         assert_eq!(lane.send_due(start, &sequence), Some(start + step), "one packet, then wait its share");
         assert_eq!(lane.waiting.len(), 2);
         assert_eq!(lane.send_due(start + step, &sequence), Some(start + step * 2));
@@ -200,7 +210,7 @@ mod tests {
     #[test]
     fn repairs_skip_waiting_pictures() {
         let link = Arc::new(PeerLink::new(std::net::Ipv4Addr::LOCALHOST.into(), None));
-        let paced = |kbps, repair| Paced { link: link.clone(), packet: vec![0; 1200], kbps, queued: Instant::now(), repair };
+        let paced = |kbps, repair| Paced { link: link.clone(), packet: Arc::from([0; 1200]), kbps, queued: Instant::now(), repair };
         let mut lane = Lane { link: link.clone(), free_at: Instant::now(), waiting: VecDeque::new() };
         lane.push(paced(700, false));
         lane.push(paced(700, false));
