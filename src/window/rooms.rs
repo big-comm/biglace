@@ -583,8 +583,12 @@ impl RoomsPage {
             {
                 let (split, side) = (chat_split.downgrade(), chat_side.downgrade());
                 focus.connect_enter(move |c| {
-                    if let (Some(split), Some(side), Some(edge)) = (split.upgrade(), side.upgrade(), c.widget()) {
-                        tell_chat_width(&edge, side.width(), chat_most(&split));
+                    let (Some(split), Some(side), Some(edge)) = (split.upgrade(), side.upgrade(), c.widget()) else { return };
+                    // Unsized yet, or wider than the room allows while the
+                    // default minimum (in sp) holds it there.
+                    let width = side.width();
+                    if width > 0 {
+                        tell_chat_width(&edge, width.max(CHAT_LEAST_WIDTH), chat_most(&split).max(width));
                     }
                 });
             }

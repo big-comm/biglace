@@ -136,7 +136,7 @@ pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, m
             use gtk4::gdk::Key;
             let acting = matches!(
                 key,
-                Key::space | Key::Return | Key::KP_Enter | Key::Tab | Key::ISO_Left_Tab | Key::Left | Key::Right | Key::Up | Key::Down | Key::Home | Key::End
+                Key::space | Key::KP_Space | Key::Return | Key::ISO_Enter | Key::KP_Enter | Key::Tab | Key::ISO_Left_Tab | Key::Left | Key::Right | Key::Up | Key::Down | Key::Home | Key::End
             );
             let chord = modifiers.intersects(gtk4::gdk::ModifierType::CONTROL_MASK | gtk4::gdk::ModifierType::ALT_MASK | gtk4::gdk::ModifierType::SUPER_MASK);
             if !acting || chord || !dock.hidden() {
