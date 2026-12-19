@@ -3944,3 +3944,23 @@ msgstr "Změnit klíč"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} vysílá místnost živě na YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "vybraná kamera není připojena"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Kamera se zastavila a byla vypnuta"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kamera na 30 snímků/s"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Méně snímků za sekundu pro méně vytížený počítač i připojení"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Mikrofon nelze použít: {error}"

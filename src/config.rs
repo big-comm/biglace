@@ -81,6 +81,9 @@ pub struct Config {
     /// phones (shared unless the person turned it off).
     #[serde(default)]
     pub no_clipboard_sharing: bool,
+    /// Our camera sends at most 30 frames a second, even where it could 60.
+    #[serde(default)]
+    pub camera_30_fps: bool,
     /// We turned the GNOME extension on once, when we first found it; since
     /// then it is on or off as the person leaves it.
     #[serde(default)]

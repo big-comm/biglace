@@ -1,28 +1,90 @@
-//! Cameras in a voice room, Jitsi-style: ours is captured once, encoded as
-//! H.264 at a modest size and sent to everyone in the room, as RTP in
-//! datagrams to peers that take them (see `datagram` and `resend`) and as
-//! whole pictures over the room's connection to the others; theirs are
-//! decoded here. The window reads the
-//! latest picture of each person (`frame`) as it draws.
+//! Cameras in a voice room: ours is captured once and encoded in layers
+//! (sizes, see `LAYERS`), each only while someone takes it; every peer gets
+//! the layer its tile and its connection allow, as RTP in datagrams (see
+//! `datagram` and `resend`), or the first layer as whole pictures over the
+//! room's connection; theirs are decoded here. The window reads the latest
+//! picture of each person (`frame`) as it draws.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use gstreamer as gst;
 use gstreamer::prelude::*;
 use gstreamer_app as gst_app;
 
-/// Size and rate sent: enough for a face, light on a mesh of connections.
-const WIDTH: i32 = 640;
-const HEIGHT: i32 = 360;
-const FPS: i32 = 24;
-const KBPS: u32 = 700;
+/// A layer's size and rate, for the log.
+pub fn layer_name(layer: u8) -> String {
+    let l = &LAYERS[usize::from(layer.min(LAYER_COUNT - 1))];
+    format!("{}x{} up to {} fps", l.width, l.height, l.max_fps)
+}
+
+/// One size our camera is encoded in, with its own RTP payload type.
+struct Layer {
+    width: u32,
+    height: u32,
+    kbps: u32,
+    payload_type: u8,
+    max_fps: u32,
+}
+
+/// The layers, smallest first; a layer is its index. The first is what
+/// BigLace sent before layers, so older versions and the phone app keep it.
+const LAYERS: [Layer; 3] = [
+    Layer { width: 640, height: 360, kbps: 700, payload_type: 97, max_fps: 30 },
+    Layer { width: 1280, height: 720, kbps: 2000, payload_type: 98, max_fps: 60 },
+    Layer { width: 1920, height: 1080, kbps: 4000, payload_type: 99, max_fps: 60 },
+];
+pub const LAYER_COUNT: u8 = 3;
+/// The most frames a second taken from the camera.
+const MAX_FPS: u32 = 60;
+/// The most when the person keeps the camera at 30 (a lighter computer and
+/// connection).
+const LIGHT_FPS: u32 = 30;
+/// Tells one capture from the next, for an error that arrives late.
+static NEXT_CAPTURE: AtomicU64 = AtomicU64::new(1);
+/// Our own picture, as large as a big tile shows it.
+const PREVIEW_WIDTH: u32 = 1280;
+const PREVIEW_HEIGHT: u32 = 720;
+const PREVIEW_FPS: u32 = 30;
 /// RTP packets at most this long, so a sealed datagram fits the tailnet's
 /// MTU (1280) with its IP and UDP headers.
 pub const RTP_MTU: usize = 1150;
-/// The camera's RTP payload type, as both ends' pipelines name it.
-const RTP_PAYLOAD_TYPE: u8 = 97;
+/// How long to wait for the camera to tell its size.
+const SIZE_WAIT: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// The smallest layer that shows sharp in a picture `height` device pixels
+/// tall (a quarter of upscaling passes), else the largest.
+pub fn layer_for(height: u32) -> u8 {
+    let mut layer = 0;
+    while layer + 1 < LAYER_COUNT && LAYERS[usize::from(layer)].height * 5 / 4 < height {
+        layer += 1;
+    }
+    layer
+}
+
+/// The layer an RTP packet belongs to, by its payload type.
+pub fn layer_of_rtp(packet: &[u8]) -> Option<u8> {
+    let payload_type = packet.get(1)? & 0x7f;
+    let index = LAYERS.iter().position(|l| l.payload_type == payload_type)?;
+    u8::try_from(index).ok()
+}
+
+/// Layers a camera `height` pixels tall fills without upscaling (at least
+/// one). A processor encoding 1080p60 takes a whole core, so only a hardware
+/// encoder offers the largest.
+fn layers_for_source(height: u32, hardware: bool) -> u8 {
+    let fitting = LAYERS.iter().filter(|l| l.height <= height).count();
+    let most = if hardware { LAYER_COUNT } else { LAYER_COUNT - 1 };
+    u8::try_from(fitting.max(1)).unwrap_or(LAYER_COUNT).min(most)
+}
+
+/// Whether scaling and encoding run on the GPU (VA-API), as the screen's
+/// encoder test found it works here.
+fn gpu() -> bool {
+    use crate::remote::host::encoder::{usable, Encoder};
+    usable().first() == Some(&Encoder::VaH264) && gst::ElementFactory::find("vapostproc").is_some()
+}
 /// The least time between keyframe requests, asked or honored (µs).
 const KEYFRAME_EVERY_US: u64 = 1_000_000;
 
@@ -142,38 +204,99 @@ pub fn devices() -> Vec<Device> {
 fn source_desc(device: Option<&Device>) -> String {
     // Development and tests on machines without a camera.
     if std::env::var_os("BIGLACE_FAKE_CAMERA").is_some() {
-        return "videotestsrc is-live=true pattern=ball".into();
+        return "videotestsrc name=camera is-live=true pattern=ball ! video/x-raw,width=1920,height=1080,framerate=30/1".into();
     }
-    let target = device.and_then(|d| d.node.as_deref()).map(|n| format!(" target-object={n}")).unwrap_or_default();
+    // A chosen camera that goes away (a phone leaving) stays gone instead of
+    // WirePlumber switching the room to another one.
+    let (target, keep) = match device.and_then(|d| d.node.as_deref()) {
+        Some(n) => (format!(" target-object={n}"), ",node.dont-fallback=(string)true,node.dont-reconnect=(string)true"),
+        None => (String::new(), ""),
+    };
     // Without the camera role WirePlumber takes the stream for an unknown
-    // kind and links it to nothing ("target not found").
+    // kind and links it to nothing ("target not found"). Webcams give their
+    // full size and rate only as JPEG (raw 1080p runs at 5 fps over USB 2).
     format!(
-        "pipewiresrc{target} always-copy=true \
-         stream-properties=props,media.role=Camera,media.category=Capture,media.type=Video ! decodebin"
+        "pipewiresrc name=camera{target} always-copy=true \
+         stream-properties=props,media.role=Camera,media.category=Capture,media.type=Video{keep} \
+         ! image/jpeg,width=1920,height=1080;image/jpeg,width=1280,height=720;\
+           video/x-raw,width=[1,1920],height=[1,1080];image/jpeg;video/x-raw \
+         ! decodebin"
     )
 }
 
 /// Our camera, running.
 pub struct Capture {
+    id: u64,
     pipeline: gst::Pipeline,
     alive: Arc<AtomicBool>,
-    /// When a keyframe was last forced (µs).
-    keyframe_at_us: AtomicU64,
+    /// When a keyframe was last forced, per layer (µs).
+    keyframe_at_us: [AtomicU64; LAYERS.len()],
+    /// The layers being encoded, a bit each.
+    encoding: AtomicU8,
+    /// How many layers the camera's size fills.
+    layers: u8,
 }
 
 impl Capture {
-    /// Make the next picture a keyframe, as a peer that lost one asks; at
-    /// most once per `KEYFRAME_EVERY_US`, whoever asks.
-    pub fn request_keyframe(&self) {
+    /// Which capture this is (see `on_error`).
+    pub fn id(&self) -> u64 {
+        self.id
+    }
+
+    /// `failed` gets the first error after the camera started (unplugged,
+    /// a phone gone), once, on a streaming thread. Every other message of
+    /// the bus is dropped: nothing else reads it.
+    pub fn on_error(&self, failed: impl Fn(String) + Send + Sync + 'static) {
+        let Some(bus) = self.pipeline.bus() else { return };
+        let told = AtomicBool::new(false);
+        bus.set_sync_handler(move |_, msg| {
+            if let gst::MessageView::Error(e) = msg.view() {
+                if !told.swap(true, Ordering::AcqRel) {
+                    failed(e.error().to_string());
+                }
+            }
+            gst::BusSyncReply::Drop
+        });
+    }
+
+    /// How many layers we send (the camera's size decides).
+    pub fn layers(&self) -> u8 {
+        self.layers
+    }
+
+    /// Make `layer`'s next picture a keyframe, as a peer that lost one asks;
+    /// at most once per `KEYFRAME_EVERY_US` per layer, whoever asks.
+    pub fn request_keyframe(&self, layer: u8) {
+        let Some(at) = self.keyframe_at_us.get(usize::from(layer)) else { return };
         let now = crate::remote::now_us();
-        let last = self.keyframe_at_us.load(Ordering::Relaxed);
-        if now.saturating_sub(last) < KEYFRAME_EVERY_US
-            || self.keyframe_at_us.compare_exchange(last, now, Ordering::Relaxed, Ordering::Relaxed).is_err()
-        {
+        let last = at.load(Ordering::Relaxed);
+        if now.saturating_sub(last) < KEYFRAME_EVERY_US || at.compare_exchange(last, now, Ordering::Relaxed, Ordering::Relaxed).is_err() {
             return;
         }
-        if let Some(sink) = self.pipeline.by_name("rtp") {
+        self.force_keyframe(layer);
+    }
+
+    fn force_keyframe(&self, layer: u8) {
+        if let Some(sink) = self.pipeline.by_name(&format!("rtp{layer}")) {
             sink.send_event(gstreamer_video::UpstreamForceKeyUnitEvent::builder().all_headers(true).build());
+        }
+    }
+
+    /// Encode the layers in `wanted` (a bit each) and no others; a layer
+    /// that starts begins with a keyframe.
+    pub fn encode(&self, wanted: u8) {
+        let before = self.encoding.swap(wanted, Ordering::Relaxed);
+        for layer in 0..LAYER_COUNT {
+            let bit = 1 << layer;
+            if wanted & bit == before & bit {
+                continue;
+            }
+            if let Some(valve) = self.pipeline.by_name(&format!("valve{layer}")) {
+                valve.set_property("drop", wanted & bit == 0);
+            }
+            if wanted & bit != 0 {
+                self.force_keyframe(layer);
+            }
         }
     }
 }
@@ -205,46 +328,110 @@ pub enum Encoded<'a> {
     /// A picture for the room's connection: capture time (µs) + H.264
     /// access unit.
     Picture(&'a [u8]),
-    /// One RTP packet for datagrams.
-    Rtp(&'a [u8]),
+    /// One RTP packet of `layer`, for datagrams.
+    Rtp { layer: u8, packet: &'a [u8] },
 }
 
 /// Where each encoded picture goes.
 type Sender = Arc<dyn Fn(Encoded) + Send + Sync>;
 
-/// Start our camera (`path`, or the first one): `send` gets each encoded
-/// picture both ways; our own preview goes to `frame(my_ip)`.
-pub fn start(path: Option<&str>, my_ip: &str, send: impl Fn(Encoded) + Send + Sync + 'static) -> Result<Capture, String> {
+/// Start our camera (`path`, or the first one), at most 30 frames a second
+/// when `light`: `send` gets each encoded picture both ways; our own
+/// preview goes to `frame(my_ip)`.
+pub fn start(path: Option<&str>, my_ip: &str, light: bool, send: impl Fn(Encoded) + Send + Sync + 'static) -> Result<Capture, String> {
     gst::init().map_err(|e| e.to_string())?;
     let fake = std::env::var_os("BIGLACE_FAKE_CAMERA").is_some();
     // The chosen camera (by its device), with its PipeWire node.
-    let device = if fake { None } else { path.and_then(|p| devices().into_iter().find(|d| d.path == p)) };
-    let device = device.or_else(|| {
-        path.map(|p| Device { name: String::new(), path: p.to_string(), node: p.strip_prefix("pipewire:").map(str::to_string) })
-    });
+    // A camera gone since the list was read is refused: opened without its
+    // node, PipeWire would hand us the default camera instead.
+    let device = match path {
+        _ if fake => None,
+        Some(p) => Some(devices().into_iter().find(|d| d.path == p).ok_or_else(|| crate::tr!("the chosen camera is not connected"))?),
+        // The first by name too, so it is watched like a chosen one.
+        None => devices().into_iter().next(),
+    };
     let send: Sender = Arc::new(send);
-    let pipeline = run(&source_desc(device.as_ref()), my_ip, &send)?;
-    Ok(Capture { pipeline, alive: Arc::new(AtomicBool::new(true)), keyframe_at_us: AtomicU64::new(0) })
+    let most_fps = if light { LIGHT_FPS } else { MAX_FPS };
+    let (pipeline, layers) = run(&source_desc(device.as_ref()), my_ip, most_fps, &send)?;
+    Ok(Capture {
+        id: NEXT_CAPTURE.fetch_add(1, Ordering::Relaxed),
+        pipeline,
+        alive: Arc::new(AtomicBool::new(true)),
+        keyframe_at_us: Default::default(),
+        encoding: AtomicU8::new(0),
+        layers,
+    })
 }
 
-/// Build and start the capture pipeline from `src`; an error when the
-/// camera can't open (busy, unplugged, not linked).
-fn run(src: &str, my_ip: &str, send: &Sender) -> Result<gst::Pipeline, String> {
-    let enc = encoder();
-    let desc = format!(
-        "{src} ! videoconvert ! videoscale ! videorate \
-         ! video/x-raw,width={WIDTH},height={HEIGHT},framerate={FPS}/1,pixel-aspect-ratio=1/1 \
-         ! tee name=t \
-         t. ! queue max-size-buffers=1 leaky=downstream ! videoflip method=horizontal-flip ! videoconvert \
-            ! video/x-raw,format=RGBA ! appsink name=preview sync=false max-buffers=1 drop=true \
-         t. ! queue max-size-buffers=2 leaky=downstream ! {enc} ! h264parse config-interval=-1 ! tee name=h \
-         h. ! queue max-size-buffers=4 leaky=downstream ! video/x-h264,stream-format=byte-stream,alignment=au \
-            ! appsink name=enc sync=false max-buffers=4 drop=true \
-         h. ! queue max-size-buffers=4 leaky=downstream \
-            ! rtph264pay mtu={RTP_MTU} pt={RTP_PAYLOAD_TYPE} config-interval=-1 aggregate-mode=zero-latency \
-            ! appsink name=rtp sync=false max-buffers=64 drop=true"
+/// The capture pipeline from `src`: our preview, and each layer behind a
+/// closed valve (see `Capture::encode`). On the GPU the picture goes up
+/// once and every layer is scaled and encoded there. Its sinks don't wait
+/// for a first picture: behind a closed valve none comes, and the pipeline
+/// would stay paused.
+fn capture_desc(src: &str, gpu: bool, most_fps: u32) -> String {
+    let (prepare, preview) = if gpu {
+        ("vapostproc ! video/x-raw(memory:VAMemory),format=NV12", "vapostproc add-borders=true")
+    } else {
+        ("videoconvert", "videoscale add-borders=true")
+    };
+    let mut desc = format!(
+        "{src} ! videorate drop-only=true max-rate={most_fps} ! {prepare} ! tee name=t \
+         t. ! queue max-size-buffers=1 leaky=downstream ! videorate drop-only=true max-rate={PREVIEW_FPS} \
+            ! {preview} ! video/x-raw,width={PREVIEW_WIDTH},height={PREVIEW_HEIGHT},pixel-aspect-ratio=1/1 \
+            ! videoflip method=horizontal-flip ! videoconvert ! video/x-raw,format=RGBA \
+            ! appsink name=preview sync=false async=false max-buffers=1 drop=true"
     );
-    let pipeline = crate::pipeline::parse(&desc).map_err(|e| e.to_string())?;
+    for (index, layer) in LAYERS.iter().enumerate() {
+        let Layer { width, height, kbps, payload_type, max_fps } = *layer;
+        let fps = max_fps.min(most_fps);
+        let rate = if fps < most_fps { format!("videorate drop-only=true max-rate={fps} ! ") } else { String::new() };
+        // Two seconds between keyframes, at the most frames a second.
+        let keyframe_every = fps * 2;
+        let encode = if gpu {
+            format!(
+                "vapostproc add-borders=true ! video/x-raw(memory:VAMemory),width={width},height={height},pixel-aspect-ratio=1/1 \
+                 ! vah264enc bitrate={kbps} key-int-max={keyframe_every} b-frames=0 rate-control=cbr"
+            )
+        } else {
+            format!(
+                "videoscale add-borders=true ! video/x-raw,width={width},height={height},pixel-aspect-ratio=1/1 ! {}",
+                encoder(kbps, keyframe_every)
+            )
+        };
+        // The first layer also goes whole over the connection.
+        let whole = if index == 0 {
+            "tee name=whole whole. ! queue max-size-buffers=4 leaky=downstream \
+               ! video/x-h264,stream-format=byte-stream,alignment=au ! appsink name=enc sync=false async=false max-buffers=4 drop=true \
+             whole. ! "
+        } else {
+            ""
+        };
+        desc.push_str(&format!(
+            " t. ! queue max-size-buffers=2 leaky=downstream \
+               ! valve name=valve{index} drop=true drop-mode=forward-sticky-events ! {rate}{encode} \
+               ! h264parse config-interval=-1 ! {whole}queue max-size-buffers=8 leaky=downstream \
+               ! rtph264pay mtu={RTP_MTU} pt={payload_type} config-interval=-1 aggregate-mode=zero-latency \
+               ! appsink name=rtp{index} sync=false async=false max-buffers=64 drop=true"
+        ));
+    }
+    desc
+}
+
+/// Build and start the capture pipeline from `src`, with how many layers
+/// the camera's size fills; an error when the camera can't open (busy,
+/// unplugged, not linked).
+fn run(src: &str, my_ip: &str, most_fps: u32, send: &Sender) -> Result<(gst::Pipeline, u8), String> {
+    let gpu = gpu();
+    if gpu {
+        // GStreamer ships the GPU's JPEG decoder unranked, so `decodebin`
+        // would decode a webcam's 1080p on the processor (5 times the cost).
+        if let Some(jpeg) = gst::ElementFactory::find("vajpegdec") {
+            jpeg.set_rank(gst::Rank::PRIMARY + 1);
+        }
+    }
+    let pipeline = crate::pipeline::parse(&capture_desc(src, gpu, most_fps)).map_err(|e| e.to_string())?;
+    stamp_untimed(&pipeline);
+    let size = source_height(&pipeline);
     let preview: gst_app::AppSink = crate::pipeline::element(&pipeline, "preview").map_err(|e| e.to_string())?;
     store_frames(&preview, my_ip);
     let encoded: gst_app::AppSink = crate::pipeline::element(&pipeline, "enc").map_err(|e| e.to_string())?;
@@ -265,48 +452,94 @@ fn run(src: &str, my_ip: &str, send: &Sender) -> Result<gst::Pipeline, String> {
             })
             .build(),
     );
-    let rtp: gst_app::AppSink = crate::pipeline::element(&pipeline, "rtp").map_err(|e| e.to_string())?;
-    let send = send.clone();
-    rtp.set_callbacks(
-        gst_app::AppSinkCallbacks::builder()
-            .new_sample(move |s| {
-                let sample = s.pull_sample().map_err(|_| gst::FlowError::Eos)?;
-                if let Some(map) = sample.buffer().and_then(|b| b.map_readable().ok()) {
-                    send(Encoded::Rtp(map.as_slice()));
-                }
-                Ok(gst::FlowSuccess::Ok)
-            })
-            .build(),
-    );
+    for layer in 0..LAYER_COUNT {
+        let rtp: gst_app::AppSink = crate::pipeline::element(&pipeline, &format!("rtp{layer}")).map_err(|e| e.to_string())?;
+        let send = send.clone();
+        rtp.set_callbacks(
+            gst_app::AppSinkCallbacks::builder()
+                .new_sample(move |s| {
+                    let sample = s.pull_sample().map_err(|_| gst::FlowError::Eos)?;
+                    if let Some(map) = sample.buffer().and_then(|b| b.map_readable().ok()) {
+                        send(Encoded::Rtp { layer, packet: map.as_slice() });
+                    }
+                    Ok(gst::FlowSuccess::Ok)
+                })
+                .build(),
+        );
+    }
     crate::pipeline::play(&pipeline).map_err(|e| e.to_string())?;
     if let Some(e) = crate::pipeline::error(&pipeline, gst::ClockTime::from_mseconds(1500)) {
         let _ = pipeline.set_state(gst::State::Null);
         return Err(e.to_string());
     }
-    Ok(pipeline)
+    // A camera that never tells its size still sends the first layer.
+    let height = size.recv_timeout(SIZE_WAIT).unwrap_or(0);
+    crate::tailscale::dbg(&format!("room: our camera is {height} pixels tall"));
+    use crate::remote::host::encoder::{usable, Encoder};
+    let hardware = matches!(usable().first(), Some(Encoder::VaH264 | Encoder::NvH264));
+    Ok((pipeline, layers_for_source(height, hardware)))
 }
 
-/// A light, low-delay H.264 encoder at `KBPS`, 4:2:0 for every decoder: the
-/// first that encoded a test frame here (see `encoder::usable`), so the GPU's
-/// only when it works (never VA-API on NVIDIA's driver).
-fn encoder() -> String {
-    use crate::remote::host::encoder::{usable, Encoder};
-    let kbps = KBPS;
-    match usable().first() {
-        Some(Encoder::VaH264) => {
-            format!("videoconvert ! video/x-raw,format=NV12 ! vah264enc bitrate={kbps} key-int-max=48 b-frames=0 rate-control=cbr")
+/// The height the camera agreed on, once it does.
+fn source_height(pipeline: &gst::Pipeline) -> std::sync::mpsc::Receiver<u32> {
+    let (tx, rx) = std::sync::mpsc::sync_channel(1);
+    let pad = pipeline.by_name("camera").and_then(|c| c.static_pad("src"));
+    if let Some(pad) = pad {
+        pad.add_probe(gst::PadProbeType::EVENT_DOWNSTREAM, move |_, info| {
+            if let Some(gst::EventView::Caps(caps)) = info.event().map(|e| e.view()) {
+                let height = caps.caps().structure(0).and_then(|s| s.get::<i32>("height").ok());
+                if let Some(height) = height.and_then(|h| u32::try_from(h).ok()) {
+                    let _ = tx.try_send(height);
+                }
+            }
+            gst::PadProbeReturn::Ok
+        });
+    }
+    rx
+}
+
+/// Gives a frame that came without a time the moment it arrived. Cameras
+/// another program publishes in PipeWire (a phone as webcam) send frames
+/// without one, and `videorate` drops every such frame after the first.
+fn stamp_untimed(pipeline: &gst::Pipeline) {
+    let Some(camera) = pipeline.by_name("camera") else { return };
+    let Some(pad) = camera.static_pad("src") else { return };
+    let element = camera.downgrade();
+    pad.add_probe(gst::PadProbeType::BUFFER, move |_, info| {
+        let Some(gst::PadProbeData::Buffer(buffer)) = info.data.as_mut() else {
+            return gst::PadProbeReturn::Ok;
+        };
+        if buffer.pts().is_none() {
+            if let Some(now) = element.upgrade().and_then(|e| e.current_running_time()) {
+                buffer.make_mut().set_pts(now);
+            }
         }
+        gst::PadProbeReturn::Ok
+    });
+}
+
+/// A light, low-delay H.264 encoder at `kbps` with a keyframe at least
+/// every `keyframe_every` frames, 4:2:0 for every decoder: the first that
+/// encoded a test frame here (see `encoder::usable`), so the GPU's only when
+/// it works (never VA-API on NVIDIA's driver).
+fn encoder(kbps: u32, keyframe_every: u32) -> String {
+    use crate::remote::host::encoder::{usable, Encoder};
+    match usable().first() {
+        Some(Encoder::VaH264) => format!(
+            "videoconvert ! video/x-raw,format=NV12 ! vah264enc bitrate={kbps} key-int-max={keyframe_every} b-frames=0 \
+             rate-control=cbr"
+        ),
         Some(Encoder::NvH264) => format!(
             "videoconvert ! video/x-raw,format=NV12 ! nvh264enc preset=p4 tune=low-latency rc-mode=cbr bitrate={kbps} \
-             gop-size=48 bframes=0 zerolatency=true"
+             gop-size={keyframe_every} bframes=0 zerolatency=true"
         ),
         Some(Encoder::OpenH264) => format!(
-            "videoconvert ! video/x-raw,format=I420 ! openh264enc bitrate={} gop-size=48 complexity=low",
+            "videoconvert ! video/x-raw,format=I420 ! openh264enc bitrate={} gop-size={keyframe_every} complexity=low",
             kbps * 1000
         ),
         Some(Encoder::X264) | None => format!(
             "videoconvert ! video/x-raw,format=I420 ! x264enc tune=zerolatency speed-preset=ultrafast bitrate={kbps} \
-             key-int-max=48 bframes=0 threads=2"
+             key-int-max={keyframe_every} bframes=0 threads=2"
         ),
     }
 }
@@ -322,6 +555,8 @@ pub enum Request {
 pub struct Decoder {
     pipeline: gst::Pipeline,
     src: gst_app::AppSrc,
+    /// The layer it decodes.
+    pub layer: u8,
 }
 
 impl Drop for Decoder {
@@ -336,21 +571,24 @@ impl Decoder {
     pub fn new(ip: &str) -> Result<Self, String> {
         Self::with_source(
             ip,
+            0,
             "appsrc name=src is-live=true format=time do-timestamp=true \
                caps=video/x-h264,stream-format=byte-stream,alignment=au ! h264parse",
         )
     }
 
-    /// Pictures from the person at `ip`, sent as RTP in datagrams, land in
-    /// `frame(ip)`; `ask` carries what the jitter buffer and the depayloader
-    /// ask for to the sender. The jitter buffer holds 150 ms: a lost packet
-    /// asked again comes back within a round trip.
-    pub fn new_rtp(ip: &str, ask: impl Fn(Request) + Send + Sync + 'static) -> Result<Self, String> {
+    /// Pictures of `layer` from the person at `ip`, sent as RTP in
+    /// datagrams, land in `frame(ip)`; `ask` carries what the jitter buffer
+    /// and the depayloader ask for to the sender. The jitter buffer holds
+    /// 150 ms: a lost packet asked again comes back within a round trip.
+    pub fn new_rtp(ip: &str, layer: u8, ask: impl Fn(Request) + Send + Sync + 'static) -> Result<Self, String> {
+        let payload_type = LAYERS.get(usize::from(layer)).ok_or("no such camera layer")?.payload_type;
         let decoder = Self::with_source(
             ip,
+            layer,
             &format!(
                 "appsrc name=src is-live=true format=time do-timestamp=true leaky-type=downstream \
-                   caps=application/x-rtp,media=video,clock-rate=90000,encoding-name=H264,payload={RTP_PAYLOAD_TYPE} \
+                   caps=application/x-rtp,media=video,clock-rate=90000,encoding-name=H264,payload={payload_type} \
                  ! rtpjitterbuffer latency=150 do-retransmission=true do-lost=true \
                  ! rtph264depay request-keyframe=true wait-for-keyframe=true ! h264parse"
             ),
@@ -376,19 +614,24 @@ impl Decoder {
         Ok(decoder)
     }
 
-    /// A decoder from `source` (ending in parsed H.264) to `frame(ip)`.
-    fn with_source(ip: &str, source: &str) -> Result<Self, String> {
+    /// A decoder from `source` (ending in parsed H.264) to `frame(ip)`, on
+    /// the GPU when it works (a 1080p picture costs the processor a few
+    /// milliseconds there, many more in software).
+    fn with_source(ip: &str, layer: u8, source: &str) -> Result<Self, String> {
+        let decode = if gpu() && gst::ElementFactory::find("vah264dec").is_some() {
+            "vah264dec ! vapostproc".to_string()
+        } else {
+            format!("{} ! videoconvert", crate::remote::client::decoder())
+        };
         let desc = format!(
-            "{source} ! {} ! videoconvert ! video/x-raw,format=RGBA \
-             ! appsink name=sink sync=false max-buffers=1 drop=true",
-            crate::remote::client::decoder()
+            "{source} ! {decode} ! video/x-raw,format=RGBA ! appsink name=sink sync=false max-buffers=1 drop=true"
         );
         let pipeline = crate::pipeline::parse(&desc).map_err(|e| e.to_string())?;
         let src: gst_app::AppSrc = crate::pipeline::element(&pipeline, "src").map_err(|e| e.to_string())?;
         let sink: gst_app::AppSink = crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?;
         store_frames(&sink, ip);
         crate::pipeline::play(&pipeline).map_err(|e| e.to_string())?;
-        Ok(Self { pipeline, src })
+        Ok(Self { pipeline, src, layer })
     }
 
     /// One RTP packet received in a datagram.
@@ -425,10 +668,12 @@ mod tests {
             Some(p) => Some(p),
             None => list.first().map(|d| d.path.as_str()),
         };
-        let cap = start(path, "me", move |_| {
+        let cap = start(path, "me", false, move |_| {
             g.fetch_add(1, Ordering::Relaxed);
         })
         .expect("camera starts");
+        eprintln!("layers: {}", cap.layers());
+        cap.encode(u8::MAX);
         std::thread::sleep(std::time::Duration::from_secs(4));
         drop(cap);
         eprintln!("encoded pictures: {}", got.load(Ordering::Relaxed));
@@ -458,12 +703,13 @@ mod tests {
         }
         std::env::set_var("BIGLACE_FAKE_CAMERA", "1");
         let decoder = Arc::new(Decoder::new("peer").unwrap());
-        let cap = start(None, "me", move |encoded| {
+        let cap = start(None, "me", false, move |encoded| {
             if let Encoded::Picture(p) = encoded {
                 decoder.push(p);
             }
         })
         .unwrap();
+        cap.encode(1);
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
         while frame("peer").is_none() && std::time::Instant::now() < deadline {
             std::thread::sleep(std::time::Duration::from_millis(100));
@@ -475,13 +721,161 @@ mod tests {
         assert!(frame("me").is_some(), "our own preview");
     }
 
+    /// A 1080p camera sends three layers; a peer that asks for the largest
+    /// gets 1080p pictures, and nothing of a layer nobody asked for is sent.
+    #[test]
+    fn largest_layer_round_trip() {
+        let _turn = crate::remote::heavy_test();
+        if gst::init().is_err() || gst::ElementFactory::find("rtph264pay").is_none() {
+            return;
+        }
+        std::env::set_var("BIGLACE_FAKE_CAMERA", "1");
+        let decoder = Arc::new(Decoder::new_rtp("peer-1080", 2, |_| {}).unwrap());
+        let other_layers = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let (to, others) = (decoder.clone(), other_layers.clone());
+        let cap = start(None, "me-1080", false, move |encoded| {
+            if let Encoded::Rtp { layer, packet } = encoded {
+                assert_eq!(layer_of_rtp(packet), Some(layer));
+                if layer == 2 {
+                    to.push_rtp(packet);
+                } else {
+                    others.fetch_add(1, Ordering::Relaxed);
+                }
+            }
+        })
+        .unwrap();
+        assert_eq!(cap.layers(), 3);
+        cap.encode(1 << 2);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while frame("peer-1080").is_none() && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        drop(cap);
+        drop(decoder);
+        std::env::remove_var("BIGLACE_FAKE_CAMERA");
+        let f = frame("peer-1080").expect("no decoded picture");
+        forget("peer-1080");
+        forget("me-1080");
+        assert_eq!((f.width, f.height), (1920, 1080));
+        assert_eq!(other_layers.load(Ordering::Relaxed), 0, "a layer nobody asked for was encoded");
+    }
+
+    #[test]
+    fn layer_by_shown_height() {
+        assert_eq!(layer_for(0), 0);
+        assert_eq!(layer_for(450), 0);
+        assert_eq!(layer_for(451), 1);
+        assert_eq!(layer_for(900), 1);
+        assert_eq!(layer_for(901), 2);
+        assert_eq!(layer_for(2160), 2);
+        assert_eq!(layers_for_source(720, true), 2);
+        assert_eq!(layers_for_source(240, true), 1);
+        assert_eq!(layers_for_source(1080, true), 3);
+        assert_eq!(layers_for_source(1080, false), 2, "the processor stops at 720p");
+    }
+
+    /// Guards: regression: a phone published as a PipeWire webcam sends
+    /// frames without a time, and only the first one used to be encoded.
+    #[test]
+    fn untimed_frames_still_encoded() {
+        let _turn = crate::remote::heavy_test();
+        if gst::init().is_err() {
+            return;
+        }
+        let got = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let g = got.clone();
+        let send: Sender = Arc::new(move |encoded| {
+            if let Encoded::Picture(_) = encoded {
+                g.fetch_add(1, Ordering::Relaxed);
+            }
+        });
+        let src = "appsrc name=camera is-live=true format=time \
+                   caps=video/x-raw,format=I420,width=320,height=240,framerate=0/1";
+        let (pipeline, _) = run(src, "untimed", MAX_FPS, &send).unwrap();
+        pipeline.by_name("valve0").unwrap().set_property("drop", false);
+        let camera: gst_app::AppSrc = crate::pipeline::element(&pipeline, "camera").unwrap();
+        for _ in 0..30 {
+            camera.push_buffer(gst::Buffer::from_slice(vec![128u8; 320 * 240 * 3 / 2])).unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(40));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let _ = pipeline.set_state(gst::State::Null);
+        forget("untimed");
+        let encoded = got.load(Ordering::Relaxed);
+        assert!(encoded >= 15, "{encoded} of 30 untimed frames encoded");
+    }
+
+    /// A camera that goes away while on is told once, and the capture
+    /// doesn't move to another camera.
+    #[test]
+    #[ignore = "needs the session's PipeWire"]
+    fn camera_gone_is_told() {
+        let _turn = crate::remote::heavy_test();
+        gst::init().unwrap();
+        let provider = crate::pipeline::parse(
+            "videotestsrc is-live=true ! video/x-raw,format=YUY2,width=640,height=360,framerate=30/1 \
+             ! pipewiresink mode=provide stream-properties=\"props,media.class=Video/Source,node.name=biglace-test-gone,node.description=gone\"",
+        )
+        .unwrap();
+        crate::pipeline::play(&provider).unwrap();
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        let cap = start(Some("pipewire:biglace-test-gone"), "gone", false, |_| {}).expect("camera starts");
+        let (told, errors) = std::sync::mpsc::channel();
+        cap.on_error(move |e| {
+            let _ = told.send(e);
+        });
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        let _ = provider.set_state(gst::State::Null);
+        let error = errors.recv_timeout(std::time::Duration::from_secs(5)).expect("the capture tells it stopped");
+        eprintln!("told: {error}");
+        assert!(errors.recv_timeout(std::time::Duration::from_secs(1)).is_err(), "told once");
+        drop(cap);
+        forget("gone");
+    }
+
+    /// Pictures the 720p layer sends in 2 s of a 60 fps camera, at most
+    /// `most_fps` a second (RTP packets of one picture share a timestamp).
+    fn pictures_in_two_seconds(most_fps: u32) -> usize {
+        let stamps = Arc::new(Mutex::new(std::collections::HashSet::new()));
+        let s = stamps.clone();
+        let send: Sender = Arc::new(move |encoded| {
+            if let Encoded::Rtp { layer: 1, packet } = encoded {
+                if let (Some(stamp), Ok(mut seen)) = (packet.get(4..8), s.lock()) {
+                    seen.insert(stamp.to_vec());
+                }
+            }
+        });
+        let src = "videotestsrc name=camera is-live=true pattern=ball ! video/x-raw,width=1280,height=720,framerate=60/1";
+        let ip = format!("fps-{most_fps}");
+        let (pipeline, _) = run(src, &ip, most_fps, &send).unwrap();
+        pipeline.by_name("valve1").unwrap().set_property("drop", false);
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        let _ = pipeline.set_state(gst::State::Null);
+        forget(&ip);
+        let pictures = stamps.lock().map(|s| s.len()).unwrap_or(0);
+        pictures
+    }
+
+    /// Kept at 30, a 60 fps camera sends half its pictures.
+    #[test]
+    fn light_camera_sends_30_fps() {
+        let _turn = crate::remote::heavy_test();
+        if gst::init().is_err() {
+            return;
+        }
+        let full = pictures_in_two_seconds(MAX_FPS);
+        let light = pictures_in_two_seconds(LIGHT_FPS);
+        assert!(full > 90, "{full} pictures in 2 s at up to 60 fps");
+        assert!((40..=65).contains(&light), "{light} pictures in 2 s at up to 30 fps");
+    }
+
     /// Pictures our camera decoded at `ip` over 4 s of its RTP losing 7% of
     /// the packets, with the losses asked for again (`repair`) or not.
     fn pictures_through_loss(ip: &str, repair: bool) -> (usize, usize) {
         let history = Arc::new(Mutex::new(crate::room::resend::ResendHistory::new()));
         let (asked_tx, asked) = std::sync::mpsc::channel::<u16>();
         let decoder = Arc::new(
-            Decoder::new_rtp(ip, move |request| {
+            Decoder::new_rtp(ip, 0, move |request| {
                 if let Request::Resend(sequence) = request {
                     let _ = asked_tx.send(sequence);
                 }
@@ -509,8 +903,8 @@ mod tests {
         };
         let (sent, seed) = (Arc::new(AtomicU64::new(0)), Arc::new(AtomicU64::new(0x2545_f491)));
         let to = decoder.clone();
-        let cap = start(None, "me-rtp", move |encoded| {
-            let Encoded::Rtp(packet) = encoded else { return };
+        let cap = start(None, "me-rtp", false, move |encoded| {
+            let Encoded::Rtp { packet, .. } = encoded else { return };
             history.lock().unwrap().keep(packet);
             sent.fetch_add(1, Ordering::Relaxed);
             let r = seed.update(Ordering::Relaxed, Ordering::Relaxed, |s| s.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1));
@@ -519,6 +913,7 @@ mod tests {
             }
         })
         .unwrap();
+        cap.encode(1);
         let (mut pictures, mut last) = (0, 0);
         let end = std::time::Instant::now() + std::time::Duration::from_secs(4);
         while std::time::Instant::now() < end {

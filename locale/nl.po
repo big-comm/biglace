@@ -4011,3 +4011,23 @@ msgstr "Sleutel wijzigen"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} streamt de ruimte live op YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "de gekozen camera is niet verbonden"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "De camera is gestopt en uitgezet"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Camera op 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Minder beelden per seconde, voor een minder belaste computer en verbinding"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "De microfoon kan niet worden gebruikt: {error}"

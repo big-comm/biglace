@@ -64,6 +64,8 @@ struct Tile {
     btn_control: gtk4::Button,
     btn_pin: gtk4::ToggleButton,
     btn_full: gtk4::Button,
+    /// Their camera on the whole screen, while it is there.
+    full: Rc<glib::WeakRef<gtk4::Picture>>,
     view: Rc<RefCell<MemberView>>,
     /// Last picture shown (redraw only on a new one).
     serial: Cell<u64>,
@@ -318,11 +320,16 @@ impl Tile {
             let ip = m.ip.clone();
             btn_pin.connect_clicked(move |_| pin(&ip));
         }
+        let full = Rc::new(glib::WeakRef::new());
         {
-            let (screen, picture, user) = (screen.downgrade(), picture.downgrade(), m.user.clone());
+            let (screen, picture, user, full) = (screen.downgrade(), picture.downgrade(), m.user.clone(), full.clone());
             btn_full.connect_clicked(move |b| {
                 let (Some(screen), Some(picture)) = (screen.upgrade(), picture.upgrade()) else { return };
-                show_full(b, if screen.is_visible() { &screen } else { &picture }, &user);
+                if screen.is_visible() {
+                    show_full(b, &screen, &user);
+                } else {
+                    full.set(Some(&show_full(b, &picture, &user)));
+                }
             });
         }
         let tile = Rc::new(Self {
@@ -347,6 +354,7 @@ impl Tile {
             btn_control,
             btn_pin,
             btn_full,
+            full,
             view,
             serial: Cell::new(0),
         });
@@ -422,6 +430,13 @@ impl Tile {
         self.animate();
         if !self.view.borrow().camera {
             return speaking;
+        }
+        if !self.view.borrow().me {
+            // Their camera's layer follows the largest size it is shown at.
+            let tile = if self.picture.is_visible() { self.picture.height() } else { self.root.height() };
+            let full = self.full.upgrade().map_or(0, |p| p.height() * p.scale_factor());
+            let shown = (tile * self.root.scale_factor()).max(full);
+            room::show_camera(&self.ip, u32::try_from(shown).unwrap_or(0));
         }
         let Some(f) = camera::frame(&self.ip) else { return speaking };
         if f.serial == self.serial.get() {
@@ -574,7 +589,7 @@ fn pip_place(width: i32, height: i32, (x, y): (f64, f64)) -> (i32, i32, i32, i32
 
 /// One person on the whole screen: the tile's picture, kept live by binding
 /// to it, or their photo; Esc or the button leaves.
-fn show_full(from: &gtk4::Button, tile_picture: &gtk4::Picture, user: &str) {
+fn show_full(from: &gtk4::Button, tile_picture: &gtk4::Picture, user: &str) -> gtk4::Picture {
     let picture = gtk4::Picture::builder().content_fit(gtk4::ContentFit::Contain).can_shrink(true).build();
     tile_picture.bind_property("paintable", &picture, "paintable").sync_create().build();
     tile_picture.bind_property("visible", &picture, "visible").sync_create().build();
@@ -621,6 +636,7 @@ fn show_full(from: &gtk4::Button, tile_picture: &gtk4::Picture, user: &str) {
     }
     win.fullscreen();
     win.present();
+    picture
 }
 
 /// A vertical meter of `METER_SEGMENTS` segments, lit from the bottom as

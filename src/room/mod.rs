@@ -17,7 +17,7 @@
 use std::collections::{HashMap, HashSet};
 use std::io::{BufReader, Write};
 use std::net::{IpAddr, TcpStream};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
@@ -31,6 +31,7 @@ pub mod share_audio;
 pub mod shortcut;
 pub mod stage;
 mod datagram;
+mod layer_choice;
 mod resend;
 mod voice;
 
@@ -56,7 +57,7 @@ fn mic_desc(capture: &str) -> String {
 
 const MIC_CHAIN: &str = "! audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=1 \
      ! level name=level interval=50000000 post-messages=true \
-     ! opusenc bitrate=32000 frame-size=20 audio-type=voice dtx=true \
+     ! opusenc bitrate=64000 frame-size=20 audio-type=voice dtx=true \
      ! appsink name=asink sync=false max-buffers=50 drop=true";
 /// A sound level older than this is silence (DTX: nothing arrives then).
 pub const LEVEL_STALE_US: u64 = 250_000;
@@ -179,6 +180,24 @@ struct Peer {
     live: Arc<AtomicBool>,
     tiles: Arc<AtomicBool>,
     last_voice_us: Arc<AtomicU64>,
+    layers: Arc<CameraLayers>,
+}
+
+/// The layers of each camera between us and one peer.
+struct CameraLayers {
+    /// How many layers its camera sends (its `camera_layers`; 1 before layers).
+    offered: AtomicU8,
+    /// The layer of ours it asks for (its `camera_layer`).
+    wants: AtomicU8,
+    /// The layer of its camera we ask for, as last told.
+    asking: AtomicU8,
+    choice: layer_choice::LayerChoice,
+}
+
+impl CameraLayers {
+    fn new() -> Self {
+        Self { offered: AtomicU8::new(1), wants: AtomicU8::new(0), asking: AtomicU8::new(0), choice: layer_choice::LayerChoice::new() }
+    }
 }
 
 impl Drop for Peer {
@@ -224,10 +243,18 @@ struct Room {
     previous_voice: Mutex<Option<datagram::VoiceFrame>>,
     /// The sequence of our last packet of the computer's sound.
     sound_sequence: AtomicU64,
-    /// Our camera's recent RTP packets, and the sequence of our last
-    /// camera datagram.
-    camera_history: Mutex<resend::ResendHistory>,
+    /// How many layers our camera sends.
+    camera_layers: AtomicU8,
+    /// Our camera's recent RTP packets per layer, and the sequence of our
+    /// last camera datagram.
+    camera_history: Mutex<CameraHistory>,
     camera_sequence: AtomicU64,
+}
+
+type CameraHistory = [resend::ResendHistory; camera::LAYER_COUNT as usize];
+
+fn camera_history() -> CameraHistory {
+    std::array::from_fn(|_| resend::ResendHistory::new())
 }
 
 fn current() -> &'static Mutex<Option<Arc<Room>>> {
@@ -412,9 +439,10 @@ impl Room {
         let sound_in: Arc<Mutex<Option<SoundPlayback>>> = Arc::default();
         let link = Arc::new(datagram::PeerLink::new(device, self.media_socket(local)));
         let camera_in: Arc<Mutex<Option<camera::Decoder>>> = Arc::default();
+        let layers = Arc::new(CameraLayers::new());
         // Tell them our state right away.
         if let Ok(mut w) = writer.lock() {
-            let _ = write_frame(&mut *w, Kind::RoomState, self.state_json(&link).as_bytes());
+            let _ = write_frame(&mut *w, Kind::RoomState, self.state_json(&link, 0).as_bytes());
         }
         let Ok(stream_for_peer) = stream.try_clone() else { return };
         if let Ok(mut peers) = self.peers.lock() {
@@ -438,6 +466,7 @@ impl Room {
                     live: live.clone(),
                     tiles: tiles.clone(),
                     last_voice_us: last_voice.clone(),
+                    layers: layers.clone(),
                 },
             );
         }
@@ -504,6 +533,9 @@ impl Room {
                                 camera::forget(&ip);
                             }
                             cam.store(on, Ordering::Relaxed);
+                            let number = |key: &str| v.get(key).and_then(serde_json::Value::as_u64).and_then(|n| u8::try_from(n).ok());
+                            layers.offered.store(number("camera_layers").unwrap_or(1).clamp(1, camera::LAYER_COUNT), Ordering::Relaxed);
+                            layers.wants.store(number("camera_layer").unwrap_or(0).min(camera::LAYER_COUNT - 1), Ordering::Relaxed);
                             if out.is_none() && v.get("datagrams").is_some_and(|a| link.learn(a)) {
                                 out = start_playback(voice::PLAYBACK_DESC)
                                     .inspect_err(|e| tailscale::dbg(&format!("room: can't play {ip}'s sound: {e}")))
@@ -517,6 +549,8 @@ impl Room {
                                 // Open a firewall's way in for their voice.
                                 link.send_keepalive();
                             }
+                            room.encode_wanted_layers();
+                            room.ask_layers();
                             room.emit_view();
                         }
                     }
@@ -539,6 +573,7 @@ impl Room {
                     peers.remove(&ip);
                 }
             }
+            room.encode_wanted_layers();
             room.emit_view();
         });
     }
@@ -553,14 +588,14 @@ impl Room {
 
     /// A datagram from `from`, if it is one of our peers': its voice played,
     /// its camera shown, or what it asks of ours answered.
-    fn datagram(&self, from: std::net::SocketAddr, datagram: &[u8]) {
+    fn datagram(self: &Arc<Self>, from: std::net::SocketAddr, datagram: &[u8]) {
         let peer = self.peers.lock().ok().and_then(|p| {
             p.iter().find(|(_, p)| p.link.address() == from.ip()).map(|(ip, p)| {
                 let streams = (p.voice_in.clone(), p.sound_in.clone(), p.camera_in.clone(), p.camera.clone());
-                (ip.clone(), p.link.clone(), streams, p.resends.clone())
+                (ip.clone(), p.link.clone(), streams, p.resends.clone(), p.layers.clone())
             })
         });
-        let Some((ip, link, (voice_in, sound_in, camera_in, camera_on), resends)) = peer else { return };
+        let Some((ip, link, (voice_in, sound_in, camera_in, camera_on), resends, layers)) = peer else { return };
         match link.receive(from, datagram) {
             Some(datagram::Datagram::Voice(frames)) => {
                 if let Some(voice) = voice_in.lock().ok().as_mut().and_then(|slot| slot.as_mut()) {
@@ -576,14 +611,30 @@ impl Room {
                 }
             }
             Some(datagram::Datagram::Video(packet)) => {
+                let Some(layer) = camera::layer_of_rtp(&packet) else { return };
                 let Ok(mut decoder) = camera_in.lock() else { return };
-                // A packet the network held back past their camera's stop
-                // must not open its window again.
-                if decoder.is_none() && camera_on.load(Ordering::Relaxed) {
+                let current = decoder.as_ref().map(|d| d.layer);
+                let mut replaced = None;
+                if current != Some(layer) {
+                    // Packets of the layer we asked for before, still on their way.
+                    if current.is_some() && layer != layers.asking.load(Ordering::Relaxed) {
+                        return;
+                    }
+                    // A packet the network held back past their camera's stop
+                    // must not open its window again.
+                    if !camera_on.load(Ordering::Relaxed) {
+                        return;
+                    }
                     // Its requests go back to the peer the camera comes from.
                     let link = link.clone();
-                    *decoder = camera::Decoder::new_rtp(&ip, move |request| match request {
-                        camera::Request::Resend(sequence) => link.send_resend(&[sequence]),
+                    let counted = layers.clone();
+                    replaced = decoder.take();
+                    tailscale::dbg(&format!("room: showing {ip}'s camera at {}", camera::layer_name(layer)));
+                    *decoder = camera::Decoder::new_rtp(&ip, layer, move |request| match request {
+                        camera::Request::Resend(sequence) => {
+                            counted.choice.missed();
+                            link.send_resend(&[sequence]);
+                        }
                         camera::Request::Keyframe => link.send_keyframe_request(),
                     })
                     .map_err(|e| tailscale::dbg(&format!("room: can't show {ip}'s camera: {e}")))
@@ -592,13 +643,19 @@ impl Room {
                 if let Some(d) = decoder.as_ref() {
                     d.push_rtp(&packet);
                 }
+                drop(decoder);
+                drop(replaced);
+                if layers.choice.received(now_us()) {
+                    self.ask_layers();
+                }
             }
             Some(datagram::Datagram::Resend(sequences)) => {
+                let layer = usize::from(self.layer_for_peer(&layers));
                 let (Ok(history), Ok(mut budget)) = (self.camera_history.lock(), resends.lock()) else {
                     return;
                 };
                 let now = now_us();
-                for packet in sequences.iter().filter_map(|&s| history.get(s)) {
+                for packet in sequences.iter().filter_map(|&s| history[layer].get(s)) {
                     if !budget.take(now) {
                         break;
                     }
@@ -607,8 +664,9 @@ impl Room {
                 }
             }
             Some(datagram::Datagram::Keyframe) => {
+                let layer = self.layer_for_peer(&layers);
                 if let Some(capture) = self.camera.lock().ok().as_ref().and_then(|c| c.as_ref()) {
-                    capture.request_keyframe();
+                    capture.request_keyframe(layer);
                 }
             }
             Some(datagram::Datagram::Keepalive) | None => {}
@@ -685,16 +743,48 @@ impl Room {
         self.camera.lock().is_ok_and(|c| c.is_some())
     }
 
+    /// Capture `id` stopped on its own (its camera unplugged, the phone
+    /// gone): turn it off for everyone and say so.
+    fn camera_failed(&self, id: u64, error: &str) {
+        let failed = self.camera.lock().ok().and_then(|mut c| if c.as_ref().is_some_and(|c| c.id() == id) { c.take() } else { None });
+        let Some(failed) = failed else { return };
+        tailscale::dbg(&format!("room: our camera stopped: {error}"));
+        drop(failed);
+        self.camera_turned_off();
+        emit(RoomEvent::Problem(crate::tr!("The camera stopped and was turned off")));
+    }
+
+    /// What follows our camera going off: nothing of it is sent again, and
+    /// everyone hears.
+    fn camera_turned_off(&self) {
+        if let Ok(mut history) = self.camera_history.lock() {
+            *history = camera_history();
+        }
+        camera::forget(&self.my_ip);
+        self.send_state();
+        self.emit_view();
+    }
+
     /// Send what our camera encoded to everyone: RTP packets in datagrams
     /// to the peers that take them, kept for resending; whole pictures over
     /// the connection to the others.
     fn broadcast_camera(&self, encoded: camera::Encoded) {
         match encoded {
-            camera::Encoded::Rtp(packet) => {
+            camera::Encoded::Rtp { layer, packet } => {
                 if let Ok(mut history) = self.camera_history.lock() {
-                    history.keep(packet);
+                    history[usize::from(layer)].keep(packet);
                 }
-                for link in self.links().iter().filter(|l| l.takes_video()) {
+                let links: Vec<Arc<datagram::PeerLink>> = self
+                    .peers
+                    .lock()
+                    .map(|p| {
+                        p.values()
+                            .filter(|peer| peer.link.takes_video() && self.layer_for_peer(&peer.layers) == layer)
+                            .map(|peer| peer.link.clone())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                for link in links {
                     let Some(sequence) = datagram::next_sequence(&self.camera_sequence) else { return };
                     link.send_video(sequence, packet);
                 }
@@ -753,12 +843,55 @@ impl Room {
         }
     }
 
-    /// What `peer` needs to know about us.
-    fn state_json(&self, peer: &datagram::PeerLink) -> String {
+    /// The layer of our camera the peer with `layers` gets: the one it
+    /// asks for, within those we send.
+    fn layer_for_peer(&self, layers: &CameraLayers) -> u8 {
+        layers.wants.load(Ordering::Relaxed).min(self.camera_layers.load(Ordering::Relaxed).saturating_sub(1))
+    }
+
+    /// Encode the layers of our camera someone gets: by datagram the one
+    /// each asks for, over the connection the first.
+    fn encode_wanted_layers(&self) {
+        let wanted = self
+            .peers
+            .lock()
+            .map(|p| {
+                p.values().fold(0u8, |wanted, peer| {
+                    let layer = if peer.link.takes_video() { self.layer_for_peer(&peer.layers) } else { 0 };
+                    wanted | 1 << layer
+                })
+            })
+            .unwrap_or(0);
+        if let Some(capture) = self.camera.lock().ok().as_ref().and_then(|c| c.as_ref()) {
+            capture.encode(wanted);
+        }
+    }
+
+    /// Ask each peer for the layer of its camera we want now, telling them
+    /// when it changed (on its own thread: a slow connection must not hold
+    /// up the caller).
+    fn ask_layers(self: &Arc<Self>) {
+        let changed = self.peers.lock().is_ok_and(|p| {
+            p.values().fold(false, |changed, peer| {
+                let layers = &peer.layers;
+                let layer = layers.choice.layer(layers.offered.load(Ordering::Relaxed));
+                changed | (layers.asking.swap(layer, Ordering::Relaxed) != layer)
+            })
+        });
+        if changed {
+            let room = self.clone();
+            std::thread::spawn(move || room.send_state());
+        }
+    }
+
+    /// What `peer` needs to know about us, asking it for `camera_layer`.
+    fn state_json(&self, peer: &datagram::PeerLink, camera_layer: u8) -> String {
         serde_json::json!({
             "muted": self.muted.load(Ordering::Relaxed),
             "sharing": stage::presenting(),
             "camera": self.camera_on(),
+            "camera_layers": self.camera_layers.load(Ordering::Relaxed),
+            "camera_layer": camera_layer,
             "live": self.live.load(Ordering::Relaxed),
             "tiles": true,
             "pc_sound": self.pc_sound.lock().is_ok_and(|p| p.is_some()),
@@ -768,15 +901,15 @@ impl Room {
     }
 
     fn send_state(&self) {
-        let peers: Vec<(Arc<datagram::PeerLink>, Arc<Mutex<TcpStream>>)> = self
+        let peers = self
             .peers
             .lock()
-            .map(|p| p.values().map(|peer| (peer.link.clone(), peer.writer.clone())).collect())
+            .map(|p| p.values().map(|peer| (peer.link.clone(), peer.writer.clone(), peer.layers.clone())).collect::<Vec<_>>())
             .unwrap_or_default();
-        for (link, w) in peers {
+        for (link, w, layers) in peers {
             // Read under the writer's lock, so the last frame sent carries the last value.
             if let Ok(mut w) = w.lock() {
-                let state = self.state_json(&link);
+                let state = self.state_json(&link, layers.asking.load(Ordering::Relaxed));
                 let _ = write_frame(&mut *w, Kind::RoomState, state.as_bytes());
             }
         }
@@ -999,13 +1132,14 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         voice_sequence: AtomicU64::new(0),
         previous_voice: Mutex::new(None),
         sound_sequence: AtomicU64::new(0),
-        camera_history: Mutex::new(resend::ResendHistory::new()),
+        camera_layers: AtomicU8::new(1),
+        camera_history: Mutex::new(camera_history()),
         camera_sequence: AtomicU64::new(0),
     });
     let mic = start_capture(&room, &mic_desc(MIC_CAPTURE), Room::broadcast);
     match &mic {
         Ok(p) => watch_levels(p, Arc::downgrade(&room), room.my_ip.clone()),
-        Err(e) => emit(RoomEvent::Problem(format!("microphone: {e}"))),
+        Err(e) => emit(RoomEvent::Problem(crate::trf!("The microphone can't be used: {error}", "error" => e))),
     }
     if let Ok(mut cur) = current().lock() {
         *cur = Some(room.clone());
@@ -1090,30 +1224,49 @@ pub fn leave() {
     emit(RoomEvent::State { group: None, call_with: None, muted: false, presenting: false, members: vec![] });
 }
 
-/// Turn our camera on (`path`: which one; None: the first) or off.
-pub fn set_camera(on: bool, path: Option<String>) -> Result<(), String> {
+/// The window shows `ip`'s camera `height` device pixels tall: its layer
+/// follows.
+pub fn show_camera(ip: &str, height: u32) {
+    let Some(room) = room() else { return };
+    let changed = room.peers.lock().is_ok_and(|p| p.get(ip).is_some_and(|peer| peer.layers.choice.shown_at(height)));
+    if changed {
+        room.ask_layers();
+    }
+}
+
+/// Turn our camera on (`path`: which one; None: the first; at most 30
+/// frames a second when `light`) or off.
+pub fn set_camera(on: bool, path: Option<String>, light: bool) -> Result<(), String> {
     let room = room().ok_or_else(|| crate::tr!("you are not in a room"))?;
     if on {
         let weak = Arc::downgrade(&room);
-        let capture = camera::start(path.as_deref(), &room.my_ip, move |encoded| {
+        let capture = camera::start(path.as_deref(), &room.my_ip, light, move |encoded| {
             if let Some(r) = weak.upgrade() {
                 r.broadcast_camera(encoded);
             }
         })?;
+        let (weak, id) = (Arc::downgrade(&room), capture.id());
+        capture.on_error(move |error| {
+            // Its own streaming thread can't stop the pipeline it runs in.
+            let weak = weak.clone();
+            std::thread::spawn(move || {
+                if let Some(r) = weak.upgrade() {
+                    r.camera_failed(id, &error);
+                }
+            });
+        });
+        room.camera_layers.store(capture.layers(), Ordering::Relaxed);
         if let Ok(mut c) = room.camera.lock() {
             *c = Some(capture);
         }
+        room.encode_wanted_layers();
+        room.send_state();
+        room.emit_view();
     } else {
         let stopped = room.camera.lock().ok().and_then(|mut c| c.take());
         drop(stopped);
-        // Nothing of a camera turned off is sent again.
-        if let Ok(mut history) = room.camera_history.lock() {
-            *history = resend::ResendHistory::new();
-        }
-        camera::forget(&room.my_ip);
+        room.camera_turned_off();
     }
-    room.send_state();
-    room.emit_view();
     Ok(())
 }
 
@@ -1270,7 +1423,8 @@ mod tests {
             voice_sequence: AtomicU64::new(0),
             previous_voice: Mutex::new(None),
             sound_sequence: AtomicU64::new(0),
-            camera_history: Mutex::new(resend::ResendHistory::new()),
+            camera_layers: AtomicU8::new(1),
+            camera_history: Mutex::new(camera_history()),
             camera_sequence: AtomicU64::new(0),
         };
         assert!(room.admits("100.64.0.2"));
@@ -1572,7 +1726,8 @@ mod tests {
             voice_sequence: AtomicU64::new(0),
             previous_voice: Mutex::new(None),
             sound_sequence: AtomicU64::new(0),
-            camera_history: Mutex::new(resend::ResendHistory::new()),
+            camera_layers: AtomicU8::new(1),
+            camera_history: Mutex::new(camera_history()),
             camera_sequence: AtomicU64::new(0),
         })
     }

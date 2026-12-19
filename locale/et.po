@@ -3947,3 +3947,23 @@ msgstr "Vaheta võti"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} edastab ruumi otse YouTube'i"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "valitud kaamera pole ühendatud"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Kaamera peatus ja lülitati välja"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kaamera 30 kaadrit/s"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Vähem kaadreid sekundis, et arvuti ja ühendus oleksid vähem koormatud"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Mikrofoni ei saa kasutada: {error}"

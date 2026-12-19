@@ -3952,3 +3952,23 @@ msgstr "Change key"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} is streaming the room live on YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "the chosen camera is not connected"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "The camera stopped and was turned off"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Camera at 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Fewer frames a second, for a lighter computer and connection"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "The microphone can't be used: {error}"

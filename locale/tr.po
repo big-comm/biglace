@@ -3956,3 +3956,23 @@ msgstr "Anahtarı değiştir"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} odayı YouTube'da canlı yayınlıyor"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "seçilen kamera bağlı değil"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Kamera durdu ve kapatıldı"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kamera 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Saniyede daha az kare; bilgisayarı ve bağlantıyı daha az yorar"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Mikrofon kullanılamıyor: {error}"

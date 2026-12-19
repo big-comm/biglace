@@ -3971,3 +3971,23 @@ msgstr "Promijeni ključ"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} emitira sobu uživo na YouTubeu"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "odabrana kamera nije povezana"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Kamera se zaustavila i isključena je"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kamera na 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Manje sličica u sekundi, za manje opterećeno računalo i vezu"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Mikrofon se ne može koristiti: {error}"

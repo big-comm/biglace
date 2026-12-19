@@ -3998,3 +3998,23 @@ msgstr "Cambiar la clave"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} está transmitiendo la sala en directo en YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "la cámara elegida no está conectada"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "La cámara se detuvo y se apagó"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Cámara a 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Menos fotogramas por segundo, para aligerar el equipo y la conexión"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "No se puede usar el micrófono: {error}"

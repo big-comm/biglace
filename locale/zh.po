@@ -3804,3 +3804,23 @@ msgstr "更换密钥"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} 正在 YouTube 上直播此房间"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "所选摄像头未连接"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "摄像头已停止并已关闭"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "摄像头 30 帧/秒"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "每秒帧数更少，减轻电脑和网络连接的负担"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "无法使用麦克风：{error}"

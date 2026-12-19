@@ -4061,3 +4061,23 @@ msgstr "Αλλαγή κλειδιού"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "Ο/Η {user} μεταδίδει ζωντανά το δωμάτιο στο YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "η επιλεγμένη κάμερα δεν είναι συνδεδεμένη"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Η κάμερα σταμάτησε και απενεργοποιήθηκε"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Κάμερα στα 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Λιγότερα καρέ ανά δευτερόλεπτο, για ελαφρύτερο φορτίο στον υπολογιστή και τη σύνδεση"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Δεν είναι δυνατή η χρήση του μικροφώνου: {error}"

@@ -201,8 +201,8 @@ struct Ctx {
 }
 
 pub fn build(app: &libadwaita::Application, start_hidden: bool) {
-    let ui = assemble(app);
     let cfg = Rc::new(RefCell::new(config::load()));
+    let ui = assemble(app, &cfg);
     let (refresh_tx, refresh_rx) = async_channel::unbounded::<()>();
     let (refresh_done_tx, refresh_done_rx) = async_channel::unbounded::<RefreshData>();
     let ctx = Ctx {
@@ -246,7 +246,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
 }
 
 /// The main window and its pages, nothing wired to the network yet.
-fn assemble(app: &libadwaita::Application) -> Ui {
+fn assemble(app: &libadwaita::Application, cfg: &Rc<RefCell<config::Config>>) -> Ui {
     style::install();
 
     // The size it had last time (or a comfortable first one).
@@ -311,7 +311,7 @@ fn assemble(app: &libadwaita::Application) -> Ui {
     sections.add_named(&chat_page.toolbar, Some("chat"));
     crate::chat::start();
     crate::avatars::start();
-    let rooms_page = rooms::RoomsPage::build(&win, &toast);
+    let rooms_page = rooms::RoomsPage::build(&win, &toast, cfg);
     sections.add_named(&rooms_page.toolbar, Some("rooms"));
     sections.add_named(&groups_page.toolbar, Some("groups"));
     sections.add_named(&invites_page.toolbar, Some("invites"));

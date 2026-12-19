@@ -4010,3 +4010,23 @@ msgstr "Schimbă cheia"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} transmite camera în direct pe YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "camera aleasă nu este conectată"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Camera s-a întrerupt și a fost oprită"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Cameră la 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Mai puține cadre pe secundă, pentru a încărca mai puțin calculatorul și conexiunea"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Microfonul nu poate fi folosit: {error}"

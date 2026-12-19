@@ -245,7 +245,7 @@ fn connect(id: &str, peer: Participant, video: bool) {
             return;
         }
         if video {
-            if let Err(e) = crate::room::set_camera(true, None) {
+            if let Err(e) = crate::room::set_camera(true, None, crate::config::load().camera_30_fps) {
                 tailscale::dbg(&format!("call: camera: {e}"));
             }
         }

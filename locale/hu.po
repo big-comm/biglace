@@ -4004,3 +4004,23 @@ msgstr "Kulcs cseréje"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} élőben közvetíti a szobát a YouTube-on"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "a kiválasztott kamera nincs csatlakoztatva"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "A kamera leállt, és ki lett kapcsolva"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kamera 30 fps-sel"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Kevesebb képkocka másodpercenként, a számítógép és a kapcsolat kímélésére"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "A mikrofon nem használható: {error}"

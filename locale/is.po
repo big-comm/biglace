@@ -3967,3 +3967,23 @@ msgstr "Skipta um lykil"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} streymir herberginu beint á YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "myndavélin sem var valin er ekki tengd"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Myndavélin stöðvaðist og slökkt var á henni"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Myndavél á 30 ramma/s"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Færri rammar á sekúndu, til að létta á tölvunni og tengingunni"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Ekki er hægt að nota hljóðnemann: {error}"

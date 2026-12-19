@@ -58,6 +58,8 @@ pub struct RoomsPage {
     /// Our camera on/off, and which one.
     btn_camera: gtk4::ToggleButton,
     camera_pick: gtk4::DropDown,
+    /// The window's settings: our camera at 30 fps is kept there.
+    cfg: Rc<RefCell<crate::config::Config>>,
     cameras: Rc<RefCell<Vec<room::camera::Device>>>,
     cameras_loaded: Rc<std::cell::Cell<bool>>,
     error_page: libadwaita::StatusPage,
@@ -87,7 +89,7 @@ pub struct RoomsPage {
 type RoomHook = Rc<RefCell<Option<Box<dyn Fn(Option<(String, bool)>)>>>>;
 
 impl RoomsPage {
-    pub fn build(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay) -> Self {
+    pub fn build(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, cfg: &Rc<RefCell<crate::config::Config>>) -> Self {
         let toolbar = libadwaita::ToolbarView::new();
         let header = big_gtk_kit::window_handle::header_bar(libadwaita::HeaderBar::builder());
         header.set_title_widget(Some(&libadwaita::WindowTitle::new(&tr!("Rooms"), "")));
@@ -228,6 +230,12 @@ impl RoomsPage {
         more.set_margin_end(6);
         more.append(&stage.view_switch);
         more.append(&camera_pick);
+        let camera_light = gtk4::CheckButton::builder()
+            .label(tr!("Camera at 30 fps"))
+            .tooltip_text(tr!("Fewer frames a second, for a lighter computer and connection"))
+            .active(cfg.borrow().camera_30_fps)
+            .build();
+        more.append(&camera_light);
         let btn_live = gtk4::Button::new();
         set_live_look(&btn_live, false);
         more.append(&btn_live);
@@ -322,6 +330,7 @@ impl RoomsPage {
             stage: stage.clone(),
             btn_camera: btn_camera.clone(),
             camera_pick: camera_pick.clone(),
+            cfg: cfg.clone(),
             cameras: Rc::default(),
             cameras_loaded: Rc::default(),
             error_page,
@@ -385,7 +394,8 @@ impl RoomsPage {
                 let on = b.is_active();
                 let path = page.cameras.borrow().get(page.camera_pick.selected() as usize).map(|d| d.path.clone());
                 let (page2, b) = (page.clone(), b.clone());
-                super::run_in_background(move || room::set_camera(on, path), move |r| {
+                let light = page.cfg.borrow().camera_30_fps;
+                super::run_in_background(move || room::set_camera(on, path, light), move |r| {
                     if let Err(e) = r {
                         page2.syncing.set(true);
                         b.set_active(false);
@@ -418,17 +428,32 @@ impl RoomsPage {
                 });
             });
         }
+        if let Some(popover) = btn_more.popover() {
+            // A camera plugged in or a phone made a webcam since the last look.
+            let page = page.clone();
+            popover.connect_show(move |_| page.load_cameras());
+        }
         {
             // Another camera chosen while it's on: switch to it.
             let page = page.clone();
-            camera_pick.connect_selected_notify(move |d| {
-                if !page.btn_camera.is_active() {
+            camera_pick.connect_selected_notify(move |_| {
+                if page.syncing.get() || !page.btn_camera.is_active() {
                     return;
                 }
-                let path = page.cameras.borrow().get(d.selected() as usize).map(|c| c.path.clone());
-                std::thread::spawn(move || {
-                    let _ = room::set_camera(true, path);
-                });
+                page.restart_camera();
+            });
+        }
+        {
+            let page = page.clone();
+            camera_light.connect_toggled(move |b| {
+                {
+                    let mut cfg = page.cfg.borrow_mut();
+                    cfg.camera_30_fps = b.is_active();
+                    crate::config::save_or_warn(&cfg);
+                }
+                if page.btn_camera.is_active() {
+                    page.restart_camera();
+                }
             });
         }
         {
@@ -718,7 +743,9 @@ impl RoomsPage {
                     self.syncing.set(false);
                     set_camera_look(&self.btn_camera);
                 }
-                self.load_cameras();
+                if !self.cameras_loaded.replace(true) {
+                    self.load_cameras();
+                }
                 self.btn_chat.set_visible(true);
                 if self.btn_chat.is_active() {
                     self.show_chat(true);
@@ -1068,12 +1095,20 @@ fn set_camera_look(b: &gtk4::ToggleButton) {
 }
 
 impl RoomsPage {
-    /// The cameras this computer has (once per room visit); the picker
+    /// The cameras this computer has, keeping the one picked; the picker
     /// shows when there's more than one.
+    /// Our camera, on, opened again with the camera and rate now picked.
+    fn restart_camera(&self) {
+        let path = self.cameras.borrow().get(self.camera_pick.selected() as usize).map(|c| c.path.clone());
+        let light = self.cfg.borrow().camera_30_fps;
+        std::thread::spawn(move || {
+            if let Err(e) = room::set_camera(true, path, light) {
+                crate::tailscale::dbg(&format!("room: the camera didn't change: {e}"));
+            }
+        });
+    }
+
     fn load_cameras(&self) {
-        if self.cameras_loaded.replace(true) {
-            return;
-        }
         let page = self.clone();
         super::run_in_background(room::camera::devices, move |list| {
             if list.is_empty() && std::env::var_os("BIGLACE_FAKE_CAMERA").is_none() {
@@ -1082,8 +1117,14 @@ impl RoomsPage {
                 return;
             }
             page.btn_camera.set_sensitive(true);
+            let picked = page.cameras.borrow().get(page.camera_pick.selected() as usize).map(|d| d.path.clone());
             let names: Vec<&str> = list.iter().map(|d| d.name.as_str()).collect();
+            page.syncing.set(true);
             page.camera_pick.set_model(Some(&gtk4::StringList::new(&names)));
+            if let Some(i) = picked.and_then(|p| list.iter().position(|d| d.path == p)) {
+                page.camera_pick.set_selected(i as u32);
+            }
+            page.syncing.set(false);
             page.camera_pick.set_visible(list.len() > 1);
             *page.cameras.borrow_mut() = list;
         });

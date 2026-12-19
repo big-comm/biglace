@@ -3911,3 +3911,23 @@ msgstr "키 변경"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user}님이 이 룸을 YouTube에서 라이브 스트리밍하고 있습니다"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "선택한 카메라가 연결되어 있지 않습니다"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "카메라가 중지되어 꺼졌습니다"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "카메라 30fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "초당 프레임 수를 줄여 컴퓨터와 연결의 부담을 덜어 줍니다"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "마이크를 사용할 수 없습니다: {error}"

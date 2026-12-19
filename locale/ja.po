@@ -3954,3 +3954,23 @@ msgstr "キーを変更"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} がこのルームを YouTube でライブ配信しています"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "選択したカメラが接続されていません"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "カメラが停止したため、オフにしました"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "カメラを 30 fps に制限"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "1 秒あたりのフレーム数を減らし、コンピューターと回線の負荷を軽くします"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "マイクを使用できません: {error}"

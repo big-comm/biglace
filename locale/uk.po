@@ -3983,3 +3983,23 @@ msgstr "Змінити ключ"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} транслює кімнату наживо на YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "вибрану камеру не під’єднано"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Камера зупинилася й була вимкнена"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Камера 30 кадрів/с"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Менше кадрів за секунду — менше навантаження на комп'ютер і з'єднання"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Не вдається використати мікрофон: {error}"

@@ -3986,3 +3986,23 @@ msgstr "Bytt nøkkel"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} strømmer rommet direkte på YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "det valgte kameraet er ikke tilkoblet"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Kameraet stoppet og ble slått av"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kamera på 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Færre bilder i sekundet, for en mindre belastet datamaskin og tilkobling"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Mikrofonen kan ikke brukes: {error}"

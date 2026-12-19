@@ -3969,3 +3969,23 @@ msgstr "Vaihda avain"
 #: src/window/rooms.rs
 msgid "{user} is streaming the room live on YouTube"
 msgstr "{user} striimaa huonetta suorana YouTubeen"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "valittu kamera ei ole yhdistettynä"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Kamera pysähtyi ja sammutettiin"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kamera 30 kuvaa/s"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Vähemmän kuvia sekunnissa, kevyempi tietokoneelle ja yhteydelle"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Mikrofonia ei voi käyttää: {error}"

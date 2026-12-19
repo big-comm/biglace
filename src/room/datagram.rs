@@ -50,8 +50,9 @@ const REDUNDANT_SPAN: u32 = 3 * 960;
 /// Kind and sequence, in the clear.
 const HEADER: usize = 5;
 const TAG: usize = 16;
-/// Larger datagrams are refused unopened: a voice packet is under 200
-/// bytes, a sound packet under 400, a camera packet under `camera::RTP_MTU`.
+/// Larger datagrams are refused unopened: a voice packet is under 400
+/// bytes (two 64 kbit/s frames), a sound packet under 400, a camera packet
+/// under `camera::RTP_MTU`.
 pub const MAX_DATAGRAM: usize = 1400;
 /// The most camera packets one resend request names.
 pub const MAX_RESEND: usize = 64;
