@@ -1,16 +1,15 @@
 //! The room's controls float over the stage like a dock: shown while the
-//! pointer is near the bottom, a menu of theirs is open or the keyboard is
-//! in them, and faded out a while after, so the stage gets the whole height.
+//! pointer is in their band at the bottom, a menu of theirs is open or the
+//! keyboard is in them, and faded out a while after, so the stage gets the
+//! whole height.
 
 use gtk4::{glib, prelude::*};
 use big_gtk_kit::timer::OnceTimer;
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// The pointer this close to the bottom of the room (px) brings them back.
-const ZONE: f64 = 140.0;
 /// They stay this long (s) once nothing holds them.
-const STAY_SECONDS: u32 = 5;
+const STAY_SECONDS: u32 = 3;
 
 struct Dock {
     controls: glib::WeakRef<gtk4::Widget>,
@@ -51,6 +50,13 @@ impl Dock {
         self.controls.upgrade().is_none_or(|c| c.has_css_class("room-dock-hidden"))
     }
 
+    /// Whether `y` in `area` lies in the band their own height takes at the
+    /// bottom of the room, the only place the pointer brings them back.
+    fn in_band(&self, area: &gtk4::Overlay, y: f64) -> bool {
+        let top = self.controls.upgrade().and_then(|c| c.compute_bounds(area)).map(|b| f64::from(b.y()));
+        top.is_some_and(|top| y >= top)
+    }
+
     fn set_near(self: &Rc<Self>, near: bool) {
         if self.near.replace(near) == near {
             return;
@@ -86,14 +92,14 @@ pub fn follow_pointer(area: &gtk4::Overlay, controls: &impl IsA<gtk4::Widget>, m
         let (dock, area) = (dock.clone(), area.downgrade());
         motion.connect_enter(move |_, _, y| {
             let Some(area) = area.upgrade() else { return };
-            dock.set_near(y >= f64::from(area.height()) - ZONE);
+            dock.set_near(dock.in_band(&area, y));
         });
     }
     {
         let (dock, area) = (dock.clone(), area.downgrade());
         motion.connect_motion(move |_, _, y| {
             let Some(area) = area.upgrade() else { return };
-            dock.set_near(y >= f64::from(area.height()) - ZONE);
+            dock.set_near(dock.in_band(&area, y));
         });
     }
     {
