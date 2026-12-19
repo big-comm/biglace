@@ -244,19 +244,30 @@ impl Capture {
     }
 
     /// `failed` gets the first error after the camera started (unplugged,
-    /// a phone gone), once, on a streaming thread. Every other message of
-    /// the bus is dropped: nothing else reads it.
+    /// a phone gone), once, on a streaming thread or this one for an error
+    /// already waiting. Every other message of the bus is dropped: nothing
+    /// else reads it.
     pub fn on_error(&self, failed: impl Fn(String) + Send + Sync + 'static) {
         let Some(bus) = self.pipeline.bus() else { return };
         let told = AtomicBool::new(false);
+        let tell = Arc::new(move |error: String| {
+            if !told.swap(true, Ordering::AcqRel) {
+                failed(error);
+            }
+        });
+        let handler = Arc::clone(&tell);
         bus.set_sync_handler(move |_, msg| {
             if let gst::MessageView::Error(e) = msg.view() {
-                if !told.swap(true, Ordering::AcqRel) {
-                    failed(e.error().to_string());
-                }
+                handler(e.error().to_string());
             }
             gst::BusSyncReply::Drop
         });
+        // The handler sees only what is posted from now on.
+        if let Some(msg) = bus.pop_filtered(&[gst::MessageType::Error]) {
+            if let gst::MessageView::Error(e) = msg.view() {
+                tell(e.error().to_string());
+            }
+        }
     }
 
     /// How many layers we send (the camera's size decides).
@@ -727,6 +738,11 @@ mod tests {
     fn largest_layer_round_trip() {
         let _turn = crate::remote::heavy_test();
         if gst::init().is_err() || gst::ElementFactory::find("rtph264pay").is_none() {
+            return;
+        }
+        // The 1080p layer is offered only over a hardware encoder.
+        use crate::remote::host::encoder::{usable, Encoder};
+        if !matches!(usable().first(), Some(Encoder::VaH264 | Encoder::NvH264)) {
             return;
         }
         std::env::set_var("BIGLACE_FAKE_CAMERA", "1");

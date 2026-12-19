@@ -1095,28 +1095,33 @@ fn set_camera_look(b: &gtk4::ToggleButton) {
 }
 
 impl RoomsPage {
-    /// The cameras this computer has, keeping the one picked; the picker
-    /// shows when there's more than one.
     /// Our camera, on, opened again with the camera and rate now picked.
     fn restart_camera(&self) {
         let path = self.cameras.borrow().get(self.camera_pick.selected() as usize).map(|c| c.path.clone());
         let light = self.cfg.borrow().camera_30_fps;
-        std::thread::spawn(move || {
-            if let Err(e) = room::set_camera(true, path, light) {
-                crate::tailscale::dbg(&format!("room: the camera didn't change: {e}"));
+        let page = self.clone();
+        super::run_in_background(move || room::set_camera(true, path, light), move |r| {
+            if let Err(e) = r {
+                super::show_toast(&page.toast, &trf!("Could not turn on the camera: {error}", "error" => e), 6);
+                page.load_cameras();
             }
         });
     }
 
+    /// The cameras this computer has, keeping the one picked; the picker
+    /// shows when there's more than one.
     fn load_cameras(&self) {
         let page = self.clone();
         super::run_in_background(room::camera::devices, move |list| {
             if list.is_empty() && std::env::var_os("BIGLACE_FAKE_CAMERA").is_none() {
                 page.btn_camera.set_sensitive(false);
                 page.btn_camera.set_tooltip_text(Some(&tr!("No camera found on this computer")));
+                page.camera_pick.set_visible(false);
+                page.cameras.borrow_mut().clear();
                 return;
             }
             page.btn_camera.set_sensitive(true);
+            set_camera_look(&page.btn_camera);
             let picked = page.cameras.borrow().get(page.camera_pick.selected() as usize).map(|d| d.path.clone());
             let names: Vec<&str> = list.iter().map(|d| d.name.as_str()).collect();
             page.syncing.set(true);

@@ -230,6 +230,8 @@ struct Room {
     /// Held while the computer's sound is switched on or off, so a switch
     /// and leaving the room happen one after the other.
     pc_sound_switch: Mutex<()>,
+    /// The same for our camera, which takes seconds to open.
+    camera_switch: Mutex<()>,
     /// Wakes the room thread (`keep_current`): someone started talking, or
     /// the room was left.
     wake: std::sync::mpsc::SyncSender<()>,
@@ -645,7 +647,7 @@ impl Room {
                 }
                 drop(decoder);
                 drop(replaced);
-                if layers.choice.received(now_us()) {
+                if layers.choice.received(now_us(), layers.offered.load(Ordering::Relaxed)) {
                     self.ask_layers();
                 }
             }
@@ -852,6 +854,10 @@ impl Room {
     /// Encode the layers of our camera someone gets: by datagram the one
     /// each asks for, over the connection the first.
     fn encode_wanted_layers(&self) {
+        // Counted under the camera's lock (camera, then peers), so two
+        // callers can't set the valves in the opposite order.
+        let Ok(camera) = self.camera.lock() else { return };
+        let Some(capture) = camera.as_ref() else { return };
         let wanted = self
             .peers
             .lock()
@@ -862,9 +868,7 @@ impl Room {
                 })
             })
             .unwrap_or(0);
-        if let Some(capture) = self.camera.lock().ok().as_ref().and_then(|c| c.as_ref()) {
-            capture.encode(wanted);
-        }
+        capture.encode(wanted);
     }
 
     /// Ask each peer for the layer of its camera we want now, telling them
@@ -1127,6 +1131,7 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         camera: Mutex::new(None),
         pc_sound: Mutex::new(None),
         pc_sound_switch: Mutex::new(()),
+        camera_switch: Mutex::new(()),
         wake,
         sockets: Mutex::default(),
         voice_sequence: AtomicU64::new(0),
@@ -1202,8 +1207,9 @@ pub fn leave() {
     if let Ok(_switch) = room.pc_sound_switch.lock() {
         stop_pc_sound(&room);
     }
-    if let Ok(mut c) = room.camera.lock() {
-        c.take();
+    if let Ok(_switch) = room.camera_switch.lock() {
+        let stopped = room.camera.lock().ok().and_then(|mut c| c.take());
+        drop(stopped);
     }
     camera::forget(&room.my_ip);
     room.stop.store(true, Ordering::Release);
@@ -1238,14 +1244,36 @@ pub fn show_camera(ip: &str, height: u32) {
 /// frames a second when `light`) or off.
 pub fn set_camera(on: bool, path: Option<String>, light: bool) -> Result<(), String> {
     let room = room().ok_or_else(|| crate::tr!("you are not in a room"))?;
-    if on {
-        let weak = Arc::downgrade(&room);
-        let capture = camera::start(path.as_deref(), &room.my_ip, light, move |encoded| {
-            if let Some(r) = weak.upgrade() {
-                r.broadcast_camera(encoded);
-            }
-        })?;
+    let _switch = room.camera_switch.lock().map_err(|e| e.to_string())?;
+    // Left while waiting for another switch: `leave` already stopped it.
+    if !self::room().is_some_and(|current| Arc::ptr_eq(&current, &room)) {
+        return Err(crate::tr!("you are not in a room"));
+    }
+    // A camera opens once: the capture we had closes before the next starts.
+    let stopped = room.camera.lock().ok().and_then(|mut c| c.take());
+    drop(stopped);
+    if !on {
+        room.camera_turned_off();
+        return Ok(());
+    }
+    let weak = Arc::downgrade(&room);
+    let started = camera::start(path.as_deref(), &room.my_ip, light, move |encoded| {
+        if let Some(r) = weak.upgrade() {
+            r.broadcast_camera(encoded);
+        }
+    });
+    let capture = match started {
+        Ok(capture) => capture,
+        Err(e) => {
+            room.camera_turned_off();
+            return Err(e);
+        }
+    };
+    room.camera_layers.store(capture.layers(), Ordering::Relaxed);
+    if let Ok(mut c) = room.camera.lock() {
         let (weak, id) = (Arc::downgrade(&room), capture.id());
+        // Stored first: an error already waiting reaches `camera_failed`,
+        // which looks the capture up by id.
         capture.on_error(move |error| {
             // Its own streaming thread can't stop the pipeline it runs in.
             let weak = weak.clone();
@@ -1255,18 +1283,11 @@ pub fn set_camera(on: bool, path: Option<String>, light: bool) -> Result<(), Str
                 }
             });
         });
-        room.camera_layers.store(capture.layers(), Ordering::Relaxed);
-        if let Ok(mut c) = room.camera.lock() {
-            *c = Some(capture);
-        }
-        room.encode_wanted_layers();
-        room.send_state();
-        room.emit_view();
-    } else {
-        let stopped = room.camera.lock().ok().and_then(|mut c| c.take());
-        drop(stopped);
-        room.camera_turned_off();
+        *c = Some(capture);
     }
+    room.encode_wanted_layers();
+    room.send_state();
+    room.emit_view();
     Ok(())
 }
 
@@ -1418,6 +1439,7 @@ mod tests {
             camera: Mutex::new(None),
             pc_sound: Mutex::new(None),
             pc_sound_switch: Mutex::new(()),
+            camera_switch: Mutex::new(()),
             wake,
             sockets: Mutex::default(),
             voice_sequence: AtomicU64::new(0),
@@ -1721,6 +1743,7 @@ mod tests {
             camera: Mutex::default(),
             pc_sound: Mutex::default(),
             pc_sound_switch: Mutex::default(),
+            camera_switch: Mutex::default(),
             wake,
             sockets: Mutex::default(),
             voice_sequence: AtomicU64::new(0),
