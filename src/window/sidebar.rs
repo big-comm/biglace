@@ -81,8 +81,6 @@ impl Sidebar {
     }
 }
 
-/// Our photo with a little camera on its corner: it's clickable, and
-/// that's where the picture is changed.
 /// How this device connects, over the internet or on the local network: the
 /// two never run together. Both buttons mirror `switch_lan` in Preferences,
 /// confirmation included. One per main menu, at its top.
@@ -105,6 +103,8 @@ pub fn network_mode_switch(switch_lan: &gtk4::Switch) -> gtk4::Box {
     mode
 }
 
+/// Our photo with a little camera on its corner: it's clickable, and
+/// that's where the picture is changed.
 fn with_camera(avatar: &libadwaita::Avatar) -> gtk4::Overlay {
     let camera = gtk4::Image::from_icon_name("camera-photo-symbolic");
     camera.set_pixel_size(10);

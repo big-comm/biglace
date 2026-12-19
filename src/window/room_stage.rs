@@ -819,7 +819,7 @@ impl Stage {
         let big = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
         big.set_vexpand(true);
         big.add_css_class("stage-big");
-        let strip = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
+        let strip = gtk4::Box::new(gtk4::Orientation::Horizontal, TILE_GAP);
         strip.set_halign(gtk4::Align::Center);
         // Scrolls sideways when the room holds more than fits across.
         let strip_scroll = gtk4::ScrolledWindow::builder()
@@ -828,7 +828,7 @@ impl Stage {
             .propagate_natural_width(true)
             .child(&strip)
             .build();
-        let speaker_view = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
+        let speaker_view = gtk4::Box::new(gtk4::Orientation::Vertical, TILE_GAP);
         speaker_view.append(&big);
         speaker_view.append(&strip_scroll);
         let views = gtk4::Stack::builder().transition_type(gtk4::StackTransitionType::Crossfade).vhomogeneous(false).build();

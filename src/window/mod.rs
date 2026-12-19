@@ -1602,9 +1602,11 @@ fn setup_menu(ctx: &Ctx) {
         let action = gtk4::gio::SimpleAction::new("disconnect", None);
         action.set_enabled(false);
         let connect = ctx.ui.sidebar.btn_connect.downgrade();
-        action.connect_activate(move |_, _| {
+        action.connect_activate(move |action, _| {
             // A disconnect already under way keeps the button insensitive.
             if let Some(connect) = connect.upgrade().filter(|c| c.is_sensitive() && c.has_css_class("destructive-action")) {
+                // Off until the state after it comes back.
+                action.set_enabled(false);
                 connect.emit_clicked();
             }
         });
