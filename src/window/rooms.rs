@@ -465,6 +465,10 @@ impl RoomsPage {
             .content(&in_room)
             .sidebar(&chat_side)
             .show_sidebar(false)
+            // Its swipe takes the wheel over the chat, which then can't scroll;
+            // the Conversation button opens and closes it.
+            .enable_hide_gesture(false)
+            .enable_show_gesture(false)
             .min_sidebar_width(320.0)
             .max_sidebar_width(420.0)
             .sidebar_width_fraction(0.33)
@@ -1187,9 +1191,12 @@ impl RoomsPage {
         let list = gtk4::ListBox::builder()
             .selection_mode(gtk4::SelectionMode::None)
             .css_classes(["boxed-list"])
+            // The key is long; the dialog grows with it, and the hint reads on fewer lines.
+            .width_request(460)
             .build();
         list.append(&entry);
         alert.dialog().set_extra_child(Some(&list));
+        alert.dialog().set_prefer_wide_layout(true);
         alert.add_responses(&[("cancel", &tr!("Cancel")), ("go-live", &tr!("Go live"))]);
         alert.dialog().set_response_appearance("go-live", libadwaita::ResponseAppearance::Suggested);
         alert.set_default_response(Some("go-live"));

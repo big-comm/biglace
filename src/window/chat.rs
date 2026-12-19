@@ -2626,9 +2626,7 @@ impl ChatPage {
     /// Select messages `from` to `to` (either order) and nothing else.
     fn select_range(&self, from: &str, to: &str) {
         if !self.state.selecting.get() {
-            self.cancel_reply();
-            self.state.selecting.set(true);
-            self.compose_stack.set_visible_child_name("select");
+            self.enter_selection();
         }
         {
             let rendered = self.state.rendered.borrow();
@@ -2656,11 +2654,21 @@ impl ChatPage {
     }
 
     fn start_selection(&self, id: &str) {
+        self.state.selected.borrow_mut().clear();
+        self.enter_selection();
+        self.toggle_select(id);
+    }
+
+    /// The selection bar takes the composer's place, and the keyboard focus
+    /// with it: the composer leaving would drop it outside the chat, where
+    /// Esc and Ctrl+C no longer reach the selection.
+    fn enter_selection(&self) {
         self.cancel_reply();
         self.state.selecting.set(true);
-        self.state.selected.borrow_mut().clear();
-        self.toggle_select(id);
         self.compose_stack.set_visible_child_name("select");
+        if let Some(bar) = self.compose_stack.child_by_name("select") {
+            bar.child_focus(gtk4::DirectionType::TabForward);
+        }
     }
 
     fn toggle_select(&self, id: &str) {
@@ -2699,7 +2707,11 @@ impl ChatPage {
         }
         self.state.selected.borrow_mut().clear();
         self.update_selection();
+        let focused_bar = self.compose_stack.child_by_name("select").is_some_and(|bar| bar.focus_child().is_some());
         self.compose_stack.set_visible_child_name("compose");
+        if focused_bar {
+            self.composer.view.grab_focus();
+        }
     }
 
     /// The selected messages, oldest first.
