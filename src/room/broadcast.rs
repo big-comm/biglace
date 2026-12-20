@@ -15,9 +15,9 @@ use super::live_picture::{self, Scene, Screens};
 const YOUTUBE_INGEST: &str = "rtmps://a.rtmps.youtube.com:443/live2";
 /// Pictures per second, as the room's cameras send them; YouTube wants a steady rate.
 const FRAME_RATE: u32 = 30;
-/// Above YouTube's least for 1080p at 30 per second (5 Mbit/s), well short
-/// of the 14 it recommends, which few homes can send.
-const VIDEO_KBPS: u32 = 6000;
+/// Near the top of YouTube's range for 1080p at 30 per second: the upload
+/// must keep up with it.
+const VIDEO_KBPS: u32 = 15_000;
 /// How long the muxer waits (ns) for the sound, which the mixer and the AAC
 /// encoder hold back: without the wait it writes pictures first and stamps
 /// the late sound with their time, and YouTube plays it torn.
