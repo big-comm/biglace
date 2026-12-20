@@ -1324,7 +1324,6 @@ pub fn set_camera(on: bool, path: Option<String>, light: bool) -> Result<(), Str
         }
     };
     room.camera_layers.store(capture.layers(), Ordering::Relaxed);
-    capture.show_live(room.live.load(Ordering::Relaxed));
     if let Ok(mut c) = room.camera.lock() {
         let (weak, id) = (Arc::downgrade(&room), capture.id());
         // Under the camera's lock: an error already waiting reaches
@@ -1338,6 +1337,10 @@ pub fn set_camera(on: bool, path: Option<String>, light: bool) -> Result<(), Str
                 }
             });
         });
+        // Under the same lock `set_live` takes after setting the flag.
+        if room.live.load(Ordering::Relaxed) {
+            capture.show_live(true);
+        }
         *c = Some(capture);
     }
     room.encode_wanted_layers();
