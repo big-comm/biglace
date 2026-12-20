@@ -61,6 +61,8 @@ const MAX_LAG_US: i64 = WAIT_MOST_MS as i64 * 1000;
 /// Voice late for this long without a break is the path's new delay, not a
 /// burst: from then on it plays.
 const REBASE_AFTER: Duration = Duration::from_millis(500);
+/// Late packets further apart than this are separate holds of the network.
+const LATE_RUN_GAP: Duration = Duration::from_millis(100);
 /// A sequence that follows on while the timestamp jumps more than a frame
 /// and a half (48 kHz ticks) is speech resuming after a pause.
 const PAUSE_TICKS: u32 = 1440;
@@ -97,7 +99,9 @@ pub struct Ingress {
 /// A jitter buffer whose wait follows the network.
 struct Adaptive {
     pipeline: gstreamer::Pipeline,
-    jitter_buffer: gstreamer::Element,
+    /// The wait (ms) the jitter buffer is to take: read when the change runs,
+    /// so changes that run out of order still end on the newest.
+    wanted_ms: std::sync::Arc<std::sync::atomic::AtomicU32>,
     wait: JitterWait,
 }
 
@@ -110,31 +114,61 @@ impl Ingress {
     /// Into `pipeline`'s jitter buffer `jbuf`, waiting as long as the
     /// network's jitter needs.
     pub fn adaptive(pipeline: &gstreamer::Pipeline, src: gstreamer_app::AppSrc) -> anyhow::Result<Self> {
-        let jitter_buffer = crate::pipeline::element::<gstreamer::Element>(pipeline, "jbuf")?;
+        crate::pipeline::element::<gstreamer::Element>(pipeline, "jbuf")?;
         let wait = JitterWait::new(Instant::now());
-        let adaptive = Adaptive { pipeline: pipeline.clone(), jitter_buffer, wait };
+        let wanted_ms = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(wait.ms));
+        let adaptive = Adaptive { pipeline: pipeline.clone(), wanted_ms, wait };
         Ok(Self { adaptive: Some(adaptive), ..Self::new(src) })
     }
 
     /// Pass one packet, arrived `now`, on as RTP, unless it is stale.
     pub fn push(&mut self, sequence: u32, timestamp: u32, opus: &[u8], now: Instant) {
-        use gstreamer::prelude::*;
         let Some(lag_us) = on_time(&mut self.timeline, timestamp, now) else { return };
-        if let Some(a) = &mut self.adaptive {
-            if let Some(ms) = a.wait.observe(lag_us, now) {
-                a.jitter_buffer.set_property("latency", ms);
-                // A pipeline takes an element's new latency only when asked.
-                let _ = a.pipeline.recalculate_latency();
-            }
-        }
         let mut packet = rtp(sequence, timestamp, opus);
-        if resumes_speech(self.newest, sequence, timestamp) {
+        let speech_starts = resumes_speech(self.newest, sequence, timestamp);
+        if speech_starts {
             packet[1] |= MARKER;
         }
         if self.newest.is_none_or(|(newest, _)| (sequence.wrapping_sub(newest) as i32) > 0) {
             self.newest = Some((sequence, timestamp));
         }
+        if let Some(a) = &mut self.adaptive {
+            if let Some(ms) = a.wait.observe(lag_us, now, speech_starts) {
+                a.apply(ms);
+            }
+        }
         let _ = self.src.push_buffer(gstreamer::Buffer::from_slice(packet));
+    }
+
+    /// Pass on a packet carried again behind the next one, unless stale: it
+    /// is late by the loss or the pause it covers, which says nothing of the
+    /// network's delay.
+    pub fn push_copy(&mut self, sequence: u32, timestamp: u32, opus: &[u8], now: Instant) {
+        if self.timeline.as_ref().is_some_and(|t| t.delay(timestamp, now).1 - t.base <= MAX_LAG_US) {
+            let _ = self.src.push_buffer(gstreamer::Buffer::from_slice(rtp(sequence, timestamp, opus)));
+        }
+    }
+}
+
+impl Adaptive {
+    /// Make the jitter buffer wait `ms`, off the caller's thread: the
+    /// pipeline asks its speaker for the new latency, which can stall on the
+    /// device, while the caller receives every peer's voice.
+    fn apply(&self, ms: u32) {
+        use gstreamer::prelude::*;
+        use std::sync::atomic::Ordering;
+        self.wanted_ms.store(ms, Ordering::Relaxed);
+        let wanted_ms = self.wanted_ms.clone();
+        self.pipeline.call_async(move |pipeline| {
+            let ms = wanted_ms.load(Ordering::Relaxed);
+            if let Some(jitter_buffer) = pipeline.by_name("jbuf") {
+                jitter_buffer.set_property("latency", ms);
+            }
+            // A pipeline takes an element's new latency only when asked.
+            if let Err(e) = pipeline.recalculate_latency() {
+                crate::tailscale::dbg(&format!("room: voice wait at {ms} ms not applied: {e}"));
+            }
+        });
     }
 }
 
@@ -150,7 +184,8 @@ fn resumes_speech(newest: Option<(u32, u32)>, sequence: u32, timestamp: u32) -> 
 }
 
 /// How long the jitter buffer waits: up at once to what the worst recent
-/// lateness needs, down a step at a time while the network stays calm.
+/// lateness needs, down a step at a time while the network stays calm, as
+/// speech starts: lowered mid-sentence, it would drop what it holds.
 struct JitterWait {
     ms: u32,
     /// The worst lateness (µs) of this `PEAK_SPAN` and of the one before.
@@ -164,8 +199,9 @@ impl JitterWait {
         Self { ms: WAIT_LEAST_MS, peaks: [0; 2], span_start: now, calm_since: now }
     }
 
-    /// Count a packet `lag_us` behind the usual delay; the new wait, if it changes.
-    fn observe(&mut self, lag_us: i64, now: Instant) -> Option<u32> {
+    /// Count a packet `lag_us` behind the usual delay, starting speech or
+    /// not; the new wait, if it changes.
+    fn observe(&mut self, lag_us: i64, now: Instant, speech_starts: bool) -> Option<u32> {
         let elapsed = now.saturating_duration_since(self.span_start);
         if elapsed >= PEAK_SPAN {
             self.peaks = [0, if elapsed < 2 * PEAK_SPAN { self.peaks[0] } else { 0 }];
@@ -181,7 +217,7 @@ impl JitterWait {
                 needed
             });
         }
-        if now.saturating_duration_since(self.calm_since) < CALM_FOR {
+        if !speech_starts || now.saturating_duration_since(self.calm_since) < CALM_FOR {
             return None;
         }
         self.calm_since = now;
@@ -206,6 +242,17 @@ struct Timeline {
     late: Option<(Instant, Instant)>,
 }
 
+impl Timeline {
+    /// The 48 kHz ticks since the first packet of one stamped `timestamp`,
+    /// and its delay (µs) arriving `now`. A reordered packet stays behind
+    /// the newest; its delay counts the same.
+    fn delay(&self, timestamp: u32, now: Instant) -> (i64, i64) {
+        let ticks = self.newest_ticks + i64::from(timestamp.wrapping_sub(self.newest) as i32);
+        let arrived = i64::try_from(now.saturating_duration_since(self.start).as_micros()).unwrap_or(i64::MAX);
+        (ticks, arrived.saturating_sub(ticks * 1_000 / 48))
+    }
+}
+
 /// How far (µs) behind the usual delay a packet stamped `timestamp` that
 /// arrived `now` is, if within [`MAX_LAG_US`] of it or late long enough to
 /// become it; None drops it.
@@ -214,27 +261,25 @@ fn on_time(timeline: &mut Option<Timeline>, timestamp: u32, now: Instant) -> Opt
         *timeline = Some(Timeline { start: now, newest: timestamp, newest_ticks: 0, base: 0, late: None });
         return Some(0);
     };
-    // A reordered packet stays behind the newest; its delay counts the same.
-    let ticks = t.newest_ticks + i64::from(timestamp.wrapping_sub(t.newest) as i32);
+    let (ticks, delay) = t.delay(timestamp, now);
     if ticks > t.newest_ticks {
         (t.newest, t.newest_ticks) = (timestamp, ticks);
     }
-    let arrived = i64::try_from(now.saturating_duration_since(t.start).as_micros()).unwrap_or(i64::MAX);
-    let delay = arrived.saturating_sub(ticks * 1_000 / 48);
     t.base = t.base.min(delay);
     let lag = delay - t.base;
     if lag <= MAX_LAG_US {
         t.base += lag / 64;
-        // Over only once none came late for as long: a delay swinging across
-        // the limit would otherwise drop every other packet for good.
-        if t.late.is_some_and(|(_, last)| now.saturating_duration_since(last) >= REBASE_AFTER) {
-            t.late = None;
-        }
         return Some(lag);
     }
-    let (since, last) = t.late.get_or_insert((now, now));
-    *last = now;
-    if now.saturating_duration_since(*since) < REBASE_AFTER {
+    // Packets on time between late ones do not end the stretch, or a delay
+    // swinging across the limit would drop every other packet for good; a
+    // pause in the lateness does, so a later hold is dropped on its own.
+    let since = match t.late {
+        Some((since, last)) if now.saturating_duration_since(last) <= LATE_RUN_GAP => since,
+        _ => now,
+    };
+    t.late = Some((since, now));
+    if now.saturating_duration_since(since) < REBASE_AFTER {
         return None;
     }
     (t.base, t.late) = (delay, None);
@@ -291,6 +336,21 @@ mod tests {
         assert!(passed[100..].iter().all(|p| *p), "still dropping half the voice");
     }
 
+    /// Guards: regression: a second hold 400 ms after the first is dropped
+    /// up to its last 200 ms too, not taken for the path's new delay.
+    #[test]
+    fn second_hold_is_dropped_too() {
+        let start = Instant::now();
+        let mut t = None;
+        feed(&mut t, start, (0..50).map(|i| (i, u64::from(i) * 20)));
+        let first = feed(&mut t, start, (50..65).map(|i| (i, 1_300)));
+        assert_eq!(first.iter().filter(|p| **p).count(), 10, "{first:?}");
+        assert!(feed(&mut t, start, (65..85).map(|i| (i, u64::from(i) * 20))).iter().all(|p| *p));
+        let second = feed(&mut t, start, (85..115).map(|i| (i, 2_300)));
+        assert!(second[..20].iter().all(|p| !*p), "the stale part of the second hold played: {second:?}");
+        assert!(second[20..].iter().all(|p| *p), "the second hold's recent end was dropped");
+    }
+
     /// The wait rises at once to cover a 140 ms spike, holds while spikes
     /// recur, and comes down a step at a time once they stop.
     #[test]
@@ -298,17 +358,20 @@ mod tests {
         let start = Instant::now();
         let at = |ms: u64| start + Duration::from_millis(ms);
         let mut wait = JitterWait::new(start);
-        assert_eq!(wait.observe(30_000, at(0)), None, "30 ms of jitter fits the least wait");
-        // 140 ms late, plus the margin, rounds up to 160.
-        assert_eq!(wait.observe(140_000, at(20)), Some(160));
+        assert_eq!(wait.observe(30_000, at(0), true), None, "30 ms of jitter fits the least wait");
+        // 140 ms late, plus the margin, rounds up to 160, mid-speech too.
+        assert_eq!(wait.observe(140_000, at(20), false), Some(160));
         for s in 1..=20 {
-            assert_eq!(wait.observe(if s % 3 == 0 { 140_000 } else { 10_000 }, at(s * 1000)), None, "spikes every 3 s keep it");
+            assert_eq!(wait.observe(if s % 3 == 0 { 140_000 } else { 10_000 }, at(s * 1000), true), None, "spikes every 3 s keep it");
+        }
+        for ms in (21_000..40_000).step_by(20) {
+            assert_eq!(wait.observe(10_000, at(ms), false), None, "lowered mid-speech");
         }
         let mut changes = Vec::new();
-        for ms in (21_000..80_000).step_by(20) {
-            changes.extend(wait.observe(10_000, at(ms)));
+        for ms in (40_000..100_000).step_by(20) {
+            changes.extend(wait.observe(10_000, at(ms), ms % 1000 == 0));
         }
-        assert_eq!(changes, [140, 120, 100, 80, 60], "down a step every 10 s of calm, to the least");
+        assert_eq!(changes, [140, 120, 100, 80, 60], "down a step every 10 s of calm as speech starts, to the least");
     }
 
     /// The first packet and the first after a pause start a talkspurt; one

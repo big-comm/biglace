@@ -609,6 +609,12 @@ impl Room {
             }
             let stopped = sound_in.lock().ok().and_then(|mut s| s.take());
             drop(stopped);
+            let stopped = camera_in.lock().ok().and_then(|mut c| {
+                c.opening = None;
+                c.decoder.take()
+            });
+            drop(stopped);
+            camera::forget(&ip);
             if let Some((p, _)) = out {
                 use gstreamer::prelude::*;
                 let _ = p.set_state(gstreamer::State::Null);
@@ -646,8 +652,12 @@ impl Room {
             Some(datagram::Datagram::Voice(frames)) => {
                 if let Some(voice) = voice_in.lock().ok().as_mut().and_then(|slot| slot.as_mut()) {
                     let now = std::time::Instant::now();
-                    for frame in &frames {
-                        voice.push(frame.sequence, frame.timestamp, &frame.opus, now);
+                    // A datagram's own packet comes last, after the one it carries again.
+                    if let Some((own, carried)) = frames.split_last() {
+                        for frame in carried {
+                            voice.push_copy(frame.sequence, frame.timestamp, &frame.opus, now);
+                        }
+                        voice.push(own.sequence, own.timestamp, &own.opus, now);
                     }
                 }
             }
@@ -1071,7 +1081,8 @@ fn dials(me: &str, them: &str) -> bool {
 /// thread milliseconds, the first in a process far more, while voice waits
 /// behind them.
 fn open_camera(camera_in: &Arc<Mutex<CameraIn>>, replaced: Option<camera::Decoder>, ip: &str, layer: u8, link: Arc<datagram::PeerLink>, layers: Arc<CameraLayers>) {
-    let (camera_in, ip) = (camera_in.clone(), ip.to_string());
+    let worker_camera_in = camera_in.clone();
+    let ip = ip.to_string();
     let opened = std::thread::Builder::new().name("biglace-room-camera".into()).spawn(move || {
         drop(replaced);
         tailscale::dbg(&format!("room: showing {ip}'s camera at {}", camera::layer_name(layer)));
@@ -1085,7 +1096,7 @@ fn open_camera(camera_in: &Arc<Mutex<CameraIn>>, replaced: Option<camera::Decode
         })
         .map_err(|e| tailscale::dbg(&format!("room: can't show {ip}'s camera: {e}")))
         .ok();
-        let Ok(mut camera) = camera_in.lock() else { return };
+        let Ok(mut camera) = worker_camera_in.lock() else { return };
         // Its camera stopped, or another layer came, while this one opened.
         if camera.opening != Some(layer) {
             drop(camera);
@@ -1096,6 +1107,12 @@ fn open_camera(camera_in: &Arc<Mutex<CameraIn>>, replaced: Option<camera::Decode
     });
     if let Err(e) = opened {
         tailscale::dbg(&format!("room: can't open a camera's decoder: {e}"));
+        // Its next packet tries again.
+        if let Ok(mut camera) = camera_in.lock() {
+            if camera.opening == Some(layer) {
+                camera.opening = None;
+            }
+        }
     }
 }
 
