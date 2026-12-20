@@ -15,8 +15,9 @@ use super::live_picture::{self, Scene, Screens};
 const YOUTUBE_INGEST: &str = "rtmps://a.rtmps.youtube.com:443/live2";
 /// Pictures per second, as the room's cameras send them; YouTube wants a steady rate.
 const FRAME_RATE: u32 = 30;
-/// YouTube's recommendation for 720p at 30 per second is 1.5 to 4 Mbit/s.
-const VIDEO_KBPS: u32 = 3000;
+/// Above YouTube's least for 1080p at 30 per second (5 Mbit/s), well short
+/// of the 14 it recommends, which few homes can send.
+const VIDEO_KBPS: u32 = 6000;
 /// How long the muxer waits (ns) for the sound, which the mixer and the AAC
 /// encoder hold back: without the wait it writes pictures first and stamps
 /// the late sound with their time, and YouTube plays it torn.
@@ -25,7 +26,8 @@ const MUX_WAIT_NS: u64 = 200_000_000;
 /// `sink` after the live picture (`appsrc name=video`) and the sound of
 /// `speakers` (a monitor source) mixed with the microphone, muxed as FLV.
 fn pipeline_desc(sink: &str, speakers: &str) -> String {
-    let audio = "audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=2";
+    // YouTube asks for stereo at 44.1 kHz.
+    let audio = "audioconvert ! audioresample ! audio/x-raw,rate=44100,channels=2";
     // Both captures on the pipeline's clock: a pulsesrc's own clock runs
     // behind the buffers it stamps, and the mixer drops every one as late.
     format!(
@@ -36,7 +38,7 @@ fn pipeline_desc(sink: &str, speakers: &str) -> String {
          ! video/x-h264,profile=main ! h264parse ! queue ! mux. \
          pulsesrc device=\"{speakers}\" provide-clock=false ! {audio} ! mix. \
          pulsesrc provide-clock=false ! {audio} ! volume name=mic mute=true ! mix. \
-         audiomixer name=mix ! audio/x-raw,rate=48000 ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
+         audiomixer name=mix ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
          flvmux name=mux streamable=true latency={MUX_WAIT_NS} ! {sink}",
         FRAME_RATE * 2,
         format = live_picture::FORMAT.to_str(),
@@ -297,8 +299,8 @@ mod tests {
         // The tone, whole: the stream's second second, at the tone's level.
         assert!(seconds >= 0.5, "{seconds:.2} s of sound after the first second");
         assert!((level + 13.5).abs() < 3.0, "speakers' tone at {level:.1} dBFS on the stream");
-        // An AAC frame is 1024 samples, 21.3 ms at 48 kHz: FLV's whole
-        // milliseconds step by 21 or 22, never back or in a jump.
-        assert!(steps.iter().all(|step| (21..=22).contains(step)), "sound frames stepping {steps:?} ms");
+        // An AAC frame is 1024 samples, 23.2 ms at 44.1 kHz: FLV's whole
+        // milliseconds step by 23 or 24, never back or in a jump.
+        assert!(steps.iter().all(|step| (23..=24).contains(step)), "sound frames stepping {steps:?} ms");
     }
 }

@@ -754,6 +754,9 @@ const LIVE_MONOGRAM: gdk::RGBA = gdk::RGBA::new(0.36, 0.36, 0.40, 1.0);
 const LIVE_PILL: gdk::RGBA = gdk::RGBA::new(0.0, 0.0, 0.0, 0.55);
 /// The tiles' corners, as `.stage-tile` rounds them.
 const LIVE_RADIUS: f32 = 14.0;
+/// The live picture's layers are drawn this many lines tall, as the stage
+/// itself looks, and scaled up to the canvas.
+const LIVE_LINES: f32 = 720.0;
 
 /// What the live picture draws around the pictures: a change draws its
 /// layers again.
@@ -1277,12 +1280,15 @@ impl Stage {
     /// them (tiles, photos) and over them (rounded corners, names, hands).
     pub fn live_scene(&self, look: &LiveLook) -> Option<live_picture::Scene> {
         let rects = live_picture::arrange(look.tiles.len(), look.large);
-        let canvas = gtk4::graphene::Rect::new(0.0, 0.0, live_picture::WIDTH as f32, live_picture::HEIGHT as f32);
+        let scale = live_picture::HEIGHT as f32 / LIVE_LINES;
+        let canvas = gtk4::graphene::Rect::new(0.0, 0.0, live_picture::WIDTH as f32 / scale, LIVE_LINES);
         let under = gtk4::Snapshot::new();
+        under.scale(scale, scale);
         under.append_color(&LIVE_BACK, &canvas);
         let over = gtk4::Snapshot::new();
+        over.scale(scale, scale);
         for (t, r) in look.tiles.iter().zip(&rects) {
-            let area = gtk4::graphene::Rect::new(r.x as f32, r.y as f32, r.width as f32, r.height as f32);
+            let area = gtk4::graphene::Rect::new(r.x as f32, r.y as f32, r.width as f32, r.height as f32).scale(1.0 / scale, 1.0 / scale);
             let rounded = gtk4::gsk::RoundedRect::from_rect(area, LIVE_RADIUS);
             under.push_rounded_clip(&rounded);
             under.append_color(if t.screen { &gdk::RGBA::BLACK } else { &LIVE_TILE }, &area);
@@ -1297,7 +1303,7 @@ impl Stage {
             over.append_fill(&corners.to_path(), gtk4::gsk::FillRule::EvenOdd, &LIVE_BACK);
             if t.screen && t.camera && !t.me {
                 let (x, y, width, height) = pip_place(r.width, r.height, t.pip);
-                let pip = gtk4::graphene::Rect::new((r.x + x) as f32, (r.y + y) as f32, width as f32, height as f32);
+                let pip = gtk4::graphene::Rect::new((r.x + x) as f32, (r.y + y) as f32, width as f32, height as f32).scale(1.0 / scale, 1.0 / scale);
                 let frame = gtk4::gsk::RoundedRect::from_rect(pip.inset_r(-2.0, -2.0), 0.0);
                 over.append_border(&frame, &[2.0; 4], &[gdk::RGBA::new(1.0, 1.0, 1.0, 0.85); 4]);
             }
@@ -1388,7 +1394,8 @@ impl Stage {
                 "microphone-disabled-symbolic",
                 &[],
                 ICON as i32,
-                1,
+                // Its 2x image, sharp where the layers are scaled up.
+                2,
                 gtk4::TextDirection::None,
                 gtk4::IconLookupFlags::empty(),
             );

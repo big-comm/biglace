@@ -14,12 +14,12 @@ use gstreamer as gst;
 use gstreamer_video as gst_video;
 use gtk4::glib::Bytes;
 
-pub const WIDTH: i32 = 1280;
-pub const HEIGHT: i32 = 720;
+pub const WIDTH: i32 = 1920;
+pub const HEIGHT: i32 = 1080;
 /// Around the tiles and between them.
-const GAP: i32 = 8;
+const GAP: i32 = 12;
 /// The small tiles under the large one in speaker view.
-const STRIP_HEIGHT: i32 = 144;
+const STRIP_HEIGHT: i32 = HEIGHT / 5;
 /// Space between the camera over a shared screen and the tile's edges.
 pub const PIP_MARGIN: i32 = 10;
 
@@ -383,11 +383,11 @@ mod tests {
 
     #[test]
     fn tiles_fill_the_canvas() {
-        // One person: 1264 by 704 inside the gap holds 16:9 by its height
-        // (704 * 16 / 9 = 1251), centered across.
+        // One person: 1896 by 1056 inside the gap holds 16:9 by its height
+        // (1056 * 16 / 9 = 1877, 1877 * 9 / 16 = 1055), centered across.
         let alone = arrange(1, None)[0];
-        assert_eq!((alone.width, alone.height), (1251, 703));
-        assert_eq!(alone.x, GAP + (1264 - 1251) / 2, "centered: {alone:?}");
+        assert_eq!((alone.width, alone.height), (1877, 1055));
+        assert_eq!(alone.x, GAP + (1896 - 1877) / 2, "centered: {alone:?}");
         for count in 1..=12 {
             for large in [None, Some(0), Some(count - 1)] {
                 let tiles = arrange(count, large);
