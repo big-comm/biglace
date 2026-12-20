@@ -17,6 +17,10 @@ const YOUTUBE_INGEST: &str = "rtmps://a.rtmps.youtube.com:443/live2";
 const FRAME_RATE: u32 = 30;
 /// YouTube's recommendation for 720p at 30 per second is 1.5 to 4 Mbit/s.
 const VIDEO_KBPS: u32 = 3000;
+/// How long the muxer waits (ns) for the sound, which the mixer and the AAC
+/// encoder hold back: without the wait it writes pictures first and stamps
+/// the late sound with their time, and YouTube plays it torn.
+const MUX_WAIT_NS: u64 = 200_000_000;
 
 /// `sink` after the live picture (`appsrc name=video`) and the sound of
 /// `speakers` (a monitor source) mixed with the microphone, muxed as FLV.
@@ -32,8 +36,8 @@ fn pipeline_desc(sink: &str, speakers: &str) -> String {
          ! video/x-h264,profile=main ! h264parse ! queue ! mux. \
          pulsesrc device=\"{speakers}\" provide-clock=false ! {audio} ! mix. \
          pulsesrc provide-clock=false ! {audio} ! volume name=mic mute=true ! mix. \
-         audiomixer name=mix ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
-         flvmux name=mux streamable=true ! {sink}",
+         audiomixer name=mix ! audio/x-raw,rate=48000 ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
+         flvmux name=mux streamable=true latency={MUX_WAIT_NS} ! {sink}",
         FRAME_RATE * 2,
         format = live_picture::FORMAT.to_str(),
         width = live_picture::WIDTH,
@@ -173,12 +177,13 @@ mod tests {
     }
 
     /// The loudness (RMS, dBFS) of the sound in the FLV file at `path`
-    /// after its first `skip_ms`, and how many seconds of it decoded. The
-    /// AAC frames are read from the FLV tags here: flvdemux loses the codec
-    /// data when flvmux repeats its metadata.
-    fn sound_level(path: &std::path::Path, skip_ms: u32) -> (f64, f64) {
+    /// after its first `skip_ms`, how many seconds of it decoded, and the
+    /// steps (ms) between its frames' times. The AAC frames are read from
+    /// the FLV tags here: flvdemux loses the codec data when flvmux repeats
+    /// its metadata.
+    fn sound_level(path: &std::path::Path, skip_ms: u32) -> (f64, f64, Vec<i64>) {
         let flv = std::fs::read(path).unwrap();
-        let (mut config, mut frames) = (None, Vec::new());
+        let (mut config, mut frames, mut times) = (None, Vec::new(), Vec::new());
         // After the 9-byte header and the first previous-tag size: tags of
         // type, 24-bit size, 24+8-bit time, stream id, body, then its size.
         let mut at = 13;
@@ -190,7 +195,10 @@ mod tests {
             if head[0] == 8 && body.len() >= 2 && body[0] >> 4 == 10 {
                 match body[1] {
                     0 => config = Some(body[2..].to_vec()),
-                    _ if time >= skip_ms => frames.push(body[2..].to_vec()),
+                    _ if time >= skip_ms => {
+                        frames.push(body[2..].to_vec());
+                        times.push(i64::from(time));
+                    }
                     _ => {}
                 }
             }
@@ -222,7 +230,8 @@ mod tests {
             count += samples.len();
         }
         let _ = pipeline.set_state(gst::State::Null);
-        (10.0 * (sum / count.max(1) as f64).log10(), count as f64 / f64::from(rate.max(1)))
+        let steps = times.windows(2).map(|pair| pair[1] - pair[0]).collect();
+        (10.0 * (sum / count.max(1) as f64).log10(), count as f64 / f64::from(rate.max(1)), steps)
     }
 
     /// A few seconds of stage pictures and sound come out as an FLV file
@@ -276,7 +285,7 @@ mod tests {
         drop(live);
         let flv = std::fs::read(&out).unwrap();
         let shades = frame_shades(&out);
-        let (level, seconds) = sound_level(&out, 1000);
+        let (level, seconds, steps) = sound_level(&out, 1000);
         // FLV header: "FLV", version 1, flags 0x05 (audio and video).
         assert_eq!(&flv[..5], b"FLV\x01\x05");
         // Two seconds at 30 a second, the picture changing every frame; a
@@ -288,5 +297,8 @@ mod tests {
         // The tone, whole: the stream's second second, at the tone's level.
         assert!(seconds >= 0.5, "{seconds:.2} s of sound after the first second");
         assert!((level + 13.5).abs() < 3.0, "speakers' tone at {level:.1} dBFS on the stream");
+        // An AAC frame is 1024 samples, 21.3 ms at 48 kHz: FLV's whole
+        // milliseconds step by 21 or 22, never back or in a jump.
+        assert!(steps.iter().all(|step| (21..=22).contains(step)), "sound frames stepping {steps:?} ms");
     }
 }
