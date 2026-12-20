@@ -174,7 +174,7 @@ struct Peer {
     stream: TcpStream,
     link: Arc<datagram::PeerLink>,
     /// Its camera arriving in datagrams, decoded while it's on.
-    camera_in: Arc<Mutex<Option<camera::Decoder>>>,
+    camera_in: Arc<Mutex<CameraIn>>,
     /// How many of our camera's packets it may still ask for again.
     resends: Arc<Mutex<resend::ResendBudget>>,
     /// The jitter buffer's input, once the peer advertised `datagrams`.
@@ -190,6 +190,15 @@ struct Peer {
     hand_since_us: Arc<AtomicU64>,
     last_voice_us: Arc<AtomicU64>,
     layers: Arc<CameraLayers>,
+}
+
+/// A peer's camera arriving in datagrams.
+#[derive(Default)]
+struct CameraIn {
+    decoder: Option<camera::Decoder>,
+    /// The layer whose decoder a worker is opening: off the datagram thread,
+    /// whose voice would wait for it.
+    opening: Option<u8>,
 }
 
 /// The layers of each camera between us and one peer.
@@ -457,7 +466,7 @@ impl Room {
         let voice_in: Arc<Mutex<Option<voice::Ingress>>> = Arc::default();
         let sound_in: Arc<Mutex<Option<SoundPlayback>>> = Arc::default();
         let link = Arc::new(datagram::PeerLink::new(device, self.media_socket(local)));
-        let camera_in: Arc<Mutex<Option<camera::Decoder>>> = Arc::default();
+        let camera_in: Arc<Mutex<CameraIn>> = Arc::default();
         let layers = Arc::new(CameraLayers::new());
         // Tell them our state right away.
         if let Ok(mut w) = writer.lock() {
@@ -557,7 +566,10 @@ impl Room {
                             if !cam.swap(on, Ordering::Relaxed) == on && !on {
                                 decoder = None;
                                 // Stopped outside the lock the datagram thread takes.
-                                let stopped = camera_in.lock().ok().and_then(|mut c| c.take());
+                                let stopped = camera_in.lock().ok().and_then(|mut c| {
+                                    c.opening = None;
+                                    c.decoder.take()
+                                });
                                 drop(stopped);
                                 camera::forget(&ip);
                             }
@@ -571,8 +583,13 @@ impl Room {
                                     .ok();
                                 if let Some((p, src)) = &out {
                                     watch_levels(p, Arc::downgrade(&room), ip.clone());
-                                    if let Ok(mut slot) = voice_in.lock() {
-                                        *slot = Some(voice::Ingress::new(src.clone()));
+                                    match voice::Ingress::adaptive(p, src.clone()) {
+                                        Ok(ingress) => {
+                                            if let Ok(mut slot) = voice_in.lock() {
+                                                *slot = Some(ingress);
+                                            }
+                                        }
+                                        Err(e) => tailscale::dbg(&format!("room: can't play {ip}'s sound: {e}")),
                                     }
                                 }
                                 // Open a firewall's way in for their voice.
@@ -641,10 +658,15 @@ impl Room {
             }
             Some(datagram::Datagram::Video(packet)) => {
                 let Some(layer) = camera::layer_of_rtp(&packet) else { return };
-                let Ok(mut decoder) = camera_in.lock() else { return };
-                let current = decoder.as_ref().map(|d| d.layer);
-                let mut replaced = None;
-                if current != Some(layer) {
+                let Ok(mut camera) = camera_in.lock() else { return };
+                let current = camera.decoder.as_ref().map(|d| d.layer).or(camera.opening);
+                if current == Some(layer) {
+                    // Until its decoder is open the layer's packets go unseen:
+                    // it starts by asking for a keyframe.
+                    if let Some(d) = camera.decoder.as_ref() {
+                        d.push_rtp(&packet);
+                    }
+                } else {
                     // Packets of the layer we asked for before, still on their way.
                     if current.is_some() && layer != layers.asking.load(Ordering::Relaxed) {
                         return;
@@ -654,26 +676,11 @@ impl Room {
                     if !camera_on.load(Ordering::Relaxed) {
                         return;
                     }
-                    // Its requests go back to the peer the camera comes from.
-                    let link = link.clone();
-                    let counted = layers.clone();
-                    replaced = decoder.take();
-                    tailscale::dbg(&format!("room: showing {ip}'s camera at {}", camera::layer_name(layer)));
-                    *decoder = camera::Decoder::new_rtp(&ip, layer, move |request| match request {
-                        camera::Request::Resend(sequence) => {
-                            counted.choice.missed();
-                            link.send_resend(&[sequence]);
-                        }
-                        camera::Request::Keyframe => link.send_keyframe_request(),
-                    })
-                    .map_err(|e| tailscale::dbg(&format!("room: can't show {ip}'s camera: {e}")))
-                    .ok();
+                    camera.opening = Some(layer);
+                    let replaced = camera.decoder.take();
+                    drop(camera);
+                    open_camera(&camera_in, replaced, &ip, layer, link.clone(), layers.clone());
                 }
-                if let Some(d) = decoder.as_ref() {
-                    d.push_rtp(&packet);
-                }
-                drop(decoder);
-                drop(replaced);
                 if layers.choice.received(now_us(), layers.offered.load(Ordering::Relaxed), layer) {
                     self.ask_layers();
                 }
@@ -1057,6 +1064,39 @@ fn preview_level(ip: &str) -> f32 {
 /// sides compute the same answer).
 fn dials(me: &str, them: &str) -> bool {
     me < them
+}
+
+/// Open the decoder of `ip`'s camera at `layer` into `camera_in` on a
+/// worker, closing the one it replaces there: either costs the datagram
+/// thread milliseconds, the first in a process far more, while voice waits
+/// behind them.
+fn open_camera(camera_in: &Arc<Mutex<CameraIn>>, replaced: Option<camera::Decoder>, ip: &str, layer: u8, link: Arc<datagram::PeerLink>, layers: Arc<CameraLayers>) {
+    let (camera_in, ip) = (camera_in.clone(), ip.to_string());
+    let opened = std::thread::Builder::new().name("biglace-room-camera".into()).spawn(move || {
+        drop(replaced);
+        tailscale::dbg(&format!("room: showing {ip}'s camera at {}", camera::layer_name(layer)));
+        // Its requests go back to the peer the camera comes from.
+        let decoder = camera::Decoder::new_rtp(&ip, layer, move |request| match request {
+            camera::Request::Resend(sequence) => {
+                layers.choice.missed();
+                link.send_resend(&[sequence]);
+            }
+            camera::Request::Keyframe => link.send_keyframe_request(),
+        })
+        .map_err(|e| tailscale::dbg(&format!("room: can't show {ip}'s camera: {e}")))
+        .ok();
+        let Ok(mut camera) = camera_in.lock() else { return };
+        // Its camera stopped, or another layer came, while this one opened.
+        if camera.opening != Some(layer) {
+            drop(camera);
+            drop(decoder);
+            return;
+        }
+        (camera.decoder, camera.opening) = (decoder, None);
+    });
+    if let Err(e) = opened {
+        tailscale::dbg(&format!("room: can't open a camera's decoder: {e}"));
+    }
 }
 
 /// A peer's playback pipeline from `desc` (`voice::PLAYBACK_DESC`, or a
@@ -1767,6 +1807,41 @@ mod tests {
         let played = samples / 48;
         assert!(late <= 60, "datagrams: fell {late} ms behind");
         assert!(played >= 3_900, "datagrams: {played} ms of sound out of 4000");
+    }
+
+    /// Guards: regression: voice arriving up to 90 ms unevenly, as over a
+    /// busy home connection, reaches the speaker whole: the jitter buffer
+    /// waits as long as that, where at a fixed 60 ms every later packet was lost.
+    #[test]
+    fn uneven_internet_plays_whole() {
+        use gstreamer as gst;
+        use gstreamer::prelude::*;
+        let _turn = crate::remote::heavy_test();
+        if gstreamer::init().is_err() || gstreamer::ElementFactory::find("rtpjitterbuffer").is_none() {
+            eprintln!("no rtpjitterbuffer here; skipping");
+            return;
+        }
+        let mut random = jitter();
+        let mut arrivals: Vec<(u64, usize)> = (0..200).map(|i| (i as u64 * 20 + u64::from(random() % 90), i)).collect();
+        arrivals.sort_unstable();
+        let packets = encoded_tone(4);
+        let p = crate::pipeline::parse(&voice::PLAYBACK_DESC.replace("autoaudiosink", "fakesink")).unwrap();
+        let src = crate::pipeline::element::<gstreamer_app::AppSrc>(&p, "asrc").unwrap();
+        let jitter_buffer = crate::pipeline::element::<gstreamer::Element>(&p, "jbuf").unwrap();
+        let mut ingress = voice::Ingress::adaptive(&p, src).unwrap();
+        p.set_state(gst::State::Playing).unwrap();
+        let start = std::time::Instant::now();
+        for (at, i) in arrivals {
+            std::thread::sleep(Duration::from_millis(at).saturating_sub(start.elapsed()));
+            let (opus, pts) = &packets[i];
+            ingress.push(i as u32 + 1, voice::rtp_timestamp(*pts), opus, std::time::Instant::now());
+        }
+        std::thread::sleep(Duration::from_millis(300));
+        let stats = jitter_buffer.property::<gst::Structure>("stats");
+        p.set_state(gst::State::Null).unwrap();
+        let count = |key: &str| stats.get::<u64>(key).unwrap();
+        let (lost, late) = (count("num-lost"), count("num-late"));
+        assert!(lost + late <= 4, "{lost} packets lost and {late} late out of 200");
     }
 
     /// Guards: regression: speech after pauses (DTX or a muted stretch, which

@@ -44,9 +44,9 @@ const KEYFRAME: u8 = 5;
 const VOICE_REDUNDANT: u8 = 6;
 /// One Opus packet of the computer's sound: `[timestamp][opus]`, as `VOICE`.
 const SOUND: u8 = 7;
-/// The previous packet goes along only within this many 48 kHz ticks (60
-/// ms, the jitter buffer's wait): an older one would arrive too late.
-const REDUNDANT_SPAN: u32 = 3 * 960;
+/// The previous packet goes along only within this many 48 kHz ticks (200
+/// ms, the jitter buffer's longest wait): an older one would arrive too late.
+const REDUNDANT_SPAN: u32 = 10 * 960;
 /// Kind and sequence, in the clear.
 const HEADER: usize = 5;
 const TAG: usize = 16;
