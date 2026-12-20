@@ -49,8 +49,8 @@ const LIGHT_FPS: u32 = 30;
 /// Tells one capture from the next, for an error that arrives late.
 static NEXT_CAPTURE: AtomicU64 = AtomicU64::new(1);
 /// Our own picture, as large as a big tile shows it.
-const PREVIEW_WIDTH: u32 = 1280;
-const PREVIEW_HEIGHT: u32 = 720;
+const PREVIEW_WIDTH: i32 = 1280;
+const PREVIEW_HEIGHT: i32 = 720;
 const PREVIEW_FPS: u32 = 30;
 /// RTP packets at most this long, so a sealed datagram fits the tailnet's
 /// MTU (1280) with its IP and UDP headers.
@@ -233,6 +233,27 @@ fn source_desc(device: Option<&Device>) -> String {
     )
 }
 
+/// Our own picture: as large as a big tile shows it, or as the stream's
+/// canvas while we stream the room.
+fn preview_caps(live: bool) -> gst::Caps {
+    let (width, height) = if live {
+        (super::live_picture::WIDTH, super::live_picture::HEIGHT)
+    } else {
+        (PREVIEW_WIDTH, PREVIEW_HEIGHT)
+    };
+    gst::Caps::builder("video/x-raw")
+        .field("width", width)
+        .field("height", height)
+        .field("pixel-aspect-ratio", gst::Fraction::new(1, 1))
+        .build()
+}
+
+fn show_preview_live(pipeline: &gst::Pipeline, live: bool) {
+    if let Some(size) = pipeline.by_name("preview_size") {
+        size.set_property("caps", preview_caps(live));
+    }
+}
+
 /// Our camera, running.
 pub struct Capture {
     id: u64,
@@ -277,6 +298,11 @@ impl Capture {
                 tell(e.error().to_string());
             }
         }
+    }
+
+    /// Our own picture as large as the stream shows it while `live`.
+    pub fn show_live(&self, live: bool) {
+        show_preview_live(&self.pipeline, live);
     }
 
     /// How many layers we send (the camera's size decides).
@@ -397,9 +423,10 @@ fn capture_desc(src: &str, gpu: bool, most_fps: u32) -> String {
     let mut desc = format!(
         "{src} ! videorate drop-only=true max-rate={most_fps} ! {prepare} ! tee name=t \
          t. ! queue max-size-buffers=1 leaky=downstream ! videorate drop-only=true max-rate={PREVIEW_FPS} \
-            ! {preview} ! video/x-raw,width={PREVIEW_WIDTH},height={PREVIEW_HEIGHT},pixel-aspect-ratio=1/1 \
+            ! {preview} ! capsfilter name=preview_size caps=\"{caps}\" \
             ! videoflip method=horizontal-flip ! videoconvert ! video/x-raw,format=RGBA \
-            ! appsink name=preview sync=false async=false max-buffers=1 drop=true"
+            ! appsink name=preview sync=false async=false max-buffers=1 drop=true",
+        caps = preview_caps(false),
     );
     for (index, layer) in LAYERS.iter().enumerate() {
         let Layer { width, height, kbps, payload_type, max_fps } = *layer;
@@ -880,6 +907,32 @@ mod tests {
         forget(&ip);
         let pictures = stamps.lock().map(|s| s.len()).unwrap_or(0);
         pictures
+    }
+
+    /// Our picture grows to the stream's canvas while we stream the room,
+    /// and back after.
+    #[test]
+    fn preview_grows_while_live() {
+        let _turn = crate::remote::heavy_test();
+        if gst::init().is_err() {
+            return;
+        }
+        let send: Sender = Arc::new(|_| {});
+        let src = "videotestsrc name=camera is-live=true ! video/x-raw,width=1920,height=1080,framerate=30/1";
+        let ip = "preview-live";
+        let (pipeline, _) = run(src, ip, MAX_FPS, &send).unwrap();
+        let size = || {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            frame(ip).map(|f| (f.width, f.height))
+        };
+        let before = size();
+        show_preview_live(&pipeline, true);
+        let live = size();
+        show_preview_live(&pipeline, false);
+        let after = size();
+        let _ = pipeline.set_state(gst::State::Null);
+        forget(ip);
+        assert_eq!((before, live, after), (Some((1280, 720)), Some((1920, 1080)), Some((1280, 720))));
     }
 
     /// Kept at 30, a 60 fps camera sends half its pictures.

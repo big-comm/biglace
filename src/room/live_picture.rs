@@ -22,6 +22,9 @@ const GAP: i32 = 12;
 const STRIP_HEIGHT: i32 = HEIGHT / 5;
 /// Space between the camera over a shared screen and the tile's edges.
 pub const PIP_MARGIN: i32 = 10;
+/// The live picture's layers are drawn this many lines tall, as the stage
+/// itself looks, and scaled up to the canvas.
+pub const LAYER_LINES: i32 = 720;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Rect {
@@ -59,6 +62,15 @@ pub fn pip_place(width: i32, height: i32, (x, y): (f64, f64)) -> (i32, i32, i32,
     let h = w * 9 / 16;
     let free = |all: i32, own: i32| f64::from((all - own - 2 * PIP_MARGIN).max(0));
     (PIP_MARGIN + (x * free(width, w)) as i32, PIP_MARGIN + (y * free(height, h)) as i32, w, h)
+}
+
+/// `pip_place` in a live tile, sized as on a stage `LAYER_LINES` tall, so
+/// it keeps its place beside the layers' borders and names.
+pub fn live_pip_place(width: i32, height: i32, pip: (f64, f64)) -> (i32, i32, i32, i32) {
+    let up = |v: i32| v * HEIGHT / LAYER_LINES;
+    let down = |v: i32| v * LAYER_LINES / HEIGHT;
+    let (x, y, w, h) = pip_place(down(width), down(height), pip);
+    (up(x), up(y), up(w), up(h))
 }
 
 /// The largest 16:9 rectangle inside `area`, centered in it.
@@ -266,7 +278,7 @@ impl Painter {
                     (Some(screen), camera) => {
                         used.push(self.scale(screen, tile.rect, Fit::Contain, &mut frame));
                         if let (Some(camera), false) = (camera, tile.me) {
-                            let (x, y, width, height) = pip_place(tile.rect.width, tile.rect.height, tile.pip);
+                            let (x, y, width, height) = live_pip_place(tile.rect.width, tile.rect.height, tile.pip);
                             let place = Rect { x: tile.rect.x + x, y: tile.rect.y + y, width, height };
                             used.push(self.scale(&camera, place, Fit::Cover, &mut frame));
                         }

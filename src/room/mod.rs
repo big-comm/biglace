@@ -1324,6 +1324,7 @@ pub fn set_camera(on: bool, path: Option<String>, light: bool) -> Result<(), Str
         }
     };
     room.camera_layers.store(capture.layers(), Ordering::Relaxed);
+    capture.show_live(room.live.load(Ordering::Relaxed));
     if let Ok(mut c) = room.camera.lock() {
         let (weak, id) = (Arc::downgrade(&room), capture.id());
         // Under the camera's lock: an error already waiting reaches
@@ -1402,6 +1403,9 @@ pub fn toggle_mute() {
 pub fn set_live(live: bool) {
     if let Some(room) = room() {
         room.live.store(live, Ordering::Relaxed);
+        if let Some(capture) = room.camera.lock().ok().as_ref().and_then(|c| c.as_ref()) {
+            capture.show_live(live);
+        }
         std::thread::spawn(move || {
             room.send_state();
             room.emit_view();
