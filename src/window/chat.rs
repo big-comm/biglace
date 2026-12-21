@@ -927,11 +927,16 @@ impl ChatPage {
             let adj = page.scroll.vadjustment();
             let p = page.clone();
             adj.connect_value_changed(move |adj| p.state.at_end.set(adj.upper() - adj.page_size() - adj.value() < 80.0));
-            let p = page.clone();
-            adj.connect_changed(move |adj| {
-                if p.state.at_end.get() {
-                    adj.set_value(adj.upper() - adj.page_size());
+            let (p, following) = (page.clone(), Rc::new(Cell::new(false)));
+            adj.connect_changed(move |_| {
+                if !p.state.at_end.get() || following.replace(true) {
+                    return;
                 }
+                let following = following.clone();
+                scroll_next_frame(&p.scroll, move |adj| {
+                    following.set(false);
+                    adj.set_value(adj.upper() - adj.page_size());
+                });
             });
         }
         // Older messages as the person scrolls up to them (or the first page
@@ -1444,7 +1449,7 @@ impl ChatPage {
         let adj = self.scroll.vadjustment();
         let (upper, value) = (adj.upper(), adj.value());
         self.draw_above(&id, &older);
-        once_changed(&adj, move |adj| adj.set_value(value + adj.upper() - upper));
+        once_changed(&self.scroll, move |adj| adj.set_value(value + adj.upper() - upper));
         true
     }
 
@@ -1963,15 +1968,16 @@ fn fetch_missing(id: &ConvId, m: &Message) {
     }
 }
 
-/// Run `f` once, the next time `adj` changes (the content was laid out again).
-fn once_changed(adj: &gtk4::Adjustment, f: impl FnOnce(&gtk4::Adjustment) + 'static) {
+/// Move the view of `scroll` once its content was laid out again.
+fn once_changed(scroll: &gtk4::ScrolledWindow, f: impl FnOnce(&gtk4::Adjustment) + 'static) {
     let f = Cell::new(Some(f));
     let handler: Rc<Cell<Option<glib::SignalHandlerId>>> = Rc::default();
-    let id = adj.connect_changed({
+    let weak = scroll.downgrade();
+    let id = scroll.vadjustment().connect_changed({
         let handler = handler.clone();
         move |adj| {
-            if let Some(f) = f.take() {
-                f(adj);
+            if let (Some(f), Some(scroll)) = (f.take(), weak.upgrade()) {
+                scroll_next_frame(&scroll, f);
             }
             if let Some(id) = handler.take() {
                 adj.disconnect(id);
@@ -1979,6 +1985,19 @@ fn once_changed(adj: &gtk4::Adjustment, f: impl FnOnce(&gtk4::Adjustment) + 'sta
         }
     });
     handler.set(Some(id));
+}
+
+/// Move the view of `scroll` on the next frame, before its layout. The
+/// viewport reports a new size (`changed`) while it lays the list out, and a
+/// value set then is lost: the view stays drawn where it was.
+fn scroll_next_frame(scroll: &gtk4::ScrolledWindow, f: impl FnOnce(&gtk4::Adjustment) + 'static) {
+    let f = Cell::new(Some(f));
+    scroll.add_tick_callback(move |scroll, _| {
+        if let Some(f) = f.take() {
+            f(&scroll.vadjustment());
+        }
+        glib::ControlFlow::Break
+    });
 }
 
 fn day_separator(at_ms: u64) -> gtk4::Widget {
