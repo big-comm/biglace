@@ -1423,7 +1423,7 @@ impl RoomsPage {
     /// A viewer asks to control our screen.
     fn ask_control(&self, viewer: u64, user: &str) {
         let Some(win) = self.toolbar.root().and_downcast::<gtk4::Window>() else { return };
-        let dlg = big_gtk_kit::alert::Alert::builder(Some(&super::raise_for_unprompted(&win))).build();
+        let dlg = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(&win)), None, None);
         control_request(dlg.dialog(), user, crate::shortcut::end_access_keys());
         dlg.add_response("deny", &tr!("Deny"));
         dlg.add_response("allow", &tr!("Allow"));
@@ -1469,7 +1469,7 @@ fn ask_whom_to_offer(
     let content = super::alert_face::face(alert.dialog(), &hero, &tr!("Share your screen"), &tr!("Everyone in the room will see your screen."));
     let question = tr!("Who can use your mouse and keyboard");
     let label = gtk4::Label::builder().label(&question).xalign(0.0).wrap(true).margin_top(8).css_classes(["heading"]).build();
-    let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+    let list = super::alert_face::rows();
     big_gtk_kit::accessible::relate(&list, gtk4::AccessibleRelation::LabelledBy, &[label.upcast_ref()]);
     let mut choices: Vec<(libadwaita::ActionRow, gtk4::Image, Option<String>)> = Vec::new();
     let nobody = std::iter::once((None, String::new(), String::new()));
@@ -1556,7 +1556,7 @@ fn control_request(dlg: &libadwaita::AlertDialog, user: &str, keys: Option<&str>
         let keys = keys_widget(keys);
         keys.set_valign(gtk4::Align::Center);
         row.add_suffix(&keys);
-        let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+        let list = super::alert_face::rows();
         list.append(&row);
         content.append(&list);
     }

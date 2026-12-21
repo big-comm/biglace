@@ -102,7 +102,7 @@ fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, ta
     let audio = libadwaita::SwitchRow::builder().title(tr!("Microphone")).active(true).build();
     audio.add_prefix(&gtk4::Image::from_icon_name("audio-input-microphone-symbolic"));
     video.bind_property("active", &which, "sensitive").sync_create().build();
-    let rows = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+    let rows = super::alert_face::rows();
     rows.append(&video);
     rows.append(&which);
     rows.append(&audio);

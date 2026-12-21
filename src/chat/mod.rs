@@ -55,6 +55,9 @@ impl ConvId {
     pub fn group(name: &str) -> Self {
         Self { kind: "group".into(), name: name.into() }
     }
+    pub fn is_direct(&self) -> bool {
+        self.kind == "dm"
+    }
     pub fn is_group(&self) -> bool {
         self.kind == "group"
     }

@@ -1818,7 +1818,7 @@ fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
     let name = chat::title(id);
     let dlg = big_gtk_kit::alert::Alert::new(Some(win), None, None);
     // A person's conversation shows them; a group's or a device's, the bin.
-    let hero = if id.kind == "dm" {
+    let hero = if id.is_direct() {
         person(&id.name, "user-trash-symbolic", Tone::Danger)
     } else {
         symbol("user-trash-symbolic", Tone::Danger)

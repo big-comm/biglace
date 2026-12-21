@@ -125,7 +125,7 @@ fn ask_reply(win: &libadwaita::ApplicationWindow, title: &str, send: impl Fn(Str
         "",
     );
     let entry = libadwaita::EntryRow::builder().title(tr!("Message")).activates_default(true).build();
-    let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+    let list = super::alert_face::rows();
     list.append(&entry);
     face.append(&list);
     dlg.add_response("cancel", &tr!("Cancel"));

@@ -186,7 +186,7 @@ fn consent_body(dlg: &libadwaita::AlertDialog, who: &str, device: &str) -> gtk4:
     name.add_css_class("heading");
     name.set_selectable(true);
     device_row.add_suffix(&name);
-    let who_box = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+    let who_box = super::alert_face::rows();
     who_box.append(&device_row);
     body.append(&who_box);
 

@@ -112,6 +112,11 @@ fn describe(dlg: &libadwaita::AlertDialog, text: &gtk4::Label) {
     })));
 }
 
+/// A card of rows under an alert's face.
+pub fn rows() -> gtk4::ListBox {
+    gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build()
+}
+
 /// One way to answer an alert, drawn as a row of [`choices`].
 pub struct Choice<'a> {
     pub response: &'a str,
@@ -124,7 +129,7 @@ pub struct Choice<'a> {
 /// A list whose rows answer `dlg` with their response, for answers that need
 /// a line each to tell them apart.
 pub fn choices(dlg: &libadwaita::AlertDialog, options: &[Choice]) -> gtk4::ListBox {
-    let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+    let list = rows();
     for option in options {
         // Titles are set once markup is off: the builder sets them first.
         let row = libadwaita::ActionRow::builder().use_markup(false).activatable(true).name(option.response).build();
