@@ -63,7 +63,8 @@ pub(super) struct Stage {
     /// The viewer allowed to control the screen.
     controller: Mutex<Option<u64>>,
     /// The address given control when the presenter started: their first
-    /// window on the share takes it without asking.
+    /// window on the share takes it without asking. Locked before
+    /// `controller` when both are.
     offered: Mutex<Option<String>>,
     sink: Mutex<Option<InputSink>>,
     group: String,
@@ -278,19 +279,18 @@ fn finish(stage: &Arc<Stage>) {
     }
 }
 
-/// Let viewer `id` control the screen (taking it from whoever had it).
+/// Let viewer `id` control the screen (taking it from whoever had it, and
+/// the offer from whoever has not watched yet).
 pub fn grant(id: u64) {
     let Some(s) = stage() else { return };
     let Some(who) = s.watcher(id) else { return };
-    s.release_keys();
-    crate::access::log(&who, "", "control", "allowed");
+    let withdrawn = s.offered.lock().ok().and_then(|mut o| o.take()).is_some();
     let previous = s.controller.lock().ok().and_then(|mut c| c.replace(id));
-    if let Some(p) = previous.filter(|p| *p != id) {
-        s.tell(p, false);
-    }
-    s.tell(id, true);
-    s.pointer_follows_control();
+    s.handed(id, previous, &who);
     if let Some(r) = room() {
+        if withdrawn {
+            r.send_state();
+        }
         emit(r.view());
     }
 }
@@ -346,9 +346,24 @@ impl Stage {
             .unwrap_or_default()
     }
 
-    /// The offer of control is for `ip`: it is used up now.
-    fn take_offer(&self, ip: &str) -> bool {
-        self.offered.lock().is_ok_and(|mut o| o.take_if(|o| o == ip).is_some())
+    /// The offer of control is for `ip`: viewer `id` takes it, in one step
+    /// with the offer's lock so a revoke can't fall in between. Gives who
+    /// held control before.
+    fn claim_offer(&self, ip: &str, id: u64) -> Option<Option<u64>> {
+        let mut offered = self.offered.lock().ok()?;
+        offered.take_if(|o| o == ip)?;
+        Some(self.controller.lock().ok().and_then(|mut c| c.replace(id)))
+    }
+
+    /// Viewer `id` (`who`) holds control now, taken from `previous`: tell them.
+    fn handed(&self, id: u64, previous: Option<u64>, who: &str) {
+        self.release_keys();
+        crate::access::log(who, "", "control", "allowed");
+        if let Some(p) = previous.filter(|p| *p != id) {
+            self.tell(p, false);
+        }
+        self.tell(id, true);
+        self.pointer_follows_control();
     }
 
     /// The account of viewer `id`, unless it's only a tile (never given control).
@@ -601,11 +616,15 @@ fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity,
     stage.request_key();
     let what = if tile { "tile" } else { "watching" };
     tailscale::dbg(&format!("stage: {}@{} {what}", identity.login, identity.device));
-    if !tile && stage.take_offer(&ip) {
-        grant(id);
-        if let Some(r) = room() {
-            r.send_state();
-        }
+    let claimed = if tile { None } else { stage.claim_offer(&ip, id) };
+    if let Some(previous) = claimed {
+        stage.handed(id, previous, &identity.login);
+        // Writing to every peer can wait on a slow one: not before this viewer's frames.
+        let _ = std::thread::Builder::new().name("biglace-stage-state".into()).spawn(|| {
+            if let Some(r) = room() {
+                r.send_state();
+            }
+        });
     }
     if let Some(r) = room() {
         emit(r.view());
@@ -728,9 +747,12 @@ mod tests {
     fn offer_goes_once_to_its_person() {
         let stage = test_stage();
         *stage.offered.lock().unwrap() = Some("100.64.0.2".into());
-        assert!(!stage.take_offer("100.64.0.3"));
-        assert!(stage.take_offer("100.64.0.2"));
-        assert!(!stage.take_offer("100.64.0.2"));
+        assert_eq!(stage.claim_offer("100.64.0.3", 3), None);
+        assert_eq!(*stage.controller.lock().unwrap(), None);
+        assert_eq!(stage.claim_offer("100.64.0.2", 2), Some(None));
+        assert_eq!(*stage.controller.lock().unwrap(), Some(2));
+        assert_eq!(stage.claim_offer("100.64.0.2", 4), None);
+        assert_eq!(*stage.controller.lock().unwrap(), Some(2));
     }
 
     fn frame(key: bool) -> Vec<u8> {
