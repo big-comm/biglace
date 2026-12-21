@@ -92,6 +92,10 @@ fn portal() -> Result<(), String> {
 #[cfg(target_os = "linux")]
 fn approve_on_gnome(shortcuts: &[(&str, &str, &str)]) {
     use gtk4::gio;
+    // Another desktop can have GNOME's schemas installed without reading them.
+    if crate::launchers::desktop_env() != crate::launchers::Desktop::Gnome {
+        return;
+    }
     let Some(source) = gio::SettingsSchemaSource::default() else { return };
     if source.lookup(GNOME_APPS_SCHEMA, true).is_none() || source.lookup(GNOME_APP_SCHEMA, true).is_none() {
         return;
@@ -127,11 +131,10 @@ fn add_to_gnome(
     use gtk4::gio::prelude::*;
     use gtk4::glib::{self, variant::ToVariant};
     let saved = app.value("shortcuts");
-    let known: Vec<String> = saved.iter().filter_map(|entry| entry.child_value(0).get::<String>()).collect();
     let mut entries: Vec<glib::Variant> = saved.iter().collect();
     let mut added = false;
     for (id, description, accelerator) in shortcuts {
-        if known.iter().any(|k| k == id) {
+        if entries.iter().any(|entry| entry.child_value(0).str() == Some(*id)) {
             continue;
         }
         let properties = std::collections::HashMap::from([
@@ -145,12 +148,12 @@ fn add_to_gnome(
         let entry_type = glib::VariantTy::new("(sa{sv})")?;
         app.set_value("shortcuts", &glib::Variant::array_from_iter_with_type(entry_type, entries))?;
     }
-    let mut listed: Vec<String> = apps.strv("applications").iter().map(|a| a.to_string()).collect();
-    if listed.iter().any(|a| a == crate::APP_ID) {
+    let listed = apps.strv("applications");
+    if listed.contains(crate::APP_ID) {
         return Ok(added);
     }
-    listed.push(crate::APP_ID.to_string());
-    let listed: Vec<&str> = listed.iter().map(String::as_str).collect();
+    let mut listed: Vec<&str> = listed.iter().map(|a| a.as_str()).collect();
+    listed.push(crate::APP_ID);
     apps.set_strv("applications", listed.as_slice())?;
     Ok(true)
 }

@@ -24,7 +24,7 @@ use crate::tr;
 /// GTK app. Ordering by the running session fixes that.
 #[cfg(unix)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Desktop {
+pub(crate) enum Desktop {
     Kde,
     Gnome,
     Xfce,
@@ -35,7 +35,7 @@ enum Desktop {
 }
 
 #[cfg(unix)]
-fn desktop_env() -> Desktop {
+pub(crate) fn desktop_env() -> Desktop {
     // XDG_CURRENT_DESKTOP is the spec'd variable and can hold a colon-separated
     // list ("ubuntu:GNOME"); the other two are the practical fallbacks for
     // sessions that don't set it (some minimal WM setups, older SDDM).
