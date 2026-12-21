@@ -160,12 +160,14 @@ pub fn end_from(app: &gtk4::Application, who: &str) {
     }
 }
 
-/// End everyone's access (the tray's End remote access, Ctrl+Alt+X).
+/// End everyone's access (the tray's End remote access, Ctrl+Alt+X),
+/// control of the screen shared in a room included.
 pub fn end_all(app: &gtk4::Application) {
     for id in VISITS.with(|m| m.borrow().keys().cloned().collect::<Vec<_>>()) {
         end_visit(app, id);
     }
     SCREENS.with_borrow(|s| s.iter().for_each(|session| session.stop.stop()));
+    std::thread::spawn(crate::room::stage::revoke);
 }
 
 fn show_on_tray() {
