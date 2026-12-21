@@ -259,9 +259,17 @@ impl Composer {
     fn ask_link(&self, win: &gtk4::Window) {
         let Some((start, end)) = self.selection() else { return };
         let (s_off, e_off) = (start.offset(), end.offset());
-        let dlg = big_gtk_kit::alert::Alert::new(Some(win), Some(&tr!("Create link")), None);
-        let entry = gtk4::Entry::builder().placeholder_text("https://").activates_default(true).build();
-        dlg.set_extra_child(Some(&entry));
+        let dlg = big_gtk_kit::alert::Alert::new(Some(win), None, None);
+        let face = super::alert_face::face(
+            dlg.dialog(),
+            &super::alert_face::symbol("insert-link-symbolic", super::alert_face::Tone::Plain),
+            &tr!("Create link"),
+            "",
+        );
+        let entry = libadwaita::EntryRow::builder().title(tr!("Address")).activates_default(true).build();
+        let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+        list.append(&entry);
+        face.append(&list);
         dlg.add_response("cancel", &tr!("Cancel"));
         dlg.add_response("ok", &tr!("Create"));
         dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Suggested);

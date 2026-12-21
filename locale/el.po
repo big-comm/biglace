@@ -908,8 +908,8 @@ msgstr "Διαγραφή του μηνύματος;"
 msgid "Delete {count} messages?"
 msgstr "Διαγραφή {count} μηνυμάτων;"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "Το «Για όλους» το αφαιρεί και από τους άλλους υπολογιστές."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "Το «Για όλους» το αφαιρεί και από τους άλλους υπολογιστές."
 
 msgid "It's removed from this computer only."
 msgstr "Αφαιρείται μόνο από αυτόν τον υπολογιστή."
@@ -1536,17 +1536,16 @@ msgstr "Επιλέξτε εικόνα φόντου"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Πρόγραμμα-πελάτης Mesh VPN για BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Ολοκληρώθηκε. Δεν θα χρειάζεστε πλέον κωδικό πρόσβασης για σύνδεση ή "
-"αποσύνδεση."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Ολοκληρώθηκε. Δεν θα χρειάζεστε πλέον κωδικό πρόσβασης για σύνδεση ή "
+#~ "αποσύνδεση."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Αποτυχία: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Αποτυχία: {error}"
 
-msgid "Tailscale operator"
-msgstr "Χειριστής tailscale"
+#~ msgid "Tailscale operator"
+#~ msgstr "Χειριστής tailscale"
 
 msgid "OK"
 msgstr "ΟΚ"
@@ -1567,21 +1566,20 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Αποχώρηση από το δίκτυο;"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Αυτή η συσκευή αποχωρεί από το δίκτυο και το όνομά της γίνεται ελεύθερο. Ο "
-"λογαριασμός σας {user} διατηρείται: μπορείτε να επιστρέψετε αργότερα από "
-"αυτόν τον υπολογιστή, χωρίς πρόσκληση.\n"
-"\n"
-"Αν δεν θα επιστρέψετε, διαγράψτε τον λογαριασμό και το όνομα {user} θα γίνει "
-"επίσης ελεύθερο."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Αυτή η συσκευή αποχωρεί από το δίκτυο και το όνομά της γίνεται ελεύθερο. Ο "
+#~ "λογαριασμός σας {user} διατηρείται: μπορείτε να επιστρέψετε αργότερα από "
+#~ "αυτόν τον υπολογιστή, χωρίς πρόσκληση.\n"
+#~ "\n"
+#~ "Αν δεν θα επιστρέψετε, διαγράψτε τον λογαριασμό και το όνομα {user} θα γίνει "
+#~ "επίσης ελεύθερο."
 
 msgid "Leave and delete account"
 msgstr "Αποχώρηση και διαγραφή λογαριασμού"
@@ -1615,20 +1613,19 @@ msgstr "Αποσυνδεθήκατε."
 msgid "Couldn't reach the server"
 msgstr "Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Ο διακομιστής ελέγχου δεν επιβεβαίωσε την αποσύνδεση: {error}\n"
-"\n"
-"Μπορείτε ακόμα να αποσυνδεθείτε σε αυτόν τον υπολογιστή: το BigLace ξεχνά το "
-"αποθηκευμένο κλειδί και τον λογαριασμό και αποσυνδέεται. Ο διακομιστής "
-"συνεχίζει να εμφανίζει αυτή τη συσκευή μέχρι να την αφαιρέσει ένας "
-"διαχειριστής."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Ο διακομιστής ελέγχου δεν επιβεβαίωσε την αποσύνδεση: {error}\n"
+#~ "\n"
+#~ "Μπορείτε ακόμα να αποσυνδεθείτε σε αυτόν τον υπολογιστή: το BigLace ξεχνά το "
+#~ "αποθηκευμένο κλειδί και τον λογαριασμό και αποσυνδέεται. Ο διακομιστής "
+#~ "συνεχίζει να εμφανίζει αυτή τη συσκευή μέχρι να την αφαιρέσει ένας "
+#~ "διαχειριστής."
 
 msgid "Sign out on this computer"
 msgstr "Αποσύνδεση σε αυτόν τον υπολογιστή"
@@ -1871,8 +1868,8 @@ msgstr "Να επιτραπεί η απομακρυσμένη πρόσβαση;"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "Ο/Η <b>{user}</b> θέλει να <b>δει και να ελέγξει</b> αυτή την οθόνη."
 
-msgid "Person"
-msgstr "Άτομο"
+#~ msgid "Person"
+#~ msgstr "Άτομο"
 
 msgid "Device"
 msgstr "Συσκευή"
@@ -3335,9 +3332,8 @@ msgstr "Χρήση ως κάμερα web"
 msgid "Use {name} as a webcam?"
 msgstr "Χρήση του {name} ως κάμερας web;"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Επιλέξτε τι μπορεί να χρησιμοποιεί αυτός ο υπολογιστής. Το τηλέφωνο ρωτά πριν ξεκινήσει, και οποιαδήποτε πλευρά μπορεί να το σταματήσει."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Επιλέξτε τι μπορεί να χρησιμοποιεί αυτός ο υπολογιστής. Το τηλέφωνο ρωτά πριν ξεκινήσει, και οποιαδήποτε πλευρά μπορεί να το σταματήσει."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4142,3 +4138,85 @@ msgstr "Σηκωμένο χέρι"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "σηκωμένο χέρι"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Μόνο από αυτόν τον υπολογιστή"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Και από τους άλλους υπολογιστές"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Διεύθυνση"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Δεν χρειάζεται πλέον να πληκτρολογείτε τον κωδικό πρόσβασης για σύνδεση ή αποσύνδεση."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Συνεχίστε να πληκτρολογείτε τον κωδικό πρόσβασης για σύνδεση και αποσύνδεση."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Δεν ήταν δυνατή η παραχώρηση άδειας"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Το όνομα {user} ελευθερώνεται· για επιστροφή χρειάζεται πρόσκληση"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Ο λογαριασμός σας {user} διατηρείται: μπορείτε να επιστρέψετε από αυτόν τον υπολογιστή, χωρίς πρόσκληση"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Ο διακομιστής δεν απάντησε"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Αποδοχή βοήθειας"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Τερματίζει την κλήση και κλείνει το παράθυρο"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Η κλήση συνεχίζεται, με το μικρόφωνο ανοιχτό"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Κλείνει το μικρόφωνο και το παράθυρο"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Μένετε στο δωμάτιο, με το μικρόφωνο ανοιχτό"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Το τηλέφωνο ρωτά πριν ξεκινήσει, και οποιαδήποτε πλευρά μπορεί να το σταματήσει."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Συνδεθείτε πρώτα στο δίκτυο."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Τερματισμός κλήσης;"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Αποχώρηση από το δωμάτιο;"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Συνέχεια στο παρασκήνιο"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Μπορείτε ακόμα να αποσυνδεθείτε σε αυτόν τον υπολογιστή: το BigLace ξεχνά το αποθηκευμένο κλειδί και τον λογαριασμό και αποσυνδέεται. Ο διακομιστής συνεχίζει να εμφανίζει αυτή τη συσκευή μέχρι να την αφαιρέσει ένας διαχειριστής."

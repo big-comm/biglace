@@ -149,12 +149,12 @@ fn turn(cfg: &Rc<RefCell<config::Config>>, qr: &gtk4::Box, toast: &libadwaita::T
 /// "Switch to the local network?": BigScale stays off while it is on.
 /// `answer` gets whether the person agreed.
 fn confirm_local_only(win: &libadwaita::ApplicationWindow, answer: impl Fn(bool) + 'static) {
-    let dlg = big_gtk_kit::alert::Alert::new(
-        Some(win),
-        Some(&tr!("Switch to the local network?")),
-        Some(&tr!(
-            "While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."
-        )),
+    let dlg = big_gtk_kit::alert::Alert::new(Some(win), None, None);
+    super::alert_face::face(
+        dlg.dialog(),
+        &super::alert_face::symbol("network-wired-symbolic", super::alert_face::Tone::Plain),
+        &tr!("Switch to the local network?"),
+        &tr!("While you're on the local network, the connection over the internet stays off. It comes back when you switch to Over the internet."),
     );
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("local", &tr!("Switch"));
@@ -367,16 +367,35 @@ fn add_send_button(row: &libadwaita::ActionRow, device: &Nearby, toast: &libadwa
     row.add_suffix(&button);
 }
 
+/// `code` as one key cap per digit, in groups of three; read as the whole
+/// number by a screen reader.
+fn code_caps(code: &str) -> gtk4::Box {
+    let caps = gtk4::Box::builder().spacing(8).halign(gtk4::Align::Center).accessible_role(gtk4::AccessibleRole::Label).build();
+    caps.update_property(&[gtk4::accessible::Property::Label(code)]);
+    for (i, digit) in code.chars().enumerate() {
+        let cap = gtk4::Label::builder()
+            .label(digit.to_string())
+            .accessible_role(gtk4::AccessibleRole::Presentation)
+            .css_classes(["code-digit", "title-1", "numeric"])
+            .build();
+        if i == 3 {
+            cap.set_margin_start(8);
+        }
+        caps.append(&cap);
+    }
+    caps
+}
+
 /// The code both people compare; our person's answer goes back to the pairing.
 fn ask_code(win: &libadwaita::ApplicationWindow, name: &str, code: &str, answer: std::sync::mpsc::SyncSender<bool>) {
-    let spaced = format!("{} {}", code.get(..3).unwrap_or(code), code.get(3..).unwrap_or(""));
-    let dialog = big_gtk_kit::alert::Alert::new(
-        Some(&super::raise_for_unprompted(win)),
-        Some(&trf!("Pair with {name}?", "name" => name)),
-        Some(&trf!("Check that {name} shows the same code:", "name" => name)),
+    let dialog = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(win)), None, None);
+    let face = super::alert_face::face(
+        dialog.dialog(),
+        &super::alert_face::symbol("phone-symbolic", super::alert_face::Tone::Plain),
+        &trf!("Pair with {name}?", "name" => name),
+        &trf!("Check that {name} shows the same code:", "name" => name),
     );
-    let digits = gtk4::Label::builder().label(spaced).css_classes(["title-1"]).selectable(true).build();
-    dialog.set_extra_child(Some(&digits));
+    face.append(&code_caps(code));
     dialog.add_response("cancel", &tr!("Cancel"));
     dialog.add_response("pair", &tr!("Pair"));
     dialog.set_response_appearance("pair", libadwaita::ResponseAppearance::Suggested);

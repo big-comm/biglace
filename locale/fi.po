@@ -883,8 +883,8 @@ msgstr "Poistetaanko viesti?"
 msgid "Delete {count} messages?"
 msgstr "Poistetaanko {count} viestiä?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "”Kaikilta” poistaa sen myös muilta tietokoneilta."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "”Kaikilta” poistaa sen myös muilta tietokoneilta."
 
 msgid "It's removed from this computer only."
 msgstr "Se poistetaan vain tältä tietokoneelta."
@@ -1494,16 +1494,15 @@ msgstr "Valitse taustakuva"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN -asiakasohjelma BigScale/Headscale-palvelulle."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Valmis. Et enää tarvitse salasanaa yhdistämiseen tai yhteyden katkaisemiseen."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Valmis. Et enää tarvitse salasanaa yhdistämiseen tai yhteyden katkaisemiseen."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Epäonnistui: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Epäonnistui: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale-operaattori"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale-operaattori"
 
 msgid "OK"
 msgstr "OK"
@@ -1523,19 +1522,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Poistutaanko verkosta?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Tämä laite poistuu verkosta ja sen nimi vapautuu. Tilisi {user} säilytetään: "
-"voit palata myöhemmin tältä tietokoneelta ilman kutsua.\n"
-"\n"
-"Jos et aio palata, poista tili, jolloin myös nimi {user} vapautuu."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Tämä laite poistuu verkosta ja sen nimi vapautuu. Tilisi {user} säilytetään: "
+#~ "voit palata myöhemmin tältä tietokoneelta ilman kutsua.\n"
+#~ "\n"
+#~ "Jos et aio palata, poista tili, jolloin myös nimi {user} vapautuu."
 
 msgid "Leave and delete account"
 msgstr "Poistu ja poista tili"
@@ -1568,19 +1566,18 @@ msgstr "Kirjauduttu ulos."
 msgid "Couldn't reach the server"
 msgstr "Palvelinta ei tavoitettu"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Hallintapalvelin ei vahvistanut uloskirjautumista: {error}\n"
-"\n"
-"Voit silti kirjautua ulos tällä tietokoneella: BigLace unohtaa tallennetun "
-"avaimen ja tilin ja katkaisee yhteyden. Palvelin näyttää tämän laitteen "
-"luettelossa, kunnes ylläpitäjä poistaa sen."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Hallintapalvelin ei vahvistanut uloskirjautumista: {error}\n"
+#~ "\n"
+#~ "Voit silti kirjautua ulos tällä tietokoneella: BigLace unohtaa tallennetun "
+#~ "avaimen ja tilin ja katkaisee yhteyden. Palvelin näyttää tämän laitteen "
+#~ "luettelossa, kunnes ylläpitäjä poistaa sen."
 
 msgid "Sign out on this computer"
 msgstr "Kirjaudu ulos tällä tietokoneella"
@@ -1811,8 +1808,8 @@ msgstr "Sallitaanko etäkäyttö?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> haluaa <b>nähdä ja hallita</b> tätä näyttöä."
 
-msgid "Person"
-msgstr "Henkilö"
+#~ msgid "Person"
+#~ msgstr "Henkilö"
 
 msgid "Device"
 msgstr "Laite"
@@ -3254,9 +3251,8 @@ msgstr "Käytä verkkokamerana"
 msgid "Use {name} as a webcam?"
 msgstr "Käytetäänkö laitetta {name} verkkokamerana?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Valitse, mitä tämä tietokone saa käyttää. Puhelin kysyy ennen aloitusta, ja kumpi tahansa osapuoli voi lopettaa sen."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Valitse, mitä tämä tietokone saa käyttää. Puhelin kysyy ennen aloitusta, ja kumpi tahansa osapuoli voi lopettaa sen."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4050,3 +4046,85 @@ msgstr "Käsi nostettu"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "käsi nostettu"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Vain tältä tietokoneelta"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Myös muilta tietokoneilta"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Osoite"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Sinun ei enää tarvitse kirjoittaa salasanaa yhdistäessä tai katkaistessa yhteyttä."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Kirjoita salasana edelleen yhdistäessä ja katkaistessa yhteyttä."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Sallinta ei onnistunut"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Nimi {user} vapautuu; palaaminen vaatii kutsun"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Tilisi {user} säilyy: voit palata tältä tietokoneelta ilman kutsua"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Palvelin ei vastannut"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Anna auttaa"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Lopettaa puhelun ja sulkee ikkunan"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Puhelu jatkuu, mikrofonisi päällä"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Sammuttaa mikrofonisi ja sulkee ikkunan"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Pysyt huoneessa, mikrofonisi päällä"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Puhelin kysyy ennen aloittamista, ja kumpi tahansa osapuoli voi lopettaa."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Yhdistä ensin verkkoon."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Lopetetaanko puhelu?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Poistutaanko huoneesta?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Jatka taustalla"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Voit silti kirjautua ulos tällä tietokoneella: BigLace unohtaa tallennetun avaimen ja tilin ja katkaisee yhteyden. Palvelin näyttää tämän laitteen luettelossa, kunnes ylläpitäjä poistaa sen."

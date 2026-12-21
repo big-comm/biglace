@@ -459,12 +459,6 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
 .stage-actions button { border-radius: 999px; }
 
 /* "Allow remote access?" */
-.consent-badge {
-    padding: 16px;
-    border-radius: 999px;
-    color: @accent_color;
-    background-color: alpha(@accent_bg_color, 0.18);
-}
 .consent-warning {
     padding: 10px 12px;
     border-radius: 10px;
@@ -539,6 +533,35 @@ banner.remote-banner.pulsing > revealer > widget { animation: remote-pulse 2s ea
     background-color: @accent_bg_color;
     color: @accent_fg_color;
     box-shadow: 0 0 0 3px @dialog_bg_color;
+}
+/* An alert that deletes, warns or reports success takes that color. */
+.alert-hero.danger { background-color: alpha(@destructive_bg_color, 0.18); color: @destructive_color; }
+.alert-hero.warning { background-color: alpha(@warning_bg_color, 0.22); color: @warning_color; }
+.alert-hero.success { background-color: alpha(@success_bg_color, 0.2); color: @success_color; }
+.alert-hero-badge.danger { background-color: @destructive_bg_color; color: @destructive_fg_color; }
+/* A row that answers an alert: its icon on a small disc of its tone. */
+.choice-icon {
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 999px;
+    background-color: alpha(@accent_bg_color, 0.18);
+    color: @accent_color;
+}
+.choice-icon.danger { background-color: alpha(@destructive_bg_color, 0.18); color: @destructive_color; }
+row.danger .title { color: @destructive_color; }
+/* A pairing code: one key cap per digit. */
+.code-digit {
+    min-width: 40px;
+    min-height: 48px;
+    border-radius: 8px;
+    background-color: alpha(@window_fg_color, 0.08);
+    box-shadow: inset 0 -2px alpha(@window_fg_color, 0.18);
+}
+/* What a program or server said when it failed, as it said it. */
+.error-text {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: alpha(@window_fg_color, 0.06);
 }
 /* An avatar standing for nobody in particular: no color of its own. The
  * color class sits on AdwAvatar's inner node. */

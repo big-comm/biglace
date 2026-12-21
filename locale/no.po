@@ -889,8 +889,8 @@ msgstr "Slette meldingen?"
 msgid "Delete {count} messages?"
 msgstr "Slette {count} meldinger?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "«For alle» fjerner den også fra de andre datamaskinene."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "«For alle» fjerner den også fra de andre datamaskinene."
 
 msgid "It's removed from this computer only."
 msgstr "Den fjernes bare fra denne datamaskinen."
@@ -1507,16 +1507,15 @@ msgstr "Velg et bakgrunnsbilde"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN-klient for BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Fullført. Du vil ikke lenger trenge et passord for å koble til eller fra."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Fullført. Du vil ikke lenger trenge et passord for å koble til eller fra."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Mislyktes: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Mislyktes: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale-operatør"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale-operatør"
 
 msgid "OK"
 msgstr "OK"
@@ -1536,20 +1535,19 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Forlate nettverket?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Denne enheten forlater nettverket, og navnet blir ledig. Kontoen din {user} "
-"beholdes: du kan komme tilbake senere fra denne datamaskinen, uten "
-"invitasjon.\n"
-"\n"
-"Hvis du ikke kommer tilbake, slett kontoen, så blir også navnet {user} ledig."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Denne enheten forlater nettverket, og navnet blir ledig. Kontoen din {user} "
+#~ "beholdes: du kan komme tilbake senere fra denne datamaskinen, uten "
+#~ "invitasjon.\n"
+#~ "\n"
+#~ "Hvis du ikke kommer tilbake, slett kontoen, så blir også navnet {user} ledig."
 
 msgid "Leave and delete account"
 msgstr "Forlat og slett konto"
@@ -1582,19 +1580,18 @@ msgstr "Utlogget."
 msgid "Couldn't reach the server"
 msgstr "Kunne ikke nå serveren"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Kontrollserveren bekreftet ikke utloggingen: {error}\n"
-"\n"
-"Du kan likevel logge ut på denne datamaskinen: BigLace glemmer den lagrede "
-"nøkkelen og kontoen og kobler fra. Serveren fortsetter å vise denne enheten "
-"til en administrator fjerner den."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Kontrollserveren bekreftet ikke utloggingen: {error}\n"
+#~ "\n"
+#~ "Du kan likevel logge ut på denne datamaskinen: BigLace glemmer den lagrede "
+#~ "nøkkelen og kontoen og kobler fra. Serveren fortsetter å vise denne enheten "
+#~ "til en administrator fjerner den."
 
 msgid "Sign out on this computer"
 msgstr "Logg ut på denne datamaskinen"
@@ -1829,8 +1826,8 @@ msgstr "Tillate fjerntilgang?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> vil <b>se og styre</b> denne skjermen."
 
-msgid "Person"
-msgstr "Person"
+#~ msgid "Person"
+#~ msgstr "Person"
 
 msgid "Device"
 msgstr "Enhet"
@@ -3272,9 +3269,8 @@ msgstr "Bruk som webkamera"
 msgid "Use {name} as a webcam?"
 msgstr "Vil du bruke {name} som webkamera?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Velg hva denne datamaskinen kan bruke. Telefonen spør før det starter, og begge sider kan stoppe det."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Velg hva denne datamaskinen kan bruke. Telefonen spør før det starter, og begge sider kan stoppe det."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4067,3 +4063,85 @@ msgstr "Hånden er oppe"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "hånden er oppe"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Bare på denne datamaskinen"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Også på de andre datamaskinene"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Adresse"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Du trenger ikke lenger å skrive passordet for å koble til eller fra."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Fortsett å skrive passordet for å koble til og fra."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Kunne ikke tillate det"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Navnet {user} blir ledig; for å komme tilbake trengs en invitasjon"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Kontoen din {user} beholdes: du kan komme tilbake fra denne datamaskinen, uten invitasjon"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Serveren svarte ikke"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "La dem hjelpe"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Avslutter samtalen og lukker vinduet"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Samtalen fortsetter, med mikrofonen på"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Slår av mikrofonen og lukker vinduet"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Du blir i rommet, med mikrofonen på"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Telefonen spør før den starter, og begge sider kan stoppe den."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Koble til nettverket først."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Legge på?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Forlate rommet?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Fortsett i bakgrunnen"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Du kan likevel logge ut på denne datamaskinen: BigLace glemmer den lagrede nøkkelen og kontoen og kobler fra. Serveren fortsetter å vise denne enheten til en administrator fjerner den."

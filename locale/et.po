@@ -879,8 +879,8 @@ msgstr "Kas kustutada sõnum?"
 msgid "Delete {count} messages?"
 msgstr "Kas kustutada {count} sõnumit?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„Kõigi jaoks“ eemaldab selle ka teistest arvutitest."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„Kõigi jaoks“ eemaldab selle ka teistest arvutitest."
 
 msgid "It's removed from this computer only."
 msgstr "See eemaldatakse ainult sellest arvutist."
@@ -1485,16 +1485,15 @@ msgstr "Vali taustapilt"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN klient BigScale/Headscale jaoks."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Valmis. Sul pole enam vaja parooli ühenduse loomiseks või katkestamiseks."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Valmis. Sul pole enam vaja parooli ühenduse loomiseks või katkestamiseks."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Ebaõnnestus: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Ebaõnnestus: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale operaator"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale operaator"
 
 msgid "OK"
 msgstr "OK"
@@ -1514,19 +1513,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Kas lahkuda võrgust?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"See seade lahkub võrgust ja selle nimi vabaneb. Sinu konto {user} jääb "
-"alles: saad hiljem sellest arvutist tagasi tulla, ilma kutseta.\n"
-"\n"
-"Kui sa tagasi ei tule, kustuta konto ja ka nimi {user} vabaneb."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "See seade lahkub võrgust ja selle nimi vabaneb. Sinu konto {user} jääb "
+#~ "alles: saad hiljem sellest arvutist tagasi tulla, ilma kutseta.\n"
+#~ "\n"
+#~ "Kui sa tagasi ei tule, kustuta konto ja ka nimi {user} vabaneb."
 
 msgid "Leave and delete account"
 msgstr "Lahku ja kustuta konto"
@@ -1559,19 +1557,18 @@ msgstr "Välja logitud."
 msgid "Couldn't reach the server"
 msgstr "Serverini ei jõutud"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Juhtserver ei kinnitanud väljalogimist: {error}\n"
-"\n"
-"Saad siiski sellest arvutist välja logida: BigLace unustab salvestatud võtme "
-"ja konto ning katkestab ühenduse. Server näitab seda seadet seni, kuni "
-"administraator selle eemaldab."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Juhtserver ei kinnitanud väljalogimist: {error}\n"
+#~ "\n"
+#~ "Saad siiski sellest arvutist välja logida: BigLace unustab salvestatud võtme "
+#~ "ja konto ning katkestab ühenduse. Server näitab seda seadet seni, kuni "
+#~ "administraator selle eemaldab."
 
 msgid "Sign out on this computer"
 msgstr "Logi sellest arvutist välja"
@@ -1804,8 +1801,8 @@ msgstr "Kas lubada kaugjuurdepääs?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> soovib seda ekraani <b>näha ja juhtida</b>."
 
-msgid "Person"
-msgstr "Inimene"
+#~ msgid "Person"
+#~ msgstr "Inimene"
 
 msgid "Device"
 msgstr "Seade"
@@ -3235,9 +3232,8 @@ msgstr "Kasuta veebikaamerana"
 msgid "Use {name} as a webcam?"
 msgstr "Kas kasutada seadet {name} veebikaamerana?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Vali, mida see arvuti kasutada saab. Telefon küsib enne alustamist ja kumbki pool saab selle peatada."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Vali, mida see arvuti kasutada saab. Telefon küsib enne alustamist ja kumbki pool saab selle peatada."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4028,3 +4024,85 @@ msgstr "Käsi tõstetud"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "käsi tõstetud"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Ainult sellest arvutist"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Ka teistest arvutitest"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Aadress"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Sa ei pea enam ühendamiseks ega ühenduse katkestamiseks parooli sisestama."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Sisesta ühendamiseks ja ühenduse katkestamiseks endiselt parool."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Seda ei õnnestunud lubada"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Nimi {user} vabaneb; tagasitulekuks on vaja kutset"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Sinu konto {user} jääb alles: saad sellest arvutist tagasi tulla ilma kutseta"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Server ei vastanud"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Luba aidata"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Lõpetab kõne ja sulgeb akna"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Kõne jätkub, mikrofon on sees"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Lülitab mikrofoni välja ja sulgeb akna"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Jääd ruumi, mikrofon on sees"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Telefon küsib enne alustamist ja kumbki pool saab selle peatada."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Ühenda esmalt võrguga."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Lõpetada kõne?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Lahkuda ruumist?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Jätka taustal"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Saad siiski sellest arvutist välja logida: BigLace unustab salvestatud võtme ja konto ning katkestab ühenduse. Server näitab seda seadet seni, kuni administraator selle eemaldab."

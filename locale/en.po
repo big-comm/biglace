@@ -879,8 +879,8 @@ msgstr "Delete the message?"
 msgid "Delete {count} messages?"
 msgstr "Delete {count} messages?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "“For everyone” removes it from the other computers too."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "“For everyone” removes it from the other computers too."
 
 msgid "It's removed from this computer only."
 msgstr "It's removed from this computer only."
@@ -1490,15 +1490,14 @@ msgstr "Choose a background picture"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN client for BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "Done. You will no longer need a password to connect or disconnect."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "Done. You will no longer need a password to connect or disconnect."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Failed: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Failed: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale operator"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale operator"
 
 msgid "OK"
 msgstr "OK"
@@ -1518,21 +1517,20 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Leave the network?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
 
 msgid "Leave and delete account"
 msgstr "Leave and delete account"
@@ -1565,19 +1563,18 @@ msgstr "Signed out."
 msgid "Couldn't reach the server"
 msgstr "Couldn't reach the server"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
 
 msgid "Sign out on this computer"
 msgstr "Sign out on this computer"
@@ -1811,8 +1808,8 @@ msgstr "Allow remote access?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> wants to <b>see and control</b> this screen."
 
-msgid "Person"
-msgstr "Person"
+#~ msgid "Person"
+#~ msgstr "Person"
 
 msgid "Device"
 msgstr "Device"
@@ -3245,9 +3242,8 @@ msgstr "Use as webcam"
 msgid "Use {name} as a webcam?"
 msgstr "Use {name} as a webcam?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4033,3 +4029,85 @@ msgstr "Hand raised"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "hand raised"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "This computer only"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "The other computers too"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Address"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "You no longer need to type the password to connect or disconnect."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Keep typing the password to connect and disconnect."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Couldn't allow it"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "The name {user} becomes free; coming back takes an invite"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Your account {user} is kept: you can come back from this computer, without an invite"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "The server didn't answer"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Let them help"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Ends the call and closes the window"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "The call goes on, with your microphone on"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Turns off your microphone and closes the window"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "You stay in the room, with your microphone on"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "The phone asks before it starts, and either side can stop it."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Connect to the network first."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Hang up?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Leave the room?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Keep in background"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."

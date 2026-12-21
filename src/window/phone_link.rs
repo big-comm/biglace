@@ -117,13 +117,17 @@ fn on_event(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverla
 
 /// A small window to type a reply to `title`; `send` gets the text.
 fn ask_reply(win: &libadwaita::ApplicationWindow, title: &str, send: impl Fn(String) + 'static) {
-    let dlg = big_gtk_kit::alert::Alert::new(
-        Some(&super::raise_for_unprompted(win)),
-        Some(&trf!("Reply to {who}", "who" => title)),
-        None,
+    let dlg = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(win)), None, None);
+    let face = super::alert_face::face(
+        dlg.dialog(),
+        &super::alert_face::symbol("phone-symbolic", super::alert_face::Tone::Plain),
+        &trf!("Reply to {who}", "who" => title),
+        "",
     );
-    let entry = gtk4::Entry::builder().activates_default(true).placeholder_text(tr!("Message")).build();
-    dlg.set_extra_child(Some(&entry));
+    let entry = libadwaita::EntryRow::builder().title(tr!("Message")).activates_default(true).build();
+    let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+    list.append(&entry);
+    face.append(&list);
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("send", &tr!("Send"));
     dlg.set_response_appearance("send", libadwaita::ResponseAppearance::Suggested);

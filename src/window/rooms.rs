@@ -1205,10 +1205,12 @@ impl RoomsPage {
 
     /// The stream key, pasted once from YouTube Studio and kept in the keyring.
     fn ask_stream_key(&self) {
-        let alert = big_gtk_kit::alert::Alert::new(
-            Some(&self.toast),
-            Some(&tr!("Stream on YouTube")),
-            Some(&tr!("Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time.")),
+        let alert = big_gtk_kit::alert::Alert::new(Some(&self.toast), None, None);
+        let face = super::alert_face::face(
+            alert.dialog(),
+            &super::alert_face::symbol("media-record-symbolic", super::alert_face::Tone::Plain),
+            &tr!("Stream on YouTube"),
+            &tr!("Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."),
         );
         let entry = big_gtk_kit::password::password_row(
             libadwaita::PasswordEntryRow::builder().title(tr!("Stream key")).activates_default(true),
@@ -1220,8 +1222,7 @@ impl RoomsPage {
             .width_request(460)
             .build();
         list.append(&entry);
-        alert.dialog().set_extra_child(Some(&list));
-        alert.dialog().set_prefer_wide_layout(true);
+        face.append(&list);
         alert.add_responses(&[("cancel", &tr!("Cancel")), ("go-live", &tr!("Go live"))]);
         alert.dialog().set_response_appearance("go-live", libadwaita::ResponseAppearance::Suggested);
         alert.set_default_response(Some("go-live"));
@@ -1464,10 +1465,8 @@ fn ask_whom_to_offer(
     on_offer: impl FnOnce(Option<String>) + 'static,
 ) {
     let alert = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
-    let heading = tr!("Share your screen");
-    alert.dialog().set_title(&heading);
-    let hero = gtk4::Image::builder().icon_name("video-display-symbolic").pixel_size(32).css_classes(["alert-hero"]).build();
-    let content = alert_top(&hero, &heading, &tr!("Everyone in the room will see your screen."));
+    let hero = super::alert_face::symbol("video-display-symbolic", super::alert_face::Tone::Plain);
+    let content = super::alert_face::face(alert.dialog(), &hero, &tr!("Share your screen"), &tr!("Everyone in the room will see your screen."));
     let question = tr!("Who can use your mouse and keyboard");
     let label = gtk4::Label::builder().label(&question).xalign(0.0).wrap(true).margin_top(8).css_classes(["heading"]).build();
     let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
@@ -1528,8 +1527,6 @@ fn ask_whom_to_offer(
     list.connect_row_activated(move |_, row| choose(row.index().max(0) as usize));
     content.append(&label);
     content.append(&list);
-    alert.dialog().set_extra_child(Some(&content));
-    alert.dialog().set_prefer_wide_layout(true);
     alert.add_responses(&[("cancel", &tr!("Cancel")), ("share", &tr!("Share"))]);
     alert.dialog().set_response_appearance("share", libadwaita::ResponseAppearance::Suggested);
     alert.set_default_response(Some("share"));
@@ -1544,19 +1541,13 @@ fn ask_whom_to_offer(
 /// `user`'s request to control the screen, drawn into `dlg`, with `keys`
 /// that take control back when they are bound.
 fn control_request(dlg: &libadwaita::AlertDialog, user: &str, keys: Option<&str>) {
-    let heading = trf!("{user} wants to control your screen", "user" => user);
-    dlg.set_title(&heading);
-    let avatar = libadwaita::Avatar::new(64, Some(user), true);
-    crate::avatars::bind(&avatar, user);
-    let badge = gtk4::Image::builder()
-        .icon_name("input-mouse-symbolic")
-        .halign(gtk4::Align::End)
-        .valign(gtk4::Align::End)
-        .css_classes(["alert-hero-badge"])
-        .build();
-    let hero = gtk4::Overlay::builder().child(&avatar).build();
-    hero.add_overlay(&badge);
-    let content = alert_top(&hero, &heading, &tr!("They'll be able to use your mouse and keyboard."));
+    let hero = super::alert_face::person(user, "input-mouse-symbolic", super::alert_face::Tone::Plain);
+    let content = super::alert_face::face(
+        dlg,
+        &hero,
+        &trf!("{user} wants to control your screen", "user" => user),
+        &tr!("They'll be able to use your mouse and keyboard."),
+    );
     if let Some(keys) = keys {
         let row = libadwaita::ActionRow::builder().use_markup(false).title(tr!("To take control back")).subtitle(tr!("At any time")).build();
         row.add_prefix(&gtk4::Image::from_icon_name("input-keyboard-symbolic"));
@@ -1574,21 +1565,6 @@ fn control_request(dlg: &libadwaita::AlertDialog, user: &str, keys: Option<&str>
         .css_classes(["caption", "dimmed"])
         .build();
     content.append(&timeout);
-    dlg.set_extra_child(Some(&content));
-    dlg.set_prefer_wide_layout(true);
-}
-
-/// The top of an alert drawn as one column: `hero` over its heading and body.
-/// The dialog's own heading stays empty, as it would sit under the hero.
-fn alert_top(hero: &impl IsA<gtk4::Widget>, heading: &str, body: &str) -> gtk4::Box {
-    let column = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
-    hero.set_halign(gtk4::Align::Center);
-    column.append(hero);
-    let heading = gtk4::Label::builder().label(heading).wrap(true).justify(gtk4::Justification::Center).css_classes(["title-2"]).build();
-    column.append(&heading);
-    let body = gtk4::Label::builder().label(body).wrap(true).justify(gtk4::Justification::Center).css_classes(["dimmed"]).build();
-    column.append(&body);
-    column
 }
 
 /// `keys` as the desktop names them, drawn as key caps; as text when they

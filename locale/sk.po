@@ -884,8 +884,8 @@ msgstr "Odstrániť správu?"
 msgid "Delete {count} messages?"
 msgstr "Odstrániť správy ({count})?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„Pre všetkých“ ju odstráni aj z ostatných počítačov."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„Pre všetkých“ ju odstráni aj z ostatných počítačov."
 
 msgid "It's removed from this computer only."
 msgstr "Odstráni sa len z tohto počítača."
@@ -1496,15 +1496,14 @@ msgstr "Vyberte obrázok pozadia"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "VPN klient pre mesh siete BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "Hotovo. Na pripojenie alebo odpojenie už nebudete potrebovať heslo."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "Hotovo. Na pripojenie alebo odpojenie už nebudete potrebovať heslo."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Zlyhalo: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Zlyhalo: {error}"
 
-msgid "Tailscale operator"
-msgstr "Operátor Tailscale"
+#~ msgid "Tailscale operator"
+#~ msgstr "Operátor Tailscale"
 
 msgid "OK"
 msgstr "OK"
@@ -1524,19 +1523,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Opustiť sieť?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Toto zariadenie opustí sieť a jeho názov sa uvoľní. Váš účet {user} zostane "
-"zachovaný: neskôr sa môžete vrátiť z tohto počítača bez pozvánky.\n"
-"\n"
-"Ak sa nevrátite, odstráňte účet a uvoľní sa aj meno {user}."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Toto zariadenie opustí sieť a jeho názov sa uvoľní. Váš účet {user} zostane "
+#~ "zachovaný: neskôr sa môžete vrátiť z tohto počítača bez pozvánky.\n"
+#~ "\n"
+#~ "Ak sa nevrátite, odstráňte účet a uvoľní sa aj meno {user}."
 
 msgid "Leave and delete account"
 msgstr "Opustiť a odstrániť účet"
@@ -1570,19 +1568,18 @@ msgstr "Odhlásené."
 msgid "Couldn't reach the server"
 msgstr "Server je nedostupný"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Riadiaci server nepotvrdil odhlásenie: {error}\n"
-"\n"
-"Na tomto počítači sa môžete aj tak odhlásiť: BigLace zabudne uložený kľúč a "
-"účet a odpojí sa. Server bude toto zariadenie uvádzať, kým ho správca "
-"neodstráni."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Riadiaci server nepotvrdil odhlásenie: {error}\n"
+#~ "\n"
+#~ "Na tomto počítači sa môžete aj tak odhlásiť: BigLace zabudne uložený kľúč a "
+#~ "účet a odpojí sa. Server bude toto zariadenie uvádzať, kým ho správca "
+#~ "neodstráni."
 
 msgid "Sign out on this computer"
 msgstr "Odhlásiť sa na tomto počítači"
@@ -1817,8 +1814,8 @@ msgstr "Povoliť vzdialený prístup?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> chce <b>vidieť a ovládať</b> túto obrazovku."
 
-msgid "Person"
-msgstr "Osoba"
+#~ msgid "Person"
+#~ msgstr "Osoba"
 
 msgid "Device"
 msgstr "Zariadenie"
@@ -3253,9 +3250,8 @@ msgstr "Použiť ako webkameru"
 msgid "Use {name} as a webcam?"
 msgstr "Použiť {name} ako webkameru?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Vyberte, čo môže tento počítač používať. Telefón sa pred spustením opýta a ktorákoľvek strana to môže zastaviť."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Vyberte, čo môže tento počítač používať. Telefón sa pred spustením opýta a ktorákoľvek strana to môže zastaviť."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4044,3 +4040,85 @@ msgstr "Ruka zdvihnutá"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "ruka zdvihnutá"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Len z tohto počítača"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Aj z ostatných počítačov"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Adresa"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Pri pripájaní a odpájaní už nemusíte zadávať heslo."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Pri pripájaní a odpájaní ďalej zadávajte heslo."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Nepodarilo sa to povoliť"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Meno {user} sa uvoľní; na návrat bude potrebná pozvánka"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Váš účet {user} zostane: môžete sa vrátiť z tohto počítača, bez pozvánky"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Server neodpovedal"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Nechať pomôcť"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Ukončí hovor a zatvorí okno"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Hovor pokračuje, so zapnutým mikrofónom"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Vypne mikrofón a zatvorí okno"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Zostanete v miestnosti, so zapnutým mikrofónom"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Telefón sa spýta pred spustením a ktorákoľvek strana to môže zastaviť."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Najprv sa pripojte k sieti."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Zložiť?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Opustiť miestnosť?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Pokračovať na pozadí"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Na tomto počítači sa môžete aj tak odhlásiť: BigLace zabudne uložený kľúč a účet a odpojí sa. Server bude toto zariadenie uvádzať, kým ho správca neodstráni."

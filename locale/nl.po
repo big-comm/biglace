@@ -893,8 +893,8 @@ msgstr "Bericht verwijderen?"
 msgid "Delete {count} messages?"
 msgstr "{count} berichten verwijderen?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„Voor iedereen” verwijdert het ook van de andere computers."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„Voor iedereen” verwijdert het ook van de andere computers."
 
 msgid "It's removed from this computer only."
 msgstr "Het wordt alleen van deze computer verwijderd."
@@ -1514,17 +1514,16 @@ msgstr "Kies een achtergrondafbeelding"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN-client voor BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Klaar. U heeft geen wachtwoord meer nodig om verbinding te maken of te "
-"verbreken."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Klaar. U heeft geen wachtwoord meer nodig om verbinding te maken of te "
+#~ "verbreken."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Mislukt: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Mislukt: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale-operator"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale-operator"
 
 msgid "OK"
 msgstr "OK"
@@ -1544,21 +1543,20 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Netwerk verlaten?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Dit apparaat verlaat het netwerk en de naam komt vrij. Je account {user} "
-"blijft bewaard: je kunt later vanaf deze computer terugkomen, zonder "
-"uitnodiging.\n"
-"\n"
-"Als je niet terugkomt, verwijder dan het account, dan komt ook de naam "
-"{user} vrij."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Dit apparaat verlaat het netwerk en de naam komt vrij. Je account {user} "
+#~ "blijft bewaard: je kunt later vanaf deze computer terugkomen, zonder "
+#~ "uitnodiging.\n"
+#~ "\n"
+#~ "Als je niet terugkomt, verwijder dan het account, dan komt ook de naam "
+#~ "{user} vrij."
 
 msgid "Leave and delete account"
 msgstr "Verlaten en account verwijderen"
@@ -1592,19 +1590,18 @@ msgstr "Uitgelogd."
 msgid "Couldn't reach the server"
 msgstr "Kon de server niet bereiken"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"De controleserver heeft het afmelden niet bevestigd: {error}\n"
-"\n"
-"Je kunt je toch op deze computer afmelden: BigLace vergeet de opgeslagen "
-"sleutel en het account en verbreekt de verbinding. De server blijft dit "
-"apparaat tonen totdat een beheerder het verwijdert."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "De controleserver heeft het afmelden niet bevestigd: {error}\n"
+#~ "\n"
+#~ "Je kunt je toch op deze computer afmelden: BigLace vergeet de opgeslagen "
+#~ "sleutel en het account en verbreekt de verbinding. De server blijft dit "
+#~ "apparaat tonen totdat een beheerder het verwijdert."
 
 msgid "Sign out on this computer"
 msgstr "Afmelden op deze computer"
@@ -1839,8 +1836,8 @@ msgstr "Toegang op afstand toestaan?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> wil dit scherm <b>zien en bedienen</b>."
 
-msgid "Person"
-msgstr "Persoon"
+#~ msgid "Person"
+#~ msgstr "Persoon"
 
 msgid "Device"
 msgstr "Apparaat"
@@ -3292,9 +3289,8 @@ msgstr "Als webcam gebruiken"
 msgid "Use {name} as a webcam?"
 msgstr "{name} als webcam gebruiken?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Kies wat deze computer mag gebruiken. De telefoon vraagt het voordat het begint, en beide kanten kunnen het stoppen."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Kies wat deze computer mag gebruiken. De telefoon vraagt het voordat het begint, en beide kanten kunnen het stoppen."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4092,3 +4088,85 @@ msgstr "Hand opgestoken"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "hand opgestoken"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Alleen op deze computer"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Ook op de andere computers"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Adres"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Je hoeft het wachtwoord niet meer te typen om te verbinden of de verbinding te verbreken."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Blijf het wachtwoord typen om te verbinden en de verbinding te verbreken."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Kon het niet toestaan"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "De naam {user} komt vrij; terugkomen kan alleen met een uitnodiging"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Je account {user} blijft bestaan: je kunt vanaf deze computer terugkomen, zonder uitnodiging"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "De server antwoordde niet"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Laten helpen"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Beëindigt het gesprek en sluit het venster"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Het gesprek gaat door, met je microfoon aan"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Zet je microfoon uit en sluit het venster"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Je blijft in de ruimte, met je microfoon aan"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "De telefoon vraagt het voordat hij begint, en beide kanten kunnen stoppen."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Maak eerst verbinding met het netwerk."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Ophangen?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Ruimte verlaten?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Op de achtergrond doorgaan"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Je kunt je toch op deze computer afmelden: BigLace vergeet de opgeslagen sleutel en het account en verbreekt de verbinding. De server blijft dit apparaat tonen totdat een beheerder het verwijdert."

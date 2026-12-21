@@ -888,8 +888,8 @@ msgstr "Törlöd az üzenetet?"
 msgid "Delete {count} messages?"
 msgstr "Törlöd ezt a(z) {count} üzenetet?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "A „Mindenkinél” a többi számítógépről is eltávolítja."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "A „Mindenkinél” a többi számítógépről is eltávolítja."
 
 msgid "It's removed from this computer only."
 msgstr "Csak erről a számítógépről törlődik."
@@ -1503,17 +1503,16 @@ msgstr "Háttérkép kiválasztása"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN kliens a BigScale/Headscale számára."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Kész. A továbbiakban nem lesz szüksége jelszóra a csatlakozáshoz vagy a "
-"kapcsolat bontásához."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Kész. A továbbiakban nem lesz szüksége jelszóra a csatlakozáshoz vagy a "
+#~ "kapcsolat bontásához."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Sikertelen: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Sikertelen: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale operátor"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale operátor"
 
 msgid "OK"
 msgstr "OK"
@@ -1533,19 +1532,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Kilépsz a hálózatból?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Ez az eszköz kilép a hálózatból, és a neve felszabadul. A(z) {user} fiókod "
-"megmarad: később visszatérhetsz erről a számítógépről, meghívó nélkül.\n"
-"\n"
-"Ha nem térsz vissza, töröld a fiókot, és a(z) {user} név is felszabadul."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Ez az eszköz kilép a hálózatból, és a neve felszabadul. A(z) {user} fiókod "
+#~ "megmarad: később visszatérhetsz erről a számítógépről, meghívó nélkül.\n"
+#~ "\n"
+#~ "Ha nem térsz vissza, töröld a fiókot, és a(z) {user} név is felszabadul."
 
 msgid "Leave and delete account"
 msgstr "Kilépés és fiók törlése"
@@ -1578,19 +1576,18 @@ msgstr "Kijelentkezve."
 msgid "Couldn't reach the server"
 msgstr "Nem sikerült elérni a szervert"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"A vezérlőszerver nem erősítette meg a kijelentkezést: {error}\n"
-"\n"
-"Ezen a számítógépen így is kijelentkezhetsz: a BigLace elfelejti a mentett "
-"kulcsot és fiókot, majd bontja a kapcsolatot. A szerver addig listázza ezt "
-"az eszközt, amíg egy rendszergazda el nem távolítja."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "A vezérlőszerver nem erősítette meg a kijelentkezést: {error}\n"
+#~ "\n"
+#~ "Ezen a számítógépen így is kijelentkezhetsz: a BigLace elfelejti a mentett "
+#~ "kulcsot és fiókot, majd bontja a kapcsolatot. A szerver addig listázza ezt "
+#~ "az eszközt, amíg egy rendszergazda el nem távolítja."
 
 msgid "Sign out on this computer"
 msgstr "Kijelentkezés ezen a számítógépen"
@@ -1827,8 +1824,8 @@ msgstr "Engedélyezed a távoli hozzáférést?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> szeretné <b>látni és vezérelni</b> ezt a képernyőt."
 
-msgid "Person"
-msgstr "Személy"
+#~ msgid "Person"
+#~ msgstr "Személy"
 
 msgid "Device"
 msgstr "Eszköz"
@@ -3281,9 +3278,8 @@ msgstr "Használat webkameraként"
 msgid "Use {name} as a webcam?"
 msgstr "Webkameraként használod ezt: {name}?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Válaszd ki, mit használhat ez a számítógép. A telefon az indítás előtt rákérdez, és bármelyik fél leállíthatja."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Válaszd ki, mit használhat ez a számítógép. A telefon az indítás előtt rákérdez, és bármelyik fél leállíthatja."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4085,3 +4081,85 @@ msgstr "Kéz felemelve"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "kéz felemelve"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Csak ezen a számítógépen"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "A többi számítógépen is"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Cím"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Már nem kell beírnod a jelszót a csatlakozáshoz vagy a bontáshoz."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "A csatlakozáshoz és a bontáshoz továbbra is írd be a jelszót."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Nem sikerült engedélyezni"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "A(z) {user} név felszabadul; a visszatéréshez meghívó kell"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "A(z) {user} fiókod megmarad: erről a számítógépről meghívó nélkül visszatérhetsz"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "A szerver nem válaszolt"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Segítség engedélyezése"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Befejezi a hívást és bezárja az ablakot"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "A hívás folytatódik, a mikrofonod bekapcsolva"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Kikapcsolja a mikrofonodat és bezárja az ablakot"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "A szobában maradsz, a mikrofonod bekapcsolva"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "A telefon az indítás előtt rákérdez, és bármelyik fél leállíthatja."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Előbb csatlakozz a hálózathoz."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Bontod a hívást?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Kilépsz a szobából?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Folytatás a háttérben"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Ezen a számítógépen így is kijelentkezhetsz: a BigLace elfelejti a mentett kulcsot és fiókot, majd bontja a kapcsolatot. A szerver addig listázza ezt az eszközt, amíg egy rendszergazda el nem távolítja."

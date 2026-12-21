@@ -202,12 +202,13 @@ impl AccessPage {
         if theirs.is_empty() {
             return;
         }
-        let alert = big_gtk_kit::alert::Alert::new(
-            Some(row),
-            Some(&trf!("Also revoke {user}'s key?", "user" => who)),
-            Some(&tr!(
-                "While BigLace runs, it ends what they open. Their key still opens this account without the password, even with BigLace closed."
-            )),
+        use super::alert_face::{face, person, Tone};
+        let alert = big_gtk_kit::alert::Alert::new(Some(row), None, None);
+        face(
+            alert.dialog(),
+            &person(who, "dialog-password-symbolic", Tone::Danger),
+            &trf!("Also revoke {user}'s key?", "user" => who),
+            &tr!("While BigLace runs, it ends what they open. Their key still opens this account without the password, even with BigLace closed."),
         );
         alert.add_response("keep", &tr!("Keep the key"));
         alert.add_response("revoke", &tr!("Revoke"));
@@ -311,8 +312,13 @@ impl AccessPage {
                 )
             }
         };
-        let alert = big_gtk_kit::alert::Alert::new(Some(button), Some(&tr!("Revoke this key?")), Some(&body));
-        alert.set_body_use_markup(true);
+        use super::alert_face::{face_markup, person, symbol, Tone};
+        let hero = match key.owner.as_ref().filter(|owner| !owner.who.is_empty()) {
+            Some(owner) => person(&owner.who, "dialog-password-symbolic", Tone::Danger),
+            None => symbol("dialog-password-symbolic", Tone::Danger),
+        };
+        let alert = big_gtk_kit::alert::Alert::new(Some(button), None, None);
+        face_markup(alert.dialog(), &hero, &tr!("Revoke this key?"), &body);
         alert.add_response("cancel", &tr!("Cancel"));
         alert.add_response("revoke", &tr!("Revoke"));
         alert.set_response_appearance("revoke", libadwaita::ResponseAppearance::Destructive);

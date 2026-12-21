@@ -842,8 +842,8 @@ msgstr "删除这条消息？"
 msgid "Delete {count} messages?"
 msgstr "删除 {count} 条消息？"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "“为所有人删除”也会将其从其他计算机上移除。"
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "“为所有人删除”也会将其从其他计算机上移除。"
 
 msgid "It's removed from this computer only."
 msgstr "仅从这台计算机上移除。"
@@ -1430,15 +1430,14 @@ msgstr "选择背景图片"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "适用于 BigScale/Headscale 的 Mesh VPN 客户端。"
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "完成。您将不再需要密码即可连接或断开连接。"
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "完成。您将不再需要密码即可连接或断开连接。"
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "失败：{error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "失败：{error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale 操作员"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale 操作员"
 
 msgid "OK"
 msgstr "确定"
@@ -1457,19 +1456,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "离开网络？"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"此设备将离开网络，其名称将被释放。你的账户 {user} 会保留：之后你可以从这台计"
-"算机重新加入，无需邀请。\n"
-"\n"
-"如果你不会再回来，请删除账户，名称 {user} 也将被释放。"
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "此设备将离开网络，其名称将被释放。你的账户 {user} 会保留：之后你可以从这台计"
+#~ "算机重新加入，无需邀请。\n"
+#~ "\n"
+#~ "如果你不会再回来，请删除账户，名称 {user} 也将被释放。"
 
 msgid "Leave and delete account"
 msgstr "离开并删除账户"
@@ -1499,18 +1497,17 @@ msgstr "已退出登录。"
 msgid "Couldn't reach the server"
 msgstr "无法连接到服务器"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"控制服务器未确认退出登录：{error}\n"
-"\n"
-"你仍可以在这台计算机上退出登录：BigLace 会清除保存的密钥和账户并断开连接。在"
-"管理员将其移除之前，服务器仍会列出此设备。"
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "控制服务器未确认退出登录：{error}\n"
+#~ "\n"
+#~ "你仍可以在这台计算机上退出登录：BigLace 会清除保存的密钥和账户并断开连接。在"
+#~ "管理员将其移除之前，服务器仍会列出此设备。"
 
 msgid "Sign out on this computer"
 msgstr "在这台计算机上退出登录"
@@ -1730,8 +1727,8 @@ msgstr "允许远程访问？"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> 想要<b>查看并控制</b>此屏幕。"
 
-msgid "Person"
-msgstr "用户"
+#~ msgid "Person"
+#~ msgstr "用户"
 
 msgid "Device"
 msgstr "设备"
@@ -3129,9 +3126,8 @@ msgstr "用作网络摄像头"
 msgid "Use {name} as a webcam?"
 msgstr "要将 {name} 用作网络摄像头吗？"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "选择这台计算机获取的内容。手机会在开始前询问，任何一方都可以停止。"
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "选择这台计算机获取的内容。手机会在开始前询问，任何一方都可以停止。"
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3887,3 +3883,85 @@ msgstr "已举手"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "已举手"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "仅此计算机"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "其他计算机也删除"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "地址"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "连接或断开时不再需要输入密码。"
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "连接和断开时仍需输入密码。"
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "无法允许"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "名称 {user} 将被释放；要回来需要邀请"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "你的账户 {user} 会保留：可以从这台计算机回来，无需邀请"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "服务器没有响应"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "让对方帮忙"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "结束通话并关闭窗口"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "通话继续，麦克风保持开启"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "关闭麦克风并关闭窗口"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "你仍在房间里，麦克风保持开启"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "手机会在开始前询问，任何一方都可以停止。"
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "请先连接到网络。"
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "挂断？"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "离开房间？"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "在后台继续"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "你仍可以在这台计算机上退出登录：BigLace 会清除保存的密钥和账户并断开连接。在管理员将其移除之前，服务器仍会列出此设备。"

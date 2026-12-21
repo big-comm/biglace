@@ -1,4 +1,5 @@
 mod access_page;
+mod alert_face;
 mod animated_emoji;
 mod call_ui;
 mod chat;
@@ -821,25 +822,44 @@ fn setup_close_to_tray(ctx: &Ctx, tray_active: bool) {
 /// Hidden in a room or call, BigLace keeps the microphone with nothing on
 /// screen: closing asks whether to leave first.
 fn ask_before_hiding_in_a_room(win: &libadwaita::ApplicationWindow) -> big_gtk_kit::alert::WeakAlert {
-    let (heading, body, leave) = if matches!(crate::call::state(), crate::call::CallView::Active { .. }) {
+    use alert_face::{Choice, Tone};
+    let in_call = matches!(crate::call::state(), crate::call::CallView::Active { .. });
+    let (heading, leave, keep) = if in_call {
         (
             tr!("Hang up?"),
-            tr!("Closing only hides the window: the call goes on, with your microphone, until you hang up."),
-            tr!("Hang up and close"),
+            Choice {
+                response: "leave",
+                icon: "call-stop-symbolic",
+                title: &tr!("Hang up"),
+                subtitle: &tr!("Ends the call and closes the window"),
+                tone: Tone::Danger,
+            },
+            tr!("The call goes on, with your microphone on"),
         )
     } else {
         (
             tr!("Leave the room?"),
-            tr!("Closing only hides the window: you stay in the room, with your microphone, until you leave it."),
-            tr!("Leave and close"),
+            Choice {
+                response: "leave",
+                icon: "system-log-out-symbolic",
+                title: &tr!("Leave the room"),
+                subtitle: &tr!("Turns off your microphone and closes the window"),
+                tone: Tone::Plain,
+            },
+            tr!("You stay in the room, with your microphone on"),
         )
     };
-    let dlg = big_gtk_kit::alert::Alert::new(Some(win), Some(&heading), Some(&body));
+    let dlg = big_gtk_kit::alert::Alert::new(Some(win), None, None);
+    let face = alert_face::face(dlg.dialog(), &alert_face::symbol("audio-input-microphone-symbolic", Tone::Plain), &heading, "");
+    let keep = Choice {
+        response: "keep",
+        icon: "go-down-symbolic",
+        title: &tr!("Keep in background"),
+        subtitle: &keep,
+        tone: Tone::Plain,
+    };
+    face.append(&alert_face::choices(dlg.dialog(), &[leave, keep]));
     dlg.add_response("cancel", &tr!("Cancel"));
-    dlg.add_response("keep", &tr!("Keep in background"));
-    dlg.add_response("leave", &leave);
-    dlg.set_response_appearance("leave", libadwaita::ResponseAppearance::Suggested);
-    dlg.set_default_response(Some("leave"));
     dlg.set_close_response("cancel");
     let win = win.downgrade();
     dlg.connect_response(None, move |_, response| {

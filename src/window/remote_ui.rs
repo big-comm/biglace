@@ -112,7 +112,7 @@ fn notify_ended(win: &libadwaita::ApplicationWindow, session: &remote::HostSessi
 
 fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest) {
     let dlg = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(win)), None, None);
-    let body = consent_body(&req.who, &req.device);
+    let body = consent_body(dlg.dialog(), &req.who, &req.device);
     let remember = gtk4::CheckButton::builder()
         .label(trf!("Always allow {user} (no more asking)", "user" => req.who))
         .halign(gtk4::Align::Center)
@@ -120,7 +120,6 @@ fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest)
     if req.rememberable {
         body.append(&remember);
     }
-    dlg.set_extra_child(Some(&body));
     dlg.add_response("deny", &tr!("Deny"));
     dlg.add_response("allow", &tr!("Allow access"));
     dlg.set_response_appearance("allow", libadwaita::ResponseAppearance::Suggested);
@@ -165,49 +164,30 @@ fn ask_consent(win: &libadwaita::ApplicationWindow, req: remote::ConsentRequest)
 
 const CONSENT_SECONDS: u32 = 60;
 
-/// The question itself: who, from which device, what they'd be able to do,
-/// and a clear warning — readable at a glance.
-fn consent_body(who: &str, device: &str) -> gtk4::Box {
-    let body = gtk4::Box::new(gtk4::Orientation::Vertical, 14);
+/// The question itself, drawn into `dlg`: who, from which device, what they'd
+/// be able to do, and a clear warning — readable at a glance. The countdown's
+/// bar and label are direct children of the returned column.
+fn consent_body(dlg: &libadwaita::AlertDialog, who: &str, device: &str) -> gtk4::Box {
+    let body = super::alert_face::face_markup(
+        dlg,
+        &super::alert_face::person(who, "video-display-symbolic", super::alert_face::Tone::Plain),
+        &tr!("Allow remote access?"),
+        &trf!(
+            "<b>{user}</b> wants to <b>see and control</b> this screen.",
+            "user" => glib::markup_escape_text(who)
+        ),
+    );
     body.set_width_request(380);
 
-    let badge = gtk4::Image::from_icon_name("preferences-desktop-remote-desktop-symbolic");
-    badge.set_pixel_size(40);
-    badge.add_css_class("consent-badge");
-    badge.set_halign(gtk4::Align::Center);
-    body.append(&badge);
-
-    let title = gtk4::Label::new(Some(&tr!("Allow remote access?")));
-    title.add_css_class("title-2");
-    body.append(&title);
-
-    let lead = gtk4::Label::new(None);
-    lead.set_markup(&trf!(
-        "<b>{user}</b> wants to <b>see and control</b> this screen.",
-        "user" => glib::markup_escape_text(who)
-    ));
-    lead.set_wrap(true);
-    lead.set_justify(gtk4::Justification::Center);
-    body.append(&lead);
-
-    // Who is asking, as a small card.
-    let who_box = gtk4::ListBox::new();
-    who_box.add_css_class("boxed-list");
-    who_box.set_selection_mode(gtk4::SelectionMode::None);
-    for (icon, label, value) in [
-        ("avatar-default-symbolic", tr!("Person"), who),
-        ("computer-symbolic", tr!("Device"), device),
-    ] {
-        let row = libadwaita::ActionRow::builder()
-            .title(label)
-            .build();
-        row.add_prefix(&gtk4::Image::from_icon_name(icon));
-        let v = gtk4::Label::new(Some(value));
-        v.add_css_class("heading");
-        v.set_selectable(true);
-        row.add_suffix(&v);
-        who_box.append(&row);
-    }
+    // The person is the photo above; their device, as a small card.
+    let device_row = libadwaita::ActionRow::builder().title(tr!("Device")).build();
+    device_row.add_prefix(&gtk4::Image::from_icon_name("computer-symbolic"));
+    let name = gtk4::Label::new(Some(device));
+    name.add_css_class("heading");
+    name.set_selectable(true);
+    device_row.add_suffix(&name);
+    let who_box = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+    who_box.append(&device_row);
     body.append(&who_box);
 
     // What allowing means.
@@ -308,26 +288,30 @@ const RESTART_WAIT: std::time::Duration = std::time::Duration::from_secs(10 * 60
 
 /// "Restart and reconnect" / "Shut down": ask first.
 fn confirm_power(win: &libadwaita::Window, action: &'static str, name: &str, session: Rc<RefCell<Option<client::Session>>>) {
-    let (heading, body, label) = if action == "restart" {
+    let (icon, heading, body, label) = if action == "restart" {
         (
+            "system-reboot-symbolic",
             trf!("Restart {name}'s computer?", "name" => name),
             tr!("It restarts, signs in by itself and locks the screen right away; this window connects again when it's back. Unsaved work there is lost."),
             tr!("Restart"),
         )
     } else if action == "relogin" {
         (
+            "system-switch-user-symbolic",
             trf!("Restart {name}'s session?", "name" => name),
             tr!("The open programs there close, the computer signs out and back in by itself (without restarting) and locks the screen; this window connects again. Unsaved work there is lost."),
             tr!("Restart the session"),
         )
     } else {
         (
+            "system-shutdown-symbolic",
             trf!("Shut down {name}'s computer?", "name" => name),
             tr!("You won't be able to reach it again until someone turns it on. Unsaved work there is lost."),
             tr!("Shut Down"),
         )
     };
-    let dlg = big_gtk_kit::alert::Alert::builder(Some(win)).heading(heading).body(body).build();
+    let dlg = big_gtk_kit::alert::Alert::new(Some(win), None, None);
+    super::alert_face::face(dlg.dialog(), &super::alert_face::symbol(icon, super::alert_face::Tone::Danger), &heading, &body);
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("go", &label);
     dlg.set_response_appearance("go", libadwaita::ResponseAppearance::Destructive);

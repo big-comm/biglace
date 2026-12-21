@@ -858,8 +858,8 @@ msgstr "למחוק את ההודעה?"
 msgid "Delete {count} messages?"
 msgstr "למחוק {count} הודעות?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„עבור כולם” מסיר אותה גם מהמחשבים האחרים."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„עבור כולם” מסיר אותה גם מהמחשבים האחרים."
 
 msgid "It's removed from this computer only."
 msgstr "היא תוסר ממחשב זה בלבד."
@@ -1445,15 +1445,14 @@ msgstr "בחירת תמונת רקע"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "לקוח רשת VPN מבוזרת עבור BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "בוצע. לא תזדקק עוד לסיסמה כדי להתחבר או להתנתק."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "בוצע. לא תזדקק עוד לסיסמה כדי להתחבר או להתנתק."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "נכשל: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "נכשל: {error}"
 
-msgid "Tailscale operator"
-msgstr "מפעיל Tailscale"
+#~ msgid "Tailscale operator"
+#~ msgstr "מפעיל Tailscale"
 
 msgid "OK"
 msgstr "אישור"
@@ -1472,19 +1471,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "לעזוב את הרשת?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"מכשיר זה יעזוב את הרשת ושמו יתפנה. החשבון שלך {user} נשמר: תוכל לחזור מאוחר "
-"יותר ממחשב זה, ללא הזמנה.\n"
-"\n"
-"אם לא תחזור, מחק את החשבון וגם השם {user} יתפנה."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "מכשיר זה יעזוב את הרשת ושמו יתפנה. החשבון שלך {user} נשמר: תוכל לחזור מאוחר "
+#~ "יותר ממחשב זה, ללא הזמנה.\n"
+#~ "\n"
+#~ "אם לא תחזור, מחק את החשבון וגם השם {user} יתפנה."
 
 msgid "Leave and delete account"
 msgstr "עזיבה ומחיקת החשבון"
@@ -1515,18 +1513,17 @@ msgstr "התנתקת."
 msgid "Couldn't reach the server"
 msgstr "לא ניתן היה להגיע לשרת"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"שרת הבקרה לא אישר את ההתנתקות: {error}\n"
-"\n"
-"עדיין ניתן להתנתק במחשב זה: BigLace ישכח את המפתח והחשבון השמורים ויתנתק. "
-"השרת ימשיך להציג מכשיר זה עד שמנהל יסיר אותו."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "שרת הבקרה לא אישר את ההתנתקות: {error}\n"
+#~ "\n"
+#~ "עדיין ניתן להתנתק במחשב זה: BigLace ישכח את המפתח והחשבון השמורים ויתנתק. "
+#~ "השרת ימשיך להציג מכשיר זה עד שמנהל יסיר אותו."
 
 msgid "Sign out on this computer"
 msgstr "התנתקות במחשב זה"
@@ -1749,8 +1746,8 @@ msgstr "לאפשר גישה מרחוק?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> רוצה <b>לראות ולשלוט</b> במסך זה."
 
-msgid "Person"
-msgstr "אדם"
+#~ msgid "Person"
+#~ msgstr "אדם"
 
 msgid "Device"
 msgstr "מכשיר"
@@ -3158,9 +3155,8 @@ msgstr "שימוש כמצלמת רשת"
 msgid "Use {name} as a webcam?"
 msgstr "להשתמש ב־{name} כמצלמת רשת?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "בחרו במה המחשב הזה ישתמש. הטלפון שואל לפני שזה מתחיל, וכל צד יכול לעצור את זה."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "בחרו במה המחשב הזה ישתמש. הטלפון שואל לפני שזה מתחיל, וכל צד יכול לעצור את זה."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3935,3 +3931,85 @@ msgstr "יד מורמת"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "יד מורמת"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "רק מהמחשב הזה"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "גם מהמחשבים האחרים"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "כתובת"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "אין צורך עוד להקליד את הסיסמה כדי להתחבר או להתנתק."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "המשך להקליד את הסיסמה כדי להתחבר ולהתנתק."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "לא ניתן היה לאשר"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "השם {user} מתפנה; כדי לחזור צריך הזמנה"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "החשבון שלך {user} נשמר: אפשר לחזור מהמחשב הזה, בלי הזמנה"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "השרת לא ענה"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "לאפשר לעזור"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "מסיים את השיחה וסוגר את החלון"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "השיחה ממשיכה, עם המיקרופון פתוח"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "מכבה את המיקרופון וסוגר את החלון"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "נשארים בחדר, עם המיקרופון פתוח"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "הטלפון שואל לפני שהוא מתחיל, וכל אחד מהצדדים יכול לעצור."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "התחבר קודם לרשת."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "לנתק?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "לצאת מהחדר?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "להמשיך ברקע"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "עדיין ניתן להתנתק במחשב זה: BigLace ישכח את המפתח והחשבון השמורים ויתנתק. השרת ימשיך להציג מכשיר זה עד שמנהל יסיר אותו."

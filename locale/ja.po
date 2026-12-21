@@ -888,8 +888,8 @@ msgstr "メッセージを削除しますか？"
 msgid "Delete {count} messages?"
 msgstr "{count} 件のメッセージを削除しますか？"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "「全員から削除」を選ぶと、他のコンピューターからも削除されます。"
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "「全員から削除」を選ぶと、他のコンピューターからも削除されます。"
 
 msgid "It's removed from this computer only."
 msgstr "このコンピューターからのみ削除されます。"
@@ -1503,15 +1503,14 @@ msgstr "背景画像を選択"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "BigScale/Headscale用メッシュVPNクライアント"
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "完了しました。今後、接続または切断にパスワードは不要になります。"
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "完了しました。今後、接続または切断にパスワードは不要になります。"
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "失敗: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "失敗: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscaleオペレーター"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscaleオペレーター"
 
 msgid "OK"
 msgstr "OK"
@@ -1531,19 +1530,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "ネットワークから退出しますか？"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"このデバイスはネットワークから退出し、その名前は解放されます。アカウント "
-"{user} は保持されるため、後でこのコンピューターから招待なしで戻れます。\n"
-"\n"
-"戻らない場合はアカウントを削除すると、名前 {user} も解放されます。"
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "このデバイスはネットワークから退出し、その名前は解放されます。アカウント "
+#~ "{user} は保持されるため、後でこのコンピューターから招待なしで戻れます。\n"
+#~ "\n"
+#~ "戻らない場合はアカウントを削除すると、名前 {user} も解放されます。"
 
 msgid "Leave and delete account"
 msgstr "退出してアカウントを削除"
@@ -1577,19 +1575,18 @@ msgstr "サインアウトしました。"
 msgid "Couldn't reach the server"
 msgstr "サーバーに接続できませんでした"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"コントロールサーバーがサインアウトを確認しませんでした: {error}\n"
-"\n"
-"このコンピューターでのサインアウトは可能です: BigLace は保存されたキーとアカ"
-"ウントを消去して切断します。管理者が削除するまで、サーバーにはこのデバイスが"
-"表示され続けます。"
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "コントロールサーバーがサインアウトを確認しませんでした: {error}\n"
+#~ "\n"
+#~ "このコンピューターでのサインアウトは可能です: BigLace は保存されたキーとアカ"
+#~ "ウントを消去して切断します。管理者が削除するまで、サーバーにはこのデバイスが"
+#~ "表示され続けます。"
 
 msgid "Sign out on this computer"
 msgstr "このコンピューターでサインアウト"
@@ -1822,8 +1819,8 @@ msgstr "リモートアクセスを許可しますか？"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> がこの画面を<b>表示して操作</b>しようとしています。"
 
-msgid "Person"
-msgstr "ユーザー"
+#~ msgid "Person"
+#~ msgstr "ユーザー"
 
 msgid "Device"
 msgstr "デバイス"
@@ -3264,9 +3261,8 @@ msgstr "Webカメラとして使用"
 msgid "Use {name} as a webcam?"
 msgstr "{name} をWebカメラとして使用しますか？"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "このコンピューターが受け取るものを選んでください。開始前にスマートフォンで確認され、どちらの側からでも停止できます。"
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "このコンピューターが受け取るものを選んでください。開始前にスマートフォンで確認され、どちらの側からでも停止できます。"
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4035,3 +4031,85 @@ msgstr "挙手中"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "挙手中"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "このコンピューターのみ"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "ほかのコンピューターからも"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "アドレス"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "接続・切断のたびにパスワードを入力する必要はなくなりました。"
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "接続と切断には引き続きパスワードを入力してください。"
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "許可できませんでした"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "{user} という名前は解放されます。戻るには招待が必要です"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "アカウント {user} は残ります。このコンピューターから招待なしで戻れます"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "サーバーが応答しませんでした"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "手伝ってもらう"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "通話を終了してウィンドウを閉じます"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "通話は続きます（マイクはオンのまま）"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "マイクをオフにしてウィンドウを閉じます"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "ルームに残ります（マイクはオンのまま）"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "スマートフォンは開始前に確認し、どちらの側からでも停止できます。"
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "先にネットワークに接続してください。"
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "通話を終了しますか？"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "ルームから退出しますか？"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "バックグラウンドで続ける"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "それでもこのコンピューターではサインアウトできます：BigLace は保存されたキーとアカウントを消去して切断します。管理者が削除するまで、サーバーにはこのデバイスが表示され続けます。"

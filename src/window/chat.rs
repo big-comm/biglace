@@ -1814,11 +1814,20 @@ fn row_conv(row: &gtk4::ListBoxRow) -> Option<ConvId> {
 
 /// Ask before taking `id` out of the list with its history.
 fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
+    use super::alert_face::{face, person, symbol, Tone};
     let name = chat::title(id);
-    let dlg = big_gtk_kit::alert::Alert::new(
-        Some(win),
-        Some(&trf!("Remove the conversation with {name}?", "name" => name)),
-        Some(&tr!("Its messages are deleted from this device. If a new message arrives, the conversation comes back.")),
+    let dlg = big_gtk_kit::alert::Alert::new(Some(win), None, None);
+    // A person's conversation shows them; a group's or a device's, the bin.
+    let hero = if id.kind == "dm" {
+        person(&id.name, "user-trash-symbolic", Tone::Danger)
+    } else {
+        symbol("user-trash-symbolic", Tone::Danger)
+    };
+    face(
+        dlg.dialog(),
+        &hero,
+        &trf!("Remove the conversation with {name}?", "name" => name),
+        &tr!("Its messages are deleted from this device. If a new message arrives, the conversation comes back."),
     );
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("remove", &tr!("Remove"));
@@ -2498,20 +2507,31 @@ impl ChatPage {
         } else {
             trf!("Delete {count} messages?", "count" => ids.len().to_string())
         };
-        let dlg = big_gtk_kit::alert::Alert::builder(Some(&self.win))
-            .heading(heading)
-            .body(if ours {
-                tr!("“For everyone” removes it from the other computers too.")
-            } else {
-                tr!("It's removed from this computer only.")
-            })
-            .build();
+        use super::alert_face::{choices, face, symbol, Choice, Tone};
+        let dlg = big_gtk_kit::alert::Alert::new(Some(&self.win), None, None);
+        let hero = symbol("edit-delete-symbolic", Tone::Danger);
         dlg.add_response("cancel", &tr!("Cancel"));
-        dlg.add_response("me", &tr!("Delete for me"));
         if ours {
-            dlg.add_response("all", &tr!("Delete for everyone"));
-            dlg.set_response_appearance("all", libadwaita::ResponseAppearance::Destructive);
+            let options = [
+                Choice {
+                    response: "me",
+                    icon: "computer-symbolic",
+                    title: &tr!("Delete for me"),
+                    subtitle: &tr!("This computer only"),
+                    tone: Tone::Plain,
+                },
+                Choice {
+                    response: "all",
+                    icon: "system-users-symbolic",
+                    title: &tr!("Delete for everyone"),
+                    subtitle: &tr!("The other computers too"),
+                    tone: Tone::Danger,
+                },
+            ];
+            face(dlg.dialog(), &hero, &heading, "").append(&choices(dlg.dialog(), &options));
         } else {
+            face(dlg.dialog(), &hero, &heading, &tr!("It's removed from this computer only."));
+            dlg.add_response("me", &tr!("Delete for me"));
             dlg.set_response_appearance("me", libadwaita::ResponseAppearance::Destructive);
         }
         dlg.set_default_response(Some("cancel"));

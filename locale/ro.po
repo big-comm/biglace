@@ -897,8 +897,8 @@ msgstr "Ștergeți mesajul?"
 msgid "Delete {count} messages?"
 msgstr "Ștergeți {count} mesaje?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„Pentru toți” îl elimină și de pe celelalte computere."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„Pentru toți” îl elimină și de pe celelalte computere."
 
 msgid "It's removed from this computer only."
 msgstr "Este eliminat doar de pe acest computer."
@@ -1513,16 +1513,15 @@ msgstr "Alegeți o imagine de fundal"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Client VPN Mesh pentru BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Gata. Nu veți mai avea nevoie de o parolă pentru a vă conecta sau deconecta."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Gata. Nu veți mai avea nevoie de o parolă pentru a vă conecta sau deconecta."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Eșuat: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Eșuat: {error}"
 
-msgid "Tailscale operator"
-msgstr "Operator Tailscale"
+#~ msgid "Tailscale operator"
+#~ msgstr "Operator Tailscale"
 
 msgid "OK"
 msgstr "OK"
@@ -1542,20 +1541,19 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Părăsiți rețeaua?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Acest dispozitiv părăsește rețeaua, iar numele său devine liber. Contul dvs. "
-"{user} este păstrat: puteți reveni mai târziu de pe acest computer, fără "
-"invitație.\n"
-"\n"
-"Dacă nu veți reveni, ștergeți contul și numele {user} devine și el liber."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Acest dispozitiv părăsește rețeaua, iar numele său devine liber. Contul dvs. "
+#~ "{user} este păstrat: puteți reveni mai târziu de pe acest computer, fără "
+#~ "invitație.\n"
+#~ "\n"
+#~ "Dacă nu veți reveni, ștergeți contul și numele {user} devine și el liber."
 
 msgid "Leave and delete account"
 msgstr "Părăsește și șterge contul"
@@ -1589,19 +1587,18 @@ msgstr "Deconectat."
 msgid "Couldn't reach the server"
 msgstr "Serverul nu a putut fi contactat"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Serverul de control nu a confirmat deconectarea: {error}\n"
-"\n"
-"Vă puteți deconecta totuși pe acest computer: BigLace uită cheia și contul "
-"salvate și se deconectează. Serverul continuă să listeze acest dispozitiv "
-"până când un administrator îl elimină."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Serverul de control nu a confirmat deconectarea: {error}\n"
+#~ "\n"
+#~ "Vă puteți deconecta totuși pe acest computer: BigLace uită cheia și contul "
+#~ "salvate și se deconectează. Serverul continuă să listeze acest dispozitiv "
+#~ "până când un administrator îl elimină."
 
 msgid "Sign out on this computer"
 msgstr "Deconectare pe acest computer"
@@ -1840,8 +1837,8 @@ msgstr "Permiteți accesul la distanță?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> vrea să <b>vadă și să controleze</b> acest ecran."
 
-msgid "Person"
-msgstr "Persoană"
+#~ msgid "Person"
+#~ msgstr "Persoană"
 
 msgid "Device"
 msgstr "Dispozitiv"
@@ -3290,9 +3287,8 @@ msgstr "Folosește ca webcam"
 msgid "Use {name} as a webcam?"
 msgstr "Folosiți {name} ca webcam?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Alegeți ce poate folosi acest computer. Telefonul întreabă înainte de a porni și oricare parte îl poate opri."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Alegeți ce poate folosi acest computer. Telefonul întreabă înainte de a porni și oricare parte îl poate opri."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4091,3 +4087,85 @@ msgstr "Mână ridicată"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "mână ridicată"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Doar de pe acest computer"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Și de pe celelalte computere"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Adresă"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Nu mai trebuie să tastați parola pentru a vă conecta sau deconecta."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Continuați să tastați parola pentru a vă conecta și deconecta."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Nu s-a putut permite"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Numele {user} devine liber; pentru a reveni e nevoie de o invitație"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Contul dvs. {user} se păstrează: puteți reveni de pe acest computer, fără invitație"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Serverul nu a răspuns"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Lăsați-l să ajute"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Încheie apelul și închide fereastra"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Apelul continuă, cu microfonul pornit"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Oprește microfonul și închide fereastra"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Rămâneți în cameră, cu microfonul pornit"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Telefonul întreabă înainte de a începe, iar oricare dintre părți poate opri."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Conectați-vă mai întâi la rețea."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Închideți apelul?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Părăsiți camera?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Continuă în fundal"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Vă puteți deconecta totuși pe acest computer: BigLace uită cheia și contul salvate și se deconectează. Serverul continuă să listeze acest dispozitiv până când un administrator îl elimină."

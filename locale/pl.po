@@ -890,8 +890,8 @@ msgstr "Usunąć wiadomość?"
 msgid "Delete {count} messages?"
 msgstr "Usunąć wiadomości ({count})?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„Dla wszystkich” usuwa ją także z pozostałych komputerów."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„Dla wszystkich” usuwa ją także z pozostałych komputerów."
 
 msgid "It's removed from this computer only."
 msgstr "Zostanie usunięta tylko z tego komputera."
@@ -1506,16 +1506,15 @@ msgstr "Wybierz obraz tła"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Klient VPN typu mesh dla BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Gotowe. Nie będziesz już potrzebować hasła do łączenia lub rozłączania."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Gotowe. Nie będziesz już potrzebować hasła do łączenia lub rozłączania."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Niepowodzenie: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Niepowodzenie: {error}"
 
-msgid "Tailscale operator"
-msgstr "Operator Tailscale"
+#~ msgid "Tailscale operator"
+#~ msgstr "Operator Tailscale"
 
 msgid "OK"
 msgstr "OK"
@@ -1535,21 +1534,20 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Opuścić sieć?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"To urządzenie opuści sieć, a jego nazwa zostanie zwolniona. Twoje konto "
-"{user} zostanie zachowane: możesz wrócić później z tego komputera, bez "
-"zaproszenia.\n"
-"\n"
-"Jeśli nie zamierzasz wracać, usuń konto, a nazwa {user} również zostanie "
-"zwolniona."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "To urządzenie opuści sieć, a jego nazwa zostanie zwolniona. Twoje konto "
+#~ "{user} zostanie zachowane: możesz wrócić później z tego komputera, bez "
+#~ "zaproszenia.\n"
+#~ "\n"
+#~ "Jeśli nie zamierzasz wracać, usuń konto, a nazwa {user} również zostanie "
+#~ "zwolniona."
 
 msgid "Leave and delete account"
 msgstr "Opuść i usuń konto"
@@ -1583,19 +1581,18 @@ msgstr "Wylogowano."
 msgid "Couldn't reach the server"
 msgstr "Nie można połączyć się z serwerem"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Serwer sterujący nie potwierdził wylogowania: {error}\n"
-"\n"
-"Nadal możesz wylogować się na tym komputerze: BigLace zapomni zapisany klucz "
-"i konto, a następnie się rozłączy. Serwer będzie wyświetlał to urządzenie, "
-"dopóki administrator go nie usunie."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Serwer sterujący nie potwierdził wylogowania: {error}\n"
+#~ "\n"
+#~ "Nadal możesz wylogować się na tym komputerze: BigLace zapomni zapisany klucz "
+#~ "i konto, a następnie się rozłączy. Serwer będzie wyświetlał to urządzenie, "
+#~ "dopóki administrator go nie usunie."
 
 msgid "Sign out on this computer"
 msgstr "Wyloguj się na tym komputerze"
@@ -1833,8 +1830,8 @@ msgstr "Zezwolić na dostęp zdalny?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> chce <b>widzieć i sterować</b> tym ekranem."
 
-msgid "Person"
-msgstr "Osoba"
+#~ msgid "Person"
+#~ msgstr "Osoba"
 
 msgid "Device"
 msgstr "Urządzenie"
@@ -3274,9 +3271,8 @@ msgstr "Użyj jako kamery internetowej"
 msgid "Use {name} as a webcam?"
 msgstr "Użyć {name} jako kamery internetowej?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Wybierz, czego może używać ten komputer. Telefon zapyta przed rozpoczęciem, a każda ze stron może to zatrzymać."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Wybierz, czego może używać ten komputer. Telefon zapyta przed rozpoczęciem, a każda ze stron może to zatrzymać."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4070,3 +4066,85 @@ msgstr "Ręka podniesiona"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "ręka podniesiona"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Tylko z tego komputera"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Także z pozostałych komputerów"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Adres"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Nie musisz już wpisywać hasła, aby się połączyć lub rozłączyć."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Nadal wpisuj hasło, aby się połączyć i rozłączyć."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Nie udało się na to zezwolić"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Nazwa {user} zostaje zwolniona; powrót wymaga zaproszenia"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Twoje konto {user} zostaje: możesz wrócić z tego komputera, bez zaproszenia"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Serwer nie odpowiedział"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Pozwól pomóc"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Kończy rozmowę i zamyka okno"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Rozmowa trwa dalej, z włączonym mikrofonem"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Wyłącza mikrofon i zamyka okno"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Zostajesz w pokoju, z włączonym mikrofonem"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Telefon zapyta przed rozpoczęciem, a każda ze stron może to zatrzymać."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Najpierw połącz się z siecią."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Rozłączyć?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Opuścić pokój?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Kontynuuj w tle"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Nadal możesz wylogować się na tym komputerze: BigLace zapomni zapisany klucz i konto, a następnie się rozłączy. Serwer będzie wyświetlał to urządzenie, dopóki administrator go nie usunie."

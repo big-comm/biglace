@@ -871,8 +871,8 @@ msgstr "메시지를 삭제할까요?"
 msgid "Delete {count} messages?"
 msgstr "메시지 {count}개를 삭제할까요?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "“모두에게서 삭제”하면 다른 컴퓨터에서도 삭제됩니다."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "“모두에게서 삭제”하면 다른 컴퓨터에서도 삭제됩니다."
 
 msgid "It's removed from this computer only."
 msgstr "이 컴퓨터에서만 삭제됩니다."
@@ -1479,15 +1479,14 @@ msgstr "배경 사진 선택"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "BigScale/Headscale용 메시 VPN 클라이언트"
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "완료되었습니다. 이제 연결 또는 해제 시 비밀번호가 필요하지 않습니다."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "완료되었습니다. 이제 연결 또는 해제 시 비밀번호가 필요하지 않습니다."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "실패: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "실패: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale 운영자"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale 운영자"
 
 msgid "OK"
 msgstr "확인"
@@ -1507,20 +1506,19 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "네트워크를 나갈까요?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"이 기기가 네트워크를 나가고 이름은 다시 사용할 수 있게 됩니다. 계정 {user}은"
-"(는) 유지되므로 나중에 초대 없이 이 컴퓨터에서 돌아올 수 있습니다.\n"
-"\n"
-"돌아오지 않을 거라면 계정을 삭제하세요. 그러면 {user} 이름도 다시 사용할 수 "
-"있게 됩니다."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "이 기기가 네트워크를 나가고 이름은 다시 사용할 수 있게 됩니다. 계정 {user}은"
+#~ "(는) 유지되므로 나중에 초대 없이 이 컴퓨터에서 돌아올 수 있습니다.\n"
+#~ "\n"
+#~ "돌아오지 않을 거라면 계정을 삭제하세요. 그러면 {user} 이름도 다시 사용할 수 "
+#~ "있게 됩니다."
 
 msgid "Leave and delete account"
 msgstr "나가고 계정 삭제"
@@ -1554,19 +1552,18 @@ msgstr "로그아웃되었습니다."
 msgid "Couldn't reach the server"
 msgstr "서버에 연결할 수 없음"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"제어 서버가 로그아웃을 확인하지 않았습니다: {error}\n"
-"\n"
-"이 컴퓨터에서는 계속 로그아웃할 수 있습니다: BigLace가 저장된 키와 계정을 잊"
-"고 연결을 해제합니다. 관리자가 제거할 때까지 서버에는 이 기기가 계속 표시됩니"
-"다."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "제어 서버가 로그아웃을 확인하지 않았습니다: {error}\n"
+#~ "\n"
+#~ "이 컴퓨터에서는 계속 로그아웃할 수 있습니다: BigLace가 저장된 키와 계정을 잊"
+#~ "고 연결을 해제합니다. 관리자가 제거할 때까지 서버에는 이 기기가 계속 표시됩니"
+#~ "다."
 
 msgid "Sign out on this computer"
 msgstr "이 컴퓨터에서 로그아웃"
@@ -1800,8 +1797,8 @@ msgstr "원격 접근을 허용할까요?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b>님이 이 화면을 <b>보고 제어</b>하려고 합니다."
 
-msgid "Person"
-msgstr "사람"
+#~ msgid "Person"
+#~ msgstr "사람"
 
 msgid "Device"
 msgstr "기기"
@@ -3224,9 +3221,8 @@ msgstr "웹캠으로 사용"
 msgid "Use {name} as a webcam?"
 msgstr "{name}을(를) 웹캠으로 사용할까요?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "이 컴퓨터가 받을 항목을 선택하세요. 시작하기 전에 휴대폰에서 확인하며, 어느 쪽에서든 중지할 수 있습니다."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "이 컴퓨터가 받을 항목을 선택하세요. 시작하기 전에 휴대폰에서 확인하며, 어느 쪽에서든 중지할 수 있습니다."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3992,3 +3988,85 @@ msgstr "손 든 상태"
 #: src/window/room_stage.rs
 msgid "hand raised"
 msgstr "손 든 상태"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "이 컴퓨터에서만"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "다른 컴퓨터에서도"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "주소"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "이제 연결하거나 연결을 끊을 때 비밀번호를 입력하지 않아도 됩니다."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "연결하고 끊을 때 계속 비밀번호를 입력하세요."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "허용할 수 없었습니다"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "{user} 이름이 해제됩니다. 다시 오려면 초대가 필요합니다"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "{user} 계정은 유지됩니다. 이 컴퓨터에서 초대 없이 돌아올 수 있습니다"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "서버가 응답하지 않았습니다"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "도움 받기"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "통화를 끝내고 창을 닫습니다"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "마이크가 켜진 채로 통화가 계속됩니다"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "마이크를 끄고 창을 닫습니다"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "마이크가 켜진 채로 룸에 남습니다"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "휴대폰이 시작하기 전에 묻고, 어느 쪽이든 중지할 수 있습니다."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "먼저 네트워크에 연결하세요."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "통화를 끊을까요?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "룸에서 나갈까요?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "백그라운드에서 계속"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "그래도 이 컴퓨터에서는 로그아웃할 수 있습니다: BigLace가 저장된 키와 계정을 잊고 연결을 해제합니다. 관리자가 제거할 때까지 서버에는 이 기기가 계속 표시됩니다."
