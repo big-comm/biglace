@@ -20,38 +20,21 @@ use ksni::{
 use super::Command;
 use crate::{tr, trf};
 
-/// The tray's lace, recolored by the panel. Not named "<app id>-symbolic":
+/// The tray's mesh, recolored by the panel. Not named "<app id>-symbolic":
 /// docks like XFCE's docklike prefer that name over the app icon and would
 /// show the bare glyph in the dock.
 const LACE: &str = "org.communitybig.biglace-tray-symbolic";
-/// What the colored dot over the lace says, in its order of importance
-/// below a new message: someone in this computer, then a voice room.
-#[derive(Clone, Copy)]
-enum Dot {
-    Visit,
-    Room,
-    Muted,
-    Message,
-}
-
-impl Dot {
-    const ALL: [Self; 4] = [Self::Visit, Self::Room, Self::Muted, Self::Message];
-
-    /// Orange, green, red and blue of the GNOME palette.
-    fn color(self) -> (f64, f64, f64) {
-        match self {
-            Self::Visit => (1.0, 0.471, 0.0),
-            Self::Room => (0.2, 0.82, 0.478),
-            Self::Muted => (0.878, 0.106, 0.141),
-            Self::Message => (0.208, 0.518, 0.894),
-        }
-    }
-}
-
-/// A new message blinks the dot three times.
+/// The mesh with its signal's node in the panel's color for a state:
+/// green, red and orange through the success, error and warning classes
+/// every host knows, the highlight color where the host has one (KDE).
+const LACE_ROOM: &str = "org.communitybig.biglace-tray-room-symbolic";
+const LACE_MUTED: &str = "org.communitybig.biglace-tray-muted-symbolic";
+const LACE_VISIT: &str = "org.communitybig.biglace-tray-visit-symbolic";
+const LACE_MESSAGE: &str = "org.communitybig.biglace-tray-message-symbolic";
+/// A new message blinks the node three times.
 const MESSAGE_FRAMES: [bool; 6] = [true, false, true, false, true, false];
 const FRAME_TIME: Duration = Duration::from_millis(250);
-/// Side of the overlay drawn over the icon (dot or unread badge), in pixels.
+/// Side of the unread badge drawn over the icon, in pixels.
 const BADGE_SIDE: i32 = 32;
 
 pub struct BigLaceTray {
@@ -63,12 +46,10 @@ pub struct BigLaceTray {
     pub room: Option<(String, bool)>,
     /// People in this computer (terminal, files, screen): a line each, and the icon for it.
     visits: Vec<(String, &'static str)>,
-    /// The new-message dot is lit in this frame of its animation.
+    /// The new-message node is lit in this frame of its animation.
     message_lit: bool,
     /// The unread count over the icon (none when nothing is unread).
     badge: Vec<Icon>,
-    /// Each `Dot`, drawn once.
-    dots: [Vec<Icon>; 4],
     sender: async_channel::Sender<Command>,
 }
 
@@ -89,24 +70,25 @@ impl Tray for BigLaceTray {
         "BigLace".into()
     }
 
+    /// The node shows, in this order: a new message's blink, someone in
+    /// this computer, a voice room.
     fn icon_name(&self) -> String {
-        LACE.into()
+        let name = if self.message_lit {
+            LACE_MESSAGE
+        } else if !self.visits.is_empty() {
+            LACE_VISIT
+        } else {
+            match self.room {
+                Some((_, true)) => LACE_MUTED,
+                Some((_, false)) => LACE_ROOM,
+                None => LACE,
+            }
+        };
+        name.into()
     }
 
-    /// One overlay fits: a new message's blink, then the state's dot, then
-    /// the unread count.
     fn overlay_icon_pixmap(&self) -> Vec<Icon> {
-        let dot = if self.message_lit {
-            Some(Dot::Message)
-        } else if !self.visits.is_empty() {
-            Some(Dot::Visit)
-        } else {
-            self.room.as_ref().map(|(_, muted)| if *muted { Dot::Muted } else { Dot::Room })
-        };
-        match dot {
-            Some(dot) => self.dots[dot as usize].clone(),
-            None => self.badge.clone(),
-        }
+        self.badge.clone()
     }
 
     fn tool_tip(&self) -> ToolTip {
@@ -324,22 +306,6 @@ fn unread_badge(count: u32) -> Result<Vec<Icon>, cairo::Error> {
     Ok(vec![Icon { width: BADGE_SIDE, height: BADGE_SIDE, data: to_sni_argb(&pixels) }])
 }
 
-/// A disc of `dot`'s color with a clear margin, as the overlay icon.
-fn draw_dot(dot: Dot) -> Result<Vec<Icon>, cairo::Error> {
-    let mut surface = cairo::ImageSurface::create(cairo::Format::ARgb32, BADGE_SIDE, BADGE_SIDE)?;
-    {
-        let cr = cairo::Context::new(&surface)?;
-        let mid = f64::from(BADGE_SIDE) / 2.0;
-        let (r, g, b) = dot.color();
-        cr.set_source_rgb(r, g, b);
-        cr.arc(mid, mid, mid * 0.8, 0.0, std::f64::consts::TAU);
-        cr.fill()?;
-    }
-    surface.flush();
-    let pixels = surface.data().map_err(|_| cairo::Error::SurfaceFinished)?;
-    Ok(vec![Icon { width: BADGE_SIDE, height: BADGE_SIDE, data: to_sni_argb(&pixels) }])
-}
-
 /// Cairo's premultiplied, native-endian ARGB32 to the straight, big-endian
 /// ARGB32 a StatusNotifierItem carries.
 fn to_sni_argb(cairo_pixels: &[u8]) -> Vec<u8> {
@@ -375,12 +341,6 @@ pub fn spawn() -> Option<(async_channel::Receiver<Command>, HandleImpl)> {
         visits: Vec::new(),
         message_lit: false,
         badge: vec![],
-        dots: Dot::ALL.map(|dot| {
-            draw_dot(dot).unwrap_or_else(|e| {
-                crate::tailscale::dbg(&format!("tray: could not draw a state dot: {e}"));
-                vec![]
-            })
-        }),
         sender: tx,
     };
     match tray.assume_sni_available(true).spawn() {
@@ -402,19 +362,6 @@ mod tests {
         let cairo_px = 0x8080_0000u32.to_ne_bytes();
         assert_eq!(to_sni_argb(&cairo_px), [0x80, 0xFF, 0x00, 0x00]);
         assert_eq!(to_sni_argb(&[0, 0, 0, 0]), [0, 0, 0, 0]);
-    }
-
-    #[test]
-    fn dot_draws_its_color() {
-        for dot in Dot::ALL {
-            let icons = draw_dot(dot).unwrap();
-            let px = icons[0].data.as_chunks::<4>().0;
-            let mid = (BADGE_SIDE / 2 * BADGE_SIDE + BADGE_SIDE / 2) as usize;
-            let (r, g, b) = dot.color();
-            let channel = |c: f64| (c * 255.0).round() as u8;
-            assert_eq!(px[mid], [255, channel(r), channel(g), channel(b)]);
-            assert_eq!(px[0][0], 0, "corner outside the dot is transparent");
-        }
     }
 
     #[test]
