@@ -1549,7 +1549,9 @@ fn control_request(dlg: &libadwaita::AlertDialog, user: &str, keys: Option<&str>
         &tr!("They'll be able to use your mouse and keyboard."),
     );
     if let Some(keys) = keys {
-        let row = libadwaita::ActionRow::builder().use_markup(false).title(tr!("To take control back")).subtitle(tr!("At any time")).build();
+        let row = libadwaita::ActionRow::builder().use_markup(false).build();
+        row.set_title(&tr!("To take control back"));
+        row.set_subtitle(&tr!("At any time"));
         row.add_prefix(&gtk4::Image::from_icon_name("input-keyboard-symbolic"));
         let keys = keys_widget(keys);
         keys.set_valign(gtk4::Align::Center);

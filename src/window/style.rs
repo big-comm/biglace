@@ -548,7 +548,7 @@ banner.remote-banner.pulsing > revealer > widget { animation: remote-pulse 2s ea
     color: @accent_color;
 }
 .choice-icon.danger { background-color: alpha(@destructive_bg_color, 0.18); color: @destructive_color; }
-row.danger .title { color: @destructive_color; }
+row.danger label.title { color: @destructive_color; }
 /* A pairing code: one key cap per digit. */
 .code-digit {
     min-width: 40px;

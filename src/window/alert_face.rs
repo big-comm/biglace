@@ -1,7 +1,9 @@
 //! The face every alert dialog shares: a symbol or a person over the heading
 //! and its body, and choices that answer the dialog by themselves.
 
-use gtk4::glib;
+use std::cell::Cell;
+use std::rc::Rc;
+
 use gtk4::prelude::*;
 use libadwaita::prelude::*;
 
@@ -85,10 +87,29 @@ fn compose(dlg: &libadwaita::AlertDialog, hero: &impl IsA<gtk4::Widget>, heading
             .css_classes(["dimmed"])
             .build();
         column.append(&text);
+        describe(dlg, &text);
     }
     dlg.set_extra_child(Some(&column));
     dlg.set_prefer_wide_layout(true);
     column
+}
+
+/// Has screen readers read `text` as `dlg`'s body, until it closes: a pooled
+/// dialog then asks plain questions again, described by its own body label,
+/// which is in the dialog's tree only once it has been shown.
+fn describe(dlg: &libadwaita::AlertDialog, text: &gtk4::Label) {
+    big_gtk_kit::accessible::relate(dlg, gtk4::AccessibleRelation::DescribedBy, &[text.upcast_ref()]);
+    let handler = Rc::new(Cell::new(None));
+    let once = handler.clone();
+    handler.set(Some(dlg.connect_closed(move |dlg| {
+        match big_gtk_kit::widget_tree::descendants(dlg).find(|widget| widget.has_css_class("body")) {
+            Some(own_body) => big_gtk_kit::accessible::relate(dlg, gtk4::AccessibleRelation::DescribedBy, &[own_body.upcast_ref()]),
+            None => dlg.reset_relation(gtk4::AccessibleRelation::DescribedBy),
+        }
+        if let Some(id) = once.take() {
+            dlg.disconnect(id);
+        }
+    })));
 }
 
 /// One way to answer an alert, drawn as a row of [`choices`].
@@ -105,13 +126,10 @@ pub struct Choice<'a> {
 pub fn choices(dlg: &libadwaita::AlertDialog, options: &[Choice]) -> gtk4::ListBox {
     let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
     for option in options {
-        let row = libadwaita::ActionRow::builder()
-            .use_markup(false)
-            .title(option.title)
-            .subtitle(option.subtitle)
-            .activatable(true)
-            .name(option.response)
-            .build();
+        // Titles are set once markup is off: the builder sets them first.
+        let row = libadwaita::ActionRow::builder().use_markup(false).activatable(true).name(option.response).build();
+        row.set_title(option.title);
+        row.set_subtitle(option.subtitle);
         let icon = gtk4::Image::builder().icon_name(option.icon).valign(gtk4::Align::Center).css_classes(["choice-icon"]).build();
         option.tone.paint(&icon);
         option.tone.paint(&row);
@@ -120,12 +138,11 @@ pub fn choices(dlg: &libadwaita::AlertDialog, options: &[Choice]) -> gtk4::ListB
         list.append(&row);
     }
     let dlg = dlg.downgrade();
-    list.connect_row_activated(move |_, row| {
+    list.connect_row_activated(move |list, row| {
         let Some(dlg) = dlg.upgrade() else { return };
-        // The dialog's buttons answer the same way: the response, then closing
-        // without a second one for the close response.
-        let response = row.widget_name();
-        dlg.emit_by_name_with_details::<()>("response", glib::Quark::from_str(&response), &[&response]);
+        // Closing answers with the close response, once: the chosen row becomes it.
+        list.set_sensitive(false);
+        dlg.set_close_response(&row.widget_name());
         dlg.force_close();
     });
     list

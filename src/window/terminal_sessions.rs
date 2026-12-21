@@ -159,14 +159,14 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
             session.running.clone()
         };
         let row = libadwaita::ActionRow::builder()
-            .title(program.as_str())
+            .use_markup(false)
             .title_lines(1)
-            .subtitle(short_path(&session.cwd))
             .subtitle_lines(1)
             .tooltip_text(session.cwd.as_str())
-            .use_markup(false)
             .activatable(true)
             .build();
+        row.set_title(program.as_str());
+        row.set_subtitle(&short_path(&session.cwd));
         let time = gtk4::Label::builder()
             .label(when)
             .css_classes(["dim-label", "caption"])

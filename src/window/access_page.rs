@@ -231,11 +231,9 @@ impl AccessPage {
         let keys = match authorized_keys::list() {
             Ok(keys) => keys,
             Err(e) => {
-                let row = libadwaita::ActionRow::builder()
-                    .title(tr!("Couldn't read the keys"))
-                    .subtitle(e.to_string())
-                    .use_markup(false)
-                    .build();
+                let row = libadwaita::ActionRow::builder().use_markup(false).build();
+                row.set_title(&tr!("Couldn't read the keys"));
+                row.set_subtitle(&e.to_string());
                 self.add(&self.keys, &row);
                 return;
             }
