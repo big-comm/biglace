@@ -4144,3 +4144,7 @@ msgstr "Продължаване във фонов режим"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Все пак можете да излезете на този компютър: BigLace забравя запазения ключ и акаунт и прекъсва връзката. Сървърът ще продължи да показва това устройство, докато администратор не го премахне."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "или"

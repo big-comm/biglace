@@ -4122,3 +4122,7 @@ msgstr "Pokračovať na pozadí"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Na tomto počítači sa môžete aj tak odhlásiť: BigLace zabudne uložený kľúč a účet a odpojí sa. Server bude toto zariadenie uvádzať, kým ho správca neodstráni."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "alebo"

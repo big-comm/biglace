@@ -4130,3 +4130,7 @@ msgstr "Nastavi u pozadini"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Ipak se možete odjaviti na ovom računalu: BigLace zaboravlja spremljeni ključ i račun te prekida vezu. Poslužitelj će i dalje navoditi ovaj uređaj dok ga administrator ne ukloni."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "ili"

@@ -4220,3 +4220,7 @@ msgstr "Συνέχεια στο παρασκήνιο"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Μπορείτε ακόμα να αποσυνδεθείτε σε αυτόν τον υπολογιστή: το BigLace ξεχνά το αποθηκευμένο κλειδί και τον λογαριασμό και αποσυνδέεται. Ο διακομιστής συνεχίζει να εμφανίζει αυτή τη συσκευή μέχρι να την αφαιρέσει ένας διαχειριστής."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "ή"

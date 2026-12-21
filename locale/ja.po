@@ -4113,3 +4113,7 @@ msgstr "バックグラウンドで続ける"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "それでもこのコンピューターではサインアウトできます：BigLace は保存されたキーとアカウントを消去して切断します。管理者が削除するまで、サーバーにはこのデバイスが表示され続けます。"
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "または"

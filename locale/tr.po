@@ -4115,3 +4115,7 @@ msgstr "Arka planda sürdür"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Yine de bu bilgisayarda oturumu kapatabilirsiniz: BigLace kayıtlı anahtarı ve hesabı unutur ve bağlantıyı keser. Sunucu, bir yönetici kaldırana kadar bu cihazı listelemeye devam eder."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "veya"

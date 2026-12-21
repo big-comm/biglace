@@ -4106,3 +4106,7 @@ msgstr "Jätka taustal"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Saad siiski sellest arvutist välja logida: BigLace unustab salvestatud võtme ja konto ning katkestab ühenduse. Server näitab seda seadet seni, kuni administraator selle eemaldab."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "või"

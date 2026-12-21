@@ -4070,3 +4070,7 @@ msgstr "백그라운드에서 계속"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "그래도 이 컴퓨터에서는 로그아웃할 수 있습니다: BigLace가 저장된 키와 계정을 잊고 연결을 해제합니다. 관리자가 제거할 때까지 서버에는 이 기기가 계속 표시됩니다."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "또는"

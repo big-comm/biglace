@@ -4146,3 +4146,7 @@ msgstr "Продолжить в фоне"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Вы всё равно можете выйти на этом компьютере: BigLace забудет сохранённый ключ и учётную запись и отключится. Сервер будет показывать это устройство, пока администратор его не удалит."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "или"

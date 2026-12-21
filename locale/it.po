@@ -4148,3 +4148,7 @@ msgstr "Continua in background"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Puoi comunque disconnetterti su questo computer: BigLace dimentica la chiave e l'account salvati e si disconnette. Il server continuerà a elencare questo dispositivo finché un amministratore non lo rimuove."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "o"

@@ -4169,3 +4169,7 @@ msgstr "Continuă în fundal"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Vă puteți deconecta totuși pe acest computer: BigLace uită cheia și contul salvate și se deconectează. Serverul continuă să listeze acest dispozitiv până când un administrator îl elimină."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "sau"

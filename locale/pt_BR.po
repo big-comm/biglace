@@ -4224,3 +4224,7 @@ msgstr "O celular pergunta antes de começar, e qualquer um dos lados pode parar
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Você ainda pode sair neste computador: o BigLace esquece a chave e a conta salvas e desconecta. O servidor continua listando este dispositivo até um administrador removê-lo."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "ou"

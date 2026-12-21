@@ -4163,3 +4163,7 @@ msgstr "Folytatás a háttérben"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "Ezen a számítógépen így is kijelentkezhetsz: a BigLace elfelejti a mentett kulcsot és fiókot, majd bontja a kapcsolatot. A szerver addig listázza ezt az eszközt, amíg egy rendszergazda el nem távolítja."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "vagy"

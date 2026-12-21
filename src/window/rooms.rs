@@ -1569,19 +1569,56 @@ fn control_request(dlg: &libadwaita::AlertDialog, user: &str, keys: Option<&str>
     content.append(&timeout);
 }
 
-/// `keys` as the desktop names them, drawn as key caps; as text when they
-/// name no key GTK knows.
+
+/// `keys` as the desktop names them, drawn as key caps joined by "+"; as
+/// text when they name no key GTK knows.
 fn keys_widget(keys: &str) -> gtk4::Widget {
     // Key names are case-sensitive to GTK ("F12", but "space"), and desktops
     // write them either way.
-    let accelerator = [Some(keys.to_string()), accelerator_of(keys), accelerator_of(&keys.to_lowercase())]
-        .into_iter()
-        .flatten()
-        .find(|accelerator| gtk4::accelerator_parse(accelerator).is_some());
-    match accelerator {
-        Some(accelerator) => libadwaita::ShortcutLabel::new(&accelerator).upcast(),
-        None => gtk4::Label::new(Some(keys)).upcast(),
+    let parsed = |text: &str| {
+        [Some(text.to_string()), accelerator_of(text), accelerator_of(&text.to_lowercase())]
+            .into_iter()
+            .flatten()
+            .find_map(gtk4::accelerator_parse)
+    };
+    let shortcuts: Vec<_> = match parsed(keys) {
+        Some(shortcut) => vec![shortcut],
+        None => shortcut_words(keys).into_iter().filter_map(parsed).collect(),
+    };
+    if shortcuts.is_empty() {
+        return gtk4::Label::new(Some(keys)).upcast();
     }
+    // Alternatives that don't fit beside the row's title go to lines of their own.
+    let caps = libadwaita::WrapBox::builder().child_spacing(4).line_spacing(4).align(1.0).build();
+    let mut spoken = Vec::new();
+    for (index, (key, modifiers)) in shortcuts.into_iter().enumerate() {
+        let shortcut = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
+        if index > 0 {
+            shortcut.append(&gtk4::Label::builder().label(tr!("or")).margin_end(4).css_classes(["dimmed"]).build());
+        }
+        let label = gtk4::accelerator_get_label(key, modifiers);
+        // GTK names the modifiers in the desktop's language; the key's own
+        // name ends the label, and may itself be "+".
+        let key_name = gtk4::accelerator_get_label(key, gtk4::gdk::ModifierType::empty());
+        let modifier_names = label.strip_suffix(key_name.as_str()).unwrap_or_default();
+        let names = modifier_names.split('+').filter(|name| !name.is_empty()).chain([key_name.as_str()]);
+        for (part, name) in names.enumerate() {
+            if part > 0 {
+                shortcut.append(&gtk4::Label::builder().label("+").css_classes(["dimmed"]).build());
+            }
+            shortcut.append(&gtk4::Label::builder().label(name).css_classes(["keycap", "heading"]).build());
+        }
+        caps.append(&shortcut);
+        spoken.push(label.to_string());
+    }
+    caps.update_property(&[gtk4::accessible::Property::Label(&spoken.join(&format!(" {} ", tr!("or"))))]);
+    caps.upcast()
+}
+
+/// The words of `keys` that name a shortcut: GNOME's portal puts them in a
+/// translated sentence ("Pressione <Control><Alt>x", "Press A or B").
+fn shortcut_words(keys: &str) -> Vec<&str> {
+    keys.split_whitespace().filter(|word| word.contains('<') || word.contains('+')).collect()
 }
 
 /// "Ctrl+Alt+X" in GTK's notation ("<Control><Alt>x"), when its modifiers are
@@ -1785,7 +1822,7 @@ mod room_bin {
 
 #[cfg(test)]
 mod tests {
-    use super::accelerator_of;
+    use super::{accelerator_of, shortcut_words};
 
     /// Guards: regression: the portal names keys as text ("Ctrl+Alt+X"), which GTK's widgets don't read.
     /// The key keeps its case: GTK takes "F12" and "Print", not "f12" or "print".
@@ -1803,6 +1840,21 @@ mod tests {
         ];
         for (label, expected) in cases {
             assert_eq!(accelerator_of(label).as_deref(), expected, "{label:?}");
+        }
+    }
+
+    /// Guards: regression: GNOME's portal describes the keys in a sentence, which showed as raw text.
+    #[test]
+    fn shortcut_words_in_sentence() {
+        let cases: [(&str, &[&str]); 5] = [
+            ("Pressione <Control><Alt>x", &["<Control><Alt>x"]),
+            ("Press <Super>a or <Alt>F4", &["<Super>a", "<Alt>F4"]),
+            ("Ctrl+Alt+X", &["Ctrl+Alt+X"]),
+            ("Pressione F12", &[]),
+            ("", &[]),
+        ];
+        for (keys, expected) in cases {
+            assert_eq!(shortcut_words(keys), expected, "{keys:?}");
         }
     }
 }

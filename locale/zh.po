@@ -3965,3 +3965,7 @@ msgstr "在后台继续"
 #: src/window/dialogs.rs
 msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
 msgstr "你仍可以在这台计算机上退出登录：BigLace 会清除保存的密钥和账户并断开连接。在管理员将其移除之前，服务器仍会列出此设备。"
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "或"
