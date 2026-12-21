@@ -10,8 +10,8 @@
 /// packet as long as the network's jitter needs (see `JitterWait`), then
 /// the decoder conceals it; the speaker plays each packet that long after
 /// it arrived: speech after a pause starts with that margin, where played
-/// on arrival every late packet was a gap. Packets wait in the jitter buffer for the
-/// speaker, so it must not drop on latency.
+/// on arrival every late packet was a gap. Packets wait in the jitter
+/// buffer for the speaker, so it must not drop on latency.
 pub const PLAYBACK_DESC: &str = "appsrc name=asrc is-live=true format=time do-timestamp=true max-buffers=25 leaky-type=downstream \
        caps=application/x-rtp,media=audio,clock-rate=48000,encoding-name=OPUS,payload=96 \
      ! rtpjitterbuffer name=jbuf latency=60 do-lost=true \
@@ -43,6 +43,8 @@ pub fn shrink_speaker_buffer(element: &gstreamer::Element) {
     }
 }
 
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// The jitter buffer's wait (ms): the least, the most, and its steps.
@@ -99,9 +101,10 @@ pub struct Ingress {
 /// A jitter buffer whose wait follows the network.
 struct Adaptive {
     pipeline: gstreamer::Pipeline,
+    jitter_buffer: gstreamer::Element,
     /// The wait (ms) the jitter buffer is to take: read when the change runs,
     /// so changes that run out of order still end on the newest.
-    wanted_ms: std::sync::Arc<std::sync::atomic::AtomicU32>,
+    wanted_ms: Arc<AtomicU32>,
     wait: JitterWait,
 }
 
@@ -114,10 +117,10 @@ impl Ingress {
     /// Into `pipeline`'s jitter buffer `jbuf`, waiting as long as the
     /// network's jitter needs.
     pub fn adaptive(pipeline: &gstreamer::Pipeline, src: gstreamer_app::AppSrc) -> anyhow::Result<Self> {
-        crate::pipeline::element::<gstreamer::Element>(pipeline, "jbuf")?;
+        let jitter_buffer = crate::pipeline::element::<gstreamer::Element>(pipeline, "jbuf")?;
         let wait = JitterWait::new(Instant::now());
-        let wanted_ms = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(wait.ms));
-        let adaptive = Adaptive { pipeline: pipeline.clone(), wanted_ms, wait };
+        let wanted_ms = Arc::new(AtomicU32::new(wait.ms));
+        let adaptive = Adaptive { pipeline: pipeline.clone(), jitter_buffer, wanted_ms, wait };
         Ok(Self { adaptive: Some(adaptive), ..Self::new(src) })
     }
 
@@ -156,14 +159,11 @@ impl Adaptive {
     /// device, while the caller receives every peer's voice.
     fn apply(&self, ms: u32) {
         use gstreamer::prelude::*;
-        use std::sync::atomic::Ordering;
         self.wanted_ms.store(ms, Ordering::Relaxed);
-        let wanted_ms = self.wanted_ms.clone();
+        let (wanted_ms, jitter_buffer) = (self.wanted_ms.clone(), self.jitter_buffer.clone());
         self.pipeline.call_async(move |pipeline| {
             let ms = wanted_ms.load(Ordering::Relaxed);
-            if let Some(jitter_buffer) = pipeline.by_name("jbuf") {
-                jitter_buffer.set_property("latency", ms);
-            }
+            jitter_buffer.set_property("latency", ms);
             // A pipeline takes an element's new latency only when asked.
             if let Err(e) = pipeline.recalculate_latency() {
                 crate::tailscale::dbg(&format!("room: voice wait at {ms} ms not applied: {e}"));
@@ -204,12 +204,15 @@ impl JitterWait {
     fn observe(&mut self, lag_us: i64, now: Instant, speech_starts: bool) -> Option<u32> {
         let elapsed = now.saturating_duration_since(self.span_start);
         if elapsed >= PEAK_SPAN {
-            self.peaks = [0, if elapsed < 2 * PEAK_SPAN { self.peaks[0] } else { 0 }];
+            // The span before stays as the previous peak only if it just ended.
+            let previous = if elapsed < 2 * PEAK_SPAN { self.peaks[0] } else { 0 };
+            self.peaks = [0, previous];
             self.span_start = now;
         }
         self.peaks[0] = self.peaks[0].max(lag_us);
         let worst_ms = u32::try_from(self.peaks[0].max(self.peaks[1]) / 1000).unwrap_or(u32::MAX);
-        let needed = (worst_ms.saturating_add(WAIT_MARGIN_MS).div_ceil(WAIT_STEP_MS) * WAIT_STEP_MS).clamp(WAIT_LEAST_MS, WAIT_MOST_MS);
+        let steps = worst_ms.saturating_add(WAIT_MARGIN_MS).div_ceil(WAIT_STEP_MS);
+        let needed = (steps * WAIT_STEP_MS).clamp(WAIT_LEAST_MS, WAIT_MOST_MS);
         if needed >= self.ms {
             self.calm_since = now;
             return (needed > self.ms).then(|| {

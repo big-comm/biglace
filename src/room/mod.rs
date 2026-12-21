@@ -571,11 +571,7 @@ impl Room {
                             if !cam.swap(on, Ordering::Relaxed) == on && !on {
                                 decoder = None;
                                 // Stopped outside the lock the datagram thread takes.
-                                let stopped = camera_in.lock().ok().and_then(|mut c| {
-                                    c.opening = None;
-                                    c.retry_at = None;
-                                    c.decoder.take()
-                                });
+                                let stopped = camera_in.lock().ok().and_then(|mut c| std::mem::take(&mut *c).decoder);
                                 drop(stopped);
                                 camera::forget(&ip);
                             }
@@ -615,11 +611,7 @@ impl Room {
             }
             let stopped = sound_in.lock().ok().and_then(|mut s| s.take());
             drop(stopped);
-            let stopped = camera_in.lock().ok().and_then(|mut c| {
-                c.opening = None;
-                c.retry_at = None;
-                c.decoder.take()
-            });
+            let stopped = camera_in.lock().ok().and_then(|mut c| std::mem::take(&mut *c).decoder);
             drop(stopped);
             camera::forget(&ip);
             if let Some((p, _)) = out {
