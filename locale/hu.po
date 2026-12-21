@@ -3962,6 +3962,18 @@ msgid "Share"
 msgstr "Megosztás"
 
 #: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Képernyő megosztása"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
+msgstr "A szobában mindenki nézheti. Válaszd ki, ki használhatja még az egeredet és a billentyűzetedet."
+
+#: src/window/rooms.rs
+msgid "Nobody, everyone only watches"
+msgstr "Senki, mindenki csak néz"
+
+#: src/window/rooms.rs
 msgid "Live on YouTube"
 msgstr "Élőben a YouTube-on"
 

@@ -3810,6 +3810,18 @@ msgid "Share"
 msgstr "שיתוף"
 
 #: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "שיתוף המסך שלך"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
+msgstr "כל מי שבחדר יכול לצפות. בחר מי יוכל גם להשתמש בעכבר ובמקלדת שלך."
+
+#: src/window/rooms.rs
+msgid "Nobody, everyone only watches"
+msgstr "אף אחד, כולם רק צופים"
+
+#: src/window/rooms.rs
 msgid "Live on YouTube"
 msgstr "בשידור חי ב-YouTube"
 

@@ -3929,6 +3929,18 @@ msgid "Share"
 msgstr "Dijeli"
 
 #: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Dijeljenje zaslona"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
+msgstr "Svi u sobi mogu gledati. Odaberite tko smije i koristiti vaš miš i tipkovnicu."
+
+#: src/window/rooms.rs
+msgid "Nobody, everyone only watches"
+msgstr "Nitko, svi samo gledaju"
+
+#: src/window/rooms.rs
 msgid "Live on YouTube"
 msgstr "Uživo na YouTubeu"
 

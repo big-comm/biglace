@@ -62,6 +62,9 @@ pub(super) struct Stage {
     last_info: Mutex<Option<Vec<u8>>>,
     /// The viewer allowed to control the screen.
     controller: Mutex<Option<u64>>,
+    /// The address given control when the presenter started: their first
+    /// window on the share takes it without asking.
+    offered: Mutex<Option<String>>,
     sink: Mutex<Option<InputSink>>,
     group: String,
     /// The presenter's pointer is in the frames (viewers hide their own).
@@ -91,9 +94,15 @@ pub(super) fn audience() -> HashMap<String, (u64, bool)> {
     stage().map(|s| s.audience()).unwrap_or_default()
 }
 
-/// Start showing our screen to the room we're in. The capture starts in the
-/// background (on Wayland the desktop asks which screen first).
-pub fn start() -> Result<(), String> {
+/// Whether the person at `ip` is given control of our share once they watch it.
+pub(super) fn offers_control_to(ip: &str) -> bool {
+    stage().is_some_and(|s| s.offered.lock().is_ok_and(|o| o.as_deref() == Some(ip)))
+}
+
+/// Start showing our screen to the room we're in, giving control to the
+/// person at `offer` once they watch. The capture starts in the background
+/// (on Wayland the desktop asks which screen first).
+pub fn start(offer: Option<String>) -> Result<(), String> {
     let current = room().ok_or_else(|| crate::tr!("you are not in a room"))?;
     if !crate::remote::can_host() {
         return Err(crate::tr!("screen sharing isn't available on this computer"));
@@ -111,6 +120,7 @@ pub fn start() -> Result<(), String> {
         last_forced_key: Mutex::new(None),
         last_info: Mutex::new(None),
         controller: Mutex::new(None),
+        offered: Mutex::new(offer),
         sink: Mutex::new(None),
         group: current.group.clone(),
         pointer_in_video: AtomicBool::new(false),
@@ -294,15 +304,19 @@ pub fn deny(id: u64) {
     }
 }
 
-/// Take control back.
+/// Take control back, and the offer to whoever has not watched yet.
 pub fn revoke() {
     let Some(s) = stage() else { return };
     s.release_keys();
+    let withdrawn = s.offered.lock().ok().and_then(|mut o| o.take()).is_some();
     if let Some(p) = s.controller.lock().ok().and_then(|mut c| c.take()) {
         s.tell(p, false);
     }
     s.pointer_follows_control();
     if let Some(r) = room() {
+        if withdrawn {
+            r.send_state();
+        }
         emit(r.view());
     }
 }
@@ -330,6 +344,11 @@ impl Stage {
             .lock()
             .map(|v| v.iter().filter(|v| !v.tile).map(|v| (v.ip.clone(), (v.id, controller == Some(v.id)))).collect())
             .unwrap_or_default()
+    }
+
+    /// The offer of control is for `ip`: it is used up now.
+    fn take_offer(&self, ip: &str) -> bool {
+        self.offered.lock().is_ok_and(|mut o| o.take_if(|o| o == ip).is_some())
     }
 
     /// The account of viewer `id`, unless it's only a tile (never given control).
@@ -569,7 +588,7 @@ fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity,
     if let Ok(mut v) = stage.viewers.lock() {
         v.push(Viewer {
             id,
-            ip,
+            ip: ip.clone(),
             who: identity.login.clone(),
             tile,
             tx: tx.clone(),
@@ -582,6 +601,12 @@ fn watch(stream: TcpStream, stage: &Arc<Stage>, ip: String, identity: &Identity,
     stage.request_key();
     let what = if tile { "tile" } else { "watching" };
     tailscale::dbg(&format!("stage: {}@{} {what}", identity.login, identity.device));
+    if !tile && stage.take_offer(&ip) {
+        grant(id);
+        if let Some(r) = room() {
+            r.send_state();
+        }
+    }
     if let Some(r) = room() {
         emit(r.view());
     }
@@ -655,6 +680,7 @@ mod tests {
             last_forced_key: Mutex::new(None),
             last_info: Mutex::new(None),
             controller: Mutex::new(None),
+            offered: Mutex::new(None),
             sink: Mutex::new(None),
             group: "familia".into(),
             pointer_in_video: AtomicBool::new(false),
@@ -694,6 +720,17 @@ mod tests {
         assert_eq!(stage.audience().into_keys().collect::<Vec<_>>(), ["100.64.0.1"]);
         assert_eq!(stage.watcher(1).as_deref(), Some("user1"));
         assert_eq!(stage.watcher(2), None);
+    }
+
+    /// Guards: security refusal: control offered to one person goes to
+    /// nobody else, and only once.
+    #[test]
+    fn offer_goes_once_to_its_person() {
+        let stage = test_stage();
+        *stage.offered.lock().unwrap() = Some("100.64.0.2".into());
+        assert!(!stage.take_offer("100.64.0.3"));
+        assert!(stage.take_offer("100.64.0.2"));
+        assert!(!stage.take_offer("100.64.0.2"));
     }
 
     fn frame(key: bool) -> Vec<u8> {

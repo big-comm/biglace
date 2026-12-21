@@ -100,6 +100,8 @@ pub struct MemberView {
     /// Their BigLace shows a shared screen in its room tile without counting
     /// the tile as a watcher. Older ones would list every tile as one.
     pub tiles: bool,
+    /// Their share gives us control as soon as we watch it.
+    pub offers_control: bool,
 }
 
 /// What the window learns about the room.
@@ -185,6 +187,7 @@ struct Peer {
     camera: Arc<AtomicBool>,
     live: Arc<AtomicBool>,
     tiles: Arc<AtomicBool>,
+    offers_control: Arc<AtomicBool>,
     /// When we learned its hand went up (µs, our clock), or 0.
     hand_since_us: Arc<AtomicU64>,
     last_voice_us: Arc<AtomicU64>,
@@ -316,6 +319,7 @@ impl Room {
                             peer.live.load(Ordering::Relaxed),
                             peer.tiles.load(Ordering::Relaxed),
                             peer.hand_since_us.load(Ordering::Relaxed),
+                            peer.offers_control.load(Ordering::Relaxed),
                         ),
                     )
                 })
@@ -342,6 +346,7 @@ impl Room {
                     camera: if me { self.camera_on() } else { peer.is_some_and(|l| l.3) },
                     live: if me { self.live.load(Ordering::Relaxed) } else { peer.is_some_and(|l| l.4) },
                     tiles: me || peer.is_some_and(|l| l.5),
+                    offers_control: !me && peer.is_some_and(|l| l.7),
                     hand: Some(if me { self.hand_since_us.load(Ordering::Relaxed) } else { peer.map_or(0, |l| l.6) })
                         .filter(|&since| since != 0),
                     me,
@@ -464,6 +469,7 @@ impl Room {
         let sharing = Arc::new(AtomicBool::new(false));
         let live = Arc::new(AtomicBool::new(false));
         let tiles = Arc::new(AtomicBool::new(false));
+        let offers_control = Arc::new(AtomicBool::new(false));
         let hand = Arc::new(AtomicU64::new(0));
         let cam = Arc::new(AtomicBool::new(false));
         let last_voice = Arc::new(AtomicU64::new(0));
@@ -474,7 +480,7 @@ impl Room {
         let layers = Arc::new(CameraLayers::new());
         // Tell them our state right away.
         if let Ok(mut w) = writer.lock() {
-            let _ = write_frame(&mut *w, Kind::RoomState, self.state_json(&link, 0).as_bytes());
+            let _ = write_frame(&mut *w, Kind::RoomState, self.state_json(ip, &link, 0).as_bytes());
         }
         let Ok(stream_for_peer) = stream.try_clone() else { return };
         if let Ok(mut peers) = self.peers.lock() {
@@ -497,6 +503,7 @@ impl Room {
                     camera: cam.clone(),
                     live: live.clone(),
                     tiles: tiles.clone(),
+                    offers_control: offers_control.clone(),
                     hand_since_us: hand.clone(),
                     last_voice_us: last_voice.clone(),
                     layers: layers.clone(),
@@ -539,6 +546,8 @@ impl Room {
                             sharing.store(v.get("sharing").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             live.store(v.get("live").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             tiles.store(v.get("tiles").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
+                            offers_control
+                                .store(v.get("gives_you_control").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             if v.get("hand").and_then(|m| m.as_bool()) == Some(true) {
                                 // An age, not a time: every peer then agrees on who
                                 // raised first, whatever their clocks say.
@@ -955,8 +964,8 @@ impl Room {
         }
     }
 
-    /// What `peer` needs to know about us, asking it for `camera_layer`.
-    fn state_json(&self, peer: &datagram::PeerLink, camera_layer: u8) -> String {
+    /// What `peer` (at `ip`) needs to know about us, asking it for `camera_layer`.
+    fn state_json(&self, ip: &str, peer: &datagram::PeerLink, camera_layer: u8) -> String {
         let hand_since = self.hand_since_us.load(Ordering::Relaxed);
         serde_json::json!({
             "muted": self.muted.load(Ordering::Relaxed),
@@ -968,6 +977,7 @@ impl Room {
             "hand": hand_since != 0,
             "hand_ms": now_us().saturating_sub(hand_since) / 1000,
             "tiles": true,
+            "gives_you_control": stage::offers_control_to(ip),
             "pc_sound": self.pc_sound.lock().is_ok_and(|p| p.is_some()),
             "datagrams": peer.advert(),
         })
@@ -978,12 +988,12 @@ impl Room {
         let peers = self
             .peers
             .lock()
-            .map(|p| p.values().map(|peer| (peer.link.clone(), peer.writer.clone(), peer.layers.clone())).collect::<Vec<_>>())
+            .map(|p| p.iter().map(|(ip, peer)| (ip.clone(), peer.link.clone(), peer.writer.clone(), peer.layers.clone())).collect::<Vec<_>>())
             .unwrap_or_default();
-        for (link, w, layers) in peers {
+        for (ip, link, w, layers) in peers {
             // Read under the writer's lock, so the last frame sent carries the last value.
             if let Ok(mut w) = w.lock() {
-                let state = self.state_json(&link, layers.asking.load(Ordering::Relaxed));
+                let state = self.state_json(&ip, &link, layers.asking.load(Ordering::Relaxed));
                 let _ = write_frame(&mut *w, Kind::RoomState, state.as_bytes());
             }
         }

@@ -81,6 +81,10 @@ pub struct RoomsPage {
     /// In a call with this person (the group then is the call's key).
     call_with: Rc<RefCell<Option<String>>>,
     sharing: Rc<RefCell<std::collections::HashSet<String>>>,
+    /// Whose share gives us control, to open it once.
+    offering: Rc<RefCell<std::collections::HashSet<String>>>,
+    /// The others in the room (address, name, device), who can be given control.
+    others: Rc<RefCell<Vec<(String, String, String)>>>,
     /// Who had a hand up, to announce a new one once.
     hands: Rc<RefCell<std::collections::HashSet<String>>>,
     /// The window watching each person's shared screen: one per screen.
@@ -530,6 +534,8 @@ impl RoomsPage {
             group: Rc::default(),
             call_with: Rc::default(),
             sharing: Rc::default(),
+            offering: Rc::default(),
+            others: Rc::default(),
             hands: Rc::default(),
             watched: Rc::default(),
             presenting: Rc::default(),
@@ -913,6 +919,7 @@ impl RoomsPage {
             camera: false,
             live: false,
             tiles: true,
+            offers_control: false,
             hand: (user == "maria").then_some(1),
         };
         self.on_event(RoomEvent::State {
@@ -1029,6 +1036,8 @@ impl RoomsPage {
                     trf!("You're sharing your screen · {count} watching", "count" => watchers.to_string())
                 });
                 self.fill_control(&members);
+                *self.others.borrow_mut() =
+                    members.iter().filter(|m| !m.me && m.connected).map(|m| (m.ip.clone(), m.user.clone(), m.device.clone())).collect();
                 self.announce_shares(&members);
                 self.announce_streams(&members);
                 self.in_title.set_label(&room_title(&group, call_with.as_deref()));
@@ -1078,6 +1087,8 @@ impl RoomsPage {
                 self.btn_chat.set_visible(false);
                 self.show_chat(false);
                 self.sharing.borrow_mut().clear();
+                self.offering.borrow_mut().clear();
+                self.others.borrow_mut().clear();
                 self.streaming.borrow_mut().clear();
                 self.hands.borrow_mut().clear();
                 self.live_pill.set_visible(false);
@@ -1135,15 +1146,62 @@ impl RoomsPage {
         self.btn_control.set_tooltip_text(if any { None } else { Some(tr!("Nobody is watching your screen yet")) }.as_deref());
     }
 
-    /// Start showing our screen to the room, or stop.
+    /// Start showing our screen to the room, or stop. With others in the
+    /// room, first ask who may also control it.
     fn toggle_share(&self) {
         if self.presenting.get() {
             std::thread::spawn(room::stage::stop);
             return;
         }
+        let others = self.others.borrow().clone();
+        if others.is_empty() {
+            self.start_share(None);
+            return;
+        }
+        let alert = big_gtk_kit::alert::Alert::new(
+            Some(&self.toast),
+            Some(&tr!("Share your screen")),
+            Some(&tr!("Everyone in the room can watch. Choose who may also use your mouse and keyboard.")),
+        );
+        let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+        let mut choices: Vec<(gtk4::CheckButton, Option<String>)> = Vec::new();
+        let nobody = std::iter::once((tr!("Nobody, everyone only watches"), String::new(), None));
+        for (title, device, ip) in nobody.chain(others.into_iter().map(|(ip, user, device)| (user, device, Some(ip)))) {
+            let check = gtk4::CheckButton::builder().valign(gtk4::Align::Center).build();
+            if let Some((first, _)) = choices.first() {
+                check.set_group(Some(first));
+            } else {
+                check.set_active(true);
+            }
+            let row = libadwaita::ActionRow::builder()
+                .title(glib::markup_escape_text(&title).as_str())
+                .subtitle(glib::markup_escape_text(&device).as_str())
+                .activatable_widget(&check)
+                .build();
+            row.add_prefix(&check);
+            list.append(&row);
+            choices.push((check, ip));
+        }
+        alert.dialog().set_extra_child(Some(&list));
+        alert.add_responses(&[("cancel", &tr!("Cancel")), ("share", &tr!("Share"))]);
+        alert.dialog().set_response_appearance("share", libadwaita::ResponseAppearance::Suggested);
+        alert.set_default_response(Some("share"));
+        alert.dialog().set_close_response("cancel");
+        let page = self.clone();
+        alert.choose(move |response| {
+            if response != "share" {
+                return;
+            }
+            let offer = choices.iter().find(|(check, _)| check.is_active()).and_then(|(_, ip)| ip.clone());
+            page.start_share(offer);
+        });
+    }
+
+    /// Start showing our screen, giving control to the person at `offer` once they watch.
+    fn start_share(&self, offer: Option<String>) {
         self.btn_share.set_sensitive(false);
         let page = self.clone();
-        super::run_in_background(room::stage::start, move |r| {
+        super::run_in_background(move || room::stage::start(offer), move |r| {
             page.btn_share.set_sensitive(true);
             if let Err(e) = r {
                 super::show_toast(&page.toast, &trf!("Could not share the screen: {error}", "error" => e), 6);
@@ -1324,12 +1382,19 @@ impl RoomsPage {
         }
     }
 
-    /// Someone starts showing their screen: say so, with "Watch".
+    /// Someone starts showing their screen: say so, with "Watch". A share
+    /// that gives us control opens by itself.
     fn announce_shares(&self, members: &[MemberView]) {
+        let offering: std::collections::HashSet<String> =
+            members.iter().filter(|m| m.sharing && m.offers_control && !m.me).map(|m| m.ip.clone()).collect();
+        let offered_before = self.offering.replace(offering.clone());
+        for m in members.iter().filter(|m| offering.contains(&m.ip) && !offered_before.contains(&m.ip)) {
+            self.watch_screen(&m.ip, &m.user);
+        }
         let now: std::collections::HashSet<String> =
             members.iter().filter(|m| m.sharing && !m.me).map(|m| m.ip.clone()).collect();
         let before = self.sharing.replace(now.clone());
-        for m in members.iter().filter(|m| now.contains(&m.ip) && !before.contains(&m.ip)) {
+        for m in members.iter().filter(|m| now.contains(&m.ip) && !before.contains(&m.ip) && !offering.contains(&m.ip)) {
             let t = libadwaita::Toast::builder()
                 .title(glib::markup_escape_text(&trf!("{user} is showing their screen", "user" => m.user)).as_str())
                 .button_label(tr!("Watch"))

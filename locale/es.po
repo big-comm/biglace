@@ -3956,6 +3956,18 @@ msgid "Share"
 msgstr "Compartir"
 
 #: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Compartir tu pantalla"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
+msgstr "Todos en la sala pueden verla. Elige quién puede además usar tu ratón y tu teclado."
+
+#: src/window/rooms.rs
+msgid "Nobody, everyone only watches"
+msgstr "Nadie, todos solo miran"
+
+#: src/window/rooms.rs
 msgid "Live on YouTube"
 msgstr "En vivo en YouTube"
 

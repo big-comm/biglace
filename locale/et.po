@@ -3905,6 +3905,18 @@ msgid "Share"
 msgstr "Jaga"
 
 #: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Jaga oma ekraani"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
+msgstr "Kõik ruumis saavad vaadata. Vali, kes võib ka sinu hiirt ja klaviatuuri kasutada."
+
+#: src/window/rooms.rs
+msgid "Nobody, everyone only watches"
+msgstr "Mitte keegi, kõik ainult vaatavad"
+
+#: src/window/rooms.rs
 msgid "Live on YouTube"
 msgstr "Otse YouTube'is"
 

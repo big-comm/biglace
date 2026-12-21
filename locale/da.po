@@ -3950,6 +3950,18 @@ msgid "Share"
 msgstr "Del"
 
 #: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Del din skærm"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
+msgstr "Alle i rummet kan se med. Vælg, hvem der også må bruge din mus og dit tastatur."
+
+#: src/window/rooms.rs
+msgid "Nobody, everyone only watches"
+msgstr "Ingen, alle ser bare med"
+
+#: src/window/rooms.rs
 msgid "Live on YouTube"
 msgstr "Live på YouTube"
 

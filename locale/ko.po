@@ -3869,6 +3869,18 @@ msgid "Share"
 msgstr "공유"
 
 #: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "내 화면 공유"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
+msgstr "룸의 모든 사람이 볼 수 있습니다. 내 마우스와 키보드도 사용할 수 있는 사람을 선택하세요."
+
+#: src/window/rooms.rs
+msgid "Nobody, everyone only watches"
+msgstr "없음, 모두 보기만 함"
+
+#: src/window/rooms.rs
 msgid "Live on YouTube"
 msgstr "YouTube 라이브 중"
 

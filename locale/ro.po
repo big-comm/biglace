@@ -3968,6 +3968,18 @@ msgid "Share"
 msgstr "Partajează"
 
 #: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Partajați ecranul"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
+msgstr "Toți cei din cameră pot urmări. Alegeți cine mai poate folosi mouse-ul și tastatura dvs."
+
+#: src/window/rooms.rs
+msgid "Nobody, everyone only watches"
+msgstr "Nimeni, toți doar urmăresc"
+
+#: src/window/rooms.rs
 msgid "Live on YouTube"
 msgstr "În direct pe YouTube"
 
