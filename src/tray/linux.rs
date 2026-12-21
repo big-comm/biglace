@@ -24,7 +24,7 @@ use crate::{tr, trf};
 /// docks like XFCE's docklike prefer that name over the app icon and would
 /// show the bare glyph in the dock.
 const LACE: &str = "org.communitybig.biglace-tray-symbolic";
-/// The mesh with its signal's node in the panel's color for a state:
+/// The mesh with its middle node in the panel's color for a state:
 /// green, red and orange through the success, error and warning classes
 /// every host knows, the highlight color where the host has one (KDE).
 const LACE_ROOM: &str = "org.communitybig.biglace-tray-room-symbolic";
