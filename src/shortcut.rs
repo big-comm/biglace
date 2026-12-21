@@ -7,7 +7,7 @@
 //! mute or end.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::OnceLock;
+use std::sync::{OnceLock, PoisonError, RwLock};
 
 const TOGGLE_MUTE: &str = "toggle-mute";
 const END_REMOTE_ACCESS: &str = "end-remote-access";
@@ -15,13 +15,19 @@ const END_REMOTE_ACCESS: &str = "end-remote-access";
 /// Where a press of End remote access goes: the main loop's receiver.
 static END_ACCESS: OnceLock<async_channel::Sender<()>> = OnceLock::new();
 
-/// The keys End remote access is bound to, as the desktop names them.
-static END_ACCESS_KEYS: OnceLock<String> = OnceLock::new();
+/// The keys End remote access is bound to, as the desktop names them; they
+/// change when the person rebinds them in the desktop's settings.
+static END_ACCESS_KEYS: RwLock<Option<String>> = RwLock::new(None);
 
 /// The keys that end remote access ("Ctrl+Alt+X", or as the desktop names
 /// them); `None` until they are bound, and when they could not be.
-pub fn end_access_keys() -> Option<&'static str> {
-    END_ACCESS_KEYS.get().map(String::as_str)
+pub fn end_access_keys() -> Option<String> {
+    END_ACCESS_KEYS.read().unwrap_or_else(PoisonError::into_inner).clone()
+}
+
+#[cfg(target_os = "linux")]
+fn set_end_access_keys(keys: Option<String>) {
+    *END_ACCESS_KEYS.write().unwrap_or_else(PoisonError::into_inner) = keys;
 }
 
 /// Each press of End remote access, received on the main loop. Call once.
@@ -61,6 +67,7 @@ pub fn ensure() {
 fn portal() -> Result<(), String> {
     use ashpd::desktop::global_shortcuts::{GlobalShortcuts, NewShortcut};
     use ashpd::zbus::export::futures_core::Stream;
+    use std::task::Poll;
     ashpd::zbus::block_on(async {
         // A connection of its own, registered as the app first: host
         // (non-Flatpak) apps have no app id otherwise, and the portal
@@ -86,16 +93,32 @@ fn portal() -> Result<(), String> {
             .map_err(|e| e.to_string())?
             .response()
             .map_err(|e| e.to_string())?;
-        let end_keys = bound.shortcuts().iter().find(|s| s.id() == END_REMOTE_ACCESS).map(|s| s.trigger_description());
-        if let Some(keys) = end_keys.filter(|keys| !keys.is_empty()) {
-            let _ = END_ACCESS_KEYS.set(keys.to_string());
-        }
+        remember_end_keys(bound.shortcuts());
         let activated = gs.receive_activated().await.map_err(|e| e.to_string())?;
+        let changed = gs.receive_shortcuts_changed().await.map_err(|e| e.to_string())?;
         let mut activated = std::pin::pin!(activated);
-        while let Some(a) = std::future::poll_fn(|cx| activated.as_mut().poll_next(cx)).await {
-            pressed(a.shortcut_id());
+        let mut changed = std::pin::pin!(changed);
+        enum Event {
+            Activated(ashpd::desktop::global_shortcuts::Activated),
+            Changed(ashpd::desktop::global_shortcuts::ShortcutsChanged),
         }
-        Ok(())
+        loop {
+            let event = std::future::poll_fn(|cx| {
+                if let Poll::Ready(activated) = activated.as_mut().poll_next(cx) {
+                    return Poll::Ready(activated.map(Event::Activated));
+                }
+                if let Poll::Ready(Some(changed)) = changed.as_mut().poll_next(cx) {
+                    return Poll::Ready(Some(Event::Changed(changed)));
+                }
+                Poll::Pending
+            })
+            .await;
+            match event {
+                Some(Event::Activated(a)) => pressed(a.shortcut_id()),
+                Some(Event::Changed(c)) => remember_end_keys(c.shortcuts()),
+                None => return Ok(()),
+            }
+        }
     })
 }
 
@@ -172,6 +195,16 @@ fn add_to_gnome(
     Ok(true)
 }
 
+/// Keep the keys of End remote access as the portal names them now; none
+/// when the person removed them.
+#[cfg(target_os = "linux")]
+fn remember_end_keys(shortcuts: &[ashpd::desktop::global_shortcuts::Shortcut]) {
+    if let Some(shortcut) = shortcuts.iter().find(|s| s.id() == END_REMOTE_ACCESS) {
+        let keys = shortcut.trigger_description();
+        set_end_access_keys((!keys.is_empty()).then(|| keys.to_string()));
+    }
+}
+
 #[cfg(target_os = "linux")]
 fn x11() -> Result<(), String> {
     use x11rb::connection::Connection;
@@ -206,7 +239,7 @@ fn x11() -> Result<(), String> {
         }
         if grabbed.len() == 4 {
             if id == END_REMOTE_ACCESS {
-                let _ = END_ACCESS_KEYS.set(keys.to_string());
+                set_end_access_keys(Some(keys.to_string()));
             }
             bound.push((keycode, id));
         } else {

@@ -1424,7 +1424,7 @@ impl RoomsPage {
     fn ask_control(&self, viewer: u64, user: &str) {
         let Some(win) = self.toolbar.root().and_downcast::<gtk4::Window>() else { return };
         let dlg = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(&win)), None, None);
-        control_request(dlg.dialog(), user, crate::shortcut::end_access_keys());
+        control_request(dlg.dialog(), user, crate::shortcut::end_access_keys().as_deref());
         dlg.add_response("deny", &tr!("Deny"));
         dlg.add_response("allow", &tr!("Allow"));
         dlg.set_response_appearance("allow", libadwaita::ResponseAppearance::Suggested);
