@@ -489,9 +489,6 @@ impl Tile {
             let shown = (tile * self.root.scale_factor()).max(full);
             room::show_camera(&self.ip, u32::try_from(shown).unwrap_or(0).max(self.live_height.get()));
         }
-        if self.own_screen_shown() {
-            return speaking;
-        }
         let Some(f) = camera::frame(&self.ip) else { return speaking };
         if f.serial == self.serial.get() {
             return speaking;
@@ -511,10 +508,7 @@ impl Tile {
     fn place_camera(&self) {
         let on_screen = self.screen.get_visible();
         if self.own_screen_shown() {
-            self.picture.set_visible(false);
-            // Shown again with the next picture once the share ends.
-            self.serial.set(0);
-            // Our camera on the whole screen would be captured too.
+            // Our camera on the whole screen would cover the screen we share.
             if let Some(win) = self.full.upgrade().and_then(|p| p.root()).and_downcast::<gtk4::Window>() {
                 win.close();
             }
@@ -530,8 +524,8 @@ impl Tile {
         self.root.queue_allocate();
     }
 
-    /// Our own share captures this window, so our camera over it would
-    /// reach the others twice: once in the screen, once on its own.
+    /// Our own share is on this tile, with our camera small over it so we
+    /// see ourselves.
     fn own_screen_shown(&self) -> bool {
         self.view.borrow().me && self.screen.get_visible()
     }
