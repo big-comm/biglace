@@ -1368,15 +1368,20 @@ msgid "Watch"
 msgstr "Megtekintés"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} kéri a képernyőd vezérlését"
+msgid "{user} wants to control your screen"
+msgstr "{user} szeretné vezérelni a képernyődet"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Használhatja az egeredet és a billentyűzetedet. A vezérlést bármikor "
-"visszaveheted."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Használhatja az egeredet és a billentyűzetedet."
+
+msgid "To take control back"
+msgstr "A vezérlés visszavételéhez"
+
+msgid "At any time"
+msgstr "Bármikor"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Válasz nélkül a kérés 1 perc múlva elutasításra kerül."
 
 msgid "Deny"
 msgstr "Elutasítás"
@@ -3966,12 +3971,24 @@ msgid "Share your screen"
 msgstr "Képernyő megosztása"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
-msgstr "A szobában mindenki nézheti. Válaszd ki, ki használhatja még az egeredet és a billentyűzetedet."
+msgid "Everyone in the room will see your screen."
+msgstr "A szobában mindenki látni fogja a képernyődet."
 
 #: src/window/rooms.rs
-msgid "Nobody, everyone only watches"
-msgstr "Senki, mindenki csak néz"
+msgid "Who can use your mouse and keyboard"
+msgstr "Ki használhatja az egeredet és a billentyűzetedet"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Senki"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Mindenki csak néz"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Használhatja a képernyődet"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

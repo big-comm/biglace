@@ -1344,15 +1344,20 @@ msgid "Watch"
 msgstr "시청"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user}님이 내 화면 제어를 요청합니다"
+msgid "{user} wants to control your screen"
+msgstr "{user}님이 내 화면을 제어하려고 합니다"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"상대방이 내 마우스와 키보드를 사용할 수 있게 됩니다. 언제든지 제어권을 되찾"
-"을 수 있습니다."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "상대방이 내 마우스와 키보드를 사용할 수 있게 됩니다."
+
+msgid "To take control back"
+msgstr "제어권을 되찾으려면"
+
+msgid "At any time"
+msgstr "언제든지"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "응답하지 않으면 1분 후에 거부됩니다."
 
 msgid "Deny"
 msgstr "거부"
@@ -3873,12 +3878,24 @@ msgid "Share your screen"
 msgstr "내 화면 공유"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
-msgstr "룸의 모든 사람이 볼 수 있습니다. 내 마우스와 키보드도 사용할 수 있는 사람을 선택하세요."
+msgid "Everyone in the room will see your screen."
+msgstr "룸의 모든 사람이 내 화면을 보게 됩니다."
 
 #: src/window/rooms.rs
-msgid "Nobody, everyone only watches"
-msgstr "없음, 모두 보기만 함"
+msgid "Who can use your mouse and keyboard"
+msgstr "내 마우스와 키보드를 사용할 수 있는 사람"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "없음"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "모두 보기만 함"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "내 화면을 사용할 수 있음"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

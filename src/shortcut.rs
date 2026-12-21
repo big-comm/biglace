@@ -15,6 +15,15 @@ const END_REMOTE_ACCESS: &str = "end-remote-access";
 /// Where a press of End remote access goes: the main loop's receiver.
 static END_ACCESS: OnceLock<async_channel::Sender<()>> = OnceLock::new();
 
+/// The keys End remote access is bound to, as the desktop names them.
+static END_ACCESS_KEYS: OnceLock<String> = OnceLock::new();
+
+/// The keys that end remote access ("Ctrl+Alt+X", or as the desktop names
+/// them); `None` until they are bound, and when they could not be.
+pub fn end_access_keys() -> Option<&'static str> {
+    END_ACCESS_KEYS.get().map(String::as_str)
+}
+
 /// Each press of End remote access, received on the main loop. Call once.
 pub fn end_access_presses() -> async_channel::Receiver<()> {
     let (tx, rx) = async_channel::unbounded();
@@ -71,11 +80,16 @@ fn portal() -> Result<(), String> {
             NewShortcut::new(TOGGLE_MUTE, mute).preferred_trigger("CTRL+ALT+m"),
             NewShortcut::new(END_REMOTE_ACCESS, end).preferred_trigger("CTRL+ALT+x"),
         ];
-        gs.bind_shortcuts(&session, &shortcuts, None, Default::default())
+        let bound = gs
+            .bind_shortcuts(&session, &shortcuts, None, Default::default())
             .await
             .map_err(|e| e.to_string())?
             .response()
             .map_err(|e| e.to_string())?;
+        let end_keys = bound.shortcuts().iter().find(|s| s.id() == END_REMOTE_ACCESS).map(|s| s.trigger_description());
+        if let Some(keys) = end_keys.filter(|keys| !keys.is_empty()) {
+            let _ = END_ACCESS_KEYS.set(keys.to_string());
+        }
         let activated = gs.receive_activated().await.map_err(|e| e.to_string())?;
         let mut activated = std::pin::pin!(activated);
         while let Some(a) = std::future::poll_fn(|cx| activated.as_mut().poll_next(cx)).await {
@@ -191,6 +205,9 @@ fn x11() -> Result<(), String> {
             grabbed.push(base | extra);
         }
         if grabbed.len() == 4 {
+            if id == END_REMOTE_ACCESS {
+                let _ = END_ACCESS_KEYS.set(keys.to_string());
+            }
             bound.push((keycode, id));
         } else {
             crate::tailscale::dbg(&format!("{keys} is taken by another program"));

@@ -1358,15 +1358,20 @@ msgid "Watch"
 msgstr "Horfa"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} biður um að stjórna skjánum þínum"
+msgid "{user} wants to control your screen"
+msgstr "{user} vill stjórna skjánum þínum"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Viðkomandi getur notað músina og lyklaborðið þitt. Þú getur tekið stjórnina "
-"aftur hvenær sem er."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Viðkomandi getur notað músina og lyklaborðið þitt."
+
+msgid "To take control back"
+msgstr "Til að taka stjórnina aftur"
+
+msgid "At any time"
+msgstr "Hvenær sem er"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Án svars er því hafnað eftir 1 mínútu."
 
 msgid "Deny"
 msgstr "Hafna"
@@ -3929,12 +3934,24 @@ msgid "Share your screen"
 msgstr "Deila skjánum þínum"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
-msgstr "Allir í herberginu geta horft. Veldu hver má líka nota músina og lyklaborðið þitt."
+msgid "Everyone in the room will see your screen."
+msgstr "Allir í herberginu munu sjá skjáinn þinn."
 
 #: src/window/rooms.rs
-msgid "Nobody, everyone only watches"
-msgstr "Enginn, allir horfa bara"
+msgid "Who can use your mouse and keyboard"
+msgstr "Hver má nota músina og lyklaborðið þitt"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Enginn"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Allir horfa bara"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Má nota skjáinn þinn"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

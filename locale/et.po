@@ -1350,18 +1350,23 @@ msgid "Watch"
 msgstr "Vaata"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} palub sinu ekraani juhtida"
+msgid "{user} wants to control your screen"
+msgstr "{user} soovib sinu ekraani juhtida"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Ta saab kasutada sinu hiirt ja klaviatuuri. Saad juhtimise igal ajal tagasi "
-"võtta."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Ta saab kasutada sinu hiirt ja klaviatuuri."
+
+msgid "To take control back"
+msgstr "Juhtimise tagasivõtmiseks"
+
+msgid "At any time"
+msgstr "Igal ajal"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Vastuseta lükatakse taotlus 1 minuti pärast tagasi."
 
 msgid "Deny"
-msgstr "Keela"
+msgstr "Lükka tagasi"
 
 msgid "Allow"
 msgstr "Luba"
@@ -2063,7 +2068,7 @@ msgid "Pin to top"
 msgstr "Kinnita üles"
 
 msgid "Pinned to top"
-msgstr "Kinnitatud üles<br>"
+msgstr "Kinnitatud üles"
 
 msgid "Unpinned"
 msgstr "Kinnitusest eemaldatud"
@@ -3909,12 +3914,24 @@ msgid "Share your screen"
 msgstr "Jaga oma ekraani"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
-msgstr "Kõik ruumis saavad vaadata. Vali, kes võib ka sinu hiirt ja klaviatuuri kasutada."
+msgid "Everyone in the room will see your screen."
+msgstr "Kõik ruumis näevad sinu ekraani."
 
 #: src/window/rooms.rs
-msgid "Nobody, everyone only watches"
-msgstr "Mitte keegi, kõik ainult vaatavad"
+msgid "Who can use your mouse and keyboard"
+msgstr "Kes võib sinu hiirt ja klaviatuuri kasutada"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Mitte keegi"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Kõik ainult vaatavad"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Võib sinu ekraani kasutada"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

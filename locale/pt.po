@@ -1369,15 +1369,20 @@ msgid "Watch"
 msgstr "Ver"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} pede para controlar o seu ecrã"
+msgid "{user} wants to control your screen"
+msgstr "{user} quer controlar o seu ecrã"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"A pessoa poderá usar o seu rato e teclado. Pode retomar o controlo a "
-"qualquer momento."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "A pessoa poderá usar o seu rato e teclado."
+
+msgid "To take control back"
+msgstr "Para retomar o controlo"
+
+msgid "At any time"
+msgstr "A qualquer momento"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Sem resposta, é recusado em 1 minuto."
 
 msgid "Deny"
 msgstr "Recusar"
@@ -4063,12 +4068,24 @@ msgid "Share your screen"
 msgstr "Partilhar o seu ecrã"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
-msgstr "Todos na sala podem ver. Escolha quem também pode usar o seu rato e teclado."
+msgid "Everyone in the room will see your screen."
+msgstr "Todos na sala vão ver o seu ecrã."
 
 #: src/window/rooms.rs
-msgid "Nobody, everyone only watches"
-msgstr "Ninguém, todos apenas veem"
+msgid "Who can use your mouse and keyboard"
+msgstr "Quem pode usar o seu rato e teclado"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Ninguém"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Todos apenas veem"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Pode usar o seu ecrã"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

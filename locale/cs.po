@@ -1355,15 +1355,20 @@ msgid "Watch"
 msgstr "Sledovat"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} žádá o ovládání vaší obrazovky"
+msgid "{user} wants to control your screen"
+msgstr "{user} chce ovládat vaši obrazovku"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Bude moci používat vaši myš a klávesnici. Ovládání můžete kdykoli převzít "
-"zpět."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Bude moci používat vaši myš a klávesnici."
+
+msgid "To take control back"
+msgstr "Převzetí ovládání zpět"
+
+msgid "At any time"
+msgstr "Kdykoli"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Bez odpovědi bude žádost za 1 minutu zamítnuta."
 
 msgid "Deny"
 msgstr "Zamítnout"
@@ -3906,12 +3911,24 @@ msgid "Share your screen"
 msgstr "Sdílet obrazovku"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
-msgstr "Všichni v místnosti se mohou dívat. Vyberte, kdo smí také používat vaši myš a klávesnici."
+msgid "Everyone in the room will see your screen."
+msgstr "Všichni v místnosti uvidí vaši obrazovku."
 
 #: src/window/rooms.rs
-msgid "Nobody, everyone only watches"
-msgstr "Nikdo, všichni se jen dívají"
+msgid "Who can use your mouse and keyboard"
+msgstr "Kdo smí používat vaši myš a klávesnici"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Nikdo"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Všichni se jen dívají"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Smí používat vaši obrazovku"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

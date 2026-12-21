@@ -523,6 +523,31 @@ banner.remote-banner.pulsing > revealer > widget { animation: remote-pulse 2s ea
     border-radius: 8px;
     background-color: alpha(@card_fg_color, 0.06);
 }
+/* An alert's icon over its heading, on a tint of the accent. */
+.alert-hero {
+    min-width: 64px;
+    min-height: 64px;
+    border-radius: 999px;
+    background-color: alpha(@accent_bg_color, 0.18);
+    color: @accent_color;
+}
+/* What a person asks for, on the corner of their photo; the ring cuts it from the photo. */
+.alert-hero-badge {
+    min-width: 24px;
+    min-height: 24px;
+    border-radius: 999px;
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    box-shadow: 0 0 0 3px @dialog_bg_color;
+}
+/* An avatar standing for nobody in particular: no color of its own. */
+avatar.neutral {
+    background-image: none;
+    background-color: alpha(@window_fg_color, 0.12);
+    color: @window_fg_color;
+}
+/* The chosen row of a list that picks one, with its check. */
+.boxed-list > row.chosen { background-color: alpha(@accent_bg_color, 0.14); }
 "#;
 
 pub fn install() {

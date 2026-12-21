@@ -1295,13 +1295,20 @@ msgid "Watch"
 msgstr "观看"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} 请求控制你的屏幕"
+msgid "{user} wants to control your screen"
+msgstr "{user} 想要控制你的屏幕"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr "对方将能够使用你的鼠标和键盘。你可以随时收回控制权。"
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "对方将能够使用你的鼠标和键盘。"
+
+msgid "To take control back"
+msgstr "收回控制权"
+
+msgid "At any time"
+msgstr "随时"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "若未回应，将在 1 分钟后自动拒绝。"
 
 msgid "Deny"
 msgstr "拒绝"
@@ -3766,12 +3773,24 @@ msgid "Share your screen"
 msgstr "共享你的屏幕"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
-msgstr "房间中的所有人都可以观看。选择还有谁可以使用你的鼠标和键盘。"
+msgid "Everyone in the room will see your screen."
+msgstr "房间中的所有人都会看到你的屏幕。"
 
 #: src/window/rooms.rs
-msgid "Nobody, everyone only watches"
-msgstr "无人，所有人都只观看"
+msgid "Who can use your mouse and keyboard"
+msgstr "谁可以使用你的鼠标和键盘"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "无人"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "所有人都只观看"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "可以使用你的屏幕"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

@@ -1400,15 +1400,20 @@ msgid "Watch"
 msgstr "Παρακολούθηση"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "Ο/Η {user} ζητά να ελέγξει την οθόνη σας"
+msgid "{user} wants to control your screen"
+msgstr "Ο/Η {user} θέλει να ελέγχει την οθόνη σας"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Θα μπορεί να χρησιμοποιεί το ποντίκι και το πληκτρολόγιό σας. Μπορείτε να "
-"πάρετε πίσω τον έλεγχο οποιαδήποτε στιγμή."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Θα μπορεί να χρησιμοποιεί το ποντίκι και το πληκτρολόγιό σας."
+
+msgid "To take control back"
+msgstr "Για να πάρετε πίσω τον έλεγχο"
+
+msgid "At any time"
+msgstr "Οποιαδήποτε στιγμή"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Χωρίς απάντηση, απορρίπτεται σε 1 λεπτό."
 
 msgid "Deny"
 msgstr "Άρνηση"
@@ -4023,12 +4028,24 @@ msgid "Share your screen"
 msgstr "Κοινή χρήση της οθόνης σας"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
-msgstr "Όλοι στο δωμάτιο μπορούν να παρακολουθούν. Επιλέξτε ποιος μπορεί επίσης να χρησιμοποιεί το ποντίκι και το πληκτρολόγιό σας."
+msgid "Everyone in the room will see your screen."
+msgstr "Όλοι στο δωμάτιο θα βλέπουν την οθόνη σας."
 
 #: src/window/rooms.rs
-msgid "Nobody, everyone only watches"
-msgstr "Κανείς, όλοι απλώς παρακολουθούν"
+msgid "Who can use your mouse and keyboard"
+msgstr "Ποιος μπορεί να χρησιμοποιεί το ποντίκι και το πληκτρολόγιό σας"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Κανείς"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Όλοι απλώς παρακολουθούν"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Μπορεί να χρησιμοποιεί την οθόνη σας"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

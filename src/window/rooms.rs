@@ -1158,43 +1158,8 @@ impl RoomsPage {
             self.start_share(None);
             return;
         }
-        let alert = big_gtk_kit::alert::Alert::new(
-            Some(&self.toast),
-            Some(&tr!("Share your screen")),
-            Some(&tr!("Everyone in the room can watch. Choose who may also use your mouse and keyboard.")),
-        );
-        let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
-        let mut choices: Vec<(gtk4::CheckButton, Option<String>)> = Vec::new();
-        let nobody = std::iter::once((tr!("Nobody, everyone only watches"), String::new(), None));
-        for (title, device, ip) in nobody.chain(others.into_iter().map(|(ip, user, device)| (user, device, Some(ip)))) {
-            let check = gtk4::CheckButton::builder().valign(gtk4::Align::Center).build();
-            if let Some((first, _)) = choices.first() {
-                check.set_group(Some(first));
-            } else {
-                check.set_active(true);
-            }
-            let row = libadwaita::ActionRow::builder()
-                .title(glib::markup_escape_text(&title).as_str())
-                .subtitle(glib::markup_escape_text(&device).as_str())
-                .activatable_widget(&check)
-                .build();
-            row.add_prefix(&check);
-            list.append(&row);
-            choices.push((check, ip));
-        }
-        alert.dialog().set_extra_child(Some(&list));
-        alert.add_responses(&[("cancel", &tr!("Cancel")), ("share", &tr!("Share"))]);
-        alert.dialog().set_response_appearance("share", libadwaita::ResponseAppearance::Suggested);
-        alert.set_default_response(Some("share"));
-        alert.dialog().set_close_response("cancel");
         let page = self.clone();
-        alert.choose(move |response| {
-            if response != "share" {
-                return;
-            }
-            let offer = choices.iter().find(|(check, _)| check.is_active()).and_then(|(_, ip)| ip.clone());
-            page.start_share(offer);
-        });
+        ask_whom_to_offer(&self.toast, others, move |offer| page.start_share(offer));
     }
 
     /// Start showing our screen, giving control to the person at `offer` once they watch.
@@ -1457,10 +1422,8 @@ impl RoomsPage {
     /// A viewer asks to control our screen.
     fn ask_control(&self, viewer: u64, user: &str) {
         let Some(win) = self.toolbar.root().and_downcast::<gtk4::Window>() else { return };
-        let dlg = big_gtk_kit::alert::Alert::builder(Some(&super::raise_for_unprompted(&win)))
-            .heading(trf!("{user} asks to control your screen", "user" => user))
-            .body(tr!("They'll be able to use your mouse and keyboard. You can take control back at any time."))
-            .build();
+        let dlg = big_gtk_kit::alert::Alert::builder(Some(&super::raise_for_unprompted(&win))).build();
+        control_request(dlg.dialog(), user, crate::shortcut::end_access_keys());
         dlg.add_response("deny", &tr!("Deny"));
         dlg.add_response("allow", &tr!("Allow"));
         dlg.set_response_appearance("allow", libadwaita::ResponseAppearance::Suggested);
@@ -1490,6 +1453,177 @@ fn room_title(group: &str, call_with: Option<&str>) -> String {
         Some(user) => trf!("Call with {user}", "user" => crate::chat::label(user)),
         None => trf!("Room {group}", "group" => group),
     }
+}
+
+/// Ask, over `parent`, which of `others` (ip, user, device) may also control
+/// the screen about to be shared; `on_offer` gets the chosen one's ip, `None`
+/// for nobody. Nothing when the question is dismissed.
+fn ask_whom_to_offer(
+    parent: &impl IsA<gtk4::Widget>,
+    others: Vec<(String, String, String)>,
+    on_offer: impl FnOnce(Option<String>) + 'static,
+) {
+    let alert = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
+    let heading = tr!("Share your screen");
+    alert.dialog().set_title(&heading);
+    let hero = gtk4::Image::builder().icon_name("video-display-symbolic").pixel_size(32).css_classes(["alert-hero"]).build();
+    let content = alert_top(&hero, &heading, &tr!("Everyone in the room will see your screen."));
+    let question = tr!("Who can use your mouse and keyboard");
+    let label = gtk4::Label::builder().label(&question).xalign(0.0).wrap(true).margin_top(8).css_classes(["heading"]).build();
+    let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+    list.update_property(&[gtk4::accessible::Property::Label(&question)]);
+    let mut choices: Vec<(libadwaita::ActionRow, gtk4::Image, Option<String>)> = Vec::new();
+    let nobody = std::iter::once((None, String::new(), String::new()));
+    for (ip, user, device) in nobody.chain(others.into_iter().map(|(ip, user, device)| (Some(ip), user, device))) {
+        let (title, subtitle, avatar) = match ip {
+            None => {
+                let avatar = libadwaita::Avatar::new(32, None, false);
+                avatar.set_icon_name(Some("view-reveal-symbolic"));
+                avatar.add_css_class("neutral");
+                (tr!("Nobody"), tr!("Everyone only watches"), avatar)
+            }
+            Some(_) => {
+                let avatar = libadwaita::Avatar::new(32, Some(&user), true);
+                crate::avatars::bind(&avatar, &user);
+                let title = if device.is_empty() || device == user {
+                    user
+                } else {
+                    trf!("{user} ({device})", "user" => user, "device" => device)
+                };
+                (title, tr!("Can use your screen"), avatar)
+            }
+        };
+        let row = libadwaita::ActionRow::builder()
+            .title(glib::markup_escape_text(&title).as_str())
+            .subtitle(glib::markup_escape_text(&subtitle).as_str())
+            .activatable(true)
+            .accessible_role(gtk4::AccessibleRole::Radio)
+            .build();
+        row.add_prefix(&avatar);
+        let mark = gtk4::Image::builder().icon_name("object-select-symbolic").css_classes(["accent"]).build();
+        row.add_suffix(&mark);
+        list.append(&row);
+        choices.push((row, mark, ip));
+    }
+    let choices = Rc::new(choices);
+    let choose = {
+        let choices = choices.clone();
+        move |chosen: usize| {
+            for (i, (row, mark, _)) in choices.iter().enumerate() {
+                let on = i == chosen;
+                mark.set_visible(on);
+                if on {
+                    row.add_css_class("chosen");
+                } else {
+                    row.remove_css_class("chosen");
+                }
+                let checked = if on { gtk4::AccessibleTristate::True } else { gtk4::AccessibleTristate::False };
+                row.update_state(&[gtk4::accessible::State::Checked(checked)]);
+            }
+        }
+    };
+    choose(0);
+    list.connect_row_activated(move |_, row| choose(row.index().max(0) as usize));
+    content.append(&label);
+    content.append(&list);
+    alert.dialog().set_extra_child(Some(&content));
+    alert.dialog().set_prefer_wide_layout(true);
+    alert.add_responses(&[("cancel", &tr!("Cancel")), ("share", &tr!("Share"))]);
+    alert.dialog().set_response_appearance("share", libadwaita::ResponseAppearance::Suggested);
+    alert.set_default_response(Some("share"));
+    alert.dialog().set_close_response("cancel");
+    alert.choose(move |response| {
+        if response == "share" {
+            on_offer(choices.iter().find(|(row, _, _)| row.has_css_class("chosen")).and_then(|(_, _, ip)| ip.clone()));
+        }
+    });
+}
+
+
+/// `user`'s request to control the screen, drawn into `dlg`, with `keys`
+/// that take control back when they are bound.
+fn control_request(dlg: &libadwaita::AlertDialog, user: &str, keys: Option<&str>) {
+    let heading = trf!("{user} wants to control your screen", "user" => user);
+    dlg.set_title(&heading);
+    let avatar = libadwaita::Avatar::new(64, Some(user), true);
+    crate::avatars::bind(&avatar, user);
+    let badge = gtk4::Image::builder()
+        .icon_name("input-mouse-symbolic")
+        .halign(gtk4::Align::End)
+        .valign(gtk4::Align::End)
+        .css_classes(["alert-hero-badge"])
+        .build();
+    let hero = gtk4::Overlay::builder().child(&avatar).halign(gtk4::Align::Center).build();
+    hero.add_overlay(&badge);
+    let content = alert_top(&hero, &heading, &tr!("They'll be able to use your mouse and keyboard."));
+    if let Some(keys) = keys {
+        let row = libadwaita::ActionRow::builder().title(tr!("To take control back")).subtitle(tr!("At any time")).build();
+        row.add_prefix(&gtk4::Image::from_icon_name("input-keyboard-symbolic"));
+        let keys = keys_widget(keys);
+        keys.set_valign(gtk4::Align::Center);
+        row.add_suffix(&keys);
+        let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
+        list.append(&row);
+        content.append(&list);
+    }
+    let timeout = gtk4::Label::builder()
+        .label(tr!("Unanswered, it's denied in 1 minute."))
+        .wrap(true)
+        .justify(gtk4::Justification::Center)
+        .css_classes(["caption", "dimmed"])
+        .build();
+    content.append(&timeout);
+    dlg.set_extra_child(Some(&content));
+    dlg.set_prefer_wide_layout(true);
+}
+
+/// The top of an alert drawn as one column: `hero` over its heading and body.
+/// The dialog's own heading stays empty, as it would sit under the hero.
+fn alert_top(hero: &impl IsA<gtk4::Widget>, heading: &str, body: &str) -> gtk4::Box {
+    let column = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+    hero.set_halign(gtk4::Align::Center);
+    column.append(hero);
+    let heading = gtk4::Label::builder().label(heading).wrap(true).justify(gtk4::Justification::Center).css_classes(["title-2"]).build();
+    heading.set_accessible_role(gtk4::AccessibleRole::Heading);
+    column.append(&heading);
+    let body = gtk4::Label::builder().label(body).wrap(true).justify(gtk4::Justification::Center).css_classes(["dimmed"]).build();
+    column.append(&body);
+    column
+}
+
+/// `keys` as the desktop names them, drawn as key caps; as text when they
+/// name no key GTK knows.
+fn keys_widget(keys: &str) -> gtk4::Widget {
+    let accelerator = [Some(keys.to_string()), accelerator_of(keys)]
+        .into_iter()
+        .flatten()
+        .find(|accelerator| gtk4::accelerator_parse(accelerator).is_some());
+    match accelerator {
+        Some(accelerator) => libadwaita::ShortcutLabel::new(&accelerator).upcast(),
+        None => gtk4::Label::new(Some(keys)).upcast(),
+    }
+}
+
+/// "Ctrl+Alt+X" in GTK's notation ("<Control><Alt>x"), when its modifiers are
+/// known ones; GTK still has to know the key.
+fn accelerator_of(label: &str) -> Option<String> {
+    let (modifiers, key) = label.rsplit_once('+')?;
+    let mut accelerator = String::new();
+    for modifier in modifiers.split('+') {
+        accelerator.push_str(match modifier.trim().to_ascii_lowercase().as_str() {
+            "ctrl" | "control" => "<Control>",
+            "alt" => "<Alt>",
+            "shift" => "<Shift>",
+            "super" | "meta" | "logo" => "<Super>",
+            _ => return None,
+        });
+    }
+    let key = key.trim();
+    if key.is_empty() {
+        return None;
+    }
+    accelerator.push_str(&key.to_lowercase());
+    Some(accelerator)
 }
 
 /// A control under the stage: its icon over its name.
@@ -1665,6 +1799,29 @@ mod room_bin {
             bin.set_size_request(1, 1);
             bin.set_child(Some(child));
             bin
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::accelerator_of;
+
+    /// Guards: regression: the portal names keys as text ("Ctrl+Alt+X"), which GTK's widgets don't read.
+    #[test]
+    fn desktop_keys_to_accelerator() {
+        let cases = [
+            ("Ctrl+Alt+X", Some("<Control><Alt>x")),
+            ("Control+Shift+F12", Some("<Control><Shift>f12")),
+            ("Super+M", Some("<Super>m")),
+            ("Meta + Alt + x", Some("<Super><Alt>x")),
+            ("Ctrl+", None),
+            ("Hyper+X", None),
+            ("X", None),
+            ("", None),
+        ];
+        for (label, expected) in cases {
+            assert_eq!(accelerator_of(label).as_deref(), expected, "{label:?}");
         }
     }
 }

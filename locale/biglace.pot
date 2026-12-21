@@ -2317,13 +2317,23 @@ msgstr ""
 
 #: src/window/rooms.rs
 #, rust-format
-msgid "{user} asks to control your screen"
+msgid "{user} wants to control your screen"
 msgstr ""
 
 #: src/window/rooms.rs
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "To take control back"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "At any time"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Unanswered, it's denied in 1 minute."
 msgstr ""
 
 #: src/window/rooms.rs
@@ -4331,11 +4341,23 @@ msgid "Share your screen"
 msgstr ""
 
 #: src/window/rooms.rs
-msgid "Everyone in the room can watch. Choose who may also use your mouse and keyboard."
+msgid "Everyone in the room will see your screen."
 msgstr ""
 
 #: src/window/rooms.rs
-msgid "Nobody, everyone only watches"
+msgid "Who can use your mouse and keyboard"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
 msgstr ""
 
 #: src/window/rooms.rs
