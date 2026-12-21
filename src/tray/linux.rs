@@ -20,19 +20,19 @@ use ksni::{
 use super::Command;
 use crate::{tr, trf};
 
-/// A new message on the tray icon: it travels from one node through the
-/// center to another. Symbolic icons, recolored by the panel like the icon.
-const MESSAGE_FRAMES: [&str; 8] = [
-    "org.communitybig.biglace-tray-message-1-symbolic",
-    "org.communitybig.biglace-tray-message-2-symbolic",
-    "org.communitybig.biglace-tray-message-3-symbolic",
-    "org.communitybig.biglace-tray-message-4-symbolic",
-    "org.communitybig.biglace-tray-message-5-symbolic",
-    "org.communitybig.biglace-tray-message-6-symbolic",
-    "org.communitybig.biglace-tray-message-7-symbolic",
-    "org.communitybig.biglace-tray-message-8-symbolic",
-];
-const FRAME_TIME: Duration = Duration::from_millis(90);
+/// The tray's lace, recolored by the panel. Not named "<app id>-symbolic":
+/// docks like XFCE's docklike prefer that name over the app icon and would
+/// show the bare glyph in the dock.
+const LACE: &str = "org.communitybig.biglace-tray-symbolic";
+/// The same lace in a fixed color for what matters at a glance: someone in
+/// this computer, a voice room, a muted one, a new message.
+const LACE_VISIT: &str = "org.communitybig.biglace-tray-visit";
+const LACE_ROOM: &str = "org.communitybig.biglace-tray-room";
+const LACE_MUTED: &str = "org.communitybig.biglace-tray-muted";
+const LACE_MESSAGE: &str = "org.communitybig.biglace-tray-message";
+/// A new message blinks the lace three times.
+const MESSAGE_FRAMES: [&str; 6] = [LACE_MESSAGE, LACE, LACE_MESSAGE, LACE, LACE_MESSAGE, LACE];
+const FRAME_TIME: Duration = Duration::from_millis(250);
 /// Side of the unread badge drawn over the icon, in pixels.
 const BADGE_SIDE: i32 = 32;
 
@@ -70,20 +70,14 @@ impl Tray for BigLaceTray {
     }
 
     fn icon_name(&self) -> String {
-        // Symbolic SVG ships under usr/share/icons/hicolor/symbolic/apps/.
-        // Themes recolor it to the panel's foreground, so we get a true
-        // monochrome indicator on light and dark panels alike. Not named
-        // "<app id>-symbolic": docks like XFCE's docklike prefer that name
-        // over the app icon and would show the bare glyph in the dock.
-        if let Some((_, icon)) = self.visits.first() {
-            // Someone is in this computer: that matters most.
-            return (*icon).into();
+        // Someone in this computer matters most, then the room.
+        if !self.visits.is_empty() {
+            return LACE_VISIT.into();
         }
         match &self.room {
-            // In a room: a microphone, so it's obvious at a glance.
-            Some((_, false)) => "audio-input-microphone-symbolic".into(),
-            Some((_, true)) => "microphone-disabled-symbolic".into(),
-            None => self.frame.unwrap_or("org.communitybig.biglace-tray-symbolic").into(),
+            Some((_, false)) => LACE_ROOM.into(),
+            Some((_, true)) => LACE_MUTED.into(),
+            None => self.frame.unwrap_or(LACE).into(),
         }
     }
 
