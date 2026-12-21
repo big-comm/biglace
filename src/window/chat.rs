@@ -932,10 +932,13 @@ impl ChatPage {
                 if !p.state.at_end.get() || following.replace(true) {
                     return;
                 }
-                let following = following.clone();
+                let (page, following) = (p.clone(), following.clone());
                 scroll_next_frame(&p.scroll, move |adj| {
                     following.set(false);
-                    adj.set_value(adj.upper() - adj.page_size());
+                    // The person may have scrolled away since.
+                    if page.state.at_end.get() {
+                        adj.set_value(adj.upper() - adj.page_size());
+                    }
                 });
             });
         }
@@ -1446,10 +1449,10 @@ impl ChatPage {
         if older.is_empty() {
             return false;
         }
-        let adj = self.scroll.vadjustment();
-        let (upper, value) = (adj.upper(), adj.value());
+        let upper = self.scroll.vadjustment().upper();
         self.draw_above(&id, &older);
-        once_changed(&self.scroll, move |adj| adj.set_value(value + adj.upper() - upper));
+        // From where the view is then: another page may have come above meanwhile.
+        once_changed(&self.scroll, move |adj| adj.set_value(adj.value() + adj.upper() - upper));
         true
     }
 
