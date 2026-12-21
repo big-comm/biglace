@@ -1,8 +1,8 @@
 //! Global shortcuts, working while another program has the focus: mute the
 //! microphone in a voice room (Ctrl+Alt+M) and end everyone's remote access
 //! to this computer (Ctrl+Alt+X). Through the desktop's GlobalShortcuts
-//! portal on Wayland (the desktop may ask once, and lets the person change
-//! the keys), grabbed on the root window on X11. Set up the first time a room
+//! portal on Wayland (the person can change the keys in the desktop's
+//! settings), grabbed on the root window on X11. Set up the first time a room
 //! is joined or someone comes in; each does nothing when there is nothing to
 //! mute or end.
 
@@ -62,13 +62,14 @@ fn portal() -> Result<(), String> {
                 crate::tailscale::dbg(&format!("can't register with the portal: {e}"));
             }
         }
+        let mute = crate::tr!("Mute or unmute the microphone in a BigLace room");
+        let end = crate::tr!("End everyone's remote access to this computer");
+        approve_on_gnome(&[(TOGGLE_MUTE, &mute, "<Control><Alt>m"), (END_REMOTE_ACCESS, &end, "<Control><Alt>x")]);
         let gs = GlobalShortcuts::with_connection(conn).await.map_err(|e| e.to_string())?;
         let session = gs.create_session(Default::default()).await.map_err(|e| e.to_string())?;
         let shortcuts = [
-            NewShortcut::new(TOGGLE_MUTE, crate::tr!("Mute or unmute the microphone in a BigLace room"))
-                .preferred_trigger("CTRL+ALT+m"),
-            NewShortcut::new(END_REMOTE_ACCESS, crate::tr!("End everyone's remote access to this computer"))
-                .preferred_trigger("CTRL+ALT+x"),
+            NewShortcut::new(TOGGLE_MUTE, mute).preferred_trigger("CTRL+ALT+m"),
+            NewShortcut::new(END_REMOTE_ACCESS, end).preferred_trigger("CTRL+ALT+x"),
         ];
         gs.bind_shortcuts(&session, &shortcuts, None, Default::default())
             .await
@@ -82,6 +83,76 @@ fn portal() -> Result<(), String> {
         }
         Ok(())
     })
+}
+
+/// GNOME asks the person before binding an app's shortcuts it doesn't know
+/// yet. Each of `shortcuts` (id, description, accelerator) it doesn't know is
+/// written into its settings the way its dialog's Add does, so the portal
+/// binds them without asking.
+#[cfg(target_os = "linux")]
+fn approve_on_gnome(shortcuts: &[(&str, &str, &str)]) {
+    use gtk4::gio;
+    let Some(source) = gio::SettingsSchemaSource::default() else { return };
+    if source.lookup(GNOME_APPS_SCHEMA, true).is_none() || source.lookup(GNOME_APP_SCHEMA, true).is_none() {
+        return;
+    }
+    let app = gio::Settings::with_path(GNOME_APP_SCHEMA, &gnome_app_path());
+    let apps = gio::Settings::new(GNOME_APPS_SCHEMA);
+    match add_to_gnome(&app, &apps, shortcuts) {
+        // The portal's dialog reads them from another process.
+        Ok(true) => gio::Settings::sync(),
+        Ok(false) => {}
+        Err(e) => crate::tailscale::dbg(&format!("can't add the shortcuts to GNOME's settings: {e}")),
+    }
+}
+
+#[cfg(target_os = "linux")]
+const GNOME_APPS_SCHEMA: &str = "org.gnome.settings-daemon.global-shortcuts";
+#[cfg(target_os = "linux")]
+const GNOME_APP_SCHEMA: &str = "org.gnome.settings-daemon.global-shortcuts.application";
+
+#[cfg(target_os = "linux")]
+fn gnome_app_path() -> String {
+    format!("/org/gnome/settings-daemon/global-shortcuts/{}/", crate::APP_ID)
+}
+
+/// Adds to `app`'s saved shortcuts the ones it lacks, and BigLace to `apps`'
+/// list; keys the person changed stay as they are. Whether anything was written.
+#[cfg(target_os = "linux")]
+fn add_to_gnome(
+    app: &gtk4::gio::Settings,
+    apps: &gtk4::gio::Settings,
+    shortcuts: &[(&str, &str, &str)],
+) -> Result<bool, gtk4::glib::BoolError> {
+    use gtk4::gio::prelude::*;
+    use gtk4::glib::{self, variant::ToVariant};
+    let saved = app.value("shortcuts");
+    let known: Vec<String> = saved.iter().filter_map(|entry| entry.child_value(0).get::<String>()).collect();
+    let mut entries: Vec<glib::Variant> = saved.iter().collect();
+    let mut added = false;
+    for (id, description, accelerator) in shortcuts {
+        if known.iter().any(|k| k == id) {
+            continue;
+        }
+        let properties = std::collections::HashMap::from([
+            ("shortcuts".to_string(), vec![accelerator.to_string()].to_variant()),
+            ("description".to_string(), description.to_variant()),
+        ]);
+        entries.push((id.to_string(), properties).to_variant());
+        added = true;
+    }
+    if added {
+        let entry_type = glib::VariantTy::new("(sa{sv})")?;
+        app.set_value("shortcuts", &glib::Variant::array_from_iter_with_type(entry_type, entries))?;
+    }
+    let mut listed: Vec<String> = apps.strv("applications").iter().map(|a| a.to_string()).collect();
+    if listed.iter().any(|a| a == crate::APP_ID) {
+        return Ok(added);
+    }
+    listed.push(crate::APP_ID.to_string());
+    let listed: Vec<&str> = listed.iter().map(String::as_str).collect();
+    apps.set_strv("applications", listed.as_slice())?;
+    Ok(true)
 }
 
 #[cfg(target_os = "linux")]
@@ -146,4 +217,46 @@ fn portal() -> Result<(), String> {
 #[cfg(not(target_os = "linux"))]
 fn x11() -> Result<(), String> {
     Err("not available here".into())
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+    use gtk4::gio::{self, prelude::*};
+    use gtk4::glib;
+
+    /// Guards: persisted format: the entries GNOME's own Add writes, kept and added to.
+    #[test]
+    fn gnome_gets_missing_shortcuts_once() {
+        let Some(source) = gio::SettingsSchemaSource::default() else { return };
+        if source.lookup(GNOME_APP_SCHEMA, true).is_none() {
+            eprintln!("skipped: GNOME's global-shortcuts schemas aren't installed");
+            return;
+        }
+        let backend = gio::memory_settings_backend_new();
+        let app = gio::Settings::with_backend_and_path(GNOME_APP_SCHEMA, &backend, &gnome_app_path());
+        let apps = gio::Settings::with_backend(GNOME_APPS_SCHEMA, &backend);
+        // The person moved mute to Super+M earlier.
+        let changed = glib::Variant::parse(
+            Some(glib::VariantTy::new("a(sa{sv})").unwrap()),
+            "[('toggle-mute', {'shortcuts': <['<Super>m']>, 'description': <'Mute'>})]",
+        )
+        .unwrap();
+        app.set_value("shortcuts", &changed).unwrap();
+        let ours = [(TOGGLE_MUTE, "Mute", "<Control><Alt>m"), (END_REMOTE_ACCESS, "End", "<Control><Alt>x")];
+
+        assert!(add_to_gnome(&app, &apps, &ours).unwrap());
+        let saved = app.value("shortcuts");
+        let keys = |i: usize| -> (String, Vec<String>) {
+            let entry = saved.child_value(i);
+            let properties = entry.child_value(1).get::<std::collections::HashMap<String, glib::Variant>>().unwrap();
+            let keys = properties.get("shortcuts").and_then(|k| k.get::<Vec<String>>());
+            (entry.child_value(0).get::<String>().unwrap(), keys.unwrap())
+        };
+        assert_eq!(saved.n_children(), 2);
+        assert_eq!(keys(0), (TOGGLE_MUTE.to_string(), vec!["<Super>m".to_string()]), "the person's keys stay");
+        assert_eq!(keys(1), (END_REMOTE_ACCESS.to_string(), vec!["<Control><Alt>x".to_string()]));
+        assert!(apps.strv("applications").iter().any(|a| a == crate::APP_ID));
+        assert!(!add_to_gnome(&app, &apps, &ours).unwrap(), "nothing new the second time");
+    }
 }
