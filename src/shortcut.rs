@@ -97,7 +97,7 @@ fn portal() -> Result<(), String> {
         let activated = gs.receive_activated().await.map_err(|e| e.to_string())?;
         let changed = gs.receive_shortcuts_changed().await.map_err(|e| e.to_string())?;
         let mut activated = std::pin::pin!(activated);
-        let mut changed = std::pin::pin!(changed);
+        let mut changed = Some(Box::pin(changed));
         enum Event {
             Activated(ashpd::desktop::global_shortcuts::Activated),
             Changed(ashpd::desktop::global_shortcuts::ShortcutsChanged),
@@ -107,8 +107,12 @@ fn portal() -> Result<(), String> {
                 if let Poll::Ready(activated) = activated.as_mut().poll_next(cx) {
                     return Poll::Ready(activated.map(Event::Activated));
                 }
-                if let Poll::Ready(Some(changed)) = changed.as_mut().poll_next(cx) {
-                    return Poll::Ready(Some(Event::Changed(changed)));
+                if let Some(stream) = changed.as_mut() {
+                    match stream.as_mut().poll_next(cx) {
+                        Poll::Ready(Some(change)) => return Poll::Ready(Some(Event::Changed(change))),
+                        Poll::Ready(None) => changed = None,
+                        Poll::Pending => {}
+                    }
                 }
                 Poll::Pending
             })

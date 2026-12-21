@@ -1583,30 +1583,43 @@ fn keys_widget(keys: &str) -> gtk4::Widget {
     };
     let shortcuts: Vec<_> = match parsed(keys) {
         Some(shortcut) => vec![shortcut],
-        None => shortcut_words(keys).into_iter().filter_map(parsed).collect(),
+        // One word that names no key shows the sentence, never fewer shortcuts.
+        None => shortcut_words(keys).into_iter().map(parsed).collect::<Option<_>>().unwrap_or_default(),
     };
     if shortcuts.is_empty() {
         return gtk4::Label::new(Some(keys)).upcast();
     }
     // Alternatives that don't fit beside the row's title go to lines of their own.
-    let caps = libadwaita::WrapBox::builder().child_spacing(4).line_spacing(4).align(1.0).build();
+    let caps = libadwaita::WrapBox::builder()
+        .child_spacing(4)
+        .line_spacing(4)
+        .align(1.0)
+        .accessible_role(gtk4::AccessibleRole::Label)
+        .build();
+    // The caps read as one label: the words between them are only drawn.
+    let drawn = |label: &str, classes: &[&str]| {
+        gtk4::Label::builder().label(label).css_classes(classes).accessible_role(gtk4::AccessibleRole::Presentation).build()
+    };
     let mut spoken = Vec::new();
     for (index, (key, modifiers)) in shortcuts.into_iter().enumerate() {
-        let shortcut = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
+        let shortcut = gtk4::Box::builder().spacing(4).accessible_role(gtk4::AccessibleRole::Presentation).build();
         if index > 0 {
-            shortcut.append(&gtk4::Label::builder().label(tr!("or")).margin_end(4).css_classes(["dimmed"]).build());
+            let or = drawn(&tr!("or"), &["dimmed"]);
+            or.set_margin_end(4);
+            shortcut.append(&or);
         }
         let label = gtk4::accelerator_get_label(key, modifiers);
         // GTK names the modifiers in the desktop's language; the key's own
         // name ends the label, and may itself be "+".
         let key_name = gtk4::accelerator_get_label(key, gtk4::gdk::ModifierType::empty());
         let modifier_names = label.strip_suffix(key_name.as_str()).unwrap_or_default();
-        let names = modifier_names.split('+').filter(|name| !name.is_empty()).chain([key_name.as_str()]);
+        // A shortcut of modifiers alone has no key name.
+        let names = modifier_names.split('+').chain([key_name.as_str()]).filter(|name| !name.is_empty());
         for (part, name) in names.enumerate() {
             if part > 0 {
-                shortcut.append(&gtk4::Label::builder().label("+").css_classes(["dimmed"]).build());
+                shortcut.append(&drawn("+", &["dimmed"]));
             }
-            shortcut.append(&gtk4::Label::builder().label(name).css_classes(["keycap", "heading"]).build());
+            shortcut.append(&drawn(name, &["keycap", "heading"]));
         }
         caps.append(&shortcut);
         spoken.push(label.to_string());
@@ -1616,9 +1629,17 @@ fn keys_widget(keys: &str) -> gtk4::Widget {
 }
 
 /// The words of `keys` that name a shortcut: GNOME's portal puts them in a
-/// translated sentence ("Pressione <Control><Alt>x", "Press A or B").
+/// translated sentence ("Pressione <Control><Alt>x", "Press A or B"). A key
+/// without modifiers is only told apart from the sentence by coming last.
 fn shortcut_words(keys: &str) -> Vec<&str> {
-    keys.split_whitespace().filter(|word| word.contains('<') || word.contains('+')).collect()
+    // Sentence punctuation sticks to a word ("<Control><Alt>x,"); GTK names
+    // the comma and period keys in words.
+    let mut words = keys.split_whitespace().map(|word| word.trim_matches(|c: char| matches!(c, ',' | '.' | ';' | ':' | '"' | '(' | ')')));
+    let shortcuts: Vec<&str> = words.clone().filter(|word| word.contains('<') || word.contains('+')).collect();
+    if shortcuts.is_empty() {
+        return words.next_back().into_iter().collect();
+    }
+    shortcuts
 }
 
 /// "Ctrl+Alt+X" in GTK's notation ("<Control><Alt>x"), when its modifiers are
@@ -1846,11 +1867,12 @@ mod tests {
     /// Guards: regression: GNOME's portal describes the keys in a sentence, which showed as raw text.
     #[test]
     fn shortcut_words_in_sentence() {
-        let cases: [(&str, &[&str]); 5] = [
+        let cases: [(&str, &[&str]); 6] = [
             ("Pressione <Control><Alt>x", &["<Control><Alt>x"]),
             ("Press <Super>a or <Alt>F4", &["<Super>a", "<Alt>F4"]),
             ("Ctrl+Alt+X", &["Ctrl+Alt+X"]),
-            ("Pressione F12", &[]),
+            ("Pressione F12", &["F12"]),
+            ("Press <Control><Alt>x, <Super>a.", &["<Control><Alt>x", "<Super>a"]),
             ("", &[]),
         ];
         for (keys, expected) in cases {
