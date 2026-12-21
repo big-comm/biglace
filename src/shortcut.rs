@@ -107,16 +107,22 @@ fn x11() -> Result<(), String> {
             continue;
         };
         let base = ModMask::CONTROL | ModMask::M1;
-        // Also with Num Lock / Caps Lock on.
-        let mut taken = false;
+        // Also with Num Lock / Caps Lock on: all four, or none held.
+        let mut grabbed = Vec::new();
         for extra in [ModMask::from(0u16), ModMask::M2, ModMask::LOCK, ModMask::M2 | ModMask::LOCK] {
             let grab = conn.grab_key(true, root, base | extra, keycode, GrabMode::ASYNC, GrabMode::ASYNC);
-            taken |= grab.map_err(|e| e.to_string())?.check().is_err();
+            if grab.map_err(|e| e.to_string())?.check().is_err() {
+                break;
+            }
+            grabbed.push(base | extra);
         }
-        if taken {
-            crate::tailscale::dbg(&format!("{keys} is taken by another program"));
-        } else {
+        if grabbed.len() == 4 {
             bound.push((keycode, id));
+        } else {
+            crate::tailscale::dbg(&format!("{keys} is taken by another program"));
+            for modifiers in grabbed {
+                conn.ungrab_key(keycode, root, modifiers).map_err(|e| e.to_string())?;
+            }
         }
     }
     if bound.is_empty() {
