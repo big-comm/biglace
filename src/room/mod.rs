@@ -199,7 +199,12 @@ struct CameraIn {
     /// The layer whose decoder a worker is opening: off the datagram thread,
     /// whose voice would wait for it.
     opening: Option<u8>,
+    /// A decoder that failed to open is not tried again before this.
+    retry_at: Option<std::time::Instant>,
 }
+
+/// How long a camera whose decoder failed to open waits to try again.
+const CAMERA_RETRY: Duration = Duration::from_secs(2);
 
 /// The layers of each camera between us and one peer.
 struct CameraLayers {
@@ -568,6 +573,7 @@ impl Room {
                                 // Stopped outside the lock the datagram thread takes.
                                 let stopped = camera_in.lock().ok().and_then(|mut c| {
                                     c.opening = None;
+                                    c.retry_at = None;
                                     c.decoder.take()
                                 });
                                 drop(stopped);
@@ -611,6 +617,7 @@ impl Room {
             drop(stopped);
             let stopped = camera_in.lock().ok().and_then(|mut c| {
                 c.opening = None;
+                c.retry_at = None;
                 c.decoder.take()
             });
             drop(stopped);
@@ -649,15 +656,14 @@ impl Room {
         });
         let Some((ip, link, (voice_in, sound_in, camera_in, camera_on), resends, layers)) = peer else { return };
         match link.receive(from, datagram) {
-            Some(datagram::Datagram::Voice(frames)) => {
+            Some(datagram::Datagram::Voice { carried, own }) => {
                 if let Some(voice) = voice_in.lock().ok().as_mut().and_then(|slot| slot.as_mut()) {
                     let now = std::time::Instant::now();
-                    // A datagram's own packet comes last, after the one it carries again.
-                    if let Some((own, carried)) = frames.split_last() {
-                        for frame in carried {
-                            voice.push_copy(frame.sequence, frame.timestamp, &frame.opus, now);
-                        }
-                        voice.push(own.sequence, own.timestamp, &own.opus, now);
+                    if let Some(frame) = carried {
+                        voice.push_copy(frame.sequence, frame.timestamp, &frame.opus, now);
+                    }
+                    if let Some(frame) = own {
+                        voice.push(frame.sequence, frame.timestamp, &frame.opus, now);
                     }
                 }
             }
@@ -676,6 +682,7 @@ impl Room {
                     if let Some(d) = camera.decoder.as_ref() {
                         d.push_rtp(&packet);
                     }
+                    drop(camera);
                 } else {
                     // Packets of the layer we asked for before, still on their way.
                     if current.is_some() && layer != layers.asking.load(Ordering::Relaxed) {
@@ -684,6 +691,9 @@ impl Room {
                     // A packet the network held back past their camera's stop
                     // must not open its window again.
                     if !camera_on.load(Ordering::Relaxed) {
+                        return;
+                    }
+                    if camera.retry_at.is_some_and(|at| std::time::Instant::now() < at) {
                         return;
                     }
                     camera.opening = Some(layer);
@@ -1084,7 +1094,17 @@ fn open_camera(camera_in: &Arc<Mutex<CameraIn>>, replaced: Option<camera::Decode
     let worker_camera_in = camera_in.clone();
     let ip = ip.to_string();
     let opened = std::thread::Builder::new().name("biglace-room-camera".into()).spawn(move || {
+        // Closed, it shows no more frames: one it showed after the camera
+        // stopped goes with forget.
         drop(replaced);
+        if let Ok(camera) = worker_camera_in.lock() {
+            if camera.opening != Some(layer) {
+                if camera.decoder.is_none() && camera.opening.is_none() {
+                    camera::forget(&ip);
+                }
+                return;
+            }
+        }
         tailscale::dbg(&format!("room: showing {ip}'s camera at {}", camera::layer_name(layer)));
         // Its requests go back to the peer the camera comes from.
         let decoder = camera::Decoder::new_rtp(&ip, layer, move |request| match request {
@@ -1103,6 +1123,7 @@ fn open_camera(camera_in: &Arc<Mutex<CameraIn>>, replaced: Option<camera::Decode
             drop(decoder);
             return;
         }
+        camera.retry_at = decoder.is_none().then(|| std::time::Instant::now() + CAMERA_RETRY);
         (camera.decoder, camera.opening) = (decoder, None);
     });
     if let Err(e) = opened {

@@ -176,8 +176,9 @@ pub struct VoiceFrame {
 /// What a peer's datagram held.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Datagram {
-    /// Voice packets not taken before, oldest first.
-    Voice(Vec<VoiceFrame>),
+    /// Voice not taken before: the packet a datagram carries again (the
+    /// one before its own) and its own.
+    Voice { carried: Option<VoiceFrame>, own: Option<VoiceFrame> },
     /// A packet of the computer's sound it shares.
     Sound(VoiceFrame),
     /// One RTP packet of its camera.
@@ -366,7 +367,7 @@ impl PeerLink {
         match kind {
             VOICE if body.len() >= 4 && fresh(&self.voice_seen, sequence) => {
                 let timestamp = u32::from_be_bytes(body[..4].try_into().ok()?);
-                Some(Datagram::Voice(vec![VoiceFrame { sequence, timestamp, opus: body[4..].to_vec() }]))
+                Some(Datagram::Voice { carried: None, own: Some(VoiceFrame { sequence, timestamp, opus: body[4..].to_vec() }) })
             }
             VOICE_REDUNDANT => self.redundant_voice(sequence, &body),
             SOUND if body.len() >= 4 && fresh(&self.sound_seen, sequence) => {
@@ -389,19 +390,15 @@ impl PeerLink {
         let (previous_timestamp, rest) = rest.split_first_chunk::<4>()?;
         let (length, rest) = rest.split_first_chunk::<2>()?;
         let (previous, opus) = rest.split_at_checked(usize::from(u16::from_be_bytes(*length)))?;
-        let mut frames = Vec::with_capacity(2);
         let previous_sequence = sequence.checked_sub(1).filter(|&s| s > 0);
-        if let Some(previous_sequence) = previous_sequence.filter(|&s| fresh(&self.voice_seen, s)) {
-            frames.push(VoiceFrame {
-                sequence: previous_sequence,
-                timestamp: u32::from_be_bytes(*previous_timestamp),
-                opus: previous.to_vec(),
-            });
-        }
-        if fresh(&self.voice_seen, sequence) {
-            frames.push(VoiceFrame { sequence, timestamp: u32::from_be_bytes(*timestamp), opus: opus.to_vec() });
-        }
-        (!frames.is_empty()).then_some(Datagram::Voice(frames))
+        let carried = previous_sequence.filter(|&s| fresh(&self.voice_seen, s)).map(|previous_sequence| VoiceFrame {
+            sequence: previous_sequence,
+            timestamp: u32::from_be_bytes(*previous_timestamp),
+            opus: previous.to_vec(),
+        });
+        let own = fresh(&self.voice_seen, sequence)
+            .then(|| VoiceFrame { sequence, timestamp: u32::from_be_bytes(*timestamp), opus: opus.to_vec() });
+        (carried.is_some() || own.is_some()).then_some(Datagram::Voice { carried, own })
     }
 }
 
@@ -453,7 +450,7 @@ mod tests {
         assert_eq!(
             got,
             [
-                Datagram::Voice(vec![frame(7, b"opus frame")]),
+                Datagram::Voice { carried: None, own: Some(frame(7, b"opus frame")) },
                 Datagram::Sound(frame(3, b"music")),
                 Datagram::Video(rtp.to_vec()),
                 Datagram::Resend(vec![5, 6, 65535]),
@@ -515,8 +512,8 @@ mod tests {
         let (from, d1) = recv(&b_sock);
         let (_, lost) = recv(&b_sock);
         let (_, d3) = recv(&b_sock);
-        assert_eq!(b.receive(from, &d1), Some(Datagram::Voice(vec![one.clone()])));
-        assert_eq!(b.receive(from, &d3), Some(Datagram::Voice(vec![two.clone(), three.clone()])));
+        assert_eq!(b.receive(from, &d1), Some(Datagram::Voice { carried: None, own: Some(one.clone()) }));
+        assert_eq!(b.receive(from, &d3), Some(Datagram::Voice { carried: Some(two.clone()), own: Some(three.clone()) }));
         assert_eq!(b.receive(from, &lost), None, "the lost packet's own datagram, late");
         assert_eq!(b.receive(from, &d3), None, "the same datagram again");
 
@@ -524,6 +521,17 @@ mod tests {
         a.send_voice(&after_pause, Some(&three));
         let (_, d4) = recv(&b_sock);
         assert_eq!(d4[0], VOICE, "a packet from before the pause went along");
+
+        // Reordered: the later datagram already gave this one's own packet,
+        // so it holds only the one it carries again.
+        let five = VoiceFrame { sequence: 5, timestamp: after_pause.timestamp + 960, opus: b"five".to_vec() };
+        let six = VoiceFrame { sequence: 6, timestamp: five.timestamp + 960, opus: b"six".to_vec() };
+        a.send_voice(&five, Some(&after_pause));
+        a.send_voice(&six, Some(&five));
+        let (_, d5) = recv(&b_sock);
+        let (_, d6) = recv(&b_sock);
+        assert_eq!(b.receive(from, &d6), Some(Datagram::Voice { carried: Some(five), own: Some(six) }));
+        assert_eq!(b.receive(from, &d5), Some(Datagram::Voice { carried: Some(after_pause), own: None }));
 
         let older = PeerLink::new(from.ip(), Some(Arc::new(UdpSocket::bind("127.0.0.1:0").unwrap())));
         let mut advert = b.advert();
