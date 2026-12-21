@@ -2500,6 +2500,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Oprește sau pornește microfonul într-o cameră BigLace"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Încheie accesul la distanță al tuturor la acest calculator"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace nu cunoaște încă placa de rețea a acelui computer"
 
@@ -2873,8 +2876,8 @@ msgstr ""
 "{name} nu poate fi contactat în rețeaua locală — încearcă din nou când este "
 "în apropiere"
 
-msgid "End remote access"
-msgstr "Încheie accesul la distanță"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Încheie accesul la distanță (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Cum vă văd toți în conversații."

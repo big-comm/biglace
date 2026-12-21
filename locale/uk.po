@@ -2482,6 +2482,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Увімкнути або вимкнути мікрофон у кімнаті BigLace"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Завершити віддалений доступ усіх до цього комп’ютера"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace ще не знає мережеву карту цього комп'ютера"
 
@@ -2854,8 +2857,8 @@ msgstr ""
 "{name} недоступний у локальній мережі — спробуйте ще раз, коли пристрій буде "
 "поруч"
 
-msgid "End remote access"
-msgstr "Завершити віддалений доступ"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Завершити віддалений доступ (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Як вас бачать усі в розмовах."

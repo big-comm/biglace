@@ -189,7 +189,7 @@ impl Tray for BigLaceTray {
             }
             items.push(
                 StandardItem {
-                    label: tr!("End remote access"),
+                    label: tr!("End remote access (Ctrl+Alt+X)"),
                     icon_name: "process-stop-symbolic".into(),
                     activate: Box::new(|t: &mut BigLaceTray| t.send(Command::EndVisits)),
                     ..Default::default()

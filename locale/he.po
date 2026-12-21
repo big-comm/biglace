@@ -2385,6 +2385,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "השתקה או ביטול השתקה של המיקרופון בחדר BigLace"
 
+msgid "End everyone's remote access to this computer"
+msgstr "סיום הגישה המרוחקת של כולם למחשב הזה"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace עדיין לא מכיר את כרטיס הרשת של המחשב הזה"
 
@@ -2752,8 +2755,8 @@ msgid ""
 "{name} can't be reached on the local network — try again when it's nearby"
 msgstr "לא ניתן להגיע אל {name} ברשת המקומית — נסו שוב כשהמכשיר בקרבת מקום"
 
-msgid "End remote access"
-msgstr "סיום הגישה המרוחקת"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "סיום הגישה המרוחקת (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "כך כולם רואים אותך בשיחות."

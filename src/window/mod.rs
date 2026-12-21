@@ -514,7 +514,7 @@ fn wire(ctx: &Ctx) -> bool {
                 h.update_room(room.clone());
             }
             if room.is_some() {
-                crate::room::shortcut::ensure();
+                crate::shortcut::ensure();
             }
         });
     }

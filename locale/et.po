@@ -2457,6 +2457,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Vaigista või luba mikrofon BigLace'i ruumis"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Lõpeta kõigi kaugjuurdepääs sellele arvutile"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace ei tunne veel selle arvuti võrgukaarti"
 
@@ -2826,8 +2829,8 @@ msgid ""
 "{name} can't be reached on the local network — try again when it's nearby"
 msgstr "{name} pole kohtvõrgus kättesaadav — proovi uuesti, kui see on lähedal"
 
-msgid "End remote access"
-msgstr "Lõpeta kaugjuurdepääs"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Lõpeta kaugjuurdepääs (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Kuidas kõik sind vestlustes näevad."

@@ -2455,6 +2455,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Ztlumit nebo zapnout mikrofon v místnosti BigLace"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Ukončit vzdálený přístup všech k tomuto počítači"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace zatím nezná síťovou kartu tohoto počítače"
 
@@ -2825,8 +2828,8 @@ msgid ""
 msgstr ""
 "{name} není v místní síti dosažitelné — zkuste to znovu, až bude poblíž"
 
-msgid "End remote access"
-msgstr "Ukončit vzdálený přístup"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Ukončit vzdálený přístup (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Jak vás všichni vidí v konverzacích."

@@ -2539,6 +2539,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Σίγαση ή άρση σίγασης του μικροφώνου σε δωμάτιο του BigLace"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Τερματισμός της απομακρυσμένης πρόσβασης όλων σε αυτόν τον υπολογιστή"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "Το BigLace δεν γνωρίζει ακόμα την κάρτα δικτύου αυτού του υπολογιστή"
 
@@ -2918,8 +2921,8 @@ msgstr ""
 "δεν είναι δυνατή η σύνδεση με {name} στο τοπικό δίκτυο — δοκιμάστε ξανά όταν "
 "είναι κοντά"
 
-msgid "End remote access"
-msgstr "Τερματισμός απομακρυσμένης πρόσβασης"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Τερματισμός απομακρυσμένης πρόσβασης (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Πώς σας βλέπουν όλοι στις συνομιλίες."

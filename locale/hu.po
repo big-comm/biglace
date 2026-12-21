@@ -2492,6 +2492,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Mikrofon némítása vagy visszakapcsolása egy BigLace-szobában"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Mindenki távoli hozzáférésének befejezése ehhez a számítógéphez"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "A BigLace még nem ismeri annak a számítógépnek a hálózati kártyáját"
 
@@ -2865,8 +2868,8 @@ msgid ""
 msgstr ""
 "{name} nem érhető el a helyi hálózaton — próbáld újra, ha a közelben van"
 
-msgid "End remote access"
-msgstr "Távoli hozzáférés befejezése"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Távoli hozzáférés befejezése (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Így lát téged mindenki a beszélgetésekben."

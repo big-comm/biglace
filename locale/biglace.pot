@@ -135,7 +135,7 @@ msgid "Show BigLace"
 msgstr ""
 
 #: src/tray/linux.rs
-msgid "End remote access"
+msgid "End remote access (Ctrl+Alt+X)"
 msgstr ""
 
 #: src/tray/linux.rs
@@ -3204,8 +3204,12 @@ msgstr ""
 msgid "{user} ({device})"
 msgstr ""
 
-#: src/room/shortcut.rs
+#: src/shortcut.rs
 msgid "Mute or unmute the microphone in a BigLace room"
+msgstr ""
+
+#: src/shortcut.rs
+msgid "End everyone's remote access to this computer"
 msgstr ""
 
 #: src/window/phone_link.rs

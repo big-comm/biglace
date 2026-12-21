@@ -2361,6 +2361,9 @@ msgstr "那边的屏幕已锁定，而 GNOME 不允许远程访问锁定的屏�
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "在 BigLace 房间中静音或取消静音麦克风"
 
+msgid "End everyone's remote access to this computer"
+msgstr "结束所有人对这台电脑的远程访问"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace 还不知道那台电脑的网卡"
 
@@ -2725,8 +2728,8 @@ msgid ""
 "{name} can't be reached on the local network — try again when it's nearby"
 msgstr "无法在本地网络上连接到 {name} — 等它在附近时再试"
 
-msgid "End remote access"
-msgstr "结束远程访问"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "结束远程访问 (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "大家在对话中看到的你的名称。"

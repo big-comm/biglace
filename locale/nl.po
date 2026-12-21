@@ -2501,6 +2501,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "De microfoon dempen of het dempen opheffen in een BigLace-ruimte"
 
+msgid "End everyone's remote access to this computer"
+msgstr "De toegang op afstand van iedereen tot deze computer beëindigen"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace kent de netwerkkaart van die computer nog niet"
 
@@ -2875,8 +2878,8 @@ msgstr ""
 "{name} is niet bereikbaar op het lokale netwerk — probeer het opnieuw als "
 "het in de buurt is"
 
-msgid "End remote access"
-msgstr "Toegang op afstand beëindigen"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Toegang op afstand beëindigen (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Hoe iedereen je ziet in gesprekken."

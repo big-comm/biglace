@@ -60,6 +60,7 @@ mod remote;
 mod chat;
 mod room;
 mod secrets;
+mod shortcut;
 mod support;
 mod subprocess;
 mod tailscale;

@@ -2478,6 +2478,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "BigLace ルームでマイクをミュートまたはミュート解除"
 
+msgid "End everyone's remote access to this computer"
+msgstr "このコンピューターへの全員のリモートアクセスを終了"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace はそのコンピューターのネットワークカードをまだ把握していません"
 
@@ -2852,8 +2855,8 @@ msgstr ""
 "ローカルネットワークで {name} に接続できません — 近くにあるときに再試行してく"
 "ださい"
 
-msgid "End remote access"
-msgstr "リモートアクセスを終了"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "リモートアクセスを終了 (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "会話でみんなに表示される名前です。"
