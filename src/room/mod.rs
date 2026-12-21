@@ -547,7 +547,7 @@ impl Room {
                             live.store(v.get("live").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             tiles.store(v.get("tiles").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             offers_control
-                                .store(v.get("gives_you_control").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
+                                .store(v.get("offers_control").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             if v.get("hand").and_then(|m| m.as_bool()) == Some(true) {
                                 // An age, not a time: every peer then agrees on who
                                 // raised first, whatever their clocks say.
@@ -977,7 +977,7 @@ impl Room {
             "hand": hand_since != 0,
             "hand_ms": now_us().saturating_sub(hand_since) / 1000,
             "tiles": true,
-            "gives_you_control": stage::offers_control_to(ip),
+            "offers_control": stage::offers_control_to(ip),
             "pc_sound": self.pc_sound.lock().is_ok_and(|p| p.is_some()),
             "datagrams": peer.advert(),
         })

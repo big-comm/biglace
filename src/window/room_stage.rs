@@ -524,8 +524,7 @@ impl Tile {
         self.root.queue_allocate();
     }
 
-    /// Our own share is on this tile, with our camera small over it so we
-    /// see ourselves.
+    /// Whether this tile shows our own share.
     fn own_screen_shown(&self) -> bool {
         self.view.borrow().me && self.screen.get_visible()
     }

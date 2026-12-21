@@ -62,7 +62,7 @@ pub(super) struct Stage {
     last_info: Mutex<Option<Vec<u8>>>,
     /// The viewer allowed to control the screen.
     controller: Mutex<Option<u64>>,
-    /// The address given control when the presenter started: their first
+    /// The address offered control when the presenter started: their first
     /// window on the share takes it without asking. Locked before
     /// `controller` when both are.
     offered: Mutex<Option<String>>,
@@ -346,9 +346,9 @@ impl Stage {
             .unwrap_or_default()
     }
 
-    /// The offer of control is for `ip`: viewer `id` takes it, in one step
-    /// with the offer's lock so a revoke can't fall in between. Gives who
-    /// held control before.
+    /// Viewer `id` at `ip` takes the offer of control, under the offer's lock
+    /// so a revoke can't fall in between. Returns the previous controller,
+    /// or `None` when the offer isn't for `ip`.
     fn claim_offer(&self, ip: &str, id: u64) -> Option<Option<u64>> {
         let mut offered = self.offered.lock().ok()?;
         offered.take_if(|o| o == ip)?;
@@ -362,7 +362,10 @@ impl Stage {
         if let Some(p) = previous.filter(|p| *p != id) {
             self.tell(p, false);
         }
-        self.tell(id, true);
+        // A grant or revoke on another thread may have come first.
+        if self.controller.lock().is_ok_and(|c| *c == Some(id)) {
+            self.tell(id, true);
+        }
         self.pointer_follows_control();
     }
 
