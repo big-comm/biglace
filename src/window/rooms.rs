@@ -1471,7 +1471,7 @@ fn ask_whom_to_offer(
     let question = tr!("Who can use your mouse and keyboard");
     let label = gtk4::Label::builder().label(&question).xalign(0.0).wrap(true).margin_top(8).css_classes(["heading"]).build();
     let list = gtk4::ListBox::builder().selection_mode(gtk4::SelectionMode::None).css_classes(["boxed-list"]).build();
-    list.update_property(&[gtk4::accessible::Property::Label(&question)]);
+    big_gtk_kit::accessible::relate(&list, gtk4::AccessibleRelation::LabelledBy, &[label.upcast_ref()]);
     let mut choices: Vec<(libadwaita::ActionRow, gtk4::Image, Option<String>)> = Vec::new();
     let nobody = std::iter::once((None, String::new(), String::new()));
     for (ip, user, device) in nobody.chain(others.into_iter().map(|(ip, user, device)| (Some(ip), user, device))) {
@@ -1506,12 +1506,14 @@ fn ask_whom_to_offer(
         choices.push((row, mark, ip));
     }
     let choices = Rc::new(choices);
+    let current = Rc::new(std::cell::Cell::new(0));
     let choose = {
-        let choices = choices.clone();
-        move |chosen: usize| {
+        let (choices, current) = (choices.clone(), current.clone());
+        move |index: usize| {
+            current.set(index);
             for (i, (row, mark, _)) in choices.iter().enumerate() {
-                let on = i == chosen;
-                mark.set_visible(on);
+                let on = i == index;
+                mark.set_opacity(if on { 1.0 } else { 0.0 });
                 if on {
                     row.add_css_class("chosen");
                 } else {
@@ -1534,11 +1536,10 @@ fn ask_whom_to_offer(
     alert.dialog().set_close_response("cancel");
     alert.choose(move |response| {
         if response == "share" {
-            on_offer(choices.iter().find(|(row, _, _)| row.has_css_class("chosen")).and_then(|(_, _, ip)| ip.clone()));
+            on_offer(choices.get(current.get()).and_then(|(_, _, ip)| ip.clone()));
         }
     });
 }
-
 
 /// `user`'s request to control the screen, drawn into `dlg`, with `keys`
 /// that take control back when they are bound.
@@ -1553,11 +1554,11 @@ fn control_request(dlg: &libadwaita::AlertDialog, user: &str, keys: Option<&str>
         .valign(gtk4::Align::End)
         .css_classes(["alert-hero-badge"])
         .build();
-    let hero = gtk4::Overlay::builder().child(&avatar).halign(gtk4::Align::Center).build();
+    let hero = gtk4::Overlay::builder().child(&avatar).build();
     hero.add_overlay(&badge);
     let content = alert_top(&hero, &heading, &tr!("They'll be able to use your mouse and keyboard."));
     if let Some(keys) = keys {
-        let row = libadwaita::ActionRow::builder().title(tr!("To take control back")).subtitle(tr!("At any time")).build();
+        let row = libadwaita::ActionRow::builder().use_markup(false).title(tr!("To take control back")).subtitle(tr!("At any time")).build();
         row.add_prefix(&gtk4::Image::from_icon_name("input-keyboard-symbolic"));
         let keys = keys_widget(keys);
         keys.set_valign(gtk4::Align::Center);
@@ -1584,7 +1585,6 @@ fn alert_top(hero: &impl IsA<gtk4::Widget>, heading: &str, body: &str) -> gtk4::
     hero.set_halign(gtk4::Align::Center);
     column.append(hero);
     let heading = gtk4::Label::builder().label(heading).wrap(true).justify(gtk4::Justification::Center).css_classes(["title-2"]).build();
-    heading.set_accessible_role(gtk4::AccessibleRole::Heading);
     column.append(&heading);
     let body = gtk4::Label::builder().label(body).wrap(true).justify(gtk4::Justification::Center).css_classes(["dimmed"]).build();
     column.append(&body);
@@ -1594,7 +1594,9 @@ fn alert_top(hero: &impl IsA<gtk4::Widget>, heading: &str, body: &str) -> gtk4::
 /// `keys` as the desktop names them, drawn as key caps; as text when they
 /// name no key GTK knows.
 fn keys_widget(keys: &str) -> gtk4::Widget {
-    let accelerator = [Some(keys.to_string()), accelerator_of(keys)]
+    // Key names are case-sensitive to GTK ("F12", but "space"), and desktops
+    // write them either way.
+    let accelerator = [Some(keys.to_string()), accelerator_of(keys), accelerator_of(&keys.to_lowercase())]
         .into_iter()
         .flatten()
         .find(|accelerator| gtk4::accelerator_parse(accelerator).is_some());
@@ -1622,7 +1624,7 @@ fn accelerator_of(label: &str) -> Option<String> {
     if key.is_empty() {
         return None;
     }
-    accelerator.push_str(&key.to_lowercase());
+    accelerator.push_str(key);
     Some(accelerator)
 }
 
@@ -1808,12 +1810,13 @@ mod tests {
     use super::accelerator_of;
 
     /// Guards: regression: the portal names keys as text ("Ctrl+Alt+X"), which GTK's widgets don't read.
+    /// The key keeps its case: GTK takes "F12" and "Print", not "f12" or "print".
     #[test]
     fn desktop_keys_to_accelerator() {
         let cases = [
-            ("Ctrl+Alt+X", Some("<Control><Alt>x")),
-            ("Control+Shift+F12", Some("<Control><Shift>f12")),
-            ("Super+M", Some("<Super>m")),
+            ("Ctrl+Alt+X", Some("<Control><Alt>X")),
+            ("Control+Shift+F12", Some("<Control><Shift>F12")),
+            ("Super+Print", Some("<Super>Print")),
             ("Meta + Alt + x", Some("<Super><Alt>x")),
             ("Ctrl+", None),
             ("Hyper+X", None),

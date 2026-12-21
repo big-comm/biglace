@@ -980,18 +980,20 @@ fn wire_input(
     }
     picture.add_controller(scroll);
 
-    // Keys go to the remote screen, except F11 (full screen here) and Esc
-    // while full screen (leaves it). What goes
-    // is the key's own symbol, without Shift & co. applied ("a", not "A"):
+    // Keys go to the remote screen, except F11 (full screen here) and a bare
+    // Esc while full screen (leaves it). What goes is the key's own symbol,
+    // without Shift & co. applied ("a", not "A"):
     // the remote side applies its modifiers itself, and a release always
     // names the same key as its press — otherwise a Shift let go first left
     // "A" (and the Shift some compositors add to type it) held down there.
     let held: Rc<RefCell<std::collections::HashMap<u32, u32>>> = Rc::default();
+    // The key of an Esc that left full screen, until let go: its repeats stay here too.
+    let leaving: Rc<Cell<Option<u32>>> = Rc::default();
     let keys = gtk4::EventControllerKey::new();
     keys.set_propagation_phase(gtk4::PropagationPhase::Capture);
     {
-        let (send, win, held) = (send.clone(), win.clone(), held.clone());
-        keys.connect_key_pressed(move |c, keyval, keycode, _| {
+        let (send, win, held, leaving) = (send.clone(), win.clone(), held.clone(), leaving.clone());
+        keys.connect_key_pressed(move |c, keyval, keycode, state| {
             if keyval == gdk::Key::F11 {
                 if win.is_fullscreen() {
                     win.unfullscreen();
@@ -1000,8 +1002,14 @@ fn wire_input(
                 }
                 return glib::Propagation::Stop;
             }
-            if keyval == gdk::Key::Escape && win.is_fullscreen() {
+            if leaving.get() == Some(keycode) {
+                return glib::Propagation::Stop;
+            }
+            let bare = (state & gtk4::accelerator_get_default_mod_mask()).is_empty();
+            let sent = held.borrow().contains_key(&keycode);
+            if keyval == gdk::Key::Escape && bare && !sent && win.is_fullscreen() {
                 win.unfullscreen();
+                leaving.set(Some(keycode));
                 return glib::Propagation::Stop;
             }
             let keysym = base_keysym(c, keyval, keycode);
@@ -1011,10 +1019,13 @@ fn wire_input(
         });
     }
     {
-        let (send, held) = (send.clone(), held.clone());
+        let (send, held, leaving) = (send.clone(), held.clone(), leaving.clone());
         keys.connect_key_released(move |c, keyval, keycode, _| {
-            // An Esc that left full screen was never pressed there.
-            if keyval == gdk::Key::F11 || (keyval == gdk::Key::Escape && !held.borrow().contains_key(&keycode)) {
+            if leaving.get() == Some(keycode) {
+                leaving.set(None);
+                return;
+            }
+            if keyval == gdk::Key::F11 {
                 return;
             }
             let keysym = held.borrow_mut().remove(&keycode).unwrap_or_else(|| base_keysym(c, keyval, keycode));
@@ -1025,6 +1036,7 @@ fn wire_input(
     // window): let them go there too, or they stay pressed on the remote screen.
     let focus = gtk4::EventControllerFocus::new();
     focus.connect_leave(move |_| {
+        leaving.set(None);
         for (_, keysym) in held.borrow_mut().drain() {
             send(Input::Key { keysym, pressed: false });
         }

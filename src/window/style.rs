@@ -540,14 +540,16 @@ banner.remote-banner.pulsing > revealer > widget { animation: remote-pulse 2s ea
     color: @accent_fg_color;
     box-shadow: 0 0 0 3px @dialog_bg_color;
 }
-/* An avatar standing for nobody in particular: no color of its own. */
-avatar.neutral {
+/* An avatar standing for nobody in particular: no color of its own. The
+ * color class sits on AdwAvatar's inner node. */
+.neutral avatar {
     background-image: none;
     background-color: alpha(@window_fg_color, 0.12);
     color: @window_fg_color;
 }
-/* The chosen row of a list that picks one, with its check. */
-.boxed-list > row.chosen { background-color: alpha(@accent_bg_color, 0.14); }
+/* The chosen row of a list that picks one, with its check; an image, so
+ * the row's own hover and press colors still show over it. */
+.boxed-list > row.chosen { background-image: image(alpha(@accent_bg_color, 0.14)); }
 "#;
 
 pub fn install() {
