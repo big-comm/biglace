@@ -24,16 +24,34 @@ use crate::{tr, trf};
 /// docks like XFCE's docklike prefer that name over the app icon and would
 /// show the bare glyph in the dock.
 const LACE: &str = "org.communitybig.biglace-tray-symbolic";
-/// The same lace in a fixed color for what matters at a glance: someone in
-/// this computer, a voice room, a muted one, a new message.
-const LACE_VISIT: &str = "org.communitybig.biglace-tray-visit";
-const LACE_ROOM: &str = "org.communitybig.biglace-tray-room";
-const LACE_MUTED: &str = "org.communitybig.biglace-tray-muted";
-const LACE_MESSAGE: &str = "org.communitybig.biglace-tray-message";
-/// A new message blinks the lace three times.
-const MESSAGE_FRAMES: [&str; 6] = [LACE_MESSAGE, LACE, LACE_MESSAGE, LACE, LACE_MESSAGE, LACE];
+/// What the colored dot over the lace says, in its order of importance
+/// below a new message: someone in this computer, then a voice room.
+#[derive(Clone, Copy)]
+enum Dot {
+    Visit,
+    Room,
+    Muted,
+    Message,
+}
+
+impl Dot {
+    const ALL: [Self; 4] = [Self::Visit, Self::Room, Self::Muted, Self::Message];
+
+    /// Orange, green, red and blue of the GNOME palette.
+    fn color(self) -> (f64, f64, f64) {
+        match self {
+            Self::Visit => (1.0, 0.471, 0.0),
+            Self::Room => (0.2, 0.82, 0.478),
+            Self::Muted => (0.878, 0.106, 0.141),
+            Self::Message => (0.208, 0.518, 0.894),
+        }
+    }
+}
+
+/// A new message blinks the dot three times.
+const MESSAGE_FRAMES: [bool; 6] = [true, false, true, false, true, false];
 const FRAME_TIME: Duration = Duration::from_millis(250);
-/// Side of the unread badge drawn over the icon, in pixels.
+/// Side of the overlay drawn over the icon (dot or unread badge), in pixels.
 const BADGE_SIDE: i32 = 32;
 
 pub struct BigLaceTray {
@@ -45,10 +63,12 @@ pub struct BigLaceTray {
     pub room: Option<(String, bool)>,
     /// People in this computer (terminal, files, screen): a line each, and the icon for it.
     visits: Vec<(String, &'static str)>,
-    /// The new-message animation's frame on show, if it plays.
-    frame: Option<&'static str>,
+    /// The new-message dot is lit in this frame of its animation.
+    message_lit: bool,
     /// The unread count over the icon (none when nothing is unread).
     badge: Vec<Icon>,
+    /// Each `Dot`, drawn once.
+    dots: [Vec<Icon>; 4],
     sender: async_channel::Sender<Command>,
 }
 
@@ -70,19 +90,23 @@ impl Tray for BigLaceTray {
     }
 
     fn icon_name(&self) -> String {
-        // Someone in this computer matters most, then the room.
-        if !self.visits.is_empty() {
-            return LACE_VISIT.into();
-        }
-        match &self.room {
-            Some((_, false)) => LACE_ROOM.into(),
-            Some((_, true)) => LACE_MUTED.into(),
-            None => self.frame.unwrap_or(LACE).into(),
-        }
+        LACE.into()
     }
 
+    /// One overlay fits: a new message's blink, then the state's dot, then
+    /// the unread count.
     fn overlay_icon_pixmap(&self) -> Vec<Icon> {
-        self.badge.clone()
+        let dot = if self.message_lit {
+            Some(Dot::Message)
+        } else if !self.visits.is_empty() {
+            Some(Dot::Visit)
+        } else {
+            self.room.as_ref().map(|(_, muted)| if *muted { Dot::Muted } else { Dot::Room })
+        };
+        match dot {
+            Some(dot) => self.dots[dot as usize].clone(),
+            None => self.badge.clone(),
+        }
     }
 
     fn tool_tip(&self) -> ToolTip {
@@ -260,7 +284,7 @@ impl HandleImpl {
             let mut frames = MESSAGE_FRAMES.iter();
             glib::timeout_add_local(FRAME_TIME, move || {
                 let frame = frames.next().copied();
-                handle.update(|t| t.frame = frame);
+                handle.update(|t| t.message_lit = frame == Some(true));
                 if frame.is_some() {
                     return glib::ControlFlow::Continue;
                 }
@@ -300,6 +324,22 @@ fn unread_badge(count: u32) -> Result<Vec<Icon>, cairo::Error> {
     Ok(vec![Icon { width: BADGE_SIDE, height: BADGE_SIDE, data: to_sni_argb(&pixels) }])
 }
 
+/// A disc of `dot`'s color with a clear margin, as the overlay icon.
+fn draw_dot(dot: Dot) -> Result<Vec<Icon>, cairo::Error> {
+    let mut surface = cairo::ImageSurface::create(cairo::Format::ARgb32, BADGE_SIDE, BADGE_SIDE)?;
+    {
+        let cr = cairo::Context::new(&surface)?;
+        let mid = f64::from(BADGE_SIDE) / 2.0;
+        let (r, g, b) = dot.color();
+        cr.set_source_rgb(r, g, b);
+        cr.arc(mid, mid, mid * 0.8, 0.0, std::f64::consts::TAU);
+        cr.fill()?;
+    }
+    surface.flush();
+    let pixels = surface.data().map_err(|_| cairo::Error::SurfaceFinished)?;
+    Ok(vec![Icon { width: BADGE_SIDE, height: BADGE_SIDE, data: to_sni_argb(&pixels) }])
+}
+
 /// Cairo's premultiplied, native-endian ARGB32 to the straight, big-endian
 /// ARGB32 a StatusNotifierItem carries.
 fn to_sni_argb(cairo_pixels: &[u8]) -> Vec<u8> {
@@ -333,8 +373,14 @@ pub fn spawn() -> Option<(async_channel::Receiver<Command>, HandleImpl)> {
         local: false,
         room: None,
         visits: Vec::new(),
-        frame: None,
+        message_lit: false,
         badge: vec![],
+        dots: Dot::ALL.map(|dot| {
+            draw_dot(dot).unwrap_or_else(|e| {
+                crate::tailscale::dbg(&format!("tray: could not draw a state dot: {e}"));
+                vec![]
+            })
+        }),
         sender: tx,
     };
     match tray.assume_sni_available(true).spawn() {
@@ -356,6 +402,19 @@ mod tests {
         let cairo_px = 0x8080_0000u32.to_ne_bytes();
         assert_eq!(to_sni_argb(&cairo_px), [0x80, 0xFF, 0x00, 0x00]);
         assert_eq!(to_sni_argb(&[0, 0, 0, 0]), [0, 0, 0, 0]);
+    }
+
+    #[test]
+    fn dot_draws_its_color() {
+        for dot in Dot::ALL {
+            let icons = draw_dot(dot).unwrap();
+            let px = icons[0].data.as_chunks::<4>().0;
+            let mid = (BADGE_SIDE / 2 * BADGE_SIDE + BADGE_SIDE / 2) as usize;
+            let (r, g, b) = dot.color();
+            let channel = |c: f64| (c * 255.0).round() as u8;
+            assert_eq!(px[mid], [255, channel(r), channel(g), channel(b)]);
+            assert_eq!(px[0][0], 0, "corner outside the dot is transparent");
+        }
     }
 
     #[test]
