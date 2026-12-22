@@ -156,6 +156,10 @@ pub fn preview_picture(ip: &str, width: u32, height: u32, data: gtk4::glib::Byte
     super::room_view_changed();
 }
 
+/// Fewer pictures a second than this look slow: webcams give raw 1080p at 5
+/// over USB 2.
+const SMOOTH_FPS: f64 = 20.0;
+
 /// A camera this computer has: (name for people, how to open it).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Device {
@@ -166,6 +170,48 @@ pub struct Device {
     pub path: String,
     /// Its PipeWire node name, when PipeWire manages it (how it's opened).
     pub node: Option<String>,
+    /// The size asked of it (see [`best_size`]).
+    size: Option<String>,
+}
+
+/// Whether a device offering `caps` is a camera for people: it captures (no
+/// metadata node), and in color (no infrared camera for signing in by face).
+fn shows_people(caps: &gst::CapsRef) -> bool {
+    let gray = |format: &str| format.starts_with("GRAY");
+    caps.iter().any(|s| match s.name().as_str() {
+        "image/jpeg" => true,
+        "video/x-raw" => match (s.get::<&str>("format"), s.get::<gst::List>("format")) {
+            (Ok(format), _) => !gray(format),
+            (_, Ok(formats)) => formats.iter().any(|f| f.get::<&str>().is_ok_and(|f| !gray(f))),
+            _ => true,
+        },
+        _ => false,
+    })
+}
+
+/// The size to ask of a camera that offers `caps`, as caps: the widest up to
+/// 1080p that isn't slow, JPEG before raw. `None` when no size is listed.
+/// PipeWire takes a size the camera lacks, or a range's least (1x1), and the
+/// camera then refuses to start.
+fn best_size(caps: &gst::CapsRef) -> Option<String> {
+    let fps = |s: &gst::StructureRef| {
+        let rate = |f: gst::Fraction| f64::from(f.numer()) / f64::from(f.denom());
+        if let Ok(one) = s.get::<gst::Fraction>("framerate") {
+            rate(one)
+        } else if let Ok(list) = s.get::<gst::List>("framerate") {
+            list.iter().filter_map(|v| v.get::<gst::Fraction>().ok()).map(rate).fold(0.0, f64::max)
+        } else {
+            s.get::<gst::FractionRange>("framerate").map_or(0.0, |range| rate(range.max()))
+        }
+    };
+    caps.iter_with_features()
+        .filter(|(_, features)| features.contains(gst::CAPS_FEATURE_MEMORY_SYSTEM_MEMORY))
+        .filter(|(s, _)| matches!(s.name().as_str(), "image/jpeg" | "video/x-raw"))
+        .filter_map(|(s, _)| Some((s, s.get::<i32>("width").ok()?, s.get::<i32>("height").ok()?)))
+        .filter(|(_, width, height)| (1..=1920).contains(width) && (1..=1080).contains(height))
+        // Of one width, the least tall: closest to the tiles' 16:9.
+        .max_by_key(|(s, width, height)| (fps(s) >= SMOOTH_FPS, *width, -height, s.name() == "image/jpeg"))
+        .map(|(s, width, height)| format!("{},width={width},height={height}", s.name()))
 }
 
 /// Cameras plugged in (V4L2 capture devices).
@@ -185,6 +231,8 @@ pub fn devices() -> Vec<Device> {
         // PipeWire lists each camera too: that's the way to open it, shared
         // with other programs instead of taking the device for ourselves.
         let node = get("node.name");
+        let caps = d.caps();
+        let size = caps.as_ref().and_then(|c| best_size(c));
         let path = match get("api.v4l2.path").or_else(|| get("device.path")) {
             Some(p) => p,
             None => match &node {
@@ -193,15 +241,14 @@ pub fn devices() -> Vec<Device> {
             },
         };
         if let Some(known) = out.iter_mut().find(|x| x.path == path) {
-            if known.node.is_none() {
+            if known.node.is_none() && node.is_some() {
                 known.node = node;
+                known.size = size;
             }
             continue;
         }
-        // Only devices that really capture (not metadata nodes).
-        let caps_ok = d.caps().is_some_and(|c| c.iter().any(|s| s.name().starts_with("video/x-raw") || s.name() == "image/jpeg"));
-        if caps_ok {
-            out.push(Device { name: d.display_name().to_string(), path, node });
+        if caps.is_some_and(|c| shows_people(&c)) {
+            out.push(Device { name: d.display_name().to_string(), path, node, size });
         }
     }
     monitor.stop();
@@ -222,13 +269,13 @@ fn source_desc(device: Option<&Device>) -> String {
         None => (String::new(), ""),
     };
     // Without the camera role WirePlumber takes the stream for an unknown
-    // kind and links it to nothing ("target not found"). Webcams give their
-    // full size and rate only as JPEG (raw 1080p runs at 5 fps over USB 2).
+    // kind and links it to nothing ("target not found"). A camera another
+    // program has open keeps that program's format, whatever it is.
+    let size = device.and_then(|d| d.size.as_ref()).map(|s| format!("{s};")).unwrap_or_default();
     format!(
         "pipewiresrc name=camera{target} always-copy=true \
          stream-properties=props,media.role=Camera,media.category=Capture,media.type=Video{keep} \
-         ! image/jpeg,width=1920,height=1080;image/jpeg,width=1280,height=720;\
-           video/x-raw,width=[1,1920],height=[1,1080];image/jpeg;video/x-raw \
+         ! {size}image/jpeg;video/x-raw \
          ! decodebin"
     )
 }
@@ -726,6 +773,49 @@ mod tests {
         drop(cap);
         eprintln!("encoded pictures: {}", got.load(Ordering::Relaxed));
         assert!(got.load(Ordering::Relaxed) > 10);
+    }
+
+    /// What each kind of camera offers, and the size asked of it.
+    #[test]
+    fn size_the_camera_offers() {
+        gst::init().unwrap();
+        let cases = [
+            // A USB webcam: full size at full rate only as JPEG.
+            (
+                "video/x-raw,format=YUY2,width=1920,height=1080,framerate=5/1;image/jpeg,width=640,height=480,framerate=30/1;\
+                 image/jpeg,width=1920,height=1080,framerate={(fraction)30/1,(fraction)15/1}",
+                Some("image/jpeg,width=1920,height=1080"),
+            ),
+            // Neither 1080p nor 720p, raw only.
+            ("video/x-raw,format=YUY2,width=640,height=360,framerate=30/1", Some("video/x-raw,width=640,height=360")),
+            ("image/jpeg,width=800,height=600,framerate=30/1;image/jpeg,width=320,height=240,framerate=30/1", Some("image/jpeg,width=800,height=600")),
+            ("image/jpeg,width=1280,height=960,framerate=30/1;image/jpeg,width=1280,height=720,framerate=30/1", Some("image/jpeg,width=1280,height=720")),
+            // Larger than any layer: only when there is nothing else.
+            ("image/jpeg,width=3840,height=2160,framerate=30/1;image/jpeg,width=1280,height=720,framerate=30/1", Some("image/jpeg,width=1280,height=720")),
+            ("image/jpeg,width=3840,height=2160,framerate=30/1", None),
+            ("video/x-raw,width=[1,8192],height=[1,8192],framerate=[0/1,1000/1]", None),
+        ];
+        for (offered, expected) in cases {
+            let caps: gst::Caps = offered.parse().unwrap();
+            assert_eq!(best_size(&caps).as_deref(), expected, "{offered}");
+        }
+    }
+
+    #[test]
+    fn infrared_cameras_left_out() {
+        gst::init().unwrap();
+        let cases = [
+            ("video/x-raw,format=GRAY8,width=640,height=360", false),
+            ("video/x-raw,format={GRAY8,GRAY16_LE},width=640,height=360", false),
+            ("video/x-raw,format={GRAY8,YUY2},width=640,height=360", true),
+            ("video/x-raw,format=YUY2,width=640,height=360", true),
+            ("image/jpeg,width=640,height=360", true),
+            ("application/x-metadata", false),
+        ];
+        for (offered, expected) in cases {
+            let caps: gst::Caps = offered.parse().unwrap();
+            assert_eq!(shows_people(&caps), expected, "{offered}");
+        }
     }
 
     /// A new picture wakes the stage.
