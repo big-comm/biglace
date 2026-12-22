@@ -1300,6 +1300,10 @@ msgstr "Stäng av ljud"
 msgid "Mute your microphone for everyone"
 msgstr "Stäng av din mikrofon för alla"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Vilken mikrofon"
+
 msgid "Which camera"
 msgstr "Vilken kamera"
 
@@ -4141,3 +4145,7 @@ msgstr "Du kan ändå logga ut på den här datorn: BigLace glömmer den sparade
 #: src/window/rooms.rs
 msgid "or"
 msgstr "eller"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Systemets standard"

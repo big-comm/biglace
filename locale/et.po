@@ -1281,6 +1281,10 @@ msgstr "Vaigista"
 msgid "Mute your microphone for everyone"
 msgstr "Vaigista oma mikrofon kõigi jaoks"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Milline mikrofon"
+
 msgid "Which camera"
 msgstr "Milline kaamera"
 
@@ -4110,3 +4114,7 @@ msgstr "Saad siiski sellest arvutist välja logida: BigLace unustab salvestatud 
 #: src/window/rooms.rs
 msgid "or"
 msgstr "või"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Süsteemi vaikemikrofon"

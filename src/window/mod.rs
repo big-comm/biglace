@@ -10,6 +10,7 @@ mod composer;
 mod content;
 mod create_network;
 mod emoji_picker;
+mod device_picker;
 mod dialogs;
 mod groups;
 mod invites;

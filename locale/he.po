@@ -1243,6 +1243,10 @@ msgstr "השתקה"
 msgid "Mute your microphone for everyone"
 msgstr "השתק את המיקרופון שלך עבור כולם"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "איזה מיקרופון"
+
 msgid "Which camera"
 msgstr "איזו מצלמה"
 
@@ -4017,3 +4021,7 @@ msgstr "עדיין ניתן להתנתק במחשב זה: BigLace ישכח את 
 #: src/window/rooms.rs
 msgid "or"
 msgstr "או"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "ברירת המחדל של המערכת"

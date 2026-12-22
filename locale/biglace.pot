@@ -2712,6 +2712,10 @@ msgstr ""
 msgid "Nobody is watching your screen yet"
 msgstr ""
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr ""
+
 #: src/window/rooms.rs src/window/webcam_ui.rs
 msgid "Which camera"
 msgstr ""
@@ -2931,6 +2935,10 @@ msgstr ""
 
 #: src/window/rooms.rs
 msgid "Turn on camera"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "System default"
 msgstr ""
 
 #: src/window/rooms.rs

@@ -28,6 +28,7 @@ use crate::tailscale::{self, Identity};
 pub mod broadcast;
 pub mod camera;
 pub mod live_picture;
+pub mod microphone;
 pub mod share_audio;
 pub mod stage;
 mod datagram;
@@ -50,7 +51,7 @@ const HAND_LOWERS_AFTER_US: u64 = 2_000_000;
 /// A peer that stops reading for this long is dropped.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 
-/// The default microphone.
+/// The microphone (see [`microphone::follow`]).
 const MIC_CAPTURE: &str = "pulsesrc name=mic buffer-time=40000 latency-time=10000";
 
 /// `capture` → voice Opus (mono 48 kHz, 20 ms frames, DTX).
@@ -1187,6 +1188,9 @@ fn start_capture(room: &Arc<Room>, desc: &str, send: fn(&Room, &[u8], u64)) -> a
     use gstreamer as gst;
     use gstreamer_app as gst_app;
     let p = crate::pipeline::parse(desc)?;
+    if let Ok(mic) = crate::pipeline::element(&p, "mic") {
+        microphone::follow(&mic);
+    }
     let sink: gst_app::AppSink = crate::pipeline::element(&p, "asink")?;
     let weak = Arc::downgrade(room);
     sink.set_callbacks(
@@ -1373,7 +1377,12 @@ pub fn show_camera(ip: &str, height: u32) {
     }
 }
 
-/// Turn our camera on (`path`: which one; None: the first; at most 30
+/// Whether our camera is on in the room we're in.
+pub fn camera_on() -> bool {
+    room().is_some_and(|room| room.camera_on())
+}
+
+/// Turn our camera on (`path`: which one; None: the one picked; at most 30
 /// frames a second when `light`) or off.
 pub fn set_camera(on: bool, path: Option<String>, light: bool) -> Result<(), String> {
     let room = room().ok_or_else(|| crate::tr!("you are not in a room"))?;

@@ -1303,6 +1303,10 @@ msgstr "Demp"
 msgid "Mute your microphone for everyone"
 msgstr "Demp mikrofonen din for alle"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Hvilken mikrofon"
+
 msgid "Which camera"
 msgstr "Hvilket kamera"
 
@@ -4149,3 +4153,7 @@ msgstr "Du kan likevel logge ut på denne datamaskinen: BigLace glemmer den lagr
 #: src/window/rooms.rs
 msgid "or"
 msgstr "eller"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Systemstandard"

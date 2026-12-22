@@ -1302,6 +1302,10 @@ msgstr "Выключить микрофон"
 msgid "Mute your microphone for everyone"
 msgstr "Выключить ваш микрофон для всех"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Какой микрофон"
+
 msgid "Which camera"
 msgstr "Какая камера"
 
@@ -4150,3 +4154,7 @@ msgstr "Вы всё равно можете выйти на этом компь�
 #: src/window/rooms.rs
 msgid "or"
 msgstr "или"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Системный по умолчанию"

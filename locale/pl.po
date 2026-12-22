@@ -1302,6 +1302,10 @@ msgstr "Wycisz"
 msgid "Mute your microphone for everyone"
 msgstr "Wycisz swój mikrofon dla wszystkich"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Który mikrofon"
+
 msgid "Which camera"
 msgstr "Która kamera"
 
@@ -4152,3 +4156,7 @@ msgstr "Nadal możesz wylogować się na tym komputerze: BigLace zapomni zapisan
 #: src/window/rooms.rs
 msgid "or"
 msgstr "lub"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Domyślny w systemie"

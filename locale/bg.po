@@ -1298,6 +1298,10 @@ msgstr "Заглушаване"
 msgid "Mute your microphone for everyone"
 msgstr "Заглушаване на микрофона ви за всички"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Кой микрофон"
+
 msgid "Which camera"
 msgstr "Коя камера"
 
@@ -4148,3 +4152,7 @@ msgstr "Все пак можете да излезете на този комп�
 #: src/window/rooms.rs
 msgid "or"
 msgstr "или"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "По подразбиране за системата"

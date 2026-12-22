@@ -1325,6 +1325,10 @@ msgstr "Couper le micro"
 msgid "Mute your microphone for everyone"
 msgstr "Couper votre micro pour tout le monde"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Quel micro"
+
 msgid "Which camera"
 msgstr "Quelle caméra"
 
@@ -4207,3 +4211,7 @@ msgstr "Vous pouvez quand même vous déconnecter sur cet ordinateur : BigLace o
 #: src/window/rooms.rs
 msgid "or"
 msgstr "ou"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Micro par défaut du système"

@@ -174,11 +174,24 @@ pub struct Device {
     size: Option<String>,
 }
 
+/// The camera the person picked, by its path, while BigLace runs.
+static PICK: Mutex<Option<String>> = Mutex::new(None);
+
+/// A camera turned on without saying which is `path` from now on, while it is
+/// connected (`None`: the first).
+pub fn choose(path: Option<String>) {
+    if let Ok(mut pick) = PICK.lock() {
+        *pick = path;
+    }
+}
+
 /// Whether a device offering `caps` is a camera for people: it captures (no
 /// metadata node), and in color (no infrared camera for signing in by face).
 fn shows_people(caps: &gst::CapsRef) -> bool {
     let gray = |format: &str| format.starts_with("GRAY");
-    caps.iter().any(|s| match s.name().as_str() {
+    // The same formats again in the GPU's memory don't say their colors.
+    let plain = caps.iter_with_features().filter(|(_, features)| features.contains(gst::CAPS_FEATURE_MEMORY_SYSTEM_MEMORY));
+    plain.map(|(s, _)| s).any(|s| match s.name().as_str() {
         "image/jpeg" => true,
         "video/x-raw" => match (s.get::<&str>("format"), s.get::<gst::List>("format")) {
             (Ok(format), _) => !gray(format),
@@ -440,8 +453,12 @@ pub fn start(path: Option<&str>, my_ip: &str, light: bool, send: impl Fn(Encoded
     let device = match path {
         _ if fake => None,
         Some(p) => Some(devices().into_iter().find(|d| d.path == p).ok_or_else(|| crate::tr!("the chosen camera is not connected"))?),
-        // The first by name too, so it is watched like a chosen one.
-        None => devices().into_iter().next(),
+        // By name too, so it is watched like a chosen one.
+        None => {
+            let cameras = devices();
+            let picked = PICK.lock().ok().and_then(|pick| pick.clone());
+            cameras.iter().find(|d| Some(&d.path) == picked.as_ref()).or(cameras.first()).cloned()
+        }
     };
     let send: Sender = Arc::new(send);
     let most_fps = if light { LIGHT_FPS } else { MAX_FPS };
@@ -806,6 +823,7 @@ mod tests {
         gst::init().unwrap();
         let cases = [
             ("video/x-raw,format=GRAY8,width=640,height=360", false),
+            ("video/x-raw(memory:DMABuf),format=DMA_DRM,drm-format=R8,width=640,height=360;video/x-raw,format=GRAY8,width=640,height=360", false),
             ("video/x-raw,format={GRAY8,GRAY16_LE},width=640,height=360", false),
             ("video/x-raw,format={GRAY8,YUY2},width=640,height=360", true),
             ("video/x-raw,format=YUY2,width=640,height=360", true),

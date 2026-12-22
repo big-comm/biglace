@@ -1289,6 +1289,10 @@ msgstr "Sessize al"
 msgid "Mute your microphone for everyone"
 msgstr "Mikrofonunuzu herkes için kapatın"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Hangi mikrofon"
+
 msgid "Which camera"
 msgstr "Hangi kamera"
 
@@ -4119,3 +4123,7 @@ msgstr "Yine de bu bilgisayarda oturumu kapatabilirsiniz: BigLace kayıtlı anah
 #: src/window/rooms.rs
 msgid "or"
 msgstr "veya"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Sistem varsayılanı"

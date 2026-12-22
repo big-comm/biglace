@@ -1292,6 +1292,10 @@ msgstr "Stlmiť"
 msgid "Mute your microphone for everyone"
 msgstr "Stlmiť mikrofón pre všetkých"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Ktorý mikrofón"
+
 msgid "Which camera"
 msgstr "Ktorá kamera"
 
@@ -4126,3 +4130,7 @@ msgstr "Na tomto počítači sa môžete aj tak odhlásiť: BigLace zabudne ulo�
 #: src/window/rooms.rs
 msgid "or"
 msgstr "alebo"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Predvolený v systéme"

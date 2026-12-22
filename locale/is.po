@@ -1289,6 +1289,10 @@ msgstr "Þagga"
 msgid "Mute your microphone for everyone"
 msgstr "Þagga hljóðnemann þinn fyrir alla"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Hvaða hljóðnemi"
+
 msgid "Which camera"
 msgstr "Hvaða myndavél"
 
@@ -4130,3 +4134,7 @@ msgstr "Þú getur samt skráð þig út á þessari tölvu: BigLace gleymir vis
 #: src/window/rooms.rs
 msgid "or"
 msgstr "eða"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Sjálfgefinn í kerfinu"

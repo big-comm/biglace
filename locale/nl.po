@@ -1310,6 +1310,10 @@ msgstr "Dempen"
 msgid "Mute your microphone for everyone"
 msgstr "Je microfoon voor iedereen dempen"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Welke microfoon"
+
 msgid "Which camera"
 msgstr "Welke camera"
 
@@ -4174,3 +4178,7 @@ msgstr "Je kunt je toch op deze computer afmelden: BigLace vergeet de opgeslagen
 #: src/window/rooms.rs
 msgid "or"
 msgstr "of"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Systeemstandaard"

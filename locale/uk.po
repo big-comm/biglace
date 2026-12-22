@@ -1296,6 +1296,10 @@ msgstr "Вимкнути мікрофон"
 msgid "Mute your microphone for everyone"
 msgstr "Вимкнути ваш мікрофон для всіх"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Який мікрофон"
+
 msgid "Which camera"
 msgstr "Яка камера"
 
@@ -4146,3 +4150,7 @@ msgstr "Ви все одно можете вийти на цьому комп'ю
 #: src/window/rooms.rs
 msgid "or"
 msgstr "або"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Типовий системний"

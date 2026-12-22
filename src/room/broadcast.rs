@@ -44,7 +44,7 @@ fn pipeline_desc(sink: &str, speakers: &str) -> String {
          ! x264enc tune=zerolatency speed-preset=veryfast bitrate={VIDEO_KBPS} key-int-max={} \
          ! video/x-h264,profile=main ! h264parse ! queue ! mux. \
          pulsesrc device=\"{speakers}\" {capture} ! {audio} ! mix. \
-         pulsesrc {capture} ! {audio} ! volume name=mic mute=true ! mix. \
+         pulsesrc name=microphone {capture} ! {audio} ! volume name=mic mute=true ! mix. \
          audiomixer name=mix latency={MIX_WAIT_NS} ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
          flvmux name=mux streamable=true latency={MUX_WAIT_NS} ! {sink}",
         FRAME_RATE * 2,
@@ -93,6 +93,7 @@ impl Broadcast {
         gst::init().map_err(|e| e.to_string())?;
         let pipeline = crate::pipeline::parse(&pipeline_desc(sink, speakers)).map_err(|e| e.to_string())?;
         let video: gst_app::AppSrc = crate::pipeline::element(&pipeline, "video").map_err(|e| e.to_string())?;
+        super::microphone::follow(&crate::pipeline::element(&pipeline, "microphone").map_err(|e| e.to_string())?);
         let mic = crate::pipeline::element(&pipeline, "mic").map_err(|e| e.to_string())?;
         let sink = crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?;
         set_up(&sink);

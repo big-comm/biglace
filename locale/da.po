@@ -1307,6 +1307,10 @@ msgstr "Slå lyd fra"
 msgid "Mute your microphone for everyone"
 msgstr "Slå din mikrofon fra for alle"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Hvilken mikrofon"
+
 msgid "Which camera"
 msgstr "Hvilket kamera"
 
@@ -4155,3 +4159,7 @@ msgstr "Du kan stadig logge ud på denne computer: BigLace glemmer den gemte nø
 #: src/window/rooms.rs
 msgid "or"
 msgstr "eller"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Systemets standard"

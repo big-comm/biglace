@@ -1292,6 +1292,10 @@ msgstr "Utišaj"
 msgid "Mute your microphone for everyone"
 msgstr "Utišaj svoj mikrofon za sve"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Koji mikrofon"
+
 msgid "Which camera"
 msgstr "Koja kamera"
 
@@ -4134,3 +4138,7 @@ msgstr "Ipak se možete odjaviti na ovom računalu: BigLace zaboravlja spremljen
 #: src/window/rooms.rs
 msgid "or"
 msgstr "ili"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Zadani u sustavu"

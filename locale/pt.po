@@ -1300,6 +1300,10 @@ msgstr "Silenciar"
 msgid "Mute your microphone for everyone"
 msgstr "Silenciar o seu microfone para todos"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Qual microfone"
+
 msgid "Which camera"
 msgstr "Qual câmara"
 
@@ -4264,3 +4268,7 @@ msgstr "Pode mesmo assim terminar a sessão neste computador: o BigLace esquece 
 #: src/window/rooms.rs
 msgid "or"
 msgstr "ou"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Predefinido do sistema"

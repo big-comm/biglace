@@ -1331,6 +1331,10 @@ msgstr "Σίγαση"
 msgid "Mute your microphone for everyone"
 msgstr "Σίγαση του μικροφώνου σας για όλους"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Ποιο μικρόφωνο"
+
 msgid "Which camera"
 msgstr "Ποια κάμερα"
 
@@ -4224,3 +4228,7 @@ msgstr "Μπορείτε ακόμα να αποσυνδεθείτε σε αυτ�
 #: src/window/rooms.rs
 msgid "or"
 msgstr "ή"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Προεπιλογή συστήματος"

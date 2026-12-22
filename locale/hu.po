@@ -1299,6 +1299,10 @@ msgstr "Némítás"
 msgid "Mute your microphone for everyone"
 msgstr "Mikrofon némítása mindenki számára"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Melyik mikrofon"
+
 msgid "Which camera"
 msgstr "Melyik kamera"
 
@@ -4167,3 +4171,7 @@ msgstr "Ezen a számítógépen így is kijelentkezhetsz: a BigLace elfelejti a 
 #: src/window/rooms.rs
 msgid "or"
 msgstr "vagy"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "A rendszer alapértelmezettje"

@@ -9,6 +9,7 @@ use std::rc::Rc;
 use crate::invite::{self, RoomInfo};
 use crate::room::broadcast::Broadcast;
 use crate::room::{self, MemberView, RoomEvent};
+use super::device_picker::{DevicePicker, DeviceWatch};
 use crate::tr;
 use crate::trf;
 
@@ -63,13 +64,20 @@ pub struct RoomsPage {
     control_shown: Rc<RefCell<Vec<(u64, String, bool)>>>,
     /// Everyone's camera (or photo), grid or speaker view.
     stage: super::room_stage::Stage,
-    /// Our camera on/off, and which one.
+    /// Our camera on/off, which one, and which microphone.
     btn_camera: gtk4::ToggleButton,
-    camera_pick: gtk4::DropDown,
+    camera_pick: Rc<DevicePicker>,
+    /// While the camera turns on, off or into another one.
+    camera_busy: Rc<std::cell::Cell<bool>>,
+    /// Another switch was asked meanwhile.
+    camera_again: Rc<std::cell::Cell<bool>>,
+    /// As last asked, or as the room has it: the button lags behind.
+    camera_on: Rc<std::cell::Cell<bool>>,
+    mic_pick: Rc<DevicePicker>,
     /// The window's settings: our camera at 30 fps is kept there.
     cfg: Rc<RefCell<crate::config::Config>>,
-    cameras: Rc<RefCell<Vec<room::camera::Device>>>,
-    cameras_loaded: Rc<std::cell::Cell<bool>>,
+    /// While in a room.
+    devices: Rc<RefCell<Option<DeviceWatch>>>,
     error_page: libadwaita::StatusPage,
     toast: libadwaita::ToastOverlay,
     /// Reflects the room state while updating the mute toggle ourselves.
@@ -361,15 +369,14 @@ impl RoomsPage {
             .sensitive(false)
             .tooltip_text(tr!("Nobody is watching your screen yet"))
             .build();
-        let camera_pick = big_gtk_kit::dropdown::build_drop_down(gtk4::DropDown::builder().visible(false));
-        camera_pick.set_tooltip_text(Some(&tr!("Which camera")));
+        let mic_pick = DevicePicker::build(&btn_mute, &tr!("Which microphone"));
+        let camera_pick = DevicePicker::build(&btn_camera, &tr!("Which camera"));
         let more = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
         more.set_margin_top(6);
         more.set_margin_bottom(6);
         more.set_margin_start(6);
         more.set_margin_end(6);
         more.append(&stage.view_switch);
-        more.append(&camera_pick);
         let camera_light = gtk4::CheckButton::builder()
             .label(tr!("Camera at 30 fps"))
             .tooltip_text(tr!("Fewer frames a second, for a lighter computer and connection"))
@@ -388,9 +395,9 @@ impl RoomsPage {
         let controls = gtk4::Box::new(gtk4::Orientation::Horizontal, 4);
         controls.set_halign(gtk4::Align::Center);
         controls.set_margin_bottom(16);
-        controls.append(&btn_mute);
+        controls.append(&mic_pick.widget);
         controls.append(&share_sound);
-        controls.append(&btn_camera);
+        controls.append(&camera_pick.widget);
         controls.append(&btn_share);
         controls.append(&btn_control);
         controls.append(&btn_hand);
@@ -433,7 +440,7 @@ impl RoomsPage {
         let in_room = {
             let area = gtk4::Overlay::builder().child(&in_room).build();
             area.add_overlay(&chat_toast.revealer);
-            let menus: Vec<gtk4::Popover> = [btn_more.popover(), btn_control.popover()].into_iter().flatten().collect();
+            let menus: Vec<gtk4::Popover> = [btn_more.popover(), btn_control.popover(), Some(mic_pick.popover.clone()), Some(camera_pick.popover.clone())].into_iter().flatten().collect();
             super::room_dock::follow_pointer(&area, &controls, &menus);
             area
         };
@@ -524,9 +531,12 @@ impl RoomsPage {
             stage: stage.clone(),
             btn_camera: btn_camera.clone(),
             camera_pick: camera_pick.clone(),
+            camera_busy: Rc::default(),
+            camera_again: Rc::default(),
+            camera_on: Rc::default(),
+            mic_pick: mic_pick.clone(),
             cfg: cfg.clone(),
-            cameras: Rc::default(),
-            cameras_loaded: Rc::default(),
+            devices: Rc::default(),
             error_page,
             toast: toast.clone(),
             syncing: Rc::new(std::cell::Cell::new(false)),
@@ -685,23 +695,7 @@ impl RoomsPage {
                 if page.syncing.get() {
                     return;
                 }
-                let on = b.is_active();
-                let path = page.cameras.borrow().get(page.camera_pick.selected() as usize).map(|d| d.path.clone());
-                let (page2, b) = (page.clone(), b.clone());
-                let light = page.cfg.borrow().camera_30_fps;
-                // One switch at a time, so the last click is what holds.
-                b.set_sensitive(false);
-                super::run_in_background(move || room::set_camera(on, path, light), move |r| {
-                    b.set_sensitive(true);
-                    if let Err(e) = r {
-                        page2.syncing.set(true);
-                        b.set_active(false);
-                        page2.syncing.set(false);
-                        set_camera_look(&b);
-                        super::show_toast(&page2.toast, &trf!("Could not turn on the camera: {error}", "error" => e), 6);
-                        page2.load_cameras();
-                    }
-                });
+                page.switch_camera(b.is_active());
             });
         }
         {
@@ -726,19 +720,27 @@ impl RoomsPage {
                 });
             });
         }
-        if let Some(popover) = btn_more.popover() {
-            // A camera plugged in or a phone made a webcam since the last look.
-            let page = page.clone();
-            popover.connect_show(move |_| page.load_cameras());
-        }
         {
             // Another camera chosen while it's on: switch to it.
             let page = page.clone();
-            camera_pick.connect_selected_notify(move |_| {
-                if page.syncing.get() || !page.btn_camera.is_active() {
-                    return;
+            camera_pick.on_pick(move || {
+                room::camera::choose(page.camera_pick.picked());
+                if page.camera_on.get() {
+                    page.switch_camera(true);
                 }
-                page.restart_camera();
+            });
+        }
+        {
+            // A headset in a jack that did not become the default says nothing.
+            let page = page.clone();
+            mic_pick.popover.connect_show(move |_| page.load_microphones());
+        }
+        {
+            let picker = Rc::downgrade(&mic_pick);
+            mic_pick.on_pick(move || {
+                if let Some(picker) = picker.upgrade() {
+                    room::microphone::choose(picker.picked());
+                }
             });
         }
         {
@@ -749,8 +751,8 @@ impl RoomsPage {
                     cfg.camera_30_fps = b.is_active();
                     crate::config::save_or_warn(&cfg);
                 }
-                if page.btn_camera.is_active() {
-                    page.restart_camera();
+                if page.camera_on.get() {
+                    page.switch_camera(true);
                 }
             });
         }
@@ -1022,7 +1024,7 @@ impl RoomsPage {
         }
         match ev {
             RoomEvent::State { group: Some(group), call_with, muted, presenting, members } => {
-                *self.group.borrow_mut() = Some(group.clone());
+                let entered = self.group.replace(Some(group.clone())).is_none();
                 self.call_with.borrow_mut().clone_from(&call_with);
                 self.presenting.set(presenting);
                 set_share_look(&self.btn_share, presenting);
@@ -1060,16 +1062,12 @@ impl RoomsPage {
                 }
                 self.announce_hands(&members);
                 self.stage.update(&group, &members);
-                // Our camera button follows what the room says.
-                let mine = members.iter().find(|m| m.me).is_some_and(|m| m.camera);
-                if self.btn_camera.is_active() != mine {
-                    self.syncing.set(true);
-                    self.btn_camera.set_active(mine);
-                    self.syncing.set(false);
-                    set_camera_look(&self.btn_camera);
+                // Half way through a switch the room says off.
+                if !self.camera_busy.get() {
+                    self.show_camera(members.iter().find(|m| m.me).is_some_and(|m| m.camera));
                 }
-                if !self.cameras_loaded.replace(true) {
-                    self.load_cameras();
+                if entered {
+                    self.watch_devices();
                 }
                 self.btn_chat.set_visible(true);
                 if self.btn_chat.is_active() {
@@ -1081,6 +1079,8 @@ impl RoomsPage {
             RoomEvent::State { group: None, .. } => {
                 *self.group.borrow_mut() = None;
                 *self.call_with.borrow_mut() = None;
+                self.devices.take();
+                self.camera_again.set(false);
                 self.set_chat_news(0);
                 self.chat_toast.hide();
                 self.btn_chat.set_active(false);
@@ -1693,12 +1693,27 @@ fn set_camera_look(b: &gtk4::ToggleButton) {
 }
 
 impl RoomsPage {
-    /// Our camera, on, opened again with the camera and rate now picked.
-    fn restart_camera(&self) {
-        let path = self.cameras.borrow().get(self.camera_pick.selected() as usize).map(|c| c.path.clone());
+    /// Our camera off, or on with the camera and rate now picked. One switch
+    /// at a time, so the last one asked is what holds.
+    fn switch_camera(&self, on: bool) {
+        self.camera_on.set(on);
+        if self.camera_busy.get() {
+            self.camera_again.set(true);
+            return;
+        }
+        self.camera_busy.set(true);
+        let path = self.camera_pick.picked();
         let light = self.cfg.borrow().camera_30_fps;
         let page = self.clone();
-        super::run_in_background(move || room::set_camera(true, path, light), move |r| {
+        self.btn_camera.set_sensitive(false);
+        super::run_in_background(move || room::set_camera(on, path, light), move |r| {
+            page.camera_busy.set(false);
+            if page.camera_again.take() {
+                page.switch_camera(page.camera_on.get());
+                return;
+            }
+            page.btn_camera.set_sensitive(true);
+            page.show_camera(room::camera_on());
             if let Err(e) = r {
                 super::show_toast(&page.toast, &trf!("Could not turn on the camera: {error}", "error" => e), 6);
                 page.load_cameras();
@@ -1706,30 +1721,70 @@ impl RoomsPage {
         });
     }
 
-    /// The cameras this computer has, keeping the one picked; the picker
-    /// shows when there's more than one.
+    /// Our camera button as the room has it.
+    fn show_camera(&self, on: bool) {
+        self.camera_on.set(on);
+        if self.btn_camera.is_active() != on {
+            self.syncing.set(true);
+            self.btn_camera.set_active(on);
+            self.syncing.set(false);
+            set_camera_look(&self.btn_camera);
+        }
+    }
+
+    /// The microphones and cameras this computer has, now and as they come
+    /// and go while we're in the room.
+    fn watch_devices(&self) {
+        let page = self.clone();
+        super::run_in_background(DeviceWatch::open, move |monitor| {
+            // Left the room meanwhile: nobody to tell.
+            if page.group.borrow().is_some() {
+                let changed = {
+                    let page = page.clone();
+                    move || page.load_devices()
+                };
+                *page.devices.borrow_mut() = monitor.and_then(|m| DeviceWatch::new(m, changed));
+                page.load_devices();
+            } else if let Some(monitor) = monitor {
+                super::device_picker::stop(monitor);
+            }
+        });
+    }
+
+    fn load_devices(&self) {
+        self.load_microphones();
+        self.load_cameras();
+    }
+
+    fn load_microphones(&self) {
+        let picker = self.mic_pick.clone();
+        super::run_in_background(room::microphone::list, move |list| {
+            let Ok(list) = list else { return };
+            let several = list.len() > 1;
+            let default = (None, tr!("System default"));
+            let picked = picker.picked();
+            picker.fill(std::iter::once(default).chain(list.into_iter().map(|m| (Some(m.source), m.name))).collect(), several);
+            // Unplugged, the default takes its place. Still there, it is asked
+            // for again: the sound server forgets a pick that was the default.
+            if picked.is_some() {
+                room::microphone::choose(picker.picked());
+            }
+        });
+    }
+
     fn load_cameras(&self) {
         let page = self.clone();
         super::run_in_background(room::camera::devices, move |list| {
-            if list.is_empty() && std::env::var_os("BIGLACE_FAKE_CAMERA").is_none() {
-                page.btn_camera.set_sensitive(false);
+            let none = list.is_empty() && std::env::var_os("BIGLACE_FAKE_CAMERA").is_none();
+            page.btn_camera.set_sensitive(!none && !page.camera_busy.get());
+            if none {
                 page.btn_camera.set_tooltip_text(Some(&tr!("No camera found on this computer")));
-                page.camera_pick.set_visible(false);
-                page.cameras.borrow_mut().clear();
-                return;
+            } else {
+                set_camera_look(&page.btn_camera);
             }
-            page.btn_camera.set_sensitive(true);
-            set_camera_look(&page.btn_camera);
-            let picked = page.cameras.borrow().get(page.camera_pick.selected() as usize).map(|d| d.path.clone());
-            let names: Vec<&str> = list.iter().map(|d| d.name.as_str()).collect();
-            page.syncing.set(true);
-            page.camera_pick.set_model(Some(&gtk4::StringList::new(&names)));
-            if let Some(i) = picked.and_then(|p| list.iter().position(|d| d.path == p)) {
-                page.camera_pick.set_selected(i as u32);
-            }
-            page.syncing.set(false);
-            page.camera_pick.set_visible(list.len() > 1);
-            *page.cameras.borrow_mut() = list;
+            let several = list.len() > 1;
+            page.camera_pick.fill(list.into_iter().map(|d| (Some(d.path), d.name)).collect(), several);
+            room::camera::choose(page.camera_pick.picked());
         });
     }
 }

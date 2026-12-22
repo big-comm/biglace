@@ -1290,6 +1290,10 @@ msgstr "Mykistä"
 msgid "Mute your microphone for everyone"
 msgstr "Mykistä mikrofonisi kaikilta"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Mikä mikrofoni"
+
 msgid "Which camera"
 msgstr "Mikä kamera"
 
@@ -4132,3 +4136,7 @@ msgstr "Voit silti kirjautua ulos tällä tietokoneella: BigLace unohtaa tallenn
 #: src/window/rooms.rs
 msgid "or"
 msgstr "tai"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Järjestelmän oletus"

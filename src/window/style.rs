@@ -395,11 +395,12 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
     transition: opacity 250ms ease-out;
 }
 .room-dock.room-dock-hidden { opacity: 0; }
-.room-dock > button, .room-dock > menubutton > button {
+.room-dock > button, .room-dock > menubutton > button, .room-dock > .linked > button {
     min-width: 64px;
     padding: 6px 10px;
     font-size: 0.85em;
 }
+.room-dock .device-arrow > button { min-width: 24px; padding: 6px 0; }
 .screen-tag {
     padding: 2px 10px;
     border-radius: 999px;

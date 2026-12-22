@@ -1299,6 +1299,10 @@ msgstr "ミュート"
 msgid "Mute your microphone for everyone"
 msgstr "全員に対してマイクをミュート"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "マイクを選択"
+
 msgid "Which camera"
 msgstr "カメラを選択"
 
@@ -4117,3 +4121,7 @@ msgstr "それでもこのコンピューターではサインアウトできま
 #: src/window/rooms.rs
 msgid "or"
 msgstr "または"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "システムのデフォルト"

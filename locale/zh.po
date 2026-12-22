@@ -1228,6 +1228,10 @@ msgstr "静音"
 msgid "Mute your microphone for everyone"
 msgstr "为所有人静音你的麦克风"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "选择麦克风"
+
 msgid "Which camera"
 msgstr "选择摄像头"
 
@@ -3969,3 +3973,7 @@ msgstr "你仍可以在这台计算机上退出登录：BigLace 会清除保存�
 #: src/window/rooms.rs
 msgid "or"
 msgstr "或"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "系统默认"

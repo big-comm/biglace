@@ -1309,6 +1309,10 @@ msgstr "Oprire microfon"
 msgid "Mute your microphone for everyone"
 msgstr "Opriți microfonul pentru toți"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Ce microfon"
+
 msgid "Which camera"
 msgstr "Ce cameră"
 
@@ -4173,3 +4177,7 @@ msgstr "Vă puteți deconecta totuși pe acest computer: BigLace uită cheia și
 #: src/window/rooms.rs
 msgid "or"
 msgstr "sau"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Implicit în sistem"

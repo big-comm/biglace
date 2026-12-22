@@ -1286,6 +1286,10 @@ msgstr "Mute"
 msgid "Mute your microphone for everyone"
 msgstr "Mute your microphone for everyone"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Which microphone"
+
 msgid "Which camera"
 msgstr "Which camera"
 
@@ -4115,3 +4119,7 @@ msgstr "You can still sign out on this computer: BigLace forgets the saved key a
 #: src/window/rooms.rs
 msgid "or"
 msgstr "or"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "System default"
