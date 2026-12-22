@@ -238,7 +238,7 @@ dependencies = [
 
 [[package]]
 name = "biglace"
-version = "1.111.8"
+version = "1.111.9"
 dependencies = [
  "anyhow",
  "ashpd",

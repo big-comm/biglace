@@ -22,6 +22,10 @@ const VIDEO_KBPS: u32 = 15_000;
 /// encoder hold back: without the wait it writes pictures first and stamps
 /// the late sound with their time, and YouTube plays it torn.
 const MUX_WAIT_NS: u64 = 200_000_000;
+/// How late (ns) a capture may reach the mixer before silence takes its place:
+/// the mixer's 40 ms of tolerance for a drifting sound card, plus the sound
+/// server's longest cycle (43 ms).
+const MIX_WAIT_NS: u64 = 100_000_000;
 
 /// `sink` after the live picture (`appsrc name=video`) and the sound of
 /// `speakers` (a monitor source) mixed with the microphone, muxed as FLV.
@@ -30,15 +34,18 @@ fn pipeline_desc(sink: &str, speakers: &str) -> String {
     let audio = "audioconvert ! audioresample ! audio/x-raw,rate=44100,channels=2";
     // Both captures on the pipeline's clock: a pulsesrc's own clock runs
     // behind the buffers it stamps, and the mixer drops every one as late.
+    // Stamped by that clock at each read, or a sound card running slower
+    // falls up to 200 ms behind it, all of it silence in the mix.
+    let capture = "provide-clock=false slave-method=re-timestamp";
     format!(
         "appsrc name=video is-live=true format=time do-timestamp=true \
            caps=video/x-raw,format={format},width={width},height={height},framerate={FRAME_RATE}/1,pixel-aspect-ratio=1/1 \
          ! queue max-size-buffers=2 leaky=downstream ! videoconvert \
          ! x264enc tune=zerolatency speed-preset=veryfast bitrate={VIDEO_KBPS} key-int-max={} \
          ! video/x-h264,profile=main ! h264parse ! queue ! mux. \
-         pulsesrc device=\"{speakers}\" provide-clock=false ! {audio} ! mix. \
-         pulsesrc provide-clock=false ! {audio} ! volume name=mic mute=true ! mix. \
-         audiomixer name=mix ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
+         pulsesrc device=\"{speakers}\" {capture} ! {audio} ! mix. \
+         pulsesrc {capture} ! {audio} ! volume name=mic mute=true ! mix. \
+         audiomixer name=mix latency={MIX_WAIT_NS} ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
          flvmux name=mux streamable=true latency={MUX_WAIT_NS} ! {sink}",
         FRAME_RATE * 2,
         format = live_picture::FORMAT.to_str(),
@@ -236,10 +243,21 @@ mod tests {
         (10.0 * (sum / count.max(1) as f64).log10(), count as f64 / f64::from(rate.max(1)), steps)
     }
 
+    /// Runs the clock of `sink`'s pipeline at `per_mille` of real time: above
+    /// 1000, the sound card runs slow to it, as real ones do by far less.
+    fn run_clock_at(sink: &gst::Element, per_mille: u64) {
+        let clock = gst::glib::Object::new::<gst::SystemClock>();
+        let now = clock.internal_time();
+        clock.set_calibration(now, now, per_mille, 1000);
+        let pipeline = sink.parent().and_downcast::<gst::Pipeline>().expect("the stream's pipeline");
+        pipeline.use_clock(Some(&clock));
+    }
+
     /// A few seconds of stage pictures and sound come out as an FLV file
     /// with both an H.264 and an AAC stream (what YouTube's ingest takes),
     /// at the stream's rate, with every change of the picture and the
-    /// speakers' sound in it beside the (muted) microphone.
+    /// speakers' sound in it beside the (muted) microphone, from a sound card
+    /// that runs slower than the stream's clock.
     #[test]
     fn stage_and_sound_make_an_flv() {
         let _turn = crate::remote::heavy_test();
@@ -265,7 +283,10 @@ mod tests {
         });
         crate::pipeline::play(&tone).unwrap();
         let screens = Screens::default();
-        let started = Broadcast::start("filesink name=sink", &format!("{speakers}.monitor"), "", screens.clone(), |sink| sink.set_property("location", &out));
+        let started = Broadcast::start("filesink name=sink", &format!("{speakers}.monitor"), "", screens.clone(), |sink| {
+            sink.set_property("location", &out);
+            run_clock_at(sink, 1040);
+        });
         let live = started.unwrap();
         let tiles = live_picture::arrange(1, None);
         live.show(Scene::new(
