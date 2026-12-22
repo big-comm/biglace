@@ -4272,17 +4272,37 @@ msgid "Stop now"
 msgstr "Zastaviť hneď"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "Vysiela sa úvod: diváci nevidia ani nepočujú miestnosť"
+msgid "The opening is on the stream"
+msgstr "Vysiela sa úvod"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "Vysiela sa prestávka: diváci nevidia ani nepočujú miestnosť"
+msgid "The intermission is on the stream"
+msgstr "Vysiela sa prestávka"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "Vysiela sa záver; vysielanie sa po ňom zastaví"
+msgid "The ending is on the stream"
+msgstr "Vysiela sa záver"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Toto video sa nedá prehrať: diváci vidia čierny obraz a nepočujú miestnosť"
+msgid "People watching don't see or hear the room"
+msgstr "Diváci nevidia ani nepočujú miestnosť"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Vysielanie sa po ňom zastaví"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Toto video sa nedá prehrať"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Diváci vidia čierny obraz a nepočujú miestnosť"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Opakuje sa"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Diváci vidia toto video a nevidia ani nepočujú miestnosť, kým ju znova nezobrazíte."

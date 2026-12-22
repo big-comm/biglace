@@ -111,7 +111,7 @@ pub struct RoomsPage {
     /// Put the intermission on our stream.
     btn_break: gtk4::Button,
     /// A video has the room's place on our stream.
-    video_banner: libadwaita::Banner,
+    video_card: super::live_card::LiveCard,
     live: Rc<RefCell<Option<Live>>>,
     /// Who streams the room, to announce a new stream once.
     streaming: Rc<RefCell<std::collections::HashSet<String>>>,
@@ -449,10 +449,15 @@ impl RoomsPage {
         });
         let chat_toast = Rc::new(ChatToast::build());
         let slow_banner = libadwaita::Banner::default();
-        let video_banner = libadwaita::Banner::default();
+        let video_card = super::live_card::LiveCard::build();
         let in_room = {
             let under_banner = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-            under_banner.append(&video_banner);
+            // As wide as the room under it.
+            let as_room = libadwaita::Clamp::builder().unit(libadwaita::LengthUnit::Px).child(&video_card.widget).build();
+            for size in ["maximum-size", "tightening-threshold"] {
+                clamp.bind_property(size, &as_room, size).sync_create().build();
+            }
+            under_banner.append(&as_room);
             under_banner.append(&slow_banner);
             under_banner.append(&in_room);
             let area = gtk4::Overlay::builder().child(&under_banner).build();
@@ -571,7 +576,7 @@ impl RoomsPage {
             slow_banner,
             btn_live,
             btn_break,
-            video_banner,
+            video_card,
             live: Rc::default(),
             streaming: Rc::default(),
         };
@@ -769,9 +774,9 @@ impl RoomsPage {
             banner.connect_button_clicked(move |_| page.ask_live(true));
         }
         {
-            let banner = page.video_banner.clone();
+            let button = page.video_card.button.clone();
             let page = page.clone();
-            banner.connect_button_clicked(move |_| match page.part_on() {
+            button.connect_clicked(move |_| match page.part_on() {
                 Some(Part::Ending) => page.end_live(),
                 _ => page.put_on(Part::Room),
             });
@@ -782,7 +787,7 @@ impl RoomsPage {
                 if let Some(p) = b.ancestor(gtk4::Popover::static_type()).and_downcast::<gtk4::Popover>() {
                     p.popdown();
                 }
-                page.put_on(Part::Intermission);
+                page.start_intermission();
             });
         }
         {
@@ -1243,7 +1248,7 @@ impl RoomsPage {
     /// Ends our stream, if there is one: the part of it that was on.
     fn stop_live(&self) -> Option<Part> {
         self.slow_banner.set_revealed(false);
-        self.video_banner.set_revealed(false);
+        self.video_card.widget.set_reveal_child(false);
         self.btn_break.set_visible(false);
         let live = self.live.take()?;
         big_gtk_kit::source::remove(live.timer);
@@ -1263,7 +1268,7 @@ impl RoomsPage {
     /// Put `part` on our stream. Without a video for it, the room follows an
     /// opening, and the stream stops in place of an ending.
     fn put_on(&self, part: Part) {
-        let on = {
+        let (on, path) = {
             let mut live = self.live.borrow_mut();
             let Some(live) = live.as_mut() else { return };
             match part.video(&live.videos) {
@@ -1277,21 +1282,43 @@ impl RoomsPage {
                     live.part = Part::Room;
                 }
             }
-            self.btn_break.set_visible(live.part == Part::Room && live.videos.intermission.is_some());
-            live.part
+            self.btn_break.set_visible(live.part == Part::Room);
+            (live.part, live.part.video(&live.videos).map(|(path, _)| path.clone()).unwrap_or_default())
         };
         if part == Part::Ending && on != Part::Ending {
             return self.end_live();
         }
-        let (title, button) = match on {
-            Part::Room => return self.video_banner.set_revealed(false),
-            Part::Opening => (tr!("The opening is on the stream: people watching don't see or hear the room"), tr!("Show the room")),
-            Part::Intermission => (tr!("The intermission is on the stream: people watching don't see or hear the room"), tr!("Show the room")),
-            Part::Ending => (tr!("The ending is on the stream, which stops after it"), tr!("Stop now")),
+        let unseen = tr!("People watching don't see or hear the room");
+        let (title, about) = match on {
+            Part::Room => return self.video_card.widget.set_reveal_child(false),
+            Part::Opening => (tr!("The opening is on the stream"), unseen),
+            Part::Intermission => (tr!("The intermission is on the stream"), unseen),
+            Part::Ending => (tr!("The ending is on the stream"), tr!("The stream stops after it")),
         };
-        self.video_banner.set_title(&title);
-        self.video_banner.set_button_label(Some(&button));
-        self.video_banner.set_revealed(true);
+        self.video_card.offer(on == Part::Ending);
+        self.video_card.say(&path, &title, &about);
+    }
+
+    /// Put the intermission on, asking for its video when none was picked or
+    /// its file is gone.
+    fn start_intermission(&self) {
+        let ready = self.live.borrow().as_ref().and_then(|live| live.videos.intermission.as_ref()).is_some_and(|video| std::path::Path::new(video).exists());
+        if ready {
+            return self.put_on(Part::Intermission);
+        }
+        let page = self.clone();
+        live_dialog::ask_intermission(&self.toast, move |video| {
+            {
+                let mut live = page.live.borrow_mut();
+                // The stream may have stopped or moved on meanwhile.
+                let Some(live) = live.as_mut().filter(|live| live.part == Part::Room) else { return };
+                live.videos.intermission = Some(video.clone());
+                let mut cfg = page.cfg.borrow_mut();
+                cfg.live_videos.intermission = Some(video);
+                crate::config::save_or_warn(&cfg);
+            }
+            page.put_on(Part::Intermission);
+        });
     }
 
     /// The video on our stream ended or cannot play. The room never shows by
@@ -1303,7 +1330,7 @@ impl RoomsPage {
             // One that repeats has no end of its own: it starts over.
             (Some(part), Playing::Ended) if repeats => self.put_on(part),
             (_, Playing::Ended) => self.put_on(Part::Room),
-            _ => self.video_banner.set_title(&tr!("This video can't play: people watching see a black picture and don't hear the room")),
+            _ => self.video_card.say("", &tr!("This video can't play"), &tr!("People watching see a black picture and don't hear the room")),
         }
     }
 

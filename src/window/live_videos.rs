@@ -14,7 +14,7 @@ use crate::{tr, trf};
 
 /// Where the videos that come with BigLace are: `<style>-<part>.mp4`, and the
 /// same name in `.jpg` for a small picture of each.
-const READY: &str = "/usr/share/biglace/live";
+pub const READY: &str = "/usr/share/biglace/live";
 const STYLES: [&str; 3] = ["network", "aurora", "landscape"];
 
 fn style_name(style: &str) -> String {
@@ -62,6 +62,15 @@ pub fn rows(parent: Option<gtk4::Window>, videos: Videos) -> (libadwaita::Expand
 
 fn file_name(path: &str) -> String {
     gtk4::glib::filename_display_name(Path::new(path).file_name().unwrap_or(path.as_ref())).to_string()
+}
+
+/// The row to pick the intermission in, alone, from the first style on, and
+/// what it holds.
+pub fn intermission_row(parent: Option<gtk4::Window>, changed: impl Fn(bool) + 'static) -> (libadwaita::ComboRow, Picked) {
+    let first = ready_video(STYLES[0], "intermission");
+    let picked = Rc::new(RefCell::new(Videos { intermission: Some(first), ..Videos::default() }));
+    let row = row(&parent, &picked, "intermission", &tr!("Video"), &tr!("It repeats"), |v| &mut v.intermission, changed);
+    (row, picked)
 }
 
 /// One video, `part` of the stream, in the `slot` of `picked`; `changed` hears

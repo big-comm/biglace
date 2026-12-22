@@ -4220,17 +4220,37 @@ msgid "Stop now"
 msgstr "지금 중지"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "오프닝이 방송 중입니다. 시청자는 룸을 보거나 들을 수 없습니다"
+msgid "The opening is on the stream"
+msgstr "오프닝이 방송 중입니다"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "휴식 동영상이 방송 중입니다. 시청자는 룸을 보거나 들을 수 없습니다"
+msgid "The intermission is on the stream"
+msgstr "휴식 동영상이 방송 중입니다"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "엔딩이 방송 중이며, 끝나면 스트리밍이 중지됩니다"
+msgid "The ending is on the stream"
+msgstr "엔딩이 방송 중입니다"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "이 동영상을 재생할 수 없습니다. 시청자에게는 검은 화면이 보이고 룸의 소리가 들리지 않습니다"
+msgid "People watching don't see or hear the room"
+msgstr "시청자는 룸을 보거나 들을 수 없습니다"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "끝나면 스트리밍이 중지됩니다"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "이 동영상을 재생할 수 없습니다"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "시청자에게는 검은 화면이 보이고 룸의 소리가 들리지 않습니다"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "반복 재생됩니다"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "룸을 다시 표시할 때까지 시청자는 이 동영상을 보며, 룸을 보거나 들을 수 없습니다."

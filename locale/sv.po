@@ -4287,17 +4287,37 @@ msgid "Stop now"
 msgstr "Avsluta nu"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "Öppningen visas i streamen: tittarna varken ser eller hör rummet"
+msgid "The opening is on the stream"
+msgstr "Öppningen visas i streamen"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "Pausen visas i streamen: tittarna varken ser eller hör rummet"
+msgid "The intermission is on the stream"
+msgstr "Pausen visas i streamen"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "Avslutningen visas i streamen, som slutar efter den"
+msgid "The ending is on the stream"
+msgstr "Avslutningen visas i streamen"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Den här videon kan inte spelas upp: tittarna ser en svart bild och hör inte rummet"
+msgid "People watching don't see or hear the room"
+msgstr "Tittarna varken ser eller hör rummet"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Streamen slutar efter den"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Den här videon kan inte spelas upp"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Tittarna ser en svart bild och hör inte rummet"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Den upprepas"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Tittarna ser den här videon och varken ser eller hör rummet förrän du visar det igen."

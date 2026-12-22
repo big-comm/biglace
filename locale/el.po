@@ -4370,17 +4370,37 @@ msgid "Stop now"
 msgstr "Διακοπή τώρα"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "Μεταδίδεται η έναρξη: οι θεατές δεν βλέπουν ούτε ακούν το δωμάτιο"
+msgid "The opening is on the stream"
+msgstr "Μεταδίδεται η έναρξη"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "Μεταδίδεται το διάλειμμα: οι θεατές δεν βλέπουν ούτε ακούν το δωμάτιο"
+msgid "The intermission is on the stream"
+msgstr "Μεταδίδεται το διάλειμμα"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "Μεταδίδεται το τέλος· η μετάδοση σταματά μετά από αυτό"
+msgid "The ending is on the stream"
+msgstr "Μεταδίδεται το τέλος"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Αυτό το βίντεο δεν μπορεί να αναπαραχθεί: οι θεατές βλέπουν μαύρη εικόνα και δεν ακούν το δωμάτιο"
+msgid "People watching don't see or hear the room"
+msgstr "Οι θεατές δεν βλέπουν ούτε ακούν το δωμάτιο"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Η μετάδοση σταματά μετά από αυτό"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Αυτό το βίντεο δεν μπορεί να αναπαραχθεί"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Οι θεατές βλέπουν μαύρη εικόνα και δεν ακούν το δωμάτιο"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Επαναλαμβάνεται"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Οι θεατές βλέπουν αυτό το βίντεο και δεν βλέπουν ούτε ακούν το δωμάτιο, μέχρι να το εμφανίσετε ξανά."

@@ -7,6 +7,7 @@ use gtk4::prelude::*;
 use libadwaita::prelude::*;
 
 use super::alert_face::{self, Tone};
+use super::live_videos;
 use crate::room::broadcast::{Quality, Size};
 use crate::room::live_clip::Videos;
 use crate::{tr, trf};
@@ -123,7 +124,7 @@ pub fn ask(
         });
     }
     list.append(&entry);
-    let (fold, videos) = super::live_videos::rows(parent.root().and_downcast(), videos);
+    let (fold, videos) = live_videos::rows(parent.root().and_downcast(), videos);
     list.append(&fold);
     face.append(&list);
     face.append(&note);
@@ -150,6 +151,45 @@ pub fn ask(
         let new_key = typed.is_some();
         if let Some(key) = typed.or_else(|| saved.clone()) {
             start(Start { key, new_key, quality: picked(), videos: videos.borrow().clone() });
+        }
+    });
+}
+
+/// Ask over `parent`'s window for the video of an intermission that has none
+/// yet, to start it at once.
+pub fn ask_intermission(parent: &impl IsA<gtk4::Widget>, start: impl Fn(String) + 'static) {
+    let alert = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
+    let hero = alert_face::symbol("media-playback-pause-symbolic", Tone::Plain);
+    let how = tr!("People watching see this video, and don't see or hear the room, until you show it again.");
+    let face = alert_face::face(alert.dialog(), &hero, &tr!("Intermission"), &how);
+    let list = alert_face::rows();
+    alert.add_responses(&[("cancel", &tr!("Cancel")), ("start", &tr!("Start the intermission"))]);
+    let dialog = alert.dialog();
+    dialog.set_response_appearance("start", libadwaita::ResponseAppearance::Suggested);
+    alert.set_default_response(Some("start"));
+    dialog.set_close_response("cancel");
+    let asking = dialog.downgrade();
+    let (row, videos) = live_videos::intermission_row(parent.root().and_downcast(), move |set| {
+        if let Some(dialog) = asking.upgrade() {
+            dialog.set_response_enabled("start", set);
+        }
+    });
+    {
+        // The row takes no input while the person's own video is checked, and
+        // still holds the one before.
+        let (asking, videos) = (dialog.downgrade(), videos.clone());
+        row.connect_sensitive_notify(move |row| {
+            if let Some(dialog) = asking.upgrade() {
+                dialog.set_response_enabled("start", row.get_sensitive() && videos.borrow().intermission.is_some());
+            }
+        });
+    }
+    list.append(&row);
+    face.append(&list);
+    alert.choose(move |response| {
+        let video = videos.borrow().intermission.clone().filter(|_| response == "start");
+        if let Some(video) = video {
+            start(video);
         }
     });
 }

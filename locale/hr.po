@@ -4280,17 +4280,37 @@ msgid "Stop now"
 msgstr "Zaustavi odmah"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "Emitira se uvod: gledatelji ne vide i ne čuju sobu"
+msgid "The opening is on the stream"
+msgstr "Emitira se uvod"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "Emitira se pauza: gledatelji ne vide i ne čuju sobu"
+msgid "The intermission is on the stream"
+msgstr "Emitira se pauza"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "Emitira se završetak; emitiranje nakon njega prestaje"
+msgid "The ending is on the stream"
+msgstr "Emitira se završetak"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Ovaj se videozapis ne može reproducirati: gledatelji vide crnu sliku i ne čuju sobu"
+msgid "People watching don't see or hear the room"
+msgstr "Gledatelji ne vide i ne čuju sobu"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Emitiranje nakon njega prestaje"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Ovaj se videozapis ne može reproducirati"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Gledatelji vide crnu sliku i ne čuju sobu"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Ponavlja se"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Gledatelji vide ovaj videozapis, a ne vide i ne čuju sobu dok je ponovno ne prikažete."

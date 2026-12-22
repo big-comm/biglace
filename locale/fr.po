@@ -4353,17 +4353,37 @@ msgid "Stop now"
 msgstr "Arrêter maintenant"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "L'ouverture est diffusée : les spectateurs ne voient pas et n'entendent pas le salon"
+msgid "The opening is on the stream"
+msgstr "L'ouverture est diffusée"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "L'entracte est diffusé : les spectateurs ne voient pas et n'entendent pas le salon"
+msgid "The intermission is on the stream"
+msgstr "L'entracte est diffusé"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "La vidéo de fin est diffusée ; la diffusion s'arrêtera ensuite"
+msgid "The ending is on the stream"
+msgstr "La vidéo de fin est diffusée"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Cette vidéo ne peut pas être lue : les spectateurs voient une image noire et n'entendent pas le salon"
+msgid "People watching don't see or hear the room"
+msgstr "Les spectateurs ne voient pas et n'entendent pas le salon"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "La diffusion s'arrêtera ensuite"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Cette vidéo ne peut pas être lue"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Les spectateurs voient une image noire et n'entendent pas le salon"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Lue en boucle"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Les spectateurs voient cette vidéo, sans voir ni entendre le salon, jusqu'à ce que vous le montriez à nouveau."

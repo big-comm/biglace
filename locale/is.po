@@ -4276,17 +4276,37 @@ msgid "Stop now"
 msgstr "Hætta núna"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "Upphafið er í streyminu: áhorfendur sjá hvorki né heyra herbergið"
+msgid "The opening is on the stream"
+msgstr "Upphafið er sýnt í streyminu"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "Hléið er í streyminu: áhorfendur sjá hvorki né heyra herbergið"
+msgid "The intermission is on the stream"
+msgstr "Hléið er sýnt í streyminu"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "Lokin eru í streyminu, sem stöðvast að þeim loknum"
+msgid "The ending is on the stream"
+msgstr "Lokin eru sýnd í streyminu"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Ekki er hægt að spila þetta myndskeið: áhorfendur sjá svarta mynd og heyra ekki í herberginu"
+msgid "People watching don't see or hear the room"
+msgstr "Áhorfendur sjá hvorki né heyra herbergið"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Streymið stöðvast að þeim loknum"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Ekki er hægt að spila þetta myndskeið"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Áhorfendur sjá svarta mynd og heyra ekki í herberginu"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Það endurtekur sig"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Áhorfendur sjá þetta myndskeið, en hvorki sjá né heyra herbergið, þar til þú sýnir það aftur."

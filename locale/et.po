@@ -4256,17 +4256,37 @@ msgid "Stop now"
 msgstr "Lõpeta kohe"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "Eetris on avaklipp: vaatajad ei näe ega kuule ruumi"
+msgid "The opening is on the stream"
+msgstr "Eetris on avaklipp"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "Eetris on vaheaeg: vaatajad ei näe ega kuule ruumi"
+msgid "The intermission is on the stream"
+msgstr "Eetris on vaheaeg"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "Eetris on lõpuklipp, mille järel voogedastus lõpeb"
+msgid "The ending is on the stream"
+msgstr "Eetris on lõpuklipp"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Seda videot ei saa esitada: vaatajad näevad musta pilti ega kuule ruumi"
+msgid "People watching don't see or hear the room"
+msgstr "Vaatajad ei näe ega kuule ruumi"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Voogedastus lõpeb pärast seda"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Seda videot ei saa esitada"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Vaatajad näevad musta pilti ega kuule ruumi"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Seda korratakse"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Vaatajad näevad seda videot ning ei näe ega kuule ruumi enne, kui sa ruumi uuesti näitad."

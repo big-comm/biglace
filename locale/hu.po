@@ -4313,17 +4313,37 @@ msgid "Stop now"
 msgstr "Leállítás most"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "Az intró van adásban: a nézők nem látják és nem hallják a szobát"
+msgid "The opening is on the stream"
+msgstr "Az intró van adásban"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "A szünet van adásban: a nézők nem látják és nem hallják a szobát"
+msgid "The intermission is on the stream"
+msgstr "A szünet van adásban"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "A befejezés van adásban, utána a közvetítés leáll"
+msgid "The ending is on the stream"
+msgstr "A befejezés van adásban"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Ez a videó nem játszható le: a nézők fekete képet látnak, és nem hallják a szobát"
+msgid "People watching don't see or hear the room"
+msgstr "A nézők nem látják és nem hallják a szobát"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Utána a közvetítés leáll"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Ez a videó nem játszható le"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "A nézők fekete képet látnak, és nem hallják a szobát"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Ismétlődik"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "A nézők ezt a videót látják, a szobát pedig nem látják és nem hallják, amíg újra meg nem mutatod."

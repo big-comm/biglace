@@ -4265,17 +4265,37 @@ msgid "Stop now"
 msgstr "Şimdi durdur"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "Yayında açılış var: izleyenler odayı görmüyor ve duymuyor"
+msgid "The opening is on the stream"
+msgstr "Yayında açılış var"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "Yayında mola var: izleyenler odayı görmüyor ve duymuyor"
+msgid "The intermission is on the stream"
+msgstr "Yayında mola var"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "Yayında kapanış var; yayın ondan sonra durur"
+msgid "The ending is on the stream"
+msgstr "Yayında kapanış var"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Bu video oynatılamıyor: izleyenler siyah görüntü görüyor ve odayı duymuyor"
+msgid "People watching don't see or hear the room"
+msgstr "İzleyenler odayı görmüyor ve duymuyor"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Yayın ondan sonra durur"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Bu video oynatılamıyor"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "İzleyenler siyah görüntü görüyor ve odayı duymuyor"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Tekrarlanır"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Siz odayı yeniden gösterene kadar izleyenler bu videoyu görür, odayı görmez ve duymaz."

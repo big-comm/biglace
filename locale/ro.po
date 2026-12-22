@@ -4319,17 +4319,37 @@ msgid "Stop now"
 msgstr "Oprește acum"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "Se transmite deschiderea: spectatorii nu văd și nu aud camera"
+msgid "The opening is on the stream"
+msgstr "Se transmite deschiderea"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "Se transmite pauza: spectatorii nu văd și nu aud camera"
+msgid "The intermission is on the stream"
+msgstr "Se transmite pauza"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "Se transmite încheierea, după care transmisia se oprește"
+msgid "The ending is on the stream"
+msgstr "Se transmite încheierea"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Acest videoclip nu poate fi redat: spectatorii văd o imagine neagră și nu aud camera"
+msgid "People watching don't see or hear the room"
+msgstr "Spectatorii nu văd și nu aud camera"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "După aceea, transmisia se oprește"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Acest videoclip nu poate fi redat"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Spectatorii văd o imagine neagră și nu aud camera"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Se repetă"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Spectatorii văd acest videoclip și nu văd și nu aud camera, până când o afișați din nou."

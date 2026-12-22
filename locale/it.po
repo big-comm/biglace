@@ -4298,17 +4298,37 @@ msgid "Stop now"
 msgstr "Interrompi ora"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "L'apertura è in onda: chi guarda non vede e non sente la stanza"
+msgid "The opening is on the stream"
+msgstr "L'apertura è in onda"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "L'intervallo è in onda: chi guarda non vede e non sente la stanza"
+msgid "The intermission is on the stream"
+msgstr "L'intervallo è in onda"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "La chiusura è in onda; poi la trasmissione termina"
+msgid "The ending is on the stream"
+msgstr "La chiusura è in onda"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Questo video non può essere riprodotto: chi guarda vede un'immagine nera e non sente la stanza"
+msgid "People watching don't see or hear the room"
+msgstr "Chi guarda non vede e non sente la stanza"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Poi la trasmissione termina"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Questo video non può essere riprodotto"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Chi guarda vede un'immagine nera e non sente la stanza"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Si ripete"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Chi guarda vede questo video, e non vede e non sente la stanza, finché non la mostri di nuovo."

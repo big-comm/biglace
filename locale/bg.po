@@ -4294,17 +4294,37 @@ msgid "Stop now"
 msgstr "Спиране веднага"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "Началото е в ефир: зрителите не виждат и не чуват стаята"
+msgid "The opening is on the stream"
+msgstr "Началото е в ефир"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "Паузата е в ефир: зрителите не виждат и не чуват стаята"
+msgid "The intermission is on the stream"
+msgstr "Паузата е в ефир"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "Краят е в ефир; излъчването ще спре след него"
+msgid "The ending is on the stream"
+msgstr "Краят е в ефир"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Това видео не може да се възпроизведе: зрителите виждат черен екран и не чуват стаята"
+msgid "People watching don't see or hear the room"
+msgstr "Зрителите не виждат и не чуват стаята"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Излъчването ще спре след него"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Това видео не може да се възпроизведе"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Зрителите виждат черен екран и не чуват стаята"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Повтаря се"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Зрителите виждат това видео и не виждат и не чуват стаята, докато не я покажете отново."

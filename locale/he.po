@@ -4163,17 +4163,37 @@ msgid "Stop now"
 msgstr "עצירה עכשיו"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "הפתיחה בשידור: הצופים לא רואים ולא שומעים את החדר"
+msgid "The opening is on the stream"
+msgstr "הפתיחה בשידור"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "ההפסקה בשידור: הצופים לא רואים ולא שומעים את החדר"
+msgid "The intermission is on the stream"
+msgstr "ההפסקה בשידור"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "הסיום בשידור, והשידור ייפסק אחריו"
+msgid "The ending is on the stream"
+msgstr "הסיום בשידור"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "אי אפשר לנגן את הסרטון הזה: הצופים רואים תמונה שחורה ולא שומעים את החדר"
+msgid "People watching don't see or hear the room"
+msgstr "הצופים לא רואים ולא שומעים את החדר"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "השידור ייפסק אחריו"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "אי אפשר לנגן את הסרטון הזה"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "הצופים רואים תמונה שחורה ולא שומעים את החדר"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "חוזר על עצמו"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "הצופים רואים את הסרטון הזה, ולא רואים ולא שומעים את החדר, עד שהחדר יוצג שוב."

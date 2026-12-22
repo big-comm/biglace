@@ -4263,17 +4263,37 @@ msgid "Stop now"
 msgstr "今すぐ停止"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "オープニングを配信中です。視聴者にはルームの映像も音声も届きません"
+msgid "The opening is on the stream"
+msgstr "オープニングを配信中"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "休憩の動画を配信中です。視聴者にはルームの映像も音声も届きません"
+msgid "The intermission is on the stream"
+msgstr "休憩の動画を配信中"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "エンディングを配信中です。終わると配信が停止します"
+msgid "The ending is on the stream"
+msgstr "エンディングを配信中"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "この動画は再生できません。視聴者には黒い画面が表示され、ルームの音声は届きません"
+msgid "People watching don't see or hear the room"
+msgstr "視聴者にはルームの映像も音声も届きません"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "終わると配信が停止します"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "この動画は再生できません"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "視聴者には黒い画面が表示され、ルームの音声は届きません"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "繰り返し再生されます"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "もう一度ルームを表示するまで、視聴者にはこの動画が表示され、ルームの映像も音声も届きません。"

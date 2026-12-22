@@ -4292,17 +4292,37 @@ msgid "Stop now"
 msgstr "Зупинити зараз"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "В ефірі заставка: глядачі не бачать і не чують кімнату"
+msgid "The opening is on the stream"
+msgstr "В ефірі заставка"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "В ефірі перерва: глядачі не бачать і не чують кімнату"
+msgid "The intermission is on the stream"
+msgstr "В ефірі перерва"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "В ефірі завершення, після нього трансляція зупиниться"
+msgid "The ending is on the stream"
+msgstr "В ефірі завершення"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "Це відео не відтворюється: глядачі бачать чорний екран і не чують кімнату"
+msgid "People watching don't see or hear the room"
+msgstr "Глядачі не бачать і не чують кімнату"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Після нього трансляція зупиниться"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Це відео не відтворюється"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Глядачі бачать чорний екран і не чують кімнату"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Повторюється"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Глядачі бачать це відео, а кімнату не бачать і не чують, доки ви знову її не покажете."

@@ -578,6 +578,21 @@ row.danger label.title { color: @destructive_color; }
     background-color: alpha(@window_fg_color, 0.12);
     color: @window_fg_color;
 }
+/* A video in the room's place on the stream. */
+.live-card {
+    padding: 12px 16px 12px 12px;
+    border-radius: var(--r-card, 12px);
+    background-color: var(--accent-container, color-mix(in srgb, var(--accent-bg-color) 15%, transparent));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-bg-color) 45%, transparent);
+}
+.live-card-icon {
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 999px;
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    -gtk-icon-size: 24px;
+}
 /* A small picture of the video picked for the stream; empty without one. */
 .live-video { border-radius: 6px; background-color: alpha(@window_fg_color, 0.08); }
 /* The chosen row of a list that picks one, with its check; an image, so

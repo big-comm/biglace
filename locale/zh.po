@@ -4115,17 +4115,37 @@ msgid "Stop now"
 msgstr "立即停止"
 
 #: src/window/rooms.rs
-msgid "The opening is on the stream: people watching don't see or hear the room"
-msgstr "正在播放片头：观众看不到也听不到房间"
+msgid "The opening is on the stream"
+msgstr "正在播放片头"
 
 #: src/window/rooms.rs
-msgid "The intermission is on the stream: people watching don't see or hear the room"
-msgstr "正在播放中场休息视频：观众看不到也听不到房间"
+msgid "The intermission is on the stream"
+msgstr "正在播放中场休息视频"
 
 #: src/window/rooms.rs
-msgid "The ending is on the stream, which stops after it"
-msgstr "正在播放片尾，结束后直播将停止"
+msgid "The ending is on the stream"
+msgstr "正在播放片尾"
 
 #: src/window/rooms.rs
-msgid "This video can't play: people watching see a black picture and don't hear the room"
-msgstr "此视频无法播放：观众看到黑屏，也听不到房间的声音"
+msgid "People watching don't see or hear the room"
+msgstr "观众看不到也听不到房间"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "结束后直播将停止"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "此视频无法播放"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "观众看到黑屏，也听不到房间的声音"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "循环播放"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "在你重新显示房间之前，观众看到的是这个视频，看不到也听不到房间。"

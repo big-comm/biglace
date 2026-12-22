@@ -16,6 +16,7 @@ mod groups;
 mod invites;
 mod join_dialog;
 mod launcher_badge;
+mod live_card;
 mod live_dialog;
 mod live_videos;
 mod peer_row;
