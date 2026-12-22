@@ -754,6 +754,9 @@ const LIVE_RADIUS: f32 = 14.0;
 pub struct LiveLook {
     /// Speaker view's large tile.
     large: Option<usize>,
+    /// A pinned person's shared screen, the only tile: it takes the whole
+    /// canvas, so whoever watches the stream can read it.
+    alone: bool,
     accent: gdk::RGBA,
     tiles: Vec<TileLook>,
 }
@@ -1242,11 +1245,15 @@ impl Stage {
     pub fn live_look(&self) -> LiveLook {
         let tiles = self.tiles.borrow();
         let screens: Vec<String> = self.live_screens.lock().map(|s| s.keys().cloned().collect()).unwrap_or_default();
+        let speaker = self.layout.get() == Layout::Speaker;
+        let pinned = self.pinned.borrow().clone().filter(|ip| speaker && screens.contains(ip) && tiles.iter().any(|t| t.ip == *ip));
         LiveLook {
-            large: if self.layout.get() == Layout::Speaker { self.main_tile(&tiles) } else { None },
+            large: if speaker { self.main_tile(&tiles) } else { None },
+            alone: pinned.is_some(),
             accent: libadwaita::StyleManager::default().accent_color_rgba(),
             tiles: tiles
                 .iter()
+                .filter(|t| pinned.as_ref().is_none_or(|ip| t.ip == *ip))
                 .map(|t| {
                     let m = t.view.borrow();
                     TileLook {
@@ -1269,7 +1276,7 @@ impl Stage {
     /// The live picture of `look`: where each picture goes, what lies under
     /// them (tiles, photos) and over them (rounded corners, names, hands).
     pub fn live_scene(&self, look: &LiveLook) -> Option<live_picture::Scene> {
-        let rects = live_picture::arrange(look.tiles.len(), look.large);
+        let rects = if look.alone { vec![live_picture::CANVAS] } else { live_picture::arrange(look.tiles.len(), look.large) };
         let lines = live_picture::LAYER_LINES as f32;
         let scale = live_picture::HEIGHT as f32 / lines;
         let canvas = gtk4::graphene::Rect::new(0.0, 0.0, live_picture::WIDTH as f32 / scale, lines);
@@ -1287,17 +1294,21 @@ impl Stage {
             if !t.screen {
                 self.draw_live_photo(&under, t, &area);
             }
-            // Pictures are square-cornered: the background rounds them.
-            let corners = gtk4::gsk::PathBuilder::new();
-            corners.add_rect(&area);
-            corners.add_rounded_rect(&rounded);
-            over.append_fill(&corners.to_path(), gtk4::gsk::FillRule::EvenOdd, &LIVE_BACK);
             if t.screen && t.camera && !t.me {
                 let (x, y, width, height) = live_picture::live_pip_place(r.width, r.height, t.pip);
                 let pip = gtk4::graphene::Rect::new((r.x + x) as f32, (r.y + y) as f32, width as f32, height as f32).scale(1.0 / scale, 1.0 / scale);
                 let frame = gtk4::gsk::RoundedRect::from_rect(pip.inset_r(-2.0, -2.0), 0.0);
                 over.append_border(&frame, &[2.0; 4], &[gdk::RGBA::new(1.0, 1.0, 1.0, 0.85); 4]);
             }
+            // Nothing covers a screen shown alone but its owner's camera.
+            if look.alone {
+                continue;
+            }
+            // Pictures are square-cornered: the background rounds them.
+            let corners = gtk4::gsk::PathBuilder::new();
+            corners.add_rect(&area);
+            corners.add_rounded_rect(&rounded);
+            over.append_fill(&corners.to_path(), gtk4::gsk::FillRule::EvenOdd, &LIVE_BACK);
             if t.speaking {
                 over.append_border(&rounded, &[3.0; 4], &[look.accent; 4]);
             }
@@ -1309,6 +1320,10 @@ impl Stage {
         let under = render_live_layer(under)?;
         // Nothing over the pictures (no one in the room): nothing to blend.
         let over = render_live_layer(over).unwrap_or_else(|| glib::Bytes::from_static(&[]));
+        // Those the stream leaves out need no picture for it.
+        for t in self.tiles.borrow().iter() {
+            t.live_height.set(0);
+        }
         for (t, r) in look.tiles.iter().zip(&rects) {
             let height = if !t.camera || (t.screen && t.me) {
                 0

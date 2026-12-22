@@ -43,6 +43,9 @@ impl Rect {
     }
 }
 
+/// The whole canvas: a shared screen shown alone.
+pub const CANVAS: Rect = Rect { x: 0, y: 0, width: WIDTH, height: HEIGHT };
+
 /// Grid tiles per line for `count` people.
 pub fn per_line(count: usize) -> usize {
     match count {
