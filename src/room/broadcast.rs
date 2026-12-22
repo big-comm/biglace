@@ -2,6 +2,7 @@
 //! it, with what plays on this computer (the room's voices among it) and
 //! our microphone, encoded once and sent over RTMPS.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -11,6 +12,7 @@ use gstreamer::prelude::*;
 use gstreamer_app as gst_app;
 use serde::{Deserialize, Serialize};
 
+use super::live_clip::{self, Clip, Playing};
 use super::live_gpu;
 use super::live_picture::{self, Painter, Picture, Scene, Screens};
 use crate::remote::host::encoder::{self, Encoder};
@@ -154,6 +156,14 @@ pub struct Broadcast {
     sink: gst::Element,
     /// What the live picture paints, until replaced.
     scene: Arc<Mutex<Arc<Scene>>>,
+    /// The room as it last looked, also while a video has its place.
+    room: RefCell<Arc<Scene>>,
+    /// The video in the room's place; none that plays: black.
+    video: RefCell<Option<Option<Clip>>>,
+    mix: gst::Element,
+    /// The speakers' and the microphone's way into `mix`.
+    room_sound: Vec<gst::Pad>,
+    quality: Quality,
     /// Ends the live picture's thread.
     stop: Arc<AtomicBool>,
     painting: Option<std::thread::JoinHandle<()>>,
@@ -172,6 +182,7 @@ impl Drop for Broadcast {
         if let Some(painting) = self.painting.take() {
             let _ = painting.join();
         }
+        self.video.take();
         let _ = self.pipeline.set_state(gst::State::Null);
     }
 }
@@ -180,7 +191,8 @@ impl Broadcast {
     /// Go live on YouTube with `stream_key`. The key is set as a property,
     /// never parsed as part of the pipeline.
     /// `screens` are the room's shared screens, as their tiles get them.
-    /// `quality` is the default where this computer offers no other.
+    /// `quality` is the default where this computer offers no other. It starts
+    /// black and silent, until [`Self::show_room`] or [`Self::show_video`].
     pub fn youtube(stream_key: &str, quality: Quality, screens: Screens) -> Result<Self, String> {
         let secret = stream_key.trim();
         // The speakers, which play the room's voices and, looped back, the
@@ -237,6 +249,12 @@ impl Broadcast {
             count.fetch_add(1, Ordering::Relaxed);
             gst::PadProbeReturn::Ok
         });
+        let mix: gst::Element = crate::pipeline::element(&pipeline, "mix").map_err(|e| e.to_string())?;
+        // Not heard before it is shown.
+        let room_sound = mix.sink_pads();
+        for pad in &room_sound {
+            pad.set_property("mute", true);
+        }
         super::microphone::follow(&crate::pipeline::element(&pipeline, "microphone").map_err(|e| e.to_string())?);
         let mic = crate::pipeline::element(&pipeline, "mic").map_err(|e| e.to_string())?;
         let sink = crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?;
@@ -245,8 +263,26 @@ impl Broadcast {
         crate::pipeline::play(&pipeline).map_err(|e| e.to_string())?;
         let scene = Arc::new(Mutex::new(Arc::new(Scene::empty())));
         let stop = Arc::new(AtomicBool::new(false));
-        let mut live = Self { pipeline, mic, sink, scene, stop, painting: None, pictures, waiting, secret: secret.to_string() };
-        let painting = live_picture::paint_live(live.scene.clone(), screens, quality.fps(), live.stop.clone(), draw);
+        let mut live = Self {
+            pipeline,
+            mic,
+            sink,
+            scene,
+            room: RefCell::new(Arc::new(Scene::empty())),
+            video: RefCell::default(),
+            mix,
+            room_sound,
+            quality,
+            stop,
+            painting: None,
+            pictures,
+            waiting,
+            secret: secret.to_string(),
+        };
+        // Halfway between the mixer's frames, so each takes one new picture.
+        let period = gst::ClockTime::SECOND / u64::from(quality.fps());
+        let first = std::time::Instant::now() + live_clip::to_next(&live.pipeline, period).into() + (period / 2).into();
+        let painting = live_picture::paint_live(live.scene.clone(), screens, quality.fps(), first, live.stop.clone(), draw);
         live.painting = Some(painting.map_err(|e| e.to_string())?);
         Ok(live)
     }
@@ -264,8 +300,49 @@ impl Broadcast {
 
     /// The room as it now looks, from the next picture on.
     pub fn show(&self, scene: Scene) {
-        let scene = Arc::new(scene);
+        self.room.replace(Arc::new(scene));
+        if self.video.borrow().is_none() {
+            self.put_on(self.room.borrow().clone());
+        }
+    }
+
+    fn put_on(&self, scene: Arc<Scene>) {
         *self.scene.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = scene;
+    }
+
+    /// The video at `path` in the room's place, over and over with `repeat`,
+    /// until [`Self::show_room`]: the stream neither shows nor hears the room.
+    pub fn show_video(&self, path: &str, repeat: bool) {
+        self.hush_room(true);
+        // One still on leaves first.
+        self.video.replace(Some(None));
+        self.put_on(Arc::new(Scene::empty()));
+        match Clip::play(&self.pipeline, &self.mix, path.as_ref(), repeat, self.quality.pixels(), self.quality.fps()) {
+            Ok(clip) => {
+                self.put_on(Arc::new(clip.scene()));
+                self.video.replace(Some(Some(clip)));
+            }
+            Err(e) => crate::tailscale::dbg(&format!("live: {path} does not play: {e:#}")),
+        }
+    }
+
+    /// The room on the stream, its sound too, in place of any video.
+    pub fn show_room(&self) {
+        self.put_on(self.room.borrow().clone());
+        self.video.take();
+        self.hush_room(false);
+    }
+
+    fn hush_room(&self, on: bool) {
+        for pad in &self.room_sound {
+            pad.set_property("mute", on);
+        }
+    }
+
+    /// How the video in the room's place is doing, if one is. The end or the
+    /// failure of one that played is told once.
+    pub fn video(&self) -> Option<Playing> {
+        self.video.borrow().as_ref().map(|clip| clip.as_ref().map_or(Playing::Failed, Clip::playing))
     }
 
     /// Mutes our microphone on the stream, where it starts muted, or not.
@@ -351,11 +428,11 @@ mod tests {
     }
 
     /// The loudness (RMS, dBFS) of the sound in the FLV file at `path`
-    /// after its first `skip_ms`, how many seconds of it decoded, and the
+    /// within `span` (ms), how many seconds of it decoded, and the
     /// steps (ms) between its frames' times. The AAC frames are read from
     /// the FLV tags here: flvdemux loses the codec data when flvmux repeats
     /// its metadata.
-    fn sound_level(path: &std::path::Path, skip_ms: u32) -> (f64, f64, Vec<i64>) {
+    fn sound_level(path: &std::path::Path, span: std::ops::Range<u32>) -> (f64, f64, Vec<i64>) {
         let flv = std::fs::read(path).unwrap();
         let (mut config, mut frames, mut times) = (None, Vec::new(), Vec::new());
         // After the 9-byte header and the first previous-tag size: tags of
@@ -369,7 +446,7 @@ mod tests {
             if head[0] == 8 && body.len() >= 2 && body[0] >> 4 == 10 {
                 match body[1] {
                     0 => config = Some(body[2..].to_vec()),
-                    _ if time >= skip_ms => {
+                    _ if span.contains(&time) => {
                         frames.push(body[2..].to_vec());
                         times.push(i64::from(time));
                     }
@@ -451,29 +528,136 @@ mod tests {
         assert!(live.upload_behind());
     }
 
+    /// A one-second video at `path`, white, with a tone at `volume` or no sound.
+    fn white_video(path: &std::path::Path, volume: Option<f64>) {
+        let sound = volume.map_or_else(String::new, |volume| {
+            format!("audiotestsrc num-buffers=43 samplesperbuffer=1024 freq=880 volume={volume} ! audio/x-raw,rate=44100 ! avenc_aac ! mux.")
+        });
+        let desc = format!(
+            "videotestsrc num-buffers=30 pattern=white ! video/x-raw,width=640,height=360,framerate=30/1 ! x264enc ! mp4mux name=mux ! filesink name=file {sound}"
+        );
+        let pipeline = crate::pipeline::parse(&desc).unwrap();
+        crate::pipeline::element::<gst::Element>(&pipeline, "file").unwrap().set_property("location", path);
+        crate::pipeline::play(&pipeline).unwrap();
+        let end = pipeline.bus().unwrap().timed_pop_filtered(gst::ClockTime::from_seconds(20), &[gst::MessageType::Eos, gst::MessageType::Error]);
+        assert_eq!(end.map(|m| m.type_()), Some(gst::MessageType::Eos));
+        let _ = pipeline.set_state(gst::State::Null);
+    }
+
+    /// Guards: security refusal: people watching neither see nor hear the
+    /// room while a video has its place, from the stream's first moment.
+    /// The video repeats with no gap; one that plays once ends, its sound on
+    /// the stream; then the room is seen and heard.
+    #[test]
+    fn video_hides_the_room() {
+        let _turn = crate::remote::heavy_test();
+        if gst::init().is_err() || ["x264enc", "avenc_aac", "mp4mux", "playbin3"].iter().any(|e| gst::ElementFactory::find(e).is_none()) {
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("biglace-video-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let _remove = std::mem::DropGuard::new(dir.clone(), |dir| drop(std::fs::remove_dir_all(dir)));
+        let (silent, loud, text) = (dir.join("silent.mp4"), dir.join("loud.mp4"), dir.join("no video.mp4"));
+        white_video(&silent, None);
+        white_video(&loud, Some(0.1));
+        std::fs::write(&text, "not a video").unwrap();
+        assert!(super::super::live_clip::plays(&silent) && super::super::live_clip::plays(&loud));
+        assert!(!super::super::live_clip::plays(&text));
+
+        let Some(speakers) = Speakers::playing_a_tone() else { return };
+        for mixing in [Mixing::Cpu].into_iter().chain(offers_more().then_some(Mixing::Gpu)) {
+            let out = dir.join("live.flv");
+            let live = Broadcast::start(mixing, Quality::default(), "filesink name=sink", &speakers.monitor(), "", Screens::default(), |sink| {
+                sink.set_property("location", &out);
+            })
+            .unwrap();
+            live.show_video(silent.to_str().unwrap(), true);
+            // The room is there, a mid gray, all along.
+            let pixels = (live_picture::WIDTH * live_picture::HEIGHT) as usize;
+            let gray = gst::glib::Bytes::from_owned([90u8, 90, 90, 255].repeat(pixels));
+            live.show(Scene::new(Vec::new(), gray, gst::glib::Bytes::from_static(&[])));
+            std::thread::sleep(std::time::Duration::from_millis(3000));
+            assert_eq!(live.video(), Some(Playing::Yes));
+            live.show_video(loud.to_str().unwrap(), false);
+            let waited = std::time::Instant::now();
+            while live.video() == Some(Playing::Yes) && waited.elapsed().as_secs() < 5 {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            let once = waited.elapsed().as_millis();
+            assert!((900..2000).contains(&once), "{mixing:?}: a one-second video took {once} ms");
+            live.show_video(text.to_str().unwrap(), false);
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            assert_eq!(live.video(), Some(Playing::Failed));
+            live.show_room();
+            std::thread::sleep(std::time::Duration::from_millis(1500));
+            assert_eq!((live.video(), live.failure()), (None, None));
+            drop(live);
+
+            let shades = frame_shades(&out);
+            let first = shades.iter().position(|&s| s > 200).expect("the video on the stream");
+            assert!(shades[..first].iter().all(|&s| s < 30), "{mixing:?}: before the video {:?}", &shades[..first]);
+            assert!(shades[first..first + 40].iter().all(|&s| s > 200), "{mixing:?}: repeating {:?}", &shades[first..first + 40]);
+            let video_ends = shades.iter().rposition(|&s| s > 200);
+            let room = shades.iter().position(|&s| (60..150).contains(&s));
+            assert!(room > video_ends, "{mixing:?}: the room at frame {room:?}, the video up to {video_ends:?}");
+            let level = |span| sound_level(&out, span).0;
+            assert!(level(0..2900) < -60.0, "{mixing:?}: the room heard at {:.1} dBFS under a silent video", level(0..2900));
+            // The tone at 0.1 of full scale is -23 dBFS, with its start and end in the span.
+            let video = level(3300..3900);
+            assert!((video + 23.0).abs() < 2.0, "{mixing:?}: the video's sound at {video:.1} dBFS");
+            let after = level(4800..5400);
+            assert!((after + 13.5).abs() < 2.0, "{mixing:?}: the room's sound at {after:.1} dBFS");
+        }
+    }
+
+    /// An output of the test's own playing a 440 Hz sine at 0.3 of full
+    /// scale, -13.5 dBFS RMS.
+    struct Speakers {
+        name: String,
+        module: String,
+        tone: gst::Pipeline,
+    }
+
+    fn pactl(args: &[&str]) -> Option<String> {
+        crate::subprocess::stdout("pactl", args, std::time::Duration::from_secs(5)).ok()
+    }
+
+    impl Speakers {
+        /// None without a sound server (a build machine).
+        fn playing_a_tone() -> Option<Self> {
+            let name = format!("biglace_test_{}", std::process::id());
+            let module = pactl(&["load-module", "module-null-sink", &format!("sink_name={name}")])?.trim().to_owned();
+            let tone = crate::pipeline::parse(&format!("audiotestsrc is-live=true freq=440 volume=0.3 ! pulsesink device={name}")).unwrap();
+            let speakers = Self { name, module, tone };
+            crate::pipeline::play(&speakers.tone).unwrap();
+            Some(speakers)
+        }
+
+        fn monitor(&self) -> String {
+            format!("{}.monitor", self.name)
+        }
+    }
+
+    impl Drop for Speakers {
+        fn drop(&mut self) {
+            let _ = self.tone.set_state(gst::State::Null);
+            let _ = pactl(&["unload-module", &self.module]);
+        }
+    }
+
     fn stream_to_a_file(mixing: Mixing) {
         let dir = std::env::temp_dir().join(format!("biglace-broadcast-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let _remove = std::mem::DropGuard::new(dir.clone(), |dir| drop(std::fs::remove_dir_all(dir)));
         let out = dir.join("live.flv");
-        // The speakers: an output of the test's own playing a 440 Hz sine at
-        // 0.3 of full scale, -13.5 dBFS RMS.
-        let speakers = format!("biglace_test_{}", std::process::id());
-        let pactl = |args: &[&str]| crate::subprocess::stdout("pactl", args, std::time::Duration::from_secs(5));
-        // No sound server here (a build machine): nothing to prove.
-        let Ok(module) = pactl(&["load-module", "module-null-sink", &format!("sink_name={speakers}")]) else { return };
-        let _unload = std::mem::DropGuard::new(module.trim().to_owned(), |module| drop(pactl(&["unload-module", &module])));
-        let tone = crate::pipeline::parse(&format!("audiotestsrc is-live=true freq=440 volume=0.3 ! pulsesink device={speakers}")).unwrap();
-        let tone = std::mem::DropGuard::new(tone, |tone| {
-            let _ = tone.set_state(gst::State::Null);
-        });
-        crate::pipeline::play(&tone).unwrap();
+        let Some(speakers) = Speakers::playing_a_tone() else { return };
         let screens = Screens::default();
-        let started = Broadcast::start(mixing, Quality::default(), "filesink name=sink", &format!("{speakers}.monitor"), "", screens.clone(), |sink| {
+        let started = Broadcast::start(mixing, Quality::default(), "filesink name=sink", &speakers.monitor(), "", screens.clone(), |sink| {
             sink.set_property("location", &out);
             run_clock_at(sink, 1040);
         });
         let live = started.unwrap();
+        live.show_room();
         let tiles = live_picture::arrange(1, None);
         live.show(Scene::new(
             vec![live_picture::Tile { ip: "a".into(), rect: tiles[0], camera: false, me: false, pip: (0.0, 0.0) }],
@@ -495,7 +679,7 @@ mod tests {
         drop(live);
         let flv = std::fs::read(&out).unwrap();
         let shades = frame_shades(&out);
-        let (level, seconds, steps) = sound_level(&out, 1000);
+        let (level, seconds, steps) = sound_level(&out, 1000..u32::MAX);
         // FLV header: "FLV", version 1, flags 0x05 (audio and video).
         assert_eq!(&flv[..5], b"FLV\x01\x05");
         // Two seconds at 30 a second, the picture changing every frame; a

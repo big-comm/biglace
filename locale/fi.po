@@ -4192,3 +4192,103 @@ msgstr "Tämä tietokone striimaa Full HD:nä 30 kuvaa sekunnissa. Terävämpi t
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Yhteytesi ei pysy mukana ({quality}): katsojille kuva nykii"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Aloitus, tauko ja lopetus"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videoita huoneen tilalla"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Toista aloitusta"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Kunnes näytät huoneen. Muuten se toistetaan kerran, ja sen jälkeen näkyy huone."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Aloitus"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Ennen kuin huone näkyy"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Tauko"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Kun pidät taukoa"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Lopetus"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Ennen kuin striimi päättyy"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Ei videota"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Revontulet"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Maisema"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Valitse video…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Valitse video"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videot"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} ei ole enää paikallaan"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace ei voi toistaa tiedostoa {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Aloita tauko"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Näytä huone"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Lopeta nyt"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Aloitus on striimissä: katsojat eivät näe eivätkä kuule huonetta"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "Tauko on striimissä: katsojat eivät näe eivätkä kuule huonetta"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Lopetus on striimissä, joka päättyy sen jälkeen"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Tätä videota ei voi toistaa: katsojat näkevät mustan kuvan eivätkä kuule huonetta"

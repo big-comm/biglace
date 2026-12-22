@@ -4227,3 +4227,103 @@ msgstr "Ez a számítógép Full HD-ben, másodpercenként 30 képkockával köz
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "A kapcsolatod nem bírja ezt: {quality}. A nézőknél akadozik a kép"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Intró, szünet és befejezés"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videók a szoba helyett"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Az intró ismétlése"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Amíg meg nem mutatod a szobát. Egyébként egyszer játszódik le, és utána a szoba látható."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Intró"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "A szoba megjelenése előtt"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Szünet"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Amíg szünetet tartasz"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Befejezés"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "A közvetítés leállása előtt"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Nincs videó"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Sarki fény"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Tájkép"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Videó kiválasztása…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Válassz videót"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videók"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "A(z) {file} már nincs ott"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "A BigLace nem tudja lejátszani: {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Szünet indítása"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Szoba megjelenítése"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Leállítás most"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Az intró van adásban: a nézők nem látják és nem hallják a szobát"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "A szünet van adásban: a nézők nem látják és nem hallják a szobát"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "A befejezés van adásban, utána a közvetítés leáll"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Ez a videó nem játszható le: a nézők fekete képet látnak, és nem hallják a szobát"

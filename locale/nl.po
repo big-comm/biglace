@@ -4234,3 +4234,103 @@ msgstr "Deze computer streamt in Full HD met 30 beelden per seconde. Voor een sc
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Je verbinding kan {quality} niet bijhouden: kijkers zien het beeld haperen"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Opening, pauze en afsluiting"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Video's in plaats van de ruimte"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Opening herhalen"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Tot je de ruimte toont. Anders wordt de opening één keer afgespeeld en volgt daarna de ruimte."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Opening"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Voordat de ruimte verschijnt"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Pauze"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Terwijl je pauze neemt"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Afsluiting"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Voordat de stream stopt"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Geen video"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Poollicht"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Landschap"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Video kiezen…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Kies een video"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Video's"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} is er niet meer"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace kan {file} niet afspelen"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Pauze starten"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Ruimte tonen"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Nu stoppen"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "De opening is op de stream: kijkers zien en horen de ruimte niet"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "De pauze is op de stream: kijkers zien en horen de ruimte niet"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "De afsluiting is op de stream, die daarna stopt"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Deze video kan niet worden afgespeeld: kijkers zien een zwart beeld en horen de ruimte niet"

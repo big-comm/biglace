@@ -4029,3 +4029,103 @@ msgstr "这台电脑以全高清、每秒 30 帧直播。要获得更清晰或�
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "你的网络跟不上 {quality}：观众会看到画面卡顿"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "片头、中场休息和片尾"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "代替房间画面的视频"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "重复播放片头"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "直到你显示房间。否则只播放一次，随后显示房间。"
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "片头"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "显示房间之前"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "中场休息"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "你休息的时候"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "片尾"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "直播停止之前"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "无视频"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "极光"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "风景"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "选择视频…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "选择视频"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "视频"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} 已不在原位置"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace 无法播放 {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "开始中场休息"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "显示房间"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "立即停止"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "正在播放片头：观众看不到也听不到房间"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "正在播放中场休息视频：观众看不到也听不到房间"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "正在播放片尾，结束后直播将停止"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "此视频无法播放：观众看到黑屏，也听不到房间的声音"

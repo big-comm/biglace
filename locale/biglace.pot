@@ -4602,3 +4602,105 @@ msgstr ""
 #, rust-format
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr ""
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr ""
+
+#: src/window/live_videos.rs
+#, rust-format
+msgid "{file} is not there anymore"
+msgstr ""
+
+#: src/window/live_videos.rs
+#, rust-format
+msgid "BigLace can't play {file}"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr ""

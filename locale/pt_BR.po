@@ -4288,3 +4288,103 @@ msgstr "Este computador transmite em Full HD a 30 quadros por segundo. Uma image
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Sua conexão não acompanha {quality}: quem assiste vê a imagem travar"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Abertura, intervalo e encerramento"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Vídeos no lugar da sala"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Repetir a abertura"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Até você mostrar a sala. Sem repetir, ela toca uma vez e a sala aparece em seguida."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Abertura"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Antes de a sala aparecer"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Intervalo"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Enquanto você faz uma pausa"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Encerramento"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Antes de a transmissão parar"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Nenhum vídeo"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Aurora"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Paisagem"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Escolher um vídeo…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Escolha um vídeo"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Vídeos"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} não está mais lá"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "O BigLace não consegue tocar {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Iniciar o intervalo"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Mostrar a sala"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Parar agora"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "A abertura está no ar: quem assiste não vê nem ouve a sala"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "O intervalo está no ar: quem assiste não vê nem ouve a sala"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "O encerramento está no ar; a transmissão para depois dele"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Este vídeo não toca: quem assiste vê a tela preta e não ouve a sala"

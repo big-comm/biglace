@@ -578,6 +578,8 @@ row.danger label.title { color: @destructive_color; }
     background-color: alpha(@window_fg_color, 0.12);
     color: @window_fg_color;
 }
+/* A small picture of the video picked for the stream; empty without one. */
+.live-video { border-radius: 6px; background-color: alpha(@window_fg_color, 0.08); }
 /* The chosen row of a list that picks one, with its check; an image, so
  * the row's own hover and press colors still show over it. */
 .boxed-list > row.chosen { background-image: image(alpha(@accent_bg_color, 0.14)); }

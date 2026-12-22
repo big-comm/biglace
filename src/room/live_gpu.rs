@@ -2,7 +2,7 @@
 //! picture goes up to the card once per change, VA-API scales and blends them
 //! there, and the encoder takes the result without it coming back.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 use anyhow::Context as _;
@@ -25,6 +25,7 @@ pub fn mixer_desc(width: i32, height: i32, fps: u32) -> String {
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 enum Layer {
+    Black,
     Under,
     Person(Shown),
     Over,
@@ -33,8 +34,8 @@ enum Layer {
 /// A layer at one size: an upload keeps the size of its first picture.
 type Key = (Layer, i32, i32);
 
-/// Frames a source stays with no picture for it: a person's picture of a new
-/// size takes a moment to come up, over the one before.
+/// Frames a source stays while its layer is up at another size, which takes a
+/// moment to come up over it. A layer that is gone leaves at once.
 const KEPT_FRAMES: u32 = 6;
 
 /// One picture's way into the mixer.
@@ -68,7 +69,7 @@ impl Mixer {
         let mixer = crate::pipeline::element(pipeline, "video")?;
         let mut new = Self { pipeline: pipeline.clone(), mixer, width, height, sources: HashMap::new() };
         let under = new.add_source()?;
-        new.sources.insert((Layer::Under, BLACK_SIDE, BLACK_SIDE), under);
+        new.sources.insert((Layer::Black, BLACK_SIDE, BLACK_SIDE), under);
         Ok(new)
     }
 
@@ -76,8 +77,10 @@ impl Mixer {
     pub fn draw(&mut self, scene: &Scene, screens: &HashMap<String, Picture>) -> anyhow::Result<()> {
         let whole = |picture: &Picture| Rect { width: picture.width as i32, height: picture.height as i32, ..Rect::default() };
         let (under, over) = scene.layers();
-        let under = under.unwrap_or_else(|| Picture { width: BLACK_SIDE as u32, height: BLACK_SIDE as u32, stride: BLACK_SIDE as usize * 4, data: Bytes::from_static(&BLACK) });
-        let mut layers = vec![(Layer::Under, whole(&under), live_picture::CANVAS, under)];
+        // Black is a layer of its own, so the room leaves at once.
+        let black = || Picture { width: BLACK_SIDE as u32, height: BLACK_SIDE as u32, stride: BLACK_SIDE as usize * 4, data: Bytes::from_static(&BLACK) };
+        let (lowest, under) = under.map_or_else(|| (Layer::Black, black()), |under| (Layer::Under, under));
+        let mut layers = vec![(lowest, whole(&under), live_picture::CANVAS, under)];
         layers.extend(scene.placed(screens).into_iter().map(|p| (Layer::Person(p.what), p.from, p.to, p.picture)));
         layers.extend(over.map(|over| (Layer::Over, whole(&over), live_picture::CANVAS, over)));
 
@@ -101,10 +104,12 @@ impl Mixer {
                 source.show(picture, from)?;
             }
         }
-        let gone: Vec<Key> = self.sources.iter().filter(|(_, source)| source.idle > KEPT_FRAMES).map(|(key, _)| key.clone()).collect();
+        let up: HashSet<Layer> = self.sources.iter().filter(|(_, source)| source.idle == 0).map(|(key, _)| key.0.clone()).collect();
+        let gone = |key: &Key, source: &Source| source.idle > KEPT_FRAMES || source.idle > 0 && !up.contains(&key.0);
+        let gone: Vec<Key> = self.sources.iter().filter(|(key, source)| gone(key, source)).map(|(key, _)| key.clone()).collect();
         for key in gone {
             if let Some(source) = self.sources.remove(&key) {
-                self.remove_source(&source)?;
+                crate::pipeline::unplug(&self.pipeline, &self.mixer, &source.pad, &source.elements)?;
             }
         }
         Ok(())
@@ -136,16 +141,6 @@ impl Mixer {
             element.sync_state_with_parent()?;
         }
         Ok(Source { input, elements, pad, up: None, place: None, idle: 0 })
-    }
-
-    fn remove_source(&self, source: &Source) -> anyhow::Result<()> {
-        // The pad first: a push waiting in it returns, and its thread can end.
-        self.mixer.release_request_pad(&source.pad);
-        for element in &source.elements {
-            element.set_state(gst::State::Null)?;
-        }
-        self.pipeline.remove_many(&source.elements)?;
-        Ok(())
     }
 }
 

@@ -4175,3 +4175,103 @@ msgstr "This computer streams in Full HD at 30 frames per second. A sharper or s
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Your connection can't keep up with {quality}: people watching see the picture skip"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Opening, intermission and ending"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videos in place of the room"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Repeat the opening"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Until you show the room. Otherwise it plays once, and the room follows."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Opening"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Before the room shows"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Intermission"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "While you take a break"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Ending"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Before the stream stops"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "No video"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Aurora"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Landscape"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Choose a video…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Choose a video"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videos"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} is not there anymore"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace can't play {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Start the intermission"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Show the room"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Stop now"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "The opening is on the stream: people watching don't see or hear the room"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "The intermission is on the stream: people watching don't see or hear the room"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "The ending is on the stream, which stops after it"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "This video can't play: people watching see a black picture and don't hear the room"

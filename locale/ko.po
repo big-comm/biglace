@@ -4134,3 +4134,103 @@ msgstr "이 컴퓨터는 Full HD, 초당 30프레임으로 스트리밍합니다
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "연결이 {quality}를 따라가지 못해 시청자에게 화면이 끊겨 보입니다"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "오프닝, 휴식, 엔딩"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "룸 대신 보여 줄 동영상"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "오프닝 반복"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "룸을 표시할 때까지 반복합니다. 끄면 한 번만 재생한 뒤 룸이 표시됩니다."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "오프닝"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "룸이 표시되기 전"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "휴식"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "쉬는 동안"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "엔딩"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "스트리밍이 중지되기 전"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "동영상 없음"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "오로라"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "풍경"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "동영상 선택…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "동영상 선택"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "동영상"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} 파일이 더 이상 없습니다"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace에서 {file} 파일을 재생할 수 없습니다"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "휴식 시작"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "룸 표시"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "지금 중지"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "오프닝이 방송 중입니다. 시청자는 룸을 보거나 들을 수 없습니다"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "휴식 동영상이 방송 중입니다. 시청자는 룸을 보거나 들을 수 없습니다"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "엔딩이 방송 중이며, 끝나면 스트리밍이 중지됩니다"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "이 동영상을 재생할 수 없습니다. 시청자에게는 검은 화면이 보이고 룸의 소리가 들리지 않습니다"

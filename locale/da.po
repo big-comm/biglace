@@ -4215,3 +4215,103 @@ msgstr "Denne computer streamer i Full HD med 30 billeder pr. sekund. Et skarper
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Din forbindelse kan ikke følge med ved {quality}: seerne ser billedet hakke"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Åbning, pause og afslutning"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videoer i stedet for rummet"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Gentag åbningen"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Indtil du viser rummet. Ellers afspilles den én gang, og derefter vises rummet."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Åbning"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Før rummet vises"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Pause"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Mens du holder pause"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Afslutning"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Før streamen stopper"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Ingen video"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Nordlys"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Landskab"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Vælg en video…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Vælg en video"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videoer"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} er der ikke længere"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace kan ikke afspille {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Start pausen"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Vis rummet"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Stop nu"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Åbningen er på streamen: seerne kan hverken se eller høre rummet"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "Pausen er på streamen: seerne kan hverken se eller høre rummet"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Afslutningen er på streamen, som stopper bagefter"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Denne video kan ikke afspilles: seerne ser et sort billede og hører ikke rummet"

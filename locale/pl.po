@@ -4212,3 +4212,103 @@ msgstr "Ten komputer transmituje w Full HD przy 30 klatkach na sekundę. Ostrzej
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Twoje połączenie nie nadąża przy {quality}: widzom obraz się zacina"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Czołówka, przerwa i zakończenie"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Filmy zamiast pokoju"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Powtarzaj czołówkę"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Do czasu pokazania pokoju. W przeciwnym razie zostanie odtworzona raz, a potem pojawi się pokój."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Czołówka"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Zanim pojawi się pokój"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Przerwa"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Gdy robisz sobie przerwę"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Zakończenie"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Zanim transmisja się zatrzyma"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Bez filmu"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Zorza"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Krajobraz"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Wybierz film…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Wybierz film"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Filmy"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "Pliku {file} już tam nie ma"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace nie może odtworzyć pliku {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Rozpocznij przerwę"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Pokaż pokój"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Zatrzymaj teraz"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Trwa emisja czołówki: widzowie nie widzą ani nie słyszą pokoju"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "W transmisji trwa przerwa: widzowie nie widzą ani nie słyszą pokoju"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Trwa emisja zakończenia, po którym transmisja się zatrzyma"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Nie można odtworzyć tego filmu: widzowie widzą czarny obraz i nie słyszą pokoju"

@@ -4221,3 +4221,103 @@ msgstr "Este equipo transmite en Full HD a 30 fotogramas por segundo. Una imagen
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Tu conexión no da abasto con {quality}: quienes miran ven la imagen a saltos"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Apertura, intermedio y cierre"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Vídeos en lugar de la sala"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Repetir la apertura"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Hasta que muestres la sala. Si no, se reproduce una vez y después aparece la sala."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Apertura"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Antes de que aparezca la sala"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Intermedio"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Mientras haces una pausa"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Cierre"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Antes de que se detenga la transmisión"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Ningún vídeo"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Aurora boreal"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Paisaje"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Elegir un vídeo…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Elige un vídeo"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Vídeos"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} ya no está ahí"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace no puede reproducir {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Iniciar el intermedio"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Mostrar la sala"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Detener ahora"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Se está emitiendo la apertura: quienes miran no ven ni oyen la sala"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "Se está emitiendo el intermedio: quienes miran no ven ni oyen la sala"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Se está emitiendo el cierre; después se detendrá la transmisión"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Este vídeo no se puede reproducir: quienes miran ven la imagen en negro y no oyen la sala"

@@ -8,6 +8,7 @@ use std::rc::Rc;
 
 use crate::invite::{self, RoomInfo};
 use super::live_dialog;
+use crate::room::live_clip::{Playing, Videos};
 use crate::room::broadcast::{self, Broadcast, Quality};
 use crate::room::{self, MemberView, RoomEvent};
 use super::device_picker::{DevicePicker, DeviceWatch};
@@ -107,8 +108,11 @@ pub struct RoomsPage {
     slow_banner: libadwaita::Banner,
     /// Stream the room on YouTube (or stop).
     btn_live: gtk4::Button,
-    /// Our stream's frame timer; removing it ends the stream.
-    live: Rc<RefCell<Option<glib::SourceId>>>,
+    /// Put the intermission on our stream.
+    btn_break: gtk4::Button,
+    /// A video has the room's place on our stream.
+    video_banner: libadwaita::Banner,
+    live: Rc<RefCell<Option<Live>>>,
     /// Who streams the room, to announce a new stream once.
     streaming: Rc<RefCell<std::collections::HashSet<String>>>,
 }
@@ -388,6 +392,10 @@ impl RoomsPage {
         more.append(&camera_light);
         let btn_live = gtk4::Button::new();
         set_live_look(&btn_live, false);
+        let btn_break = gtk4::Button::new();
+        super::room_stage::set_content(&btn_break, "media-playback-pause-symbolic", &tr!("Start the intermission"));
+        btn_break.set_visible(false);
+        more.append(&btn_break);
         more.append(&btn_live);
         let btn_more = gtk4::MenuButton::builder()
             .child(&tool_content("view-more-symbolic", &tr!("More")))
@@ -441,8 +449,10 @@ impl RoomsPage {
         });
         let chat_toast = Rc::new(ChatToast::build());
         let slow_banner = libadwaita::Banner::default();
+        let video_banner = libadwaita::Banner::default();
         let in_room = {
             let under_banner = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+            under_banner.append(&video_banner);
             under_banner.append(&slow_banner);
             under_banner.append(&in_room);
             let area = gtk4::Overlay::builder().child(&under_banner).build();
@@ -560,6 +570,8 @@ impl RoomsPage {
             live_pill,
             slow_banner,
             btn_live,
+            btn_break,
+            video_banner,
             live: Rc::default(),
             streaming: Rc::default(),
         };
@@ -755,6 +767,23 @@ impl RoomsPage {
             let banner = page.slow_banner.clone();
             let page = page.clone();
             banner.connect_button_clicked(move |_| page.ask_live(true));
+        }
+        {
+            let banner = page.video_banner.clone();
+            let page = page.clone();
+            banner.connect_button_clicked(move |_| match page.part_on() {
+                Some(Part::Ending) => page.end_live(),
+                _ => page.put_on(Part::Room),
+            });
+        }
+        {
+            let page = page.clone();
+            page.btn_break.clone().connect_clicked(move |b| {
+                if let Some(p) = b.ancestor(gtk4::Popover::static_type()).and_downcast::<gtk4::Popover>() {
+                    p.popdown();
+                }
+                page.put_on(Part::Intermission);
+            });
         }
         {
             let page = page.clone();
@@ -1121,9 +1150,7 @@ impl RoomsPage {
                 self.streaming.borrow_mut().clear();
                 self.hands.borrow_mut().clear();
                 self.live_pill.set_visible(false);
-                if let Some(timer) = self.live.take() {
-                    big_gtk_kit::source::remove(timer);
-                    self.slow_banner.set_revealed(false);
+                if self.stop_live().is_some() {
                     set_live_look(&self.btn_live, false);
                     self.stage.end_live();
                 }
@@ -1204,19 +1231,80 @@ impl RoomsPage {
         });
     }
 
-    /// Ask how to stream on YouTube, or stop the stream.
+    /// Ask how to stream on YouTube, or stop the stream, after its ending.
     fn toggle_live(&self) {
-        if self.stop_live() {
-            self.went_live(false);
-        } else {
-            self.ask_live(true);
+        match self.part_on() {
+            None => self.ask_live(true),
+            Some(Part::Ending) => self.end_live(),
+            Some(_) => self.put_on(Part::Ending),
         }
     }
 
-    /// Ends our stream; whether there was one.
-    fn stop_live(&self) -> bool {
+    /// Ends our stream, if there is one: the part of it that was on.
+    fn stop_live(&self) -> Option<Part> {
         self.slow_banner.set_revealed(false);
-        self.live.take().map(big_gtk_kit::source::remove).is_some()
+        self.video_banner.set_revealed(false);
+        self.btn_break.set_visible(false);
+        let live = self.live.take()?;
+        big_gtk_kit::source::remove(live.timer);
+        Some(live.part)
+    }
+
+    fn end_live(&self) {
+        if self.stop_live().is_some() {
+            self.went_live(false);
+        }
+    }
+
+    fn part_on(&self) -> Option<Part> {
+        self.live.borrow().as_ref().map(|live| live.part)
+    }
+
+    /// Put `part` on our stream. Without a video for it, the room follows an
+    /// opening, and the stream stops in place of an ending.
+    fn put_on(&self, part: Part) {
+        let on = {
+            let mut live = self.live.borrow_mut();
+            let Some(live) = live.as_mut() else { return };
+            match part.video(&live.videos) {
+                Some((path, repeat)) => {
+                    live.stream.show_video(path, repeat);
+                    live.part = part;
+                }
+                None if part == Part::Ending => {}
+                None => {
+                    live.stream.show_room();
+                    live.part = Part::Room;
+                }
+            }
+            self.btn_break.set_visible(live.part == Part::Room && live.videos.intermission.is_some());
+            live.part
+        };
+        if part == Part::Ending && on != Part::Ending {
+            return self.end_live();
+        }
+        let (title, button) = match on {
+            Part::Room => return self.video_banner.set_revealed(false),
+            Part::Opening => (tr!("The opening is on the stream: people watching don't see or hear the room"), tr!("Show the room")),
+            Part::Intermission => (tr!("The intermission is on the stream: people watching don't see or hear the room"), tr!("Show the room")),
+            Part::Ending => (tr!("The ending is on the stream, which stops after it"), tr!("Stop now")),
+        };
+        self.video_banner.set_title(&title);
+        self.video_banner.set_button_label(Some(&button));
+        self.video_banner.set_revealed(true);
+    }
+
+    /// The video on our stream ended or cannot play. The room never shows by
+    /// itself in place of one that cannot: the person counts on being hidden.
+    fn video_stopped(&self, how: &Playing) {
+        let repeats = self.live.borrow().as_ref().and_then(|live| live.part.video(&live.videos)).is_some_and(|(_, repeat)| repeat);
+        match (self.part_on(), how) {
+            (Some(Part::Ending), _) => self.end_live(),
+            // One that repeats has no end of its own: it starts over.
+            (Some(part), Playing::Ended) if repeats => self.put_on(part),
+            (_, Playing::Ended) => self.put_on(Part::Room),
+            _ => self.video_banner.set_title(&tr!("This video can't play: people watching see a black picture and don't hear the room")),
+        }
     }
 
     /// The quality and the stream key, then the stream itself; `use_saved`
@@ -1241,12 +1329,18 @@ impl RoomsPage {
                 if group.is_none() || *page.group.borrow() != group {
                     return;
                 }
-                let quality = page.cfg.borrow().live_quality;
+                let (quality, videos) = {
+                    let cfg = page.cfg.borrow();
+                    (cfg.live_quality, cfg.live_videos.clone())
+                };
                 let asked = page.clone();
-                live_dialog::ask(&page.toast, saved, quality, offers_more, move |start| {
-                    if offers_more {
+                live_dialog::ask(&page.toast, saved, quality, videos, offers_more, move |start| {
+                    {
                         let mut cfg = asked.cfg.borrow_mut();
-                        cfg.live_quality = start.quality;
+                        if offers_more {
+                            cfg.live_quality = start.quality;
+                        }
+                        cfg.live_videos = start.videos.clone();
                         crate::config::save_or_warn(&cfg);
                     }
                     if *asked.group.borrow() == group {
@@ -1258,20 +1352,24 @@ impl RoomsPage {
     }
 
     fn go_live(&self, start: live_dialog::Start) {
-        // YouTube takes one stream per key: the one running makes room.
-        if self.stop_live() {
+        // YouTube takes one stream per key: the one running makes room, and
+        // the next goes on from the same part.
+        let part = self.stop_live();
+        if part.is_some() {
             self.went_live(false);
         }
         self.btn_live.set_sensitive(false);
         let page = self.clone();
         let (screens, group) = (self.stage.live_screens(), self.group.borrow().clone());
-        let live_dialog::Start { key, new_key, quality } = start;
+        let live_dialog::Start { key, new_key, quality, videos } = start;
+        // Its video may have been taken off in the dialog.
+        let part = part.filter(|part| *part == Part::Room || part.video(&videos).is_some()).unwrap_or(Part::Opening);
         super::run_in_background(
             move || Broadcast::youtube(&key, quality, screens).map(|live| (live, new_key.then_some(key))),
             move |r| {
                 page.btn_live.set_sensitive(true);
                 match r {
-                    Ok((live, new_key)) => page.stream(live, new_key, quality, group),
+                    Ok((live, new_key)) => page.stream(live, new_key, quality, group, videos, part),
                     Err(e) => super::show_toast(&page.toast, &trf!("Could not go live: {error}", "error" => e), 6),
                 }
             },
@@ -1282,15 +1380,15 @@ impl RoomsPage {
     /// stopped or fails. The room hears of it, and a `new_key` is kept, only
     /// once YouTube has taken a few seconds of it: a wrong key is refused
     /// right after connecting.
-    fn stream(&self, live: Broadcast, mut new_key: Option<String>, quality: Quality, group: Option<String>) {
+    fn stream(&self, live: Broadcast, mut new_key: Option<String>, quality: Quality, group: Option<String>, videos: Videos, part: Part) {
         // Left the room of `group` while it connected: the stream ends here.
         if group.is_none() || *self.group.borrow() != group {
             return;
         }
         // Two asked for at once: the last one stays.
-        if self.stop_live() {
-            self.went_live(false);
-        }
+        self.end_live();
+        let live = Rc::new(live);
+        let stream = live.clone();
         // The microphone, muted on the stream from its start, follows the room's at once.
         let mute = live.mic_mute();
         mute(self.btn_mute.is_active());
@@ -1309,11 +1407,15 @@ impl RoomsPage {
             move || {
                 let _ = &mute_follow;
                 if let Some(error) = live.failure() {
-                    page.live.take();
-                    page.slow_banner.set_revealed(false);
-                    page.went_live(false);
+                    page.end_live();
                     page.stream_failed(&error);
                     return glib::ControlFlow::Break;
+                }
+                if let Some(how) = live.video().filter(|how| *how != Playing::Yes) {
+                    page.video_stopped(&how);
+                    if page.part_on().is_none() {
+                        return glib::ControlFlow::Break;
+                    }
                 }
                 if !announced && started.elapsed() >= LIVE_CONFIRMED_AFTER && live.sent() >= LIVE_CONFIRMED_BYTES {
                     announced = true;
@@ -1361,8 +1463,9 @@ impl RoomsPage {
                 glib::ControlFlow::Continue
             },
         );
-        *self.live.borrow_mut() = Some(timer);
+        *self.live.borrow_mut() = Some(Live { timer, stream, videos, part });
         set_live_look(&self.btn_live, true);
+        self.put_on(part);
     }
 
     fn went_live(&self, on: bool) {
@@ -1835,6 +1938,36 @@ impl RoomsPage {
             page.camera_pick.fill(list.into_iter().map(|d| (Some(d.path), d.name)).collect(), several);
             room::camera::choose(page.camera_pick.picked());
         });
+    }
+}
+
+/// Our stream; with its timer removed, it ends.
+struct Live {
+    /// Follows the room, and holds the stream too.
+    timer: glib::SourceId,
+    stream: Rc<Broadcast>,
+    videos: Videos,
+    part: Part,
+}
+
+/// What our stream shows: the room, or one of the person's videos.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Part {
+    Opening,
+    Room,
+    Intermission,
+    Ending,
+}
+
+impl Part {
+    /// The path of its video, and whether it repeats.
+    fn video(self, videos: &Videos) -> Option<(&String, bool)> {
+        match self {
+            Self::Room => None,
+            Self::Opening => videos.opening.as_ref().map(|path| (path, videos.repeat_opening)),
+            Self::Intermission => videos.intermission.as_ref().map(|path| (path, true)),
+            Self::Ending => videos.ending.as_ref().map(|path| (path, false)),
+        }
     }
 }
 

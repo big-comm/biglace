@@ -14,6 +14,8 @@ use gstreamer as gst;
 use gstreamer_video as gst_video;
 use gtk4::glib::Bytes;
 
+use super::live_clip::Newest;
+
 /// The canvas every place is measured on; a sharper stream scales it up.
 pub const WIDTH: i32 = 1920;
 pub const HEIGHT: i32 = 1080;
@@ -152,6 +154,8 @@ pub struct Scene {
     over: Bytes,
     /// Where `over` covers anything, so the rest is never blended.
     over_rects: Vec<Rect>,
+    /// A video in the room's place.
+    video: Option<Newest>,
 }
 
 /// Side of the squares `over` is looked through in, for what it covers.
@@ -183,12 +187,17 @@ impl Scene {
                 over_rects.extend(run);
             }
         }
-        Self { tiles, under, over, over_rects }
+        Self { tiles, under, over, over_rects, video: None }
     }
 
     /// Nothing yet: a black canvas.
     pub fn empty() -> Self {
-        Self { tiles: Vec::new(), under: Bytes::from_static(&[]), over: Bytes::from_static(&[]), over_rects: Vec::new() }
+        Self { tiles: Vec::new(), under: Bytes::from_static(&[]), over: Bytes::from_static(&[]), over_rects: Vec::new(), video: None }
+    }
+
+    /// The newest picture of a video alone, whole, on black.
+    pub fn of_video(newest: Newest) -> Self {
+        Self { video: Some(newest), ..Self::empty() }
     }
 
     /// `under` and `over` as pictures, each when it covers the canvas.
@@ -203,6 +212,10 @@ impl Scene {
     /// Everyone's newest pictures in their places, the lowest first.
     pub fn placed(&self, screens: &HashMap<String, Picture>) -> Vec<Placed> {
         let mut placed = Vec::new();
+        if let Some(video) = &self.video {
+            let picture = video.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
+            placed.extend(picture.and_then(|picture| Placed::new(Shown::Video, picture, CANVAS, Fit::Contain)));
+        }
         for tile in &self.tiles {
             let camera = if tile.camera { super::camera::frame(&tile.ip) } else { None };
             let camera = camera.map(|f| Picture { width: f.width, height: f.height, stride: f.stride, data: f.data });
@@ -243,6 +256,7 @@ pub type Screens = Arc<Mutex<HashMap<String, Picture>>>;
 pub enum Shown {
     Screen(String),
     Camera(String),
+    Video,
 }
 
 /// A picture on the canvas: its part `from` scaled into `to`.
@@ -399,28 +413,29 @@ fn blend_over(canvas: &mut [u8], over: &[u8], rect: Rect) {
 }
 
 /// Hands the newest `scene` with `screens` to `draw` `rate` times a second,
-/// from a thread of its own, until `stop`.
+/// counted from `first`, from a thread of its own, until `stop`.
 pub fn paint_live(
     scene: Arc<Mutex<Arc<Scene>>>,
     screens: Screens,
     rate: u32,
+    first: Instant,
     stop: Arc<AtomicBool>,
     mut draw: impl FnMut(&Scene, &HashMap<String, Picture>) + Send + 'static,
 ) -> std::io::Result<std::thread::JoinHandle<()>> {
     std::thread::Builder::new().name("live picture".into()).spawn(move || {
         let every = Duration::from_secs(1) / rate.max(1);
-        let mut next = Instant::now();
+        let mut next = first;
         while !stop.load(Ordering::Relaxed) {
             let current = scene.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
             let newest = screens.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
             draw(&current, &newest);
             next += every;
             let now = Instant::now();
-            // Behind (a busy machine): the next frame is due now, not a burst.
-            if next < now {
-                next = now;
+            // Behind (a busy machine): the frames missed are gone, not a burst.
+            while next + every < now {
+                next += every;
             }
-            std::thread::sleep(next - now);
+            std::thread::sleep(next.saturating_duration_since(now));
         }
     })
 }

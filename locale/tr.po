@@ -4179,3 +4179,103 @@ msgstr "Bu bilgisayar saniyede 30 kareyle Full HD yayın yapar. Daha net veya da
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Bağlantınız {quality} kalitesine yetişemiyor: izleyenler görüntüyü takılarak görüyor"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Açılış, mola ve kapanış"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Odanın yerine gösterilen videolar"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Açılışı tekrarla"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Siz odayı gösterene kadar. Aksi halde bir kez oynatılır, ardından oda gösterilir."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Açılış"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Oda gösterilmeden önce"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Mola"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Siz mola verirken"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Kapanış"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Yayın durmadan önce"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Video yok"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Kutup ışıkları"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Manzara"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Video seç…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Video seçin"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videolar"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} artık orada değil"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace {file} dosyasını oynatamıyor"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Molayı başlat"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Odayı göster"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Şimdi durdur"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Yayında açılış var: izleyenler odayı görmüyor ve duymuyor"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "Yayında mola var: izleyenler odayı görmüyor ve duymuyor"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Yayında kapanış var; yayın ondan sonra durur"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Bu video oynatılamıyor: izleyenler siyah görüntü görüyor ve odayı duymuyor"

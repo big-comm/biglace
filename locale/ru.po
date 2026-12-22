@@ -4210,3 +4210,103 @@ msgstr "Этот компьютер ведёт трансляцию в Full HD, 
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Ваше подключение не справляется с {quality}: у зрителей изображение дёргается"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Заставка, перерыв и завершение"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Видео вместо комнаты"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Повторять заставку"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Пока вы не покажете комнату. Иначе она воспроизводится один раз, а затем появляется комната."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Заставка"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Перед показом комнаты"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Перерыв"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Пока вы делаете перерыв"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Завершение"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Перед остановкой трансляции"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Без видео"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Северное сияние"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Пейзаж"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Выбрать видео…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Выберите видео"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Видео"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "Файла {file} там больше нет"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace не может воспроизвести {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Начать перерыв"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Показать комнату"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Остановить сейчас"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "В эфире заставка: зрители не видят и не слышат комнату"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "В эфире перерыв: зрители не видят и не слышат комнату"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "В эфире завершение, после него трансляция остановится"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Это видео не воспроизводится: зрители видят чёрный экран и не слышат комнату"

@@ -4233,3 +4233,103 @@ msgstr "Acest computer transmite în Full HD la 30 de cadre pe secundă. O imagi
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Conexiunea dvs. nu face față la {quality}: spectatorii văd imaginea sacadată"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Deschidere, pauză și încheiere"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videoclipuri în locul camerei"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Repetă deschiderea"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Până când afișați camera. Altfel se redă o singură dată, apoi apare camera."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Deschidere"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Înainte să apară camera"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Pauză"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Cât timp luați o pauză"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Încheiere"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Înainte ca transmisia să se oprească"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Niciun videoclip"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Auroră boreală"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Peisaj"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Alege un videoclip…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Alegeți un videoclip"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videoclipuri"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} nu mai este acolo"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace nu poate reda {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Începe pauza"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Afișează camera"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Oprește acum"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Se transmite deschiderea: spectatorii nu văd și nu aud camera"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "Se transmite pauza: spectatorii nu văd și nu aud camera"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Se transmite încheierea, după care transmisia se oprește"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Acest videoclip nu poate fi redat: spectatorii văd o imagine neagră și nu aud camera"

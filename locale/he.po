@@ -4077,3 +4077,103 @@ msgstr "המחשב הזה משדר ב-Full HD ב-30 פריימים לשנייה.
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "החיבור שלך לא עומד בקצב של {quality}: הצופים רואים תמונה מקוטעת"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "פתיחה, הפסקה וסיום"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "סרטונים במקום החדר"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "חזרה על הפתיחה"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "עד להצגת החדר. אחרת היא תנוגן פעם אחת, ואחריה יוצג החדר."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "פתיחה"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "לפני הצגת החדר"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "הפסקה"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "בזמן ההפסקה שלך"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "סיום"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "לפני שהשידור נפסק"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "ללא סרטון"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "זוהר צפוני"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "נוף"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "בחירת סרטון…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "בחירת סרטון"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "סרטונים"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} כבר לא נמצא שם"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace לא יכול לנגן את {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "התחלת ההפסקה"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "הצגת החדר"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "עצירה עכשיו"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "הפתיחה בשידור: הצופים לא רואים ולא שומעים את החדר"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "ההפסקה בשידור: הצופים לא רואים ולא שומעים את החדר"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "הסיום בשידור, והשידור ייפסק אחריו"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "אי אפשר לנגן את הסרטון הזה: הצופים רואים תמונה שחורה ולא שומעים את החדר"

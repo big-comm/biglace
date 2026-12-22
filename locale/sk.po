@@ -4186,3 +4186,103 @@ msgstr "Tento počítač vysiela vo Full HD pri 30 snímkach za sekundu. Ostrej�
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Vaše pripojenie nestíha {quality}: divákom sa obraz seká"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Úvod, prestávka a záver"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videá namiesto miestnosti"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Opakovať úvod"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Kým nezobrazíte miestnosť. Inak sa prehrá raz a potom sa zobrazí miestnosť."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Úvod"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Skôr než sa zobrazí miestnosť"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Prestávka"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Kým si dávate pauzu"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Záver"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Skôr než sa vysielanie zastaví"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Žiadne video"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Polárna žiara"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Krajina"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Vybrať video…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Vyberte video"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videá"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} tam už nie je"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace nedokáže prehrať {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Začať prestávku"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Zobraziť miestnosť"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Zastaviť hneď"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Vysiela sa úvod: diváci nevidia ani nepočujú miestnosť"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "Vysiela sa prestávka: diváci nevidia ani nepočujú miestnosť"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Vysiela sa záver; vysielanie sa po ňom zastaví"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Toto video sa nedá prehrať: diváci vidia čierny obraz a nepočujú miestnosť"

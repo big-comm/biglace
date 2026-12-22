@@ -1,5 +1,5 @@
 //! "Stream on YouTube": the picture's size and frames per second, and the
-//! stream key, asked before each stream.
+//! stream key, asked before each stream, and the person's videos on it.
 
 use std::rc::Rc;
 
@@ -8,6 +8,7 @@ use libadwaita::prelude::*;
 
 use super::alert_face::{self, Tone};
 use crate::room::broadcast::{Quality, Size};
+use crate::room::live_clip::Videos;
 use crate::{tr, trf};
 
 const SIZES: [Size; 3] = [Size::Full, Size::Quad, Size::Ultra];
@@ -31,11 +32,19 @@ pub struct Start {
     /// The key was typed here, not taken from the keyring.
     pub new_key: bool,
     pub quality: Quality,
+    pub videos: Videos,
 }
 
 /// Ask over `parent`'s window. `saved` is the key in the keyring; `offers_more`
 /// says whether this computer streams at anything but the default quality.
-pub fn ask(parent: &impl IsA<gtk4::Widget>, saved: Option<String>, quality: Quality, offers_more: bool, start: impl Fn(Start) + 'static) {
+pub fn ask(
+    parent: &impl IsA<gtk4::Widget>,
+    saved: Option<String>,
+    quality: Quality,
+    videos: Videos,
+    offers_more: bool,
+    start: impl Fn(Start) + 'static,
+) {
     let alert = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
     let how = if saved.is_none() {
         tr!("Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time.")
@@ -114,6 +123,8 @@ pub fn ask(parent: &impl IsA<gtk4::Widget>, saved: Option<String>, quality: Qual
         });
     }
     list.append(&entry);
+    let (fold, videos) = super::live_videos::rows(parent.root().and_downcast(), videos);
+    list.append(&fold);
     face.append(&list);
     face.append(&note);
 
@@ -138,7 +149,7 @@ pub fn ask(parent: &impl IsA<gtk4::Widget>, saved: Option<String>, quality: Qual
         let typed = Some(entry.text().trim().to_string()).filter(|key| !key.is_empty());
         let new_key = typed.is_some();
         if let Some(key) = typed.or_else(|| saved.clone()) {
-            start(Start { key, new_key, quality: picked() });
+            start(Start { key, new_key, quality: picked(), videos: videos.borrow().clone() });
         }
     });
 }

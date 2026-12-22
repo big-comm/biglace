@@ -4177,3 +4177,103 @@ msgstr "このコンピューターはフル HD、毎秒 30 フレームで配�
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "お使いの回線では {quality} の送信が追いつかず、視聴者の映像がカクついています"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "オープニング、休憩、エンディング"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "ルームの代わりに流す動画"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "オープニングを繰り返す"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "ルームを表示するまで繰り返します。オフの場合は 1 回だけ再生し、続けてルームを表示します。"
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "オープニング"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "ルームを表示する前"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "休憩"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "休憩している間"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "エンディング"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "配信が停止する前"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "動画なし"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "オーロラ"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "風景"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "動画を選択…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "動画を選択"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "動画"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} が見つかりません"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace では {file} を再生できません"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "休憩を開始"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "ルームを表示"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "今すぐ停止"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "オープニングを配信中です。視聴者にはルームの映像も音声も届きません"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "休憩の動画を配信中です。視聴者にはルームの映像も音声も届きません"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "エンディングを配信中です。終わると配信が停止します"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "この動画は再生できません。視聴者には黒い画面が表示され、ルームの音声は届きません"

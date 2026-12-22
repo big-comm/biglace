@@ -4194,3 +4194,103 @@ msgstr "Ovo računalo emitira u Full HD-u uz 30 sličica u sekundi. Za oštriju 
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Vaša veza ne može pratiti {quality}: gledateljima slika zapinje"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Uvod, pauza i završetak"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videozapisi umjesto sobe"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Ponavljaj uvod"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Dok ne prikažete sobu. Inače se reproducira jednom, a zatim se prikazuje soba."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Uvod"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Prije nego što se prikaže soba"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Pauza"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Dok ste na pauzi"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Završetak"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Prije nego što emitiranje prestane"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Bez videozapisa"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Polarna svjetlost"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Krajolik"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Odaberi videozapis…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Odaberite videozapis"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videozapisi"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} više nije ondje"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace ne može reproducirati {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Započni pauzu"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Prikaži sobu"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Zaustavi odmah"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Emitira se uvod: gledatelji ne vide i ne čuju sobu"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "Emitira se pauza: gledatelji ne vide i ne čuju sobu"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Emitira se završetak; emitiranje nakon njega prestaje"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Ovaj se videozapis ne može reproducirati: gledatelji vide crnu sliku i ne čuju sobu"

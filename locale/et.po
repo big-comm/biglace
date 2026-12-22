@@ -4170,3 +4170,103 @@ msgstr "See arvuti voogedastab Full HD-s, 30 kaadrit sekundis. Teravam või suju
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Sinu ühendus ei jõua sammu pidada ({quality}): vaatajatel pilt hakib"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Avaklipp, vaheaeg ja lõpuklipp"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videod ruumi asemel"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Korda avaklippi"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Kuni hakkad ruumi näitama. Muidu mängitakse seda üks kord ja siis järgneb ruum."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Avaklipp"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Enne ruumi näitamist"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Vaheaeg"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Sel ajal, kui teed pausi"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Lõpuklipp"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Enne voogedastuse lõppu"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Videot pole"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Virmalised"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Maastik"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Vali video…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Vali video"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videod"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "Faili {file} pole enam seal"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace ei saa faili {file} esitada"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Alusta vaheaega"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Näita ruumi"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Lõpeta kohe"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Eetris on avaklipp: vaatajad ei näe ega kuule ruumi"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "Eetris on vaheaeg: vaatajad ei näe ega kuule ruumi"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Eetris on lõpuklipp, mille järel voogedastus lõpeb"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Seda videot ei saa esitada: vaatajad näevad musta pilti ega kuule ruumi"

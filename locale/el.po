@@ -4284,3 +4284,103 @@ msgstr "Αυτός ο υπολογιστής μεταδίδει σε Full HD μ�
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Η σύνδεσή σας δεν τα βγάζει πέρα με {quality}: όσοι παρακολουθούν βλέπουν την εικόνα να κολλάει"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Έναρξη, διάλειμμα και τέλος"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Βίντεο στη θέση του δωματίου"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Επανάληψη της έναρξης"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Μέχρι να εμφανίσετε το δωμάτιο. Διαφορετικά παίζει μία φορά και ακολουθεί το δωμάτιο."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Έναρξη"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Πριν εμφανιστεί το δωμάτιο"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Διάλειμμα"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Όσο κάνετε διάλειμμα"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Τέλος"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Πριν σταματήσει η μετάδοση"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Κανένα βίντεο"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Σέλας"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Τοπίο"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Επιλογή βίντεο…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Επιλογή βίντεο"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Βίντεο"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "Το {file} δεν βρίσκεται πια εκεί"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "Το BigLace δεν μπορεί να αναπαραγάγει το {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Έναρξη του διαλείμματος"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Εμφάνιση του δωματίου"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Διακοπή τώρα"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Μεταδίδεται η έναρξη: οι θεατές δεν βλέπουν ούτε ακούν το δωμάτιο"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "Μεταδίδεται το διάλειμμα: οι θεατές δεν βλέπουν ούτε ακούν το δωμάτιο"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Μεταδίδεται το τέλος· η μετάδοση σταματά μετά από αυτό"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Αυτό το βίντεο δεν μπορεί να αναπαραχθεί: οι θεατές βλέπουν μαύρη εικόνα και δεν ακούν το δωμάτιο"

@@ -4190,3 +4190,103 @@ msgstr "Þessi tölva streymir í Full HD með 30 römmum á sekúndu. Til að f
 #: src/window/rooms.rs
 msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
 msgstr "Tengingin þín ræður ekki við {quality}: áhorfendur sjá myndina hökta"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Upphaf, hlé og lok"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Myndskeið í stað herbergisins"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Endurtaka upphafið"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Þar til þú sýnir herbergið. Annars er það spilað einu sinni og svo birtist herbergið."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Upphaf"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Áður en herbergið birtist"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Hlé"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Á meðan þú tekur þér hlé"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Lok"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Áður en streymið stöðvast"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Ekkert myndskeið"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Norðurljós"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Landslag"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Velja myndskeið…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Veldu myndskeið"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Myndskeið"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} er ekki lengur þar"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace getur ekki spilað {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Hefja hlé"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Sýna herbergið"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Hætta núna"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream: people watching don't see or hear the room"
+msgstr "Upphafið er í streyminu: áhorfendur sjá hvorki né heyra herbergið"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream: people watching don't see or hear the room"
+msgstr "Hléið er í streyminu: áhorfendur sjá hvorki né heyra herbergið"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream, which stops after it"
+msgstr "Lokin eru í streyminu, sem stöðvast að þeim loknum"
+
+#: src/window/rooms.rs
+msgid "This video can't play: people watching see a black picture and don't hear the room"
+msgstr "Ekki er hægt að spila þetta myndskeið: áhorfendur sjá svarta mynd og heyra ekki í herberginu"

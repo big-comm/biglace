@@ -87,6 +87,9 @@ pub struct Config {
     /// How the room is streamed to YouTube, as last picked.
     #[serde(default)]
     pub live_quality: crate::room::broadcast::Quality,
+    /// The person's own videos on the stream.
+    #[serde(default)]
+    pub live_videos: crate::room::live_clip::Videos,
     /// The room's conversation is this wide (px), as last dragged; 0: its
     /// default width.
     #[serde(default)]
