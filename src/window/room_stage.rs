@@ -775,7 +775,7 @@ struct TileLook {
     photo: Option<gdk::Paintable>,
 }
 
-/// `snapshot` as the live picture's RGBA, premultiplied; none when it is empty.
+/// `snapshot` as the live picture's RGBA, not premultiplied; none when it is empty.
 fn render_live_layer(snapshot: gtk4::Snapshot) -> Option<glib::Bytes> {
     let node = snapshot.to_node()?;
     let display = gdk::Display::default()?;
@@ -785,7 +785,7 @@ fn render_live_layer(snapshot: gtk4::Snapshot) -> Option<glib::Bytes> {
     let texture = renderer.render_texture(node, Some(&canvas));
     renderer.unrealize();
     let mut downloader = gdk::TextureDownloader::new(&texture);
-    downloader.set_format(gdk::MemoryFormat::R8g8b8a8Premultiplied);
+    downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
     let (bytes, stride) = downloader.download_bytes();
     let row = live_picture::WIDTH as usize * 4;
     if stride == row {

@@ -4025,3 +4025,55 @@ msgstr "או"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "ברירת המחדל של המערכת"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "תמונה"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "פריימים לשנייה"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "החיבור שלך צריך להעלות עד {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "נשמר במחזיק המפתחות שלך"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "החלפה"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "שינוי האיכות"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "המחשב הזה לא עומד בקצב של {quality}: הצופים רואים תמונה מקוטעת"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "המחשב הזה משדר ב-Full HD ב-30 פריימים לשנייה. תמונה חדה או חלקה יותר דורשת כרטיס מסך ש-BigLace יכול להשתמש בו לשם כך."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "החיבור שלך לא עומד בקצב של {quality}: הצופים רואים תמונה מקוטעת"

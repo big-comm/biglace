@@ -4181,3 +4181,55 @@ msgstr "sau"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "Implicit în sistem"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Imagine"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Cadre pe secundă"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Conexiunea dvs. trebuie să încarce până la {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Păstrată în portcheiul dvs."
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Schimbă"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Schimbă calitatea"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Acest computer nu face față la {quality}: spectatorii văd imaginea sacadată"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Acest computer transmite în Full HD la 30 de cadre pe secundă. O imagine mai clară sau mai fluidă are nevoie de o placă grafică pe care BigLace o poate folosi pentru asta."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Conexiunea dvs. nu face față la {quality}: spectatorii văd imaginea sacadată"

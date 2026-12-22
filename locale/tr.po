@@ -4127,3 +4127,55 @@ msgstr "veya"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "Sistem varsayılanı"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Görüntü"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Saniyedeki kare sayısı"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Bağlantınızın {rate} Mbit/s'ye kadar yükleme yapabilmesi gerekir."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Anahtarlığınızda saklanıyor"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Değiştir"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Kaliteyi değiştir"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Bu bilgisayar {quality} kalitesine yetişemiyor: izleyenler görüntüyü takılarak görüyor"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Bu bilgisayar saniyede 30 kareyle Full HD yayın yapar. Daha net veya daha akıcı bir görüntü için BigLace'in bu iş için kullanabileceği bir ekran kartı gerekir."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Bağlantınız {quality} kalitesine yetişemiyor: izleyenler görüntüyü takılarak görüyor"

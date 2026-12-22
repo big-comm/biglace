@@ -4175,3 +4175,55 @@ msgstr "vagy"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "A rendszer alapértelmezettje"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Kép"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Képkocka másodpercenként"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "A kapcsolatodnak akár {rate} Mbit/s feltöltést kell bírnia."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "A kulcstartódban tárolva"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Csere"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Minőség módosítása"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Ez a számítógép nem bírja ezt: {quality}. A nézőknél akadozik a kép"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Ez a számítógép Full HD-ben, másodpercenként 30 képkockával közvetít. Élesebb vagy folyamatosabb képhez olyan videokártya kell, amelyet a BigLace használni tud erre."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "A kapcsolatod nem bírja ezt: {quality}. A nézőknél akadozik a kép"

@@ -3977,3 +3977,55 @@ msgstr "或"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "系统默认"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "画面"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "每秒帧数"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "全高清 (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}，{rate} 帧/秒"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "你的网络需要能以最高 {rate} Mbit/s 的速度上传。"
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "已保存在你的密钥环中"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "更换"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "更改画质"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "这台电脑跟不上 {quality}：观众会看到画面卡顿"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "这台电脑以全高清、每秒 30 帧直播。要获得更清晰或更流畅的画面，需要一块 BigLace 能用来处理直播的显卡。"
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "你的网络跟不上 {quality}：观众会看到画面卡顿"

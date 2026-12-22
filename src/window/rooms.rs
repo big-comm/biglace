@@ -7,7 +7,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::invite::{self, RoomInfo};
-use crate::room::broadcast::Broadcast;
+use super::live_dialog;
+use crate::room::broadcast::{self, Broadcast, Quality};
 use crate::room::{self, MemberView, RoomEvent};
 use super::device_picker::{DevicePicker, DeviceWatch};
 use crate::tr;
@@ -102,6 +103,8 @@ pub struct RoomsPage {
     room_hook: RoomHook,
     /// "Live on YouTube", while anyone in the room streams it.
     live_pill: gtk4::Box,
+    /// Our stream loses pictures on this computer.
+    slow_banner: libadwaita::Banner,
     /// Stream the room on YouTube (or stop).
     btn_live: gtk4::Button,
     /// Our stream's frame timer; removing it ends the stream.
@@ -437,8 +440,12 @@ impl RoomsPage {
             fit();
         });
         let chat_toast = Rc::new(ChatToast::build());
+        let slow_banner = libadwaita::Banner::default();
         let in_room = {
-            let area = gtk4::Overlay::builder().child(&in_room).build();
+            let under_banner = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+            under_banner.append(&slow_banner);
+            under_banner.append(&in_room);
+            let area = gtk4::Overlay::builder().child(&under_banner).build();
             area.add_overlay(&chat_toast.revealer);
             let menus: Vec<gtk4::Popover> = [btn_more.popover(), btn_control.popover(), Some(mic_pick.popover.clone()), Some(camera_pick.popover.clone())].into_iter().flatten().collect();
             super::room_dock::follow_pointer(&area, &controls, &menus);
@@ -551,6 +558,7 @@ impl RoomsPage {
             presenting: Rc::default(),
             room_hook: Rc::default(),
             live_pill,
+            slow_banner,
             btn_live,
             live: Rc::default(),
             streaming: Rc::default(),
@@ -742,6 +750,11 @@ impl RoomsPage {
                     room::microphone::choose(picker.picked());
                 }
             });
+        }
+        {
+            let banner = page.slow_banner.clone();
+            let page = page.clone();
+            banner.connect_button_clicked(move |_| page.ask_live(true));
         }
         {
             let page = page.clone();
@@ -1110,6 +1123,7 @@ impl RoomsPage {
                 self.live_pill.set_visible(false);
                 if let Some(timer) = self.live.take() {
                     big_gtk_kit::source::remove(timer);
+                    self.slow_banner.set_revealed(false);
                     set_live_look(&self.btn_live, false);
                     self.stage.end_live();
                 }
@@ -1190,96 +1204,92 @@ impl RoomsPage {
         });
     }
 
-    /// Go live on YouTube with the saved stream key (asked the first time), or stop.
+    /// Ask how to stream on YouTube, or stop the stream.
     fn toggle_live(&self) {
-        if let Some(timer) = self.live.take() {
-            big_gtk_kit::source::remove(timer);
+        if self.stop_live() {
             self.went_live(false);
+        } else {
+            self.ask_live(true);
+        }
+    }
+
+    /// Ends our stream; whether there was one.
+    fn stop_live(&self) -> bool {
+        self.slow_banner.set_revealed(false);
+        self.live.take().map(big_gtk_kit::source::remove).is_some()
+    }
+
+    /// The quality and the stream key, then the stream itself; `use_saved`
+    /// takes the key from the keyring, when it is there.
+    fn ask_live(&self, use_saved: bool) {
+        // Already asked for, or a stream connects.
+        if !self.btn_live.is_sensitive() {
             return;
         }
         self.btn_live.set_sensitive(false);
         let page = self.clone();
-        let (screens, group) = (self.stage.live_screens(), self.group.borrow().clone());
+        let group = self.group.borrow().clone();
         super::run_in_background(
             // Without a keyring the key is asked for, and saving it says why it can't be kept.
-            move || -> Result<Option<Broadcast>, String> {
-                match crate::secrets::load_youtube_key() {
-                    Ok(Some(key)) => Broadcast::youtube(&key, screens).map(Some),
-                    Ok(None) | Err(_) => Ok(None),
-                }
+            move || {
+                let saved = if use_saved { crate::secrets::load_youtube_key().unwrap_or_default() } else { None };
+                (saved, broadcast::offers_more())
             },
+            move |(saved, offers_more)| {
+                page.btn_live.set_sensitive(true);
+                // Not another room than the one it was asked in.
+                if group.is_none() || *page.group.borrow() != group {
+                    return;
+                }
+                let quality = page.cfg.borrow().live_quality;
+                let asked = page.clone();
+                live_dialog::ask(&page.toast, saved, quality, offers_more, move |start| {
+                    if offers_more {
+                        let mut cfg = asked.cfg.borrow_mut();
+                        cfg.live_quality = start.quality;
+                        crate::config::save_or_warn(&cfg);
+                    }
+                    if *asked.group.borrow() == group {
+                        asked.go_live(start);
+                    }
+                });
+            },
+        );
+    }
+
+    fn go_live(&self, start: live_dialog::Start) {
+        // YouTube takes one stream per key: the one running makes room.
+        if self.stop_live() {
+            self.went_live(false);
+        }
+        self.btn_live.set_sensitive(false);
+        let page = self.clone();
+        let (screens, group) = (self.stage.live_screens(), self.group.borrow().clone());
+        let live_dialog::Start { key, new_key, quality } = start;
+        super::run_in_background(
+            move || Broadcast::youtube(&key, quality, screens).map(|live| (live, new_key.then_some(key))),
             move |r| {
                 page.btn_live.set_sensitive(true);
                 match r {
-                    Ok(Some(live)) => page.stream(live, None, group),
-                    Ok(None) => page.ask_stream_key(),
+                    Ok((live, new_key)) => page.stream(live, new_key, quality, group),
                     Err(e) => super::show_toast(&page.toast, &trf!("Could not go live: {error}", "error" => e), 6),
                 }
             },
         );
     }
 
-    /// The stream key, pasted once from YouTube Studio and kept in the keyring.
-    fn ask_stream_key(&self) {
-        let alert = big_gtk_kit::alert::Alert::new(Some(&self.toast), None, None);
-        let face = super::alert_face::face(
-            alert.dialog(),
-            &super::alert_face::symbol("media-record-symbolic", super::alert_face::Tone::Plain),
-            &tr!("Stream on YouTube"),
-            &tr!("Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."),
-        );
-        let entry = big_gtk_kit::password::password_row(
-            libadwaita::PasswordEntryRow::builder().title(tr!("Stream key")).activates_default(true),
-        );
-        let list = gtk4::ListBox::builder()
-            .selection_mode(gtk4::SelectionMode::None)
-            .css_classes(["boxed-list"])
-            // The key is long; the dialog grows with it, and the hint reads on fewer lines.
-            .width_request(460)
-            .build();
-        list.append(&entry);
-        face.append(&list);
-        alert.add_responses(&[("cancel", &tr!("Cancel")), ("go-live", &tr!("Go live"))]);
-        alert.dialog().set_response_appearance("go-live", libadwaita::ResponseAppearance::Suggested);
-        alert.set_default_response(Some("go-live"));
-        alert.dialog().set_close_response("cancel");
-        let page = self.clone();
-        alert.choose(move |response| {
-            let key = entry.text().trim().to_string();
-            if response != "go-live" || key.is_empty() {
-                return;
-            }
-            page.btn_live.set_sensitive(false);
-            let group = page.group.borrow().clone();
-            super::run_in_background(
-                {
-                    let (key, screens) = (key.clone(), page.stage.live_screens());
-                    move || Broadcast::youtube(&key, screens)
-                },
-                move |r| {
-                    page.btn_live.set_sensitive(true);
-                    match r {
-                        Ok(live) => page.stream(live, Some(key), group),
-                        Err(e) => super::show_toast(&page.toast, &trf!("Could not go live: {error}", "error" => e), 6),
-                    }
-                },
-            );
-        });
-    }
-
     /// Show the stage on the stream, as it changes, until the stream is
     /// stopped or fails. The room hears of it, and a `new_key` is kept, only
     /// once YouTube has taken a few seconds of it: a wrong key is refused
     /// right after connecting.
-    fn stream(&self, live: Broadcast, mut new_key: Option<String>, group: Option<String>) {
+    fn stream(&self, live: Broadcast, mut new_key: Option<String>, quality: Quality, group: Option<String>) {
         // Left the room of `group` while it connected: the stream ends here.
         if group.is_none() || *self.group.borrow() != group {
             return;
         }
-        // A second start (another key while live) replaces the first stream.
-        if let Some(timer) = self.live.take() {
-            big_gtk_kit::source::remove(timer);
-            room::set_live(false);
+        // Two asked for at once: the last one stays.
+        if self.stop_live() {
+            self.went_live(false);
         }
         // The microphone, muted on the stream from its start, follows the room's at once.
         let mute = live.mic_mute();
@@ -1291,6 +1301,8 @@ impl RoomsPage {
         let mut look = None;
         let mut announced = false;
         let started = std::time::Instant::now();
+        let mut pace = Pace::new(started);
+        let mut sending = false;
         // The pictures move on the stream's own thread; this follows the room.
         let timer = glib::timeout_add_local(
             std::time::Duration::from_millis(250),
@@ -1298,6 +1310,7 @@ impl RoomsPage {
                 let _ = &mute_follow;
                 if let Some(error) = live.failure() {
                     page.live.take();
+                    page.slow_banner.set_revealed(false);
                     page.went_live(false);
                     page.stream_failed(&error);
                     return glib::ControlFlow::Break;
@@ -1316,6 +1329,26 @@ impl RoomsPage {
                             },
                         );
                     }
+                }
+                let (tick, pictures) = (std::time::Instant::now(), live.pictures());
+                if !sending {
+                    // Pictures wait while it connects.
+                    sending = live.sent() > 0;
+                    pace = Pace { since: tick, pictures };
+                }
+                if let Some(slow) = pace.slow(tick, pictures, quality.fps()) {
+                    if slow {
+                        // The default is the lightest there is.
+                        let change = (quality != Quality::default()).then(|| tr!("Change quality"));
+                        page.slow_banner.set_button_label(change.as_deref());
+                        let quality = live_dialog::quality_name(quality);
+                        page.slow_banner.set_title(&if live.upload_behind() {
+                            trf!("Your connection can't keep up with {quality}: people watching see the picture skip", "quality" => quality)
+                        } else {
+                            trf!("This computer can't keep up with {quality}: people watching see the picture skip", "quality" => quality)
+                        });
+                    }
+                    page.slow_banner.set_revealed(slow);
                 }
                 let now = page.stage.live_look();
                 if look.as_ref() != Some(&now) {
@@ -1349,7 +1382,7 @@ impl RoomsPage {
             .timeout(0)
             .build();
         let page = self.clone();
-        t.connect_button_clicked(move |_| page.ask_stream_key());
+        t.connect_button_clicked(move |_| page.ask_live(false));
         self.toast.add_toast(t);
     }
 
@@ -1805,6 +1838,34 @@ impl RoomsPage {
     }
 }
 
+/// Whether the stream gets the pictures it should, looked at over [`PACE_WINDOW`].
+struct Pace {
+    since: std::time::Instant,
+    pictures: u64,
+}
+
+/// Long enough that a moment's stall is no verdict.
+const PACE_WINDOW: std::time::Duration = std::time::Duration::from_secs(10);
+
+impl Pace {
+    fn new(since: std::time::Instant) -> Self {
+        Self { since, pictures: 0 }
+    }
+
+    /// At the end of each window: whether over a tenth of the `fps` a second
+    /// are missing from `pictures`, the total so far.
+    fn slow(&mut self, now: std::time::Instant, pictures: u64, fps: u32) -> Option<bool> {
+        let passed = now.duration_since(self.since);
+        if passed < PACE_WINDOW {
+            return None;
+        }
+        let expected = passed.as_secs_f64() * f64::from(fps);
+        let made = pictures.saturating_sub(self.pictures) as f64;
+        *self = Self { since: now, pictures };
+        Some(made < expected * 0.9)
+    }
+}
+
 /// "Stream on YouTube", or "Stop streaming" while live.
 fn set_live_look(b: &gtk4::Button, on: bool) {
     let (icon, label) = if on {
@@ -1949,5 +2010,16 @@ mod tests {
         for (keys, expected) in cases {
             assert_eq!(shortcut_words(keys), expected, "{keys:?}");
         }
+    }
+
+    /// A tenth missing over ten seconds is slow; the next window starts afresh.
+    #[test]
+    fn missing_pictures_read_slow() {
+        let start = std::time::Instant::now();
+        let after = |s: u64| start + std::time::Duration::from_secs(s);
+        let mut pace = super::Pace::new(start);
+        assert_eq!(pace.slow(after(9), 0, 60), None, "no verdict before the window ends");
+        assert_eq!(pace.slow(after(10), 400, 60), Some(true));
+        assert_eq!(pace.slow(after(20), 1000, 60), Some(false));
     }
 }

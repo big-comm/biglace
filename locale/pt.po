@@ -4272,3 +4272,55 @@ msgstr "ou"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "Predefinido do sistema"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Imagem"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Fotogramas por segundo"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "A sua ligação tem de enviar até {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Guardada no seu porta-chaves"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Alterar"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Alterar qualidade"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Este computador não acompanha {quality}: quem assiste vê a imagem aos saltos"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Este computador transmite em Full HD a 30 fotogramas por segundo. Uma imagem mais nítida ou mais fluida precisa de uma placa gráfica que o BigLace possa usar para isso."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "A sua ligação não acompanha {quality}: quem assiste vê a imagem aos saltos"

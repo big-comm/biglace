@@ -4082,3 +4082,55 @@ msgstr "또는"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "시스템 기본값"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "화면"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "초당 프레임"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "연결이 최대 {rate} Mbit/s로 업로드할 수 있어야 합니다."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "키링에 보관됨"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "변경"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "품질 변경"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "이 컴퓨터가 {quality}를 따라가지 못해 시청자에게 화면이 끊겨 보입니다"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "이 컴퓨터는 Full HD, 초당 30프레임으로 스트리밍합니다. 더 선명하거나 부드러운 화면에는 BigLace가 이 작업에 사용할 수 있는 그래픽 카드가 필요합니다."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "연결이 {quality}를 따라가지 못해 시청자에게 화면이 끊겨 보입니다"

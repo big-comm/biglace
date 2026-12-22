@@ -147,7 +147,7 @@ fn store(ip: &str, sample: &gst::Sample) {
 
 /// Development builds only (BIGLACE_PREVIEW=room): `ip`'s camera shows
 /// the RGBA picture `data`.
-#[cfg(debug_assertions)]
+#[cfg(any(debug_assertions, test))]
 pub fn preview_picture(ip: &str, width: u32, height: u32, data: gtk4::glib::Bytes) {
     let frame = Frame { width, height, stride: width as usize * 4, data, serial: SERIAL.fetch_add(1, Ordering::Relaxed) };
     if let Ok(mut f) = frames().lock() {

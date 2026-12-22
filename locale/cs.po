@@ -4115,3 +4115,55 @@ msgstr "nebo"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "Výchozí v systému"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Obraz"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Snímky za sekundu"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} snímků/s"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Vaše připojení musí odesílat až {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Uložen ve vaší klíčence"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Změnit"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Změnit kvalitu"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Tento počítač nestíhá {quality}: divákům se obraz zasekává"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Tento počítač vysílá ve Full HD při 30 snímcích za sekundu. Ostřejší nebo plynulejší obraz vyžaduje grafickou kartu, kterou k tomu BigLace dokáže využít."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Vaše připojení nestíhá {quality}: divákům se obraz zasekává"

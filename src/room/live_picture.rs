@@ -14,6 +14,7 @@ use gstreamer as gst;
 use gstreamer_video as gst_video;
 use gtk4::glib::Bytes;
 
+/// The canvas every place is measured on; a sharper stream scales it up.
 pub const WIDTH: i32 = 1920;
 pub const HEIGHT: i32 = 1080;
 /// Around the tiles and between them.
@@ -26,7 +27,7 @@ pub const PIP_MARGIN: i32 = 10;
 /// itself looks, and scaled up to the canvas.
 pub const LAYER_LINES: i32 = 720;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Rect {
     pub x: i32,
     pub y: i32,
@@ -145,9 +146,9 @@ pub struct Tile {
 /// The room as the stream shows it, until it changes.
 pub struct Scene {
     tiles: Vec<Tile>,
-    /// Under the pictures: RGBA, premultiplied, the whole canvas.
+    /// Under the pictures: RGBA, opaque, the whole canvas.
     under: Bytes,
-    /// Over the pictures: RGBA, premultiplied, the whole canvas.
+    /// Over the pictures: RGBA, not premultiplied, the whole canvas.
     over: Bytes,
     /// Where `over` covers anything, so the rest is never blended.
     over_rects: Vec<Rect>,
@@ -157,7 +158,7 @@ pub struct Scene {
 const BLOCK: i32 = 16;
 
 impl Scene {
-    /// `under` and `over` are the canvas's size in RGBA, premultiplied.
+    /// `under` and `over` are the canvas's size in RGBA, not premultiplied.
     pub fn new(tiles: Vec<Tile>, under: Bytes, over: Bytes) -> Self {
         let row = WIDTH as usize * 4;
         let mut over_rects = Vec::new();
@@ -189,6 +190,40 @@ impl Scene {
     pub fn empty() -> Self {
         Self { tiles: Vec::new(), under: Bytes::from_static(&[]), over: Bytes::from_static(&[]), over_rects: Vec::new() }
     }
+
+    /// `under` and `over` as pictures, each when it covers the canvas.
+    pub fn layers(&self) -> (Option<Picture>, Option<Picture>) {
+        let stride = WIDTH as usize * 4;
+        let layer = |data: &Bytes| {
+            (data.len() == stride * HEIGHT as usize).then(|| Picture { width: WIDTH as u32, height: HEIGHT as u32, stride, data: data.clone() })
+        };
+        (layer(&self.under), layer(&self.over).filter(|_| !self.over_rects.is_empty()))
+    }
+
+    /// Everyone's newest pictures in their places, the lowest first.
+    pub fn placed(&self, screens: &HashMap<String, Picture>) -> Vec<Placed> {
+        let mut placed = Vec::new();
+        for tile in &self.tiles {
+            let camera = if tile.camera { super::camera::frame(&tile.ip) } else { None };
+            let camera = camera.map(|f| Picture { width: f.width, height: f.height, stride: f.stride, data: f.data });
+            let screen = screens.get(&tile.ip);
+            if let Some(screen) = screen {
+                placed.extend(Placed::new(Shown::Screen(tile.ip.clone()), screen.clone(), tile.rect, Fit::Contain));
+            }
+            let camera_place = match screen {
+                Some(_) if tile.me => None,
+                Some(_) => {
+                    let (x, y, width, height) = live_pip_place(tile.rect.width, tile.rect.height, tile.pip);
+                    Some(Rect { x: tile.rect.x + x, y: tile.rect.y + y, width, height })
+                }
+                None => Some(tile.rect),
+            };
+            if let (Some(camera), Some(place)) = (camera, camera_place) {
+                placed.extend(Placed::new(Shown::Camera(tile.ip.clone()), camera, place, Fit::Cover));
+            }
+        }
+        placed
+    }
 }
 
 /// A picture to scale in: RGBA rows of `stride` bytes.
@@ -202,6 +237,34 @@ pub struct Picture {
 
 /// The newest shared-screen frame per person, as their tile got it.
 pub type Screens = Arc<Mutex<HashMap<String, Picture>>>;
+
+/// Whose picture it is, and which of theirs.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Shown {
+    Screen(String),
+    Camera(String),
+}
+
+/// A picture on the canvas: its part `from` scaled into `to`.
+pub struct Placed {
+    pub what: Shown,
+    pub picture: Picture,
+    pub from: Rect,
+    pub to: Rect,
+}
+
+impl Placed {
+    /// None for a picture without its pixels, or off the canvas.
+    fn new(what: Shown, picture: Picture, place: Rect, how: Fit) -> Option<Self> {
+        let (width, height) = (i32::try_from(picture.width).ok()?, i32::try_from(picture.height).ok()?);
+        if width == 0 || height == 0 || picture.data.len() < picture.stride * picture.height as usize {
+            return None;
+        }
+        let (from, to) = fit(width, height, place, how);
+        // A place is only ever partly off by rounding.
+        Some(Self { what, picture, from, to: to.on_canvas()? })
+    }
+}
 
 /// How a picture takes its place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -250,18 +313,18 @@ fn canvas_info() -> Option<gst_video::VideoInfo> {
     gst_video::VideoInfo::builder(FORMAT, WIDTH as u32, HEIGHT as u32).build().ok()
 }
 
-/// What a scaler was made for: the picture's size and stride, and its place.
-type ScalerKey = (u32, u32, usize, Rect, Fit);
+/// What a scaler was made for: the picture's size and stride, its part shown and its place.
+type ScalerKey = (u32, u32, usize, Rect, Rect);
 
-/// Paints scenes, keeping a scaler per picture size and place.
+/// Paints scenes on the CPU, keeping a scaler per picture size and place.
 #[derive(Default)]
-struct Painter {
+pub struct Painter {
     scalers: HashMap<ScalerKey, gst_video::VideoConverter>,
 }
 
 impl Painter {
     /// One frame of `scene` with each person's newest pictures.
-    fn paint(&mut self, scene: &Scene, screens: &HashMap<String, Picture>) -> Option<gst::Buffer> {
+    pub fn paint(&mut self, scene: &Scene, screens: &HashMap<String, Picture>) -> Option<gst::Buffer> {
         let canvas = canvas_info()?;
         let mut buffer = gst::Buffer::with_size(canvas.size()).ok()?;
         let mut used = Vec::new();
@@ -274,21 +337,8 @@ impl Painter {
             } else {
                 plane.fill(0);
             }
-            for tile in &scene.tiles {
-                let camera = if tile.camera { super::camera::frame(&tile.ip) } else { None };
-                let camera = camera.map(|f| Picture { width: f.width, height: f.height, stride: f.stride, data: f.data });
-                match (screens.get(&tile.ip), camera) {
-                    (Some(screen), camera) => {
-                        used.push(self.scale(screen, tile.rect, Fit::Contain, &mut frame));
-                        if let (Some(camera), false) = (camera, tile.me) {
-                            let (x, y, width, height) = live_pip_place(tile.rect.width, tile.rect.height, tile.pip);
-                            let place = Rect { x: tile.rect.x + x, y: tile.rect.y + y, width, height };
-                            used.push(self.scale(&camera, place, Fit::Cover, &mut frame));
-                        }
-                    }
-                    (None, Some(camera)) => used.push(self.scale(&camera, tile.rect, Fit::Cover, &mut frame)),
-                    (None, None) => {}
-                }
+            for placed in scene.placed(screens) {
+                used.push(self.scale(&placed, &mut frame));
             }
             let plane = frame.plane_data_mut(0).ok()?;
             for rect in scene.over_rects.iter().filter_map(|r| r.on_canvas()) {
@@ -300,25 +350,12 @@ impl Painter {
         Some(buffer)
     }
 
-    /// Scale `picture` into `place` of `frame`; the scaler's key, once it drew.
-    fn scale(
-        &mut self,
-        picture: &Picture,
-        place: Rect,
-        how: Fit,
-        frame: &mut gst_video::VideoFrameRef<&mut gst::BufferRef>,
-    ) -> Option<ScalerKey> {
-        let (width, height) = (i32::try_from(picture.width).ok()?, i32::try_from(picture.height).ok()?);
-        let stride = i32::try_from(picture.stride).ok()?;
-        if width == 0 || height == 0 || picture.data.len() < picture.stride * picture.height as usize {
-            return None;
-        }
-        let input = rgba_info(picture.width, picture.height, stride)?;
-        let key = (picture.width, picture.height, picture.stride, place, how);
+    /// Scale `placed` into `frame`; the scaler's key, once it drew.
+    fn scale(&mut self, placed: &Placed, frame: &mut gst_video::VideoFrameRef<&mut gst::BufferRef>) -> Option<ScalerKey> {
+        let Placed { picture, from, to, .. } = placed;
+        let input = rgba_info(picture.width, picture.height, i32::try_from(picture.stride).ok()?)?;
+        let key = (picture.width, picture.height, picture.stride, *from, *to);
         if let std::collections::hash_map::Entry::Vacant(slot) = self.scalers.entry(key) {
-            let (from, to) = fit(width, height, place, how);
-            // Off the canvas: a place is only ever partly off by rounding.
-            let to = to.on_canvas()?;
             let mut config = gst_video::VideoConverterConfig::new();
             config.set_src_x(from.x);
             config.set_src_y(from.y);
@@ -340,7 +377,7 @@ impl Painter {
     }
 }
 
-/// Lay premultiplied `over` on `canvas` (both the whole canvas) within `rect`.
+/// Lay `over` on `canvas` (both the whole canvas) within `rect`.
 fn blend_over(canvas: &mut [u8], over: &[u8], rect: Rect) {
     let row = WIDTH as usize * 4;
     if over.len() < row * HEIGHT as usize || canvas.len() < over.len() {
@@ -350,36 +387,33 @@ fn blend_over(canvas: &mut [u8], over: &[u8], rect: Rect) {
         let start = y as usize * row + rect.x as usize * 4;
         let end = start + rect.width as usize * 4;
         for (to, from) in canvas[start..end].as_chunks_mut::<4>().0.iter_mut().zip(over[start..end].as_chunks::<4>().0) {
-            let keep = 255 - u16::from(from[3]);
-            if keep == 255 {
+            let alpha = u16::from(from[3]);
+            if alpha == 0 {
                 continue;
             }
-            for (to, from) in to.iter_mut().zip(from) {
-                *to = from.saturating_add(((u16::from(*to) * keep + 127) / 255) as u8);
+            for (to, from) in to[..3].iter_mut().zip(from) {
+                *to = ((u16::from(*from) * alpha + u16::from(*to) * (255 - alpha) + 127) / 255) as u8;
             }
         }
     }
 }
 
-/// Paints the newest `scene` with `screens` `rate` times a second into
-/// `push`, from a thread of its own, until `stop`.
+/// Hands the newest `scene` with `screens` to `draw` `rate` times a second,
+/// from a thread of its own, until `stop`.
 pub fn paint_live(
     scene: Arc<Mutex<Arc<Scene>>>,
     screens: Screens,
     rate: u32,
     stop: Arc<AtomicBool>,
-    push: impl Fn(gst::Buffer) + Send + 'static,
-) -> std::io::Result<()> {
+    mut draw: impl FnMut(&Scene, &HashMap<String, Picture>) + Send + 'static,
+) -> std::io::Result<std::thread::JoinHandle<()>> {
     std::thread::Builder::new().name("live picture".into()).spawn(move || {
-        let mut painter = Painter::default();
         let every = Duration::from_secs(1) / rate.max(1);
         let mut next = Instant::now();
         while !stop.load(Ordering::Relaxed) {
-            let current = scene.lock().map(|s| s.clone()).ok();
-            let newest = screens.lock().map(|s| s.clone()).unwrap_or_default();
-            if let Some(buffer) = current.and_then(|s| painter.paint(&s, &newest)) {
-                push(buffer);
-            }
+            let current = scene.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
+            let newest = screens.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
+            draw(&current, &newest);
             next += every;
             let now = Instant::now();
             // Behind (a busy machine): the next frame is due now, not a burst.
@@ -388,8 +422,7 @@ pub fn paint_live(
             }
             std::thread::sleep(next - now);
         }
-    })?;
-    Ok(())
+    })
 }
 
 #[cfg(test)]

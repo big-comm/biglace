@@ -4156,3 +4156,55 @@ msgstr "или"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "По подразбиране за системата"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Картина"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Кадри в секунда"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} кадъра/с"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Връзката ви трябва да качва до {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Пази се в ключодържателя ви"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Смяна"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Промяна на качеството"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Този компютър не смогва с {quality}: зрителите виждат картината да прекъсва"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Този компютър излъчва във Full HD при 30 кадъра в секунда. За по-ясна или по-плавна картина е нужна видеокарта, която BigLace може да използва за това."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Връзката ви не смогва с {quality}: зрителите виждат картината да прекъсва"

@@ -16,6 +16,7 @@ mod groups;
 mod invites;
 mod join_dialog;
 mod launcher_badge;
+mod live_dialog;
 mod peer_row;
 mod phone_link;
 mod phone_signin;

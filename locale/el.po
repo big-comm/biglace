@@ -4232,3 +4232,55 @@ msgstr "ή"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "Προεπιλογή συστήματος"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Εικόνα"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Καρέ ανά δευτερόλεπτο"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Η σύνδεσή σας πρέπει να ανεβάζει έως {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Φυλάσσεται στην αποθήκη κλειδιών σας"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Αλλαγή"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Αλλαγή ποιότητας"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Αυτός ο υπολογιστής δεν τα βγάζει πέρα με {quality}: όσοι παρακολουθούν βλέπουν την εικόνα να κολλάει"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Αυτός ο υπολογιστής μεταδίδει σε Full HD με 30 καρέ ανά δευτερόλεπτο. Για πιο καθαρή ή πιο ομαλή εικόνα χρειάζεται κάρτα γραφικών που το BigLace μπορεί να χρησιμοποιήσει γι' αυτό."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Η σύνδεσή σας δεν τα βγάζει πέρα με {quality}: όσοι παρακολουθούν βλέπουν την εικόνα να κολλάει"

@@ -84,6 +84,9 @@ pub struct Config {
     /// Our camera sends at most 30 frames a second, even where it could 60.
     #[serde(default)]
     pub camera_30_fps: bool,
+    /// How the room is streamed to YouTube, as last picked.
+    #[serde(default)]
+    pub live_quality: crate::room::broadcast::Quality,
     /// The room's conversation is this wide (px), as last dragged; 0: its
     /// default width.
     #[serde(default)]

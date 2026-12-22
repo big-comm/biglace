@@ -4142,3 +4142,55 @@ msgstr "ili"
 #: src/window/rooms.rs
 msgid "System default"
 msgstr "Zadani u sustavu"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Slika"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Sličice u sekundi"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Vaša veza mora slati do {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Čuva se u vašem privjesku ključeva"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Promijeni"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Promijeni kvalitetu"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Ovo računalo ne može pratiti {quality}: gledateljima slika zapinje"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Ovo računalo emitira u Full HD-u uz 30 sličica u sekundi. Za oštriju ili glatkiju sliku potrebna je grafička kartica koju BigLace može koristiti za to."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Vaša veza ne može pratiti {quality}: gledateljima slika zapinje"

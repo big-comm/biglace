@@ -2,22 +2,77 @@
 //! it, with what plays on this computer (the room's voices among it) and
 //! our microphone, encoded once and sent over RTMPS.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use gstreamer as gst;
 use gstreamer::prelude::*;
 use gstreamer_app as gst_app;
+use serde::{Deserialize, Serialize};
 
-use super::live_picture::{self, Scene, Screens};
+use super::live_gpu;
+use super::live_picture::{self, Painter, Picture, Scene, Screens};
+use crate::remote::host::encoder::{self, Encoder};
 
 /// YouTube's TLS ingest; the stream key completes it.
 const YOUTUBE_INGEST: &str = "rtmps://a.rtmps.youtube.com:443/live2";
-/// Pictures per second, as the room's cameras send them; YouTube wants a steady rate.
-const FRAME_RATE: u32 = 30;
-/// Near the top of YouTube's range for 1080p at 30 per second: the upload
-/// must keep up with it.
-const VIDEO_KBPS: u32 = 15_000;
+
+/// How large the stream's picture is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Size {
+    Quad,
+    Ultra,
+    /// Also for a size a newer version saved.
+    #[default]
+    #[serde(other)]
+    Full,
+}
+
+/// How the stream is sent, as the person picked it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Quality {
+    pub size: Size,
+    /// 60 pictures a second instead of 30.
+    pub smooth: bool,
+}
+
+impl Quality {
+    fn pixels(self) -> (i32, i32) {
+        match self.size {
+            Size::Full => (1920, 1080),
+            Size::Quad => (2560, 1440),
+            Size::Ultra => (3840, 2160),
+        }
+    }
+
+    pub fn fps(self) -> u32 {
+        if self.smooth { 60 } else { 30 }
+    }
+
+    /// The most video sent (kbit/s): what YouTube recommends for H.264.
+    /// The upload must keep up with it.
+    pub fn video_kbps(self) -> u32 {
+        match (self.size, self.smooth) {
+            (Size::Full, false) => 15_000,
+            (Size::Full, true) => 17_000,
+            (Size::Quad, false) => 21_000,
+            (Size::Quad, true) => 34_000,
+            (Size::Ultra, false) => 42_000,
+            (Size::Ultra, true) => 50_000,
+        }
+    }
+}
+
+/// Whether this computer offers more than [`Quality::default`]: only a
+/// graphics card puts a larger or smoother picture together in time. The
+/// first call tries it out, which takes a moment.
+pub fn offers_more() -> bool {
+    encoder::usable().first() == Some(&Encoder::VaH264) && live_gpu::works(&video_encoder(Encoder::VaH264, Quality::default()))
+}
+
 /// How long the muxer waits (ns) for the sound, which the mixer and the AAC
 /// encoder hold back: without the wait it writes pictures first and stamps
 /// the late sound with their time, and YouTube plays it torn.
@@ -27,9 +82,52 @@ const MUX_WAIT_NS: u64 = 200_000_000;
 /// server's longest cycle (43 ms).
 const MIX_WAIT_NS: u64 = 100_000_000;
 
-/// `sink` after the live picture (`appsrc name=video`) and the sound of
-/// `speakers` (a monitor source) mixed with the microphone, muxed as FLV.
-fn pipeline_desc(sink: &str, speakers: &str) -> String {
+/// `encoder` for the stream, with a keyframe every two seconds as YouTube
+/// asks, and the raw format it takes.
+fn video_encoder(encoder: Encoder, quality: Quality) -> String {
+    let (kbps, keyframe) = (quality.video_kbps(), quality.fps() * 2);
+    match encoder {
+        // Variable: this driver fills a constant rate up with padding, the
+        // whole upload spent on a still picture.
+        Encoder::VaH264 => format!(
+            "video/x-raw(ANY),format=NV12 ! vah264enc rate-control=vbr bitrate={kbps} key-int-max={keyframe} b-frames=0 ! video/x-h264,profile=high"
+        ),
+        Encoder::NvH264 => format!(
+            "video/x-raw,format=BGRx ! nvh264enc preset=p4 tune=low-latency rc-mode=cbr bitrate={kbps} gop-size={keyframe} bframes=0 zerolatency=true \
+             ! video/x-h264,profile=high"
+        ),
+        Encoder::X264 | Encoder::OpenH264 => {
+            format!("x264enc tune=zerolatency speed-preset=veryfast bitrate={kbps} key-int-max={keyframe} ! video/x-h264,profile=main")
+        }
+    }
+}
+
+/// Who puts the live picture together.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Mixing {
+    Gpu,
+    Cpu,
+}
+
+/// The live picture (an element named `video` makes or takes it), encoded.
+fn video_desc(mixing: Mixing, encoder: Encoder, quality: Quality) -> String {
+    let (width, height) = quality.pixels();
+    let picture = match mixing {
+        Mixing::Gpu => format!("{} ! queue max-size-buffers=2 leaky=downstream", live_gpu::mixer_desc(width, height, quality.fps())),
+        Mixing::Cpu => format!(
+            "appsrc name=video is-live=true format=time do-timestamp=true \
+               caps=video/x-raw,format={},width={width},height={height},framerate={}/1,pixel-aspect-ratio=1/1 \
+             ! queue max-size-buffers=2 leaky=downstream ! videoconvert",
+            live_picture::FORMAT.to_str(),
+            quality.fps(),
+        ),
+    };
+    format!("{picture} ! {} ! h264parse name=coded", video_encoder(encoder, quality))
+}
+
+/// `sink` after `video` and the sound of `speakers` (a monitor source)
+/// mixed with the microphone, muxed as FLV.
+fn pipeline_desc(video: &str, sink: &str, speakers: &str) -> String {
     // YouTube asks for stereo at 44.1 kHz.
     let audio = "audioconvert ! audioresample ! audio/x-raw,rate=44100,channels=2";
     // Both captures on the pipeline's clock: a pulsesrc's own clock runs
@@ -38,21 +136,16 @@ fn pipeline_desc(sink: &str, speakers: &str) -> String {
     // falls up to 200 ms behind it, all of it silence in the mix.
     let capture = "provide-clock=false slave-method=re-timestamp";
     format!(
-        "appsrc name=video is-live=true format=time do-timestamp=true \
-           caps=video/x-raw,format={format},width={width},height={height},framerate={FRAME_RATE}/1,pixel-aspect-ratio=1/1 \
-         ! queue max-size-buffers=2 leaky=downstream ! videoconvert \
-         ! x264enc tune=zerolatency speed-preset=veryfast bitrate={VIDEO_KBPS} key-int-max={} \
-         ! video/x-h264,profile=main ! h264parse ! queue ! mux. \
+        "{video} ! queue name=waiting ! mux. \
          pulsesrc device=\"{speakers}\" {capture} ! {audio} ! mix. \
          pulsesrc name=microphone {capture} ! {audio} ! volume name=mic mute=true ! mix. \
          audiomixer name=mix latency={MIX_WAIT_NS} ! audioconvert ! avenc_aac bitrate=128000 ! aacparse ! queue ! mux. \
          flvmux name=mux streamable=true latency={MUX_WAIT_NS} ! {sink}",
-        FRAME_RATE * 2,
-        format = live_picture::FORMAT.to_str(),
-        width = live_picture::WIDTH,
-        height = live_picture::HEIGHT,
     )
 }
+
+/// Puts one picture of the room into the stream.
+type Draw = Box<dyn FnMut(&Scene, &HashMap<String, Picture>) + Send>;
 
 /// A live broadcast; dropping it ends the stream.
 pub struct Broadcast {
@@ -63,6 +156,11 @@ pub struct Broadcast {
     scene: Arc<Mutex<Arc<Scene>>>,
     /// Ends the live picture's thread.
     stop: Arc<AtomicBool>,
+    painting: Option<std::thread::JoinHandle<()>>,
+    /// Pictures encoded so far.
+    pictures: Arc<AtomicU64>,
+    /// The encoded pictures on their way to YouTube.
+    waiting: gst::Element,
     /// Cut out of every error this reports, since GStreamer's errors name the location.
     secret: String,
 }
@@ -70,6 +168,10 @@ pub struct Broadcast {
 impl Drop for Broadcast {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Relaxed);
+        // At most one picture away; it adds and removes elements of the pipeline.
+        if let Some(painting) = self.painting.take() {
+            let _ = painting.join();
+        }
         let _ = self.pipeline.set_state(gst::State::Null);
     }
 }
@@ -78,35 +180,86 @@ impl Broadcast {
     /// Go live on YouTube with `stream_key`. The key is set as a property,
     /// never parsed as part of the pipeline.
     /// `screens` are the room's shared screens, as their tiles get them.
-    pub fn youtube(stream_key: &str, screens: Screens) -> Result<Self, String> {
+    /// `quality` is the default where this computer offers no other.
+    pub fn youtube(stream_key: &str, quality: Quality, screens: Screens) -> Result<Self, String> {
         let secret = stream_key.trim();
         // The speakers, which play the room's voices and, looped back, the
         // shared sound: while it is shared the default output is the share.
         let speakers = super::share_audio::real_sink().map_or_else(|| "@DEFAULT_MONITOR@".to_owned(), |s| format!("{s}.monitor"));
-        Self::start("rtmp2sink name=sink", &speakers, secret, screens, |sink| {
+        let (mixing, quality) = if offers_more() { (Mixing::Gpu, quality) } else { (Mixing::Cpu, Quality::default()) };
+        Self::start(mixing, quality, "rtmp2sink name=sink", &speakers, secret, screens, |sink| {
             sink.set_property("location", format!("{YOUTUBE_INGEST}/{secret}"));
         })
         .map_err(|e| redact(&e, secret))
     }
 
-    fn start(sink: &str, speakers: &str, secret: &str, screens: Screens, set_up: impl FnOnce(&gst::Element)) -> Result<Self, String> {
+    fn start(
+        mixing: Mixing,
+        quality: Quality,
+        sink: &str,
+        speakers: &str,
+        secret: &str,
+        screens: Screens,
+        set_up: impl FnOnce(&gst::Element),
+    ) -> Result<Self, String> {
         gst::init().map_err(|e| e.to_string())?;
-        let pipeline = crate::pipeline::parse(&pipeline_desc(sink, speakers)).map_err(|e| e.to_string())?;
-        let video: gst_app::AppSrc = crate::pipeline::element(&pipeline, "video").map_err(|e| e.to_string())?;
+        let encoder = match mixing {
+            Mixing::Gpu => Encoder::VaH264,
+            // The VA encoder may be what failed the check.
+            Mixing::Cpu => encoder::usable().iter().copied().find(|e| *e != Encoder::VaH264).unwrap_or(Encoder::X264),
+        };
+        let pipeline = crate::pipeline::parse(&pipeline_desc(&video_desc(mixing, encoder, quality), sink, speakers)).map_err(|e| e.to_string())?;
+        let draw: Draw = match mixing {
+            Mixing::Gpu => {
+                let (width, height) = quality.pixels();
+                let mut mixer = live_gpu::Mixer::new(&pipeline, width, height).map_err(|e| e.to_string())?;
+                let on = pipeline.downgrade();
+                Box::new(move |scene, screens| {
+                    if let (Err(e), Some(pipeline)) = (mixer.draw(scene, screens), on.upgrade()) {
+                        gst::element_error!(pipeline, gst::CoreError::Failed, ("{e:#}"));
+                    }
+                })
+            }
+            Mixing::Cpu => {
+                let video: gst_app::AppSrc = crate::pipeline::element(&pipeline, "video").map_err(|e| e.to_string())?;
+                let mut painter = Painter::default();
+                Box::new(move |scene, screens| {
+                    if let Some(picture) = painter.paint(scene, screens) {
+                        let _ = video.push_buffer(picture);
+                    }
+                })
+            }
+        };
+        let pictures = Arc::new(AtomicU64::new(0));
+        let coded: gst::Element = crate::pipeline::element(&pipeline, "coded").map_err(|e| e.to_string())?;
+        let count = pictures.clone();
+        coded.static_pad("src").ok_or("no encoded picture")?.add_probe(gst::PadProbeType::BUFFER, move |_, _| {
+            count.fetch_add(1, Ordering::Relaxed);
+            gst::PadProbeReturn::Ok
+        });
         super::microphone::follow(&crate::pipeline::element(&pipeline, "microphone").map_err(|e| e.to_string())?);
         let mic = crate::pipeline::element(&pipeline, "mic").map_err(|e| e.to_string())?;
         let sink = crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?;
+        let waiting = crate::pipeline::element(&pipeline, "waiting").map_err(|e| e.to_string())?;
         set_up(&sink);
         crate::pipeline::play(&pipeline).map_err(|e| e.to_string())?;
         let scene = Arc::new(Mutex::new(Arc::new(Scene::empty())));
         let stop = Arc::new(AtomicBool::new(false));
-        let push = move |buffer| {
-            let _ = video.push_buffer(buffer);
-        };
-        let painting = live_picture::paint_live(scene.clone(), screens, FRAME_RATE, stop.clone(), push);
-        let live = Self { pipeline, mic, sink, scene, stop, secret: secret.to_string() };
-        painting.map_err(|e| e.to_string())?;
+        let mut live = Self { pipeline, mic, sink, scene, stop, painting: None, pictures, waiting, secret: secret.to_string() };
+        let painting = live_picture::paint_live(live.scene.clone(), screens, quality.fps(), live.stop.clone(), draw);
+        live.painting = Some(painting.map_err(|e| e.to_string())?);
         Ok(live)
+    }
+
+    /// Pictures encoded since the start.
+    pub fn pictures(&self) -> u64 {
+        self.pictures.load(Ordering::Relaxed)
+    }
+
+    /// Whether encoded pictures pile up faster than YouTube takes them: the
+    /// queue holds a second, and a fifth of one while the upload keeps up.
+    pub fn upload_behind(&self) -> bool {
+        self.waiting.property::<u64>("current-level-time") > 800_000_000
     }
 
     /// The room as it now looks, from the next picture on.
@@ -166,6 +319,17 @@ mod tests {
         for (text, secret, expected) in cases {
             assert_eq!(redact(text, secret), expected, "redact({text:?}, {secret:?})");
         }
+    }
+
+    /// Guards: persisted format: what the config keeps, and a size a newer
+    /// version saved.
+    #[test]
+    fn quality_survives_the_config() {
+        let picked = Quality { size: Size::Ultra, smooth: true };
+        let saved = serde_json::to_string(&picked).unwrap();
+        assert_eq!(saved, r#"{"size":"ultra","smooth":true}"#);
+        assert_eq!(serde_json::from_str::<Quality>(&saved).unwrap(), picked);
+        assert_eq!(serde_json::from_str::<Quality>(r#"{"size":"eight-k"}"#).unwrap(), Quality::default());
     }
 
     /// The average brightness of each video frame in the FLV file at `path`.
@@ -267,6 +431,27 @@ mod tests {
         {
             return;
         }
+        let gpu = offers_more().then_some(Mixing::Gpu);
+        for mixing in [Mixing::Cpu].into_iter().chain(gpu) {
+            stream_to_a_file(mixing);
+        }
+    }
+
+    /// A connection taking a tenth of the stream is told from a slow computer.
+    #[test]
+    fn slow_upload_is_seen() {
+        let _turn = crate::remote::heavy_test();
+        let slow = "identity sleep-time=100000 ! fakesink name=sink";
+        // No sound server or encoder here: nothing to prove.
+        let Ok(live) = Broadcast::start(Mixing::Cpu, Quality::default(), slow, "@DEFAULT_MONITOR@", "", Screens::default(), |_| ()) else { return };
+        let started = std::time::Instant::now();
+        while !live.upload_behind() && live.failure().is_none() && started.elapsed().as_secs() < 10 {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert!(live.upload_behind());
+    }
+
+    fn stream_to_a_file(mixing: Mixing) {
         let dir = std::env::temp_dir().join(format!("biglace-broadcast-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let _remove = std::mem::DropGuard::new(dir.clone(), |dir| drop(std::fs::remove_dir_all(dir)));
@@ -284,7 +469,7 @@ mod tests {
         });
         crate::pipeline::play(&tone).unwrap();
         let screens = Screens::default();
-        let started = Broadcast::start("filesink name=sink", &format!("{speakers}.monitor"), "", screens.clone(), |sink| {
+        let started = Broadcast::start(mixing, Quality::default(), "filesink name=sink", &format!("{speakers}.monitor"), "", screens.clone(), |sink| {
             sink.set_property("location", &out);
             run_clock_at(sink, 1040);
         });
@@ -301,7 +486,8 @@ mod tests {
             screens.lock().unwrap().insert("a".into(), picture);
             std::thread::sleep(std::time::Duration::from_millis(33));
         }
-        assert_eq!(live.failure(), None);
+        assert_eq!(live.failure(), None, "{mixing:?}");
+        assert!(!live.upload_behind(), "{mixing:?}: a file takes everything");
         // The capture-clock fault shows on some machines only, so the clock
         // is asserted as well.
         let clock = live.pipeline.clock().map(|clock| clock.type_().name().to_owned());
@@ -316,8 +502,8 @@ mod tests {
         // frozen picture repeats one shade.
         let mut distinct = shades.clone();
         distinct.dedup();
-        assert!(shades.len() >= 50, "{} frames in two seconds", shades.len());
-        assert!(distinct.len() >= 30, "{} changes in {} frames", distinct.len(), shades.len());
+        assert!(shades.len() >= 50, "{mixing:?}: {} frames in two seconds", shades.len());
+        assert!(distinct.len() >= 30, "{mixing:?}: {} changes in {} frames", distinct.len(), shades.len());
         // The tone, whole: the stream's second second, at the tone's level.
         assert!(seconds >= 0.5, "{seconds:.2} s of sound after the first second");
         assert!((level + 13.5).abs() < 3.0, "speakers' tone at {level:.1} dBFS on the stream");
