@@ -297,7 +297,7 @@ pub enum ChatEvent {
     Typing { conv: ConvId, user: String },
     /// Read on another of our devices, or in the room's chat: its
     /// notification and count go.
-    ReadElsewhere(ConvId),
+    Read(ConvId),
     /// The local network went on or off, or we moved to another BigScale
     /// network: other conversations show (see [`shown`]).
     ShownChanged,
@@ -947,7 +947,7 @@ pub fn mark_read(id: &ConvId) -> bool {
 
 /// The room's chat showed `id`: the Chat page's list and count follow.
 pub fn read_in_room(id: &ConvId) {
-    emit(ChatEvent::ReadElsewhere(id.clone()));
+    emit(ChatEvent::Read(id.clone()));
 }
 
 /// Queue `op` in `conv` for our own other devices alone.
@@ -1892,7 +1892,7 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
                 }
             } else if let Op::Read { at } = op {
                 if sender == me.user && store().lock().map(|mut s| s.read_until(conv, *at)).unwrap_or(false) {
-                    emit(ChatEvent::ReadElsewhere(conv.clone()));
+                    emit(ChatEvent::Read(conv.clone()));
                 }
             } else if store().lock().map(|mut s| s.apply_op(conv, &sender, op)).unwrap_or(false) {
                 emit(ChatEvent::Changed(conv.clone()));

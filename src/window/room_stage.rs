@@ -1262,9 +1262,9 @@ impl Stage {
                         me: m.me,
                         camera: m.camera,
                         screen: screens.contains(&m.ip),
-                        muted: m.muted,
-                        hand: m.hand.is_some(),
-                        speaking: t.root.has_css_class("speaking"),
+                        muted: pinned.is_none() && m.muted,
+                        hand: pinned.is_none() && m.hand.is_some(),
+                        speaking: pinned.is_none() && t.root.has_css_class("speaking"),
                         pip: t.pip.get(),
                         photo: t.photo.custom_image(),
                     }
@@ -1287,7 +1287,7 @@ impl Stage {
         over.scale(scale, scale);
         for (t, r) in look.tiles.iter().zip(&rects) {
             let area = gtk4::graphene::Rect::new(r.x as f32, r.y as f32, r.width as f32, r.height as f32).scale(1.0 / scale, 1.0 / scale);
-            let rounded = gtk4::gsk::RoundedRect::from_rect(area, LIVE_RADIUS);
+            let rounded = gtk4::gsk::RoundedRect::from_rect(area, if look.alone { 0.0 } else { LIVE_RADIUS });
             under.push_rounded_clip(&rounded);
             under.append_color(if t.screen { &gdk::RGBA::BLACK } else { &LIVE_TILE }, &area);
             under.pop();

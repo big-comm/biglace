@@ -1298,7 +1298,7 @@ impl ChatPage {
                 self.refresh_list();
                 self.update_badge();
             }
-            ChatEvent::ReadElsewhere(conv) => {
+            ChatEvent::Read(conv) => {
                 if let Some(app) = self.win.application() {
                     app.withdraw_notification(&notification_id(&conv));
                 }
