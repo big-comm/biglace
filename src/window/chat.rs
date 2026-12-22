@@ -1196,6 +1196,10 @@ impl ChatPage {
         if let Some(app) = self.win.application() {
             app.withdraw_notification(&notification_id(&id));
         }
+        if self.embedded.get() {
+            chat::read_in_room(&id);
+            return;
+        }
         self.update_badge();
         // Only its row changed (its unread count went): the rest of the list stays.
         let summary = chat::conversations().into_iter().find(|c| c.id == id);

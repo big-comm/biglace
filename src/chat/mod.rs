@@ -295,7 +295,8 @@ pub enum ChatEvent {
     TransferFailed { conv: ConvId, id: String, reason: String },
     /// Someone is typing in this conversation.
     Typing { conv: ConvId, user: String },
-    /// Read on another of our devices: its notification goes.
+    /// Read on another of our devices, or in the room's chat: its
+    /// notification and count go.
     ReadElsewhere(ConvId),
     /// The local network went on or off, or we moved to another BigScale
     /// network: other conversations show (see [`shown`]).
@@ -942,6 +943,11 @@ pub fn mark_read(id: &ConvId) -> bool {
         let _ = std::thread::Builder::new().name("biglace-read".into()).spawn(move || post_own(&id, Op::Read { at }));
     }
     was_unread
+}
+
+/// The room's chat showed `id`: the Chat page's list and count follow.
+pub fn read_in_room(id: &ConvId) {
+    emit(ChatEvent::ReadElsewhere(id.clone()));
 }
 
 /// Queue `op` in `conv` for our own other devices alone.
