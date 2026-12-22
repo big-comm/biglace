@@ -808,8 +808,15 @@ impl RoomsPage {
             let rx = crate::chat::events();
             glib::spawn_future_local(async move {
                 while let Ok(ev) = rx.recv().await {
-                    if let crate::chat::ChatEvent::Incoming { conv, message } = ev {
-                        page.chat_message_arrived(&conv, &message);
+                    match ev {
+                        crate::chat::ChatEvent::Incoming { conv, message } => page.chat_message_arrived(&conv, &message),
+                        crate::chat::ChatEvent::Read { conv, unread } if page.conversation().as_ref() == Some(&conv) => {
+                            page.set_chat_news(page.chat_news.get().min(unread));
+                            if unread == 0 {
+                                page.chat_toast.hide();
+                            }
+                        }
+                        _ => {}
                     }
                 }
             });
@@ -1004,6 +1011,15 @@ impl RoomsPage {
         } else {
             self.btn_chat.remove_css_class("suggested-action");
         }
+    }
+
+    /// Open the conversation beside the room when it is `conv`'s; whether it is.
+    pub fn open_chat(&self, conv: &crate::chat::ConvId) -> bool {
+        let ours = self.conversation().as_ref() == Some(conv);
+        if ours {
+            self.btn_chat.set_active(true);
+        }
+        ours
     }
 
     /// Show (or hide) the group's conversation beside the room.

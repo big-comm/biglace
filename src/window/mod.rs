@@ -2206,13 +2206,18 @@ pub(super) const SHOW_SECTION: &str = "show-section";
 fn wire_notification_clicks(ui: &Ui) {
     let Some(app) = ui.win.application() else { return };
     let chat_open = gtk4::gio::SimpleAction::new(CHAT_OPEN, Some(glib::VariantTy::STRING));
-    let (win, nav, chat) = (ui.win.downgrade(), ui.sidebar.nav.clone(), ui.chat.clone());
+    let (win, nav, chat, rooms) = (ui.win.downgrade(), ui.sidebar.nav.clone(), ui.chat.clone(), ui.rooms.clone());
     chat_open.connect_activate(move |_, param| {
         let Some(win) = win.upgrade() else { return };
         win.present();
         let Some(conv) = param.and_then(|p| p.get::<String>()).and_then(|k| crate::chat::ConvId::from_key(&k)) else { return };
-        show_section(&nav, "chat");
-        chat.open(&conv);
+        // In a room, its conversation is beside the people.
+        if rooms.open_chat(&conv) {
+            show_section(&nav, "rooms");
+        } else {
+            show_section(&nav, "chat");
+            chat.open(&conv);
+        }
     });
     app.add_action(&chat_open);
     let show = gtk4::gio::SimpleAction::new(SHOW_SECTION, Some(glib::VariantTy::STRING));

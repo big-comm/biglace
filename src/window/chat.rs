@@ -969,6 +969,11 @@ impl ChatPage {
                 }
             });
         }
+        // And when its section, or the room's chat, comes on screen.
+        {
+            let page = page.clone();
+            page.toolbar.clone().connect_map(move |_| page.mark_current_read());
+        }
         page.update_badge();
         page
     }
@@ -1185,30 +1190,44 @@ impl ChatPage {
             .find(|row| row_conv(row).as_ref() == Some(id))
     }
 
+    /// The conversation open here is in front of the person: the room's chat
+    /// stays open behind another section.
+    fn looked_at(&self) -> bool {
+        self.state.visible.get() && self.win.is_active() && self.toolbar.is_mapped()
+    }
+
     fn mark_current_read(&self) {
-        if !self.state.visible.get() || !self.win.is_active() {
+        if !self.looked_at() {
             return;
         }
         let Some(id) = self.state.current.borrow().clone() else { return };
-        if !chat::mark_read(&id) {
-            return;
-        }
-        if let Some(app) = self.win.application() {
-            app.withdraw_notification(&notification_id(&id));
-        }
+        chat::mark_read(&id);
+    }
+
+    /// `id` was read, here or elsewhere, but for its last `unread` messages.
+    fn show_read(&self, id: &ConvId, unread: u32) {
+        // The Chat page's own to tell.
         if self.embedded.get() {
-            chat::read_in_room(&id);
             return;
+        }
+        if let Some(app) = self.win.application().filter(|_| unread == 0) {
+            app.withdraw_notification(&notification_id(id));
         }
         self.update_badge();
-        // Only its row changed (its unread count went): the rest of the list stays.
-        let summary = chat::conversations().into_iter().find(|c| c.id == id);
-        match (self.listed_row(&id), summary) {
+        if !self.state.visible.get() {
+            return;
+        }
+        // Only its row changed (its unread count): the rest of the list stays.
+        let summary = chat::conversations().into_iter().find(|c| c.id == *id);
+        match (self.listed_row(id), summary) {
             (Some(old), Some(summary)) => {
                 let row = conv_row(&summary, None);
+                let selected = old.is_selected();
                 self.list.insert(&row, old.index());
                 self.list.remove(&old);
-                self.list.select_row(Some(&row));
+                if selected {
+                    self.list.select_row(Some(&row));
+                }
             }
             _ => self.refresh_list(),
         }
@@ -1298,19 +1317,9 @@ impl ChatPage {
                 self.refresh_list();
                 self.update_badge();
             }
-            ChatEvent::Read(conv) => {
-                if let Some(app) = self.win.application() {
-                    app.withdraw_notification(&notification_id(&conv));
-                }
-                if self.state.visible.get() {
-                    self.refresh_list();
-                } else {
-                    self.update_badge();
-                }
-            }
+            ChatEvent::Read { conv, unread } => self.show_read(&conv, unread),
             ChatEvent::Incoming { conv, message } => {
-                let looking = self.state.visible.get()
-                    && self.win.is_active()
+                let looking = self.looked_at()
                     && self.state.current.borrow().as_ref() == Some(&conv);
                 // One notification per message: the Chat page sends it (the
                 // room's chat doesn't), unless the room's chat shows it now.
