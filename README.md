@@ -123,7 +123,7 @@ see its names, its owner and the login used for SSH.
 
 <img src="docs/screenshots/room.webp" alt="A room with four people: three cameras, a shared screen with its owner's camera over it, a raised hand and the room's controls">
 
-- Each group has a room with voices, cameras and the group's chat beside it.
+- Each group has a room with voices and cameras, and a chat of its own for who is in it.
 - Share your screen and the computer's sound, and hand the control to someone in the room.
 - Raise a hand, pin a picture or follow whoever is speaking.
 

@@ -1121,10 +1121,8 @@ msgid "Remove {user}?"
 msgstr "Eliminați pe {user}?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user} părăsește grupul {group} și nu mai ajunge la membrii săi prin el."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} părăsește grupul {group} și nu mai ajunge la membrii săi prin el. De asemenea, nu mai poate citi mesajele grupului."
 
 msgid "Remove"
 msgstr "Elimină"
@@ -1137,12 +1135,9 @@ msgstr "{user} a fost eliminat din grup."
 msgid "Leave {group}?"
 msgstr "Părăsiți {group}?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Nu veți mai ajunge la membrii grupului prin el. Pentru a reveni, cineva "
-"trebuie să vă invite din nou."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Nu veți mai ajunge la membrii grupului prin el. Mesajele grupului dispar de pe acest dispozitiv. Pentru a reveni, cineva trebuie să vă invite din nou. Atunci revin și mesajele."
 
 msgid "Leave"
 msgstr "Părăsește"
@@ -1154,12 +1149,9 @@ msgstr "Ați părăsit grupul."
 msgid "Delete {group}?"
 msgstr "Ștergeți {group}?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"Membrii săi nu vor mai ajunge unii la alții prin acest grup. Persoanele "
-"rămân în rețea."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "Membrii săi nu vor mai ajunge unii la alții prin acest grup. Conversația grupului dispare pentru toți. Persoanele rămân în rețea."
 
 msgid "Group deleted."
 msgstr "Grup șters."
@@ -1284,8 +1276,9 @@ msgstr "invitație trimisă, în așteptare"
 msgid "Invite {user}"
 msgstr "Invitați pe {user}"
 
-msgid "The group's conversation, beside the room"
-msgstr "Conversația grupului, lângă cameră"
+
+msgid "The room's chat, only for who is in it"
+msgstr "Chatul camerei, doar pentru cei aflați în ea"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2450,6 +2443,14 @@ msgstr "nu sunteți autentificat într-o rețea BigScale"
 
 msgid "you are not in that group"
 msgstr "nu faceți parte din acel grup"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "nu sunteți în acea cameră"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Chatul camerei"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

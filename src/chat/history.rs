@@ -37,6 +37,9 @@ CREATE TABLE IF NOT EXISTS message (
 CREATE INDEX IF NOT EXISTS message_order ON message (kind, name, at, seq);
 ";
 
+/// Kinds of a BigScale network's conversations; `-left`: of a group we are out of (see [`super::groups`]).
+const NETWORK_KINDS: [&str; 5] = ["dm", "group", "room", "group-left", "room-left"];
+
 /// A conversation as the JSON files kept it.
 #[derive(Deserialize)]
 struct OldConversation {
@@ -204,7 +207,31 @@ impl History {
         decode(&body?)
     }
 
-    /// Every conversation with its unread count.
+    /// The names of the conversations of `kind`.
+    pub fn names(&self, kind: &str) -> Vec<String> {
+        logged(
+            "list the groups",
+            self.db
+                .prepare_cached("SELECT name FROM conversation WHERE kind = ?1")
+                .and_then(|mut s| s.query_map([kind], |r| r.get(0))?.collect()),
+        )
+    }
+
+    /// Up to `n` messages of `conv` after place `from` (at, seq), oldest first, each with its place.
+    pub fn onward(&self, conv: &ConvId, from: (i64, i64), n: usize) -> Vec<((i64, i64), Message)> {
+        let limit = i64::try_from(n).unwrap_or(i64::MAX);
+        let rows: Vec<((i64, i64), String)> = logged(
+            "read the messages since",
+            self.db
+                .prepare_cached(
+                    "SELECT at, seq, body FROM message WHERE kind = ?1 AND name = ?2 AND (at > ?3 OR (at = ?3 AND seq > ?4)) ORDER BY at, seq LIMIT ?5",
+                )
+                .and_then(|mut s| s.query_map(params![conv.kind, conv.name, from.0, from.1, limit], |r| Ok(((r.get(0)?, r.get(1)?), r.get(2)?)))?.collect()),
+        );
+        rows.into_iter().filter_map(|(place, body)| Some((place, decode(&body)?))).collect()
+    }
+
+    /// Every conversation of the list with its unread count (a room's chat shows in the room).
     pub fn conversations(&self) -> Vec<(ConvId, u32)> {
         logged(
             "list the conversations",
@@ -401,16 +428,13 @@ impl History {
 
     fn try_switch(&mut self, old: &str, new: &str) -> rusqlite::Result<()> {
         let tx = self.db.transaction()?;
-        tx.execute("UPDATE OR IGNORE conversation SET kind = kind || '@' || ?1 WHERE kind IN ('dm', 'group')", params![old])?;
-        tx.execute("UPDATE OR IGNORE message SET kind = kind || '@' || ?1 WHERE kind IN ('dm', 'group')", params![old])?;
-        tx.execute(
-            "UPDATE OR IGNORE conversation SET kind = substr(kind, 1, instr(kind, '@') - 1) WHERE kind IN ('dm@' || ?1, 'group@' || ?1)",
-            params![new],
-        )?;
-        tx.execute(
-            "UPDATE OR IGNORE message SET kind = substr(kind, 1, instr(kind, '@') - 1) WHERE kind IN ('dm@' || ?1, 'group@' || ?1)",
-            params![new],
-        )?;
+        for rename in ["UPDATE OR IGNORE conversation SET kind = ?2 WHERE kind = ?1", "UPDATE OR IGNORE message SET kind = ?2 WHERE kind = ?1"] {
+            let mut rename = tx.prepare(rename)?;
+            for kind in NETWORK_KINDS {
+                rename.execute(params![kind, format!("{kind}@{old}")])?;
+                rename.execute(params![format!("{kind}@{new}"), kind])?;
+            }
+        }
         tx.commit()
     }
 

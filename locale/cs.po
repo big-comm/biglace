@@ -1101,9 +1101,8 @@ msgid "Remove {user}?"
 msgstr "Odebrat {user}?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr "{user} opustí skupinu {group} a přes ni už nezastihne její členy."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} opustí skupinu {group} a přes ni už nezastihne její členy. Nebude už číst ani její zprávy."
 
 msgid "Remove"
 msgstr "Odebrat"
@@ -1116,12 +1115,9 @@ msgstr "{user} byl(a) odebrán(a) ze skupiny."
 msgid "Leave {group}?"
 msgstr "Opustit {group}?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Přes tuto skupinu už nezastihnete její členy. Abyste se vrátili, musí vás "
-"někdo znovu pozvat."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Přes tuto skupinu už nezastihnete její členy. Její zprávy z tohoto zařízení zmizí. Abyste se vrátili, musí vás někdo znovu pozvat. Potom se vrátí i zprávy."
 
 msgid "Leave"
 msgstr "Opustit"
@@ -1133,12 +1129,9 @@ msgstr "Opustili jste skupinu."
 msgid "Delete {group}?"
 msgstr "Smazat {group}?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"Její členové se přes tuto skupinu přestanou navzájem zastihovat. Lidé "
-"zůstanou v síti."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "Její členové se přes tuto skupinu přestanou navzájem zastihovat. Její konverzace zmizí všem. Lidé zůstanou v síti."
 
 msgid "Group deleted."
 msgstr "Skupina smazána."
@@ -1261,8 +1254,9 @@ msgstr "pozvánka odeslána, čeká se"
 msgid "Invite {user}"
 msgstr "Pozvat {user}"
 
-msgid "The group's conversation, beside the room"
-msgstr "Konverzace skupiny vedle místnosti"
+
+msgid "The room's chat, only for who is in it"
+msgstr "Chat místnosti, jen pro ty, kdo v ní jsou"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2406,6 +2400,14 @@ msgstr "nejste přihlášeni k síti BigScale"
 
 msgid "you are not in that group"
 msgstr "nejste v této skupině"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "nejste v této místnosti"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Chat místnosti"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

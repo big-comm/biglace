@@ -2228,8 +2228,8 @@ fn wire_notification_clicks(ui: &Ui) {
         let Some(win) = win.upgrade() else { return };
         win.present();
         let Some(conv) = param.and_then(|p| p.get::<String>()).and_then(|k| crate::chat::ConvId::from_key(&k)) else { return };
-        // In a room, its conversation is beside the people.
-        if rooms.open_chat(&conv) {
+        // A room's chat is beside its people; out of the room, the way back in is there.
+        if rooms.open_chat(&conv) || conv.is_room() {
             show_section(&nav, "rooms");
         } else {
             show_section(&nav, "chat");

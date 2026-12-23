@@ -558,6 +558,8 @@ impl GroupsPage {
 
     fn run(&self, call: impl FnOnce() -> Result<(), MemberError> + Send + 'static, done: String) {
         let page = self.clone();
+        // Who is in which group may have changed: the conversations follow at once.
+        let call = || call().inspect(|()| drop(crate::chat::my_groups_reload()));
         super::run_in_background(call, move |r| {
             match r {
                 Ok(()) => super::show_toast(&page.toast, &done, 3),
@@ -574,7 +576,7 @@ impl GroupsPage {
             super::alert_face::person(user, "list-remove-symbolic", super::alert_face::Tone::Danger),
             &trf!("Remove {user}?", "user" => user),
             &trf!(
-                "{user} leaves the group {group} and no longer reaches its members through it.",
+                "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages.",
                 "user" => user,
                 "group" => group
             ),
@@ -595,7 +597,7 @@ impl GroupsPage {
         self.ask(
             super::alert_face::symbol("system-log-out-symbolic", super::alert_face::Tone::Danger),
             &trf!("Leave {group}?", "group" => group),
-            &tr!("You stop reaching the group's members through it. To come back, someone has to invite you again."),
+            &tr!("You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."),
             &tr!("Leave"),
             move || {
                 let (g2, m2) = (g.clone(), m.clone());
@@ -610,7 +612,7 @@ impl GroupsPage {
         self.ask(
             super::alert_face::symbol("user-trash-symbolic", super::alert_face::Tone::Danger),
             &trf!("Delete {group}?", "group" => group),
-            &tr!("Its members stop reaching each other through this group. People stay on the network."),
+            &tr!("Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."),
             &tr!("Delete"),
             move || {
                 let g2 = g.clone();

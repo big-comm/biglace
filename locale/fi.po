@@ -1104,10 +1104,8 @@ msgid "Remove {user}?"
 msgstr "Poistetaanko {user}?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user} poistuu ryhmästä {group} eikä enää tavoita sen jäseniä sen kautta."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} poistuu ryhmästä {group} eikä enää tavoita sen jäseniä sen kautta. Hän ei myöskään voi enää lukea ryhmän viestejä."
 
 msgid "Remove"
 msgstr "Poista"
@@ -1120,12 +1118,9 @@ msgstr "{user} poistettiin ryhmästä."
 msgid "Leave {group}?"
 msgstr "Poistutaanko ryhmästä {group}?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Et enää tavoita ryhmän jäseniä sen kautta. Palataksesi jonkun on kutsuttava "
-"sinut uudelleen."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Et enää tavoita ryhmän jäseniä sen kautta. Ryhmän viestit poistuvat tältä laitteelta. Palataksesi jonkun on kutsuttava sinut uudelleen. Silloin myös viestit palaavat."
 
 msgid "Leave"
 msgstr "Poistu"
@@ -1137,12 +1132,9 @@ msgstr "Poistuit ryhmästä."
 msgid "Delete {group}?"
 msgstr "Poistetaanko {group}?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"Jäsenet eivät enää tavoita toisiaan tämän ryhmän kautta. Ihmiset pysyvät "
-"verkossa."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "Jäsenet eivät enää tavoita toisiaan tämän ryhmän kautta. Ryhmän keskustelu katoaa kaikilta. Ihmiset pysyvät verkossa."
 
 msgid "Group deleted."
 msgstr "Ryhmä poistettu."
@@ -1265,8 +1257,9 @@ msgstr "kutsu lähetetty, odotetaan"
 msgid "Invite {user}"
 msgstr "Kutsu {user}"
 
-msgid "The group's conversation, beside the room"
-msgstr "Ryhmän keskustelu huoneen vieressä"
+
+msgid "The room's chat, only for who is in it"
+msgstr "Huoneen keskustelu, vain huoneessa oleville"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2421,6 +2414,14 @@ msgstr "ei kirjautunut BigScale-verkkoon"
 
 msgid "you are not in that group"
 msgstr "et ole kyseisessä ryhmässä"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "et ole kyseisessä huoneessa"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Huoneen keskustelu"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

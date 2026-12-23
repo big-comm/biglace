@@ -1110,11 +1110,8 @@ msgid "Remove {user}?"
 msgstr "Eltávolítod: {user}?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user} kilép a(z) {group} csoportból, és azon keresztül már nem éri el a "
-"tagjait."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} kilép a(z) {group} csoportból, és azon keresztül már nem éri el a tagjait. A csoport üzeneteit sem olvashatja tovább."
 
 msgid "Remove"
 msgstr "Eltávolítás"
@@ -1127,12 +1124,9 @@ msgstr "{user} eltávolítva a csoportból."
 msgid "Leave {group}?"
 msgstr "Kilépsz innen: {group}?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Ezen keresztül már nem éred el a csoport tagjait. A visszatéréshez valakinek "
-"újra meg kell hívnia."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Ezen keresztül már nem éred el a csoport tagjait. A csoport üzenetei eltűnnek erről az eszközről. A visszatéréshez valakinek újra meg kell hívnia. Ekkor az üzenetek is visszatérnek."
 
 msgid "Leave"
 msgstr "Kilépés"
@@ -1144,12 +1138,9 @@ msgstr "Kiléptél a csoportból."
 msgid "Delete {group}?"
 msgstr "Törlöd: {group}?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"A tagjai ezen a csoporton keresztül már nem érik el egymást. Az emberek a "
-"hálózaton maradnak."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "A tagjai ezen a csoporton keresztül már nem érik el egymást. A csoport beszélgetése mindenkinél eltűnik. Az emberek a hálózaton maradnak."
 
 msgid "Group deleted."
 msgstr "Csoport törölve."
@@ -1274,8 +1265,9 @@ msgstr "meghívás elküldve, várakozás"
 msgid "Invite {user}"
 msgstr "{user} meghívása"
 
-msgid "The group's conversation, beside the room"
-msgstr "A csoport beszélgetése a szoba mellett"
+
+msgid "The room's chat, only for who is in it"
+msgstr "A szoba csevegése, csak a bent lévőknek"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2442,6 +2434,14 @@ msgstr "nincs bejelentkezve BigScale hálózatba"
 
 msgid "you are not in that group"
 msgstr "nem tagja annak a csoportnak"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "nem vagy abban a szobában"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "A szoba csevegése"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

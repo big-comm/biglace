@@ -1109,11 +1109,8 @@ msgid "Remove {user}?"
 msgstr "Премахване на {user}?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user} напуска групата {group} и вече няма да достига до членовете ѝ чрез "
-"нея."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} напуска групата {group} и вече няма да достига до членовете ѝ чрез нея. Няма да чете и съобщенията ѝ."
 
 msgid "Remove"
 msgstr "Премахване"
@@ -1126,12 +1123,9 @@ msgstr "{user} е премахнат от групата."
 msgid "Leave {group}?"
 msgstr "Напускане на {group}?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Вече няма да достигате до членовете на групата чрез нея. За да се върнете, "
-"някой трябва да ви покани отново."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Вече няма да достигате до членовете на групата чрез нея. Съобщенията ѝ изчезват от това устройство. За да се върнете, някой трябва да ви покани отново. Тогава и съобщенията ще се върнат."
 
 msgid "Leave"
 msgstr "Напускане"
@@ -1143,12 +1137,9 @@ msgstr "Напуснахте групата."
 msgid "Delete {group}?"
 msgstr "Изтриване на {group}?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"Членовете ѝ вече няма да достигат един до друг чрез тази група. Хората "
-"остават в мрежата."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "Членовете ѝ вече няма да достигат един до друг чрез тази група. Разговорът ѝ изчезва за всички. Хората остават в мрежата."
 
 msgid "Group deleted."
 msgstr "Групата е изтрита."
@@ -1273,8 +1264,9 @@ msgstr "поканата е изпратена, изчаква се"
 msgid "Invite {user}"
 msgstr "Покана за {user}"
 
-msgid "The group's conversation, beside the room"
-msgstr "Разговорът на групата, до стаята"
+
+msgid "The room's chat, only for who is in it"
+msgstr "Чатът на стаята, само за тези, които са в нея"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2434,6 +2426,14 @@ msgstr "не сте влезли в мрежа на BigScale"
 
 msgid "you are not in that group"
 msgstr "не сте в тази група"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "не сте в тази стая"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Чат на стаята"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

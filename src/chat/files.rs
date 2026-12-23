@@ -349,6 +349,9 @@ struct Share {
     size: u64,
     to: Vec<String>,
     at: u64,
+    /// The group's conversation, or the room's chat, it was sent in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    conv: Option<ConvId>,
     /// SHA-256 (hex) of a file offered without one, once worked out.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     sha256: Option<String>,
@@ -371,8 +374,30 @@ pub(crate) fn share(id: &str, path: &Path, size: u64, to: &[String], sha256: Opt
     let Ok(mut list) = shares().lock() else { return };
     let now = now_ms();
     list.retain(|s| now.saturating_sub(s.at) < SHARE_DAYS * 24 * 3600 * 1000);
-    list.push(Share { id: id.into(), path: path.to_path_buf(), size, to: to.to_vec(), at: now, sha256 });
+    list.push(Share { id: id.into(), path: path.to_path_buf(), size, to: to.to_vec(), at: now, conv: None, sha256 });
     save_shares(&list);
+}
+
+/// Shared file `id` was sent in `conv`: only its members may fetch it.
+pub(super) fn share_in(id: &str, conv: &ConvId) {
+    let Ok(mut list) = shares().lock() else { return };
+    if let Some(s) = list.iter_mut().find(|s| s.id == id) {
+        s.conv = Some(conv.clone());
+        save_shares(&list);
+    }
+}
+
+/// Group `old` is called `new` now: what was shared in it follows.
+pub(super) fn group_renamed(old: &str, new: &str) {
+    let Ok(mut list) = shares().lock() else { return };
+    let mut changed = false;
+    for conv in list.iter_mut().filter_map(|s| s.conv.as_mut()).filter(|c| c.name == old) {
+        conv.name = new.to_string();
+        changed = true;
+    }
+    if changed {
+        save_shares(&list);
+    }
 }
 
 /// Stop serving shared files `ids`: a fetch under way ends at its next chunk.
@@ -484,7 +509,7 @@ pub(crate) enum ShareError {
 /// file and how many bytes are left.
 pub(crate) fn open_share(id: &str, who: &str, mine: bool, offset: u64) -> Result<(std::fs::File, u64), ShareError> {
     let found = shares().lock().ok().and_then(|l| l.iter().find(|s| s.id == id).cloned());
-    let share = found.filter(|s| mine || s.to.iter().any(|t| t == who)).ok_or(ShareError::Missing)?;
+    let share = found.filter(|s| mine || super::groups::may_fetch(id, who, &s.to, s.conv.clone().map(|c| (c, s.at)))).ok_or(ShareError::Missing)?;
     let mut file = std::fs::File::open(&share.path).map_err(|_| ShareError::Gone)?;
     if file.metadata().map(|m| m.len()).ok() != Some(share.size) {
         return Err(ShareError::Gone);

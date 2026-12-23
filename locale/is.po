@@ -1103,11 +1103,8 @@ msgid "Remove {user}?"
 msgstr "Fjarlægja {user}?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user} yfirgefur hópinn {group} og nær ekki lengur í meðlimi hans í gegnum "
-"hann."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} yfirgefur hópinn {group} og nær ekki lengur í meðlimi hans í gegnum hann. Skilaboð hópsins verða heldur ekki lengur læsileg viðkomandi."
 
 msgid "Remove"
 msgstr "Fjarlægja"
@@ -1120,12 +1117,9 @@ msgstr "{user} var fjarlægð(ur) úr hópnum."
 msgid "Leave {group}?"
 msgstr "Yfirgefa {group}?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Þú hættir að ná í meðlimi hópsins í gegnum hann. Til að koma aftur þarf "
-"einhver að bjóða þér á ný."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Þú hættir að ná í meðlimi hópsins í gegnum hann. Skilaboð hópsins hverfa úr þessu tæki. Til að koma aftur þarf einhver að bjóða þér á ný. Þá koma skilaboðin líka aftur."
 
 msgid "Leave"
 msgstr "Yfirgefa"
@@ -1137,12 +1131,9 @@ msgstr "Þú yfirgafst hópinn."
 msgid "Delete {group}?"
 msgstr "Eyða {group}?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"Meðlimir hans hætta að ná hver í annan í gegnum þennan hóp. Fólk verður "
-"áfram á netinu."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "Meðlimir hans hætta að ná hver í annan í gegnum þennan hóp. Samtal hópsins hverfur hjá öllum. Fólk verður áfram á netinu."
 
 msgid "Group deleted."
 msgstr "Hópi eytt."
@@ -1264,8 +1255,9 @@ msgstr "boð sent, bíður"
 msgid "Invite {user}"
 msgstr "Bjóða {user}"
 
-msgid "The group's conversation, beside the room"
-msgstr "Samtal hópsins, við hlið herbergisins"
+
+msgid "The room's chat, only for who is in it"
+msgstr "Spjall herbergisins, aðeins fyrir þá sem eru í því"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2420,6 +2412,14 @@ msgstr "ekki skráð(ur) inn á BigScale-net"
 
 msgid "you are not in that group"
 msgstr "þú ert ekki í þessum hópi"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "þú ert ekki í þessu herbergi"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Spjall herbergisins"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

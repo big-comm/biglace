@@ -1120,10 +1120,8 @@ msgid "Remove {user}?"
 msgstr "{user} verwijderen?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user} verlaat de groep {group} en bereikt de leden niet meer via deze groep."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} verlaat de groep {group}, bereikt de leden niet meer via deze groep en kan ook de berichten van de groep niet meer lezen."
 
 msgid "Remove"
 msgstr "Verwijderen"
@@ -1136,12 +1134,9 @@ msgstr "{user} is uit de groep verwijderd."
 msgid "Leave {group}?"
 msgstr "{group} verlaten?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Je bereikt de leden van de groep niet meer via deze groep. Om terug te "
-"komen, moet iemand je opnieuw uitnodigen."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Je bereikt de leden van de groep niet meer via deze groep. De berichten van de groep verdwijnen van dit apparaat. Om terug te komen, moet iemand je opnieuw uitnodigen. Dan komen ook de berichten terug."
 
 msgid "Leave"
 msgstr "Verlaten"
@@ -1153,12 +1148,9 @@ msgstr "Je hebt de groep verlaten."
 msgid "Delete {group}?"
 msgstr "{group} verwijderen?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"De leden bereiken elkaar niet meer via deze groep. De mensen blijven op het "
-"netwerk."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "De leden bereiken elkaar niet meer via deze groep. Het gesprek van de groep verdwijnt voor iedereen. De mensen blijven op het netwerk."
 
 msgid "Group deleted."
 msgstr "Groep verwijderd."
@@ -1285,8 +1277,9 @@ msgstr "uitnodiging verstuurd, wacht"
 msgid "Invite {user}"
 msgstr "{user} uitnodigen"
 
-msgid "The group's conversation, beside the room"
-msgstr "Het gesprek van de groep, naast de ruimte"
+
+msgid "The room's chat, only for who is in it"
+msgstr "De chat van de ruimte, alleen voor wie erin zit"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2451,6 +2444,14 @@ msgstr "niet aangemeld bij een BigScale-netwerk"
 
 msgid "you are not in that group"
 msgstr "je zit niet in die groep"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "je bent niet in die ruimte"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Chat van de ruimte"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

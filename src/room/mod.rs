@@ -314,6 +314,14 @@ pub fn active_group() -> Option<String> {
     room().map(|r| r.group.clone())
 }
 
+/// The other devices in the room of `group`; none when we aren't in it.
+pub fn others(group: &str) -> Vec<Participant> {
+    let Some(room) = room().filter(|r| r.group == group && r.call_with.is_none()) else { return vec![] };
+    let mut others = room.roster.lock().map(|l| l.clone()).unwrap_or_default();
+    others.retain(|p| p.ip != room.my_ip);
+    others
+}
+
 impl Room {
     fn view(&self) -> RoomEvent {
         let now = now_us();
@@ -1344,6 +1352,10 @@ fn keep_current(room: &Arc<Room>, woken: &std::sync::mpsc::Receiver<()>) {
                             *roster = r;
                         }
                         room.reconcile();
+                    }
+                    // Learning that we are out of the group is what leaves its room.
+                    Err(invite::MemberError::NotInGroup) => {
+                        crate::chat::my_groups_reload();
                     }
                     Err(e) => tailscale::dbg(&format!("room: presence refresh failed: {e:?}")),
                 }

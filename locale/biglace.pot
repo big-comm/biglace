@@ -2116,8 +2116,7 @@ msgstr ""
 
 #: src/window/groups.rs
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
 msgstr ""
 
 #: src/window/groups.rs src/window/chat.rs
@@ -2135,9 +2134,7 @@ msgid "Leave {group}?"
 msgstr ""
 
 #: src/window/groups.rs
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
 msgstr ""
 
 #: src/window/groups.rs
@@ -2150,9 +2147,7 @@ msgid "Delete {group}?"
 msgstr ""
 
 #: src/window/groups.rs
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
 msgstr ""
 
 #: src/window/groups.rs src/window/chat.rs
@@ -2669,7 +2664,7 @@ msgid "the connection was lost"
 msgstr ""
 
 #: src/window/rooms.rs
-msgid "The group's conversation, beside the room"
+msgid "The room's chat, only for who is in it"
 msgstr ""
 
 #: src/window/rooms.rs
@@ -3464,6 +3459,14 @@ msgstr ""
 
 #: src/chat/mod.rs
 msgid "you are not in that group"
+msgstr ""
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr ""
+
+#: src/window/chat.rs
+msgid "Room chat"
 msgstr ""
 
 #: src/chat/mod.rs src/window/lan_ui.rs

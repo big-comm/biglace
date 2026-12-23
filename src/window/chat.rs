@@ -18,6 +18,8 @@ const BLOCK_GAP_MS: u64 = 5 * 60 * 1000;
 /// Messages drawn when a conversation opens, and each time the older ones are reached:
 /// the cost of opening stays the same however long the history is.
 const PAGE: usize = 50;
+/// Messages drawn again at once to keep the reader's place: past this, the newest page instead.
+const REDRAWN: usize = 10 * PAGE;
 /// Older messages are drawn while fewer screens than this are left above.
 const PRELOAD_SCREENS: f64 = 3.0;
 /// Files from this size on say they are being prepared (hashed) for sending over the internet.
@@ -850,10 +852,7 @@ impl ChatPage {
         {
             let state = page.state.clone();
             page.composer.on_mention_candidates(move || {
-                let me = chat::my_user();
-                let Some(conv) = state.current.borrow().clone() else { return vec![] };
-                let people = if conv.is_group() { chat::group_members(&conv.name) } else { vec![conv.name] };
-                people.into_iter().filter(|p| Some(p) != me.as_ref()).collect()
+                state.current.borrow().as_ref().map(chat::people).unwrap_or_default()
             });
         }
 
@@ -1134,7 +1133,7 @@ impl ChatPage {
             // Calls go over the pairing.
             self.btn_call.set_menu_model(Some(&super::call_ui::call_menu(&chat::lan_address(&id.name))));
             self.btn_call.set_visible(true);
-        } else if id.is_group() {
+        } else if id.is_shared() {
             self.conv_avatar.set_text(Some(&id.name));
             self.conv_avatar.set_icon_name(Some("system-users-symbolic"));
             self.conv_avatar.set_show_initials(false);
@@ -1214,7 +1213,8 @@ impl ChatPage {
             app.withdraw_notification(&notification_id(id));
         }
         self.update_badge();
-        if !self.state.visible.get() {
+        // A room's chat has no row here.
+        if !self.state.visible.get() || id.is_room() {
             return;
         }
         // Only its row changed (its unread count): the rest of the list stays.
@@ -1304,8 +1304,18 @@ impl ChatPage {
                     *self.state.current.borrow_mut() = None;
                     self.stack.set_visible_child_name("none");
                 }
+                if let Some(app) = self.win.application().filter(|_| !self.embedded.get()) {
+                    app.withdraw_notification(&notification_id(&conv));
+                }
                 self.refresh_list();
                 self.update_badge();
+            }
+            ChatEvent::Refilled(conv) => {
+                if self.state.current.borrow().as_ref() == Some(&conv) {
+                    self.redraw(&conv);
+                    self.mark_current_read();
+                }
+                self.refresh_list();
             }
             ChatEvent::ShownChanged => {
                 // A BigScale conversation open now may be another network's.
@@ -1388,7 +1398,7 @@ impl ChatPage {
                 }
                 Some((tick, file, ..)) => {
                     if let Some(t) = tick {
-                        set_tick(&t, &m, id.is_group());
+                        set_tick(&t, &m, id.is_shared());
                     }
                     if let Some(f) = file {
                         chat_media::refresh(&f, &m, &id);
@@ -1410,6 +1420,46 @@ impl ChatPage {
         self.update_pinned();
     }
 
+    /// Draw `conv`, the one open, again from the first message drawn on:
+    /// others may have come in between. What the person was doing stays.
+    fn redraw(&self, conv: &ConvId) {
+        let mut seen = if self.state.at_end.get() { None } else { self.first_in_view() };
+        let first = self.state.first.borrow().clone().filter(|_| seen.is_some());
+        let mut page = first.map(|first| chat::since(conv, &first)).unwrap_or_default();
+        if !(PAGE..=REDRAWN).contains(&page.len()) {
+            seen = seen.filter(|_| page.len() < PAGE);
+            page = chat::recent(conv, PAGE);
+        }
+        self.state.rendered.borrow_mut().clear();
+        *self.state.last.borrow_mut() = None;
+        while let Some(child) = self.messages.first_child() {
+            self.messages.remove(&child);
+        }
+        *self.state.first.borrow_mut() = page.first().map(|m| m.id.clone());
+        for m in &page {
+            fetch_missing(conv, m);
+            self.render(m, false);
+        }
+        self.hold_older_a_moment();
+        self.end_selection();
+        self.update_pinned();
+        match seen {
+            Some(id) => self.scroll_to_message(&id),
+            None => self.scroll_to_end(),
+        }
+    }
+
+    /// The topmost message in view.
+    fn first_in_view(&self) -> Option<String> {
+        let top = self.scroll.vadjustment().value();
+        let below = |r: &Rendered| {
+            let y = r.holder.compute_point(&self.messages, &gtk4::graphene::Point::new(0.0, 0.0))?.y();
+            (f64::from(y) >= top).then_some(y)
+        };
+        let rendered = self.state.rendered.borrow();
+        rendered.iter().filter_map(|(id, r)| Some((id, below(r)?))).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(id, _)| id.clone())
+    }
+
     fn scroll_to_end(&self) {
         self.state.at_end.set(true);
         // Now, and again once a new bubble finished sliding in (it grows
@@ -1427,7 +1477,7 @@ impl ChatPage {
     /// when needed; `animate`: slide it in.
     fn render(&self, m: &Message, animate: bool) {
         let prev = self.state.last.borrow().clone();
-        let group = self.state.current.borrow().as_ref().is_some_and(ConvId::is_group);
+        let group = self.state.current.borrow().as_ref().is_some_and(ConvId::is_shared);
         let (look, new_day) = placement(prev.as_ref(), m, group);
         if new_day {
             self.messages.append(&day_separator(m.at));
@@ -1473,7 +1523,7 @@ impl ChatPage {
     /// what's drawn.
     fn draw_above(&self, id: &ConvId, older: &[Message]) {
         let Some(first) = self.state.first.borrow().clone() else { return };
-        let group = id.is_group();
+        let group = id.is_shared();
         let mut above: Option<gtk4::Widget> = None;
         let mut prev: Option<&Message> = None;
         for m in older {
@@ -1536,7 +1586,7 @@ impl ChatPage {
 
     fn notify(&self, conv: &ConvId, m: &Message) {
         let Some(app) = self.win.application() else { return };
-        let title = if conv.is_group() {
+        let title = if conv.is_shared() {
             trf!("{user} in {group}", "user" => m.from, "group" => conv.name)
         } else {
             chat::label(&m.from)
@@ -2867,7 +2917,7 @@ impl ChatPage {
         }
         let gen = self.state.typing_gen.get() + 1;
         self.state.typing_gen.set(gen);
-        self.conv_subtitle.set_text(&if conv.is_group() {
+        self.conv_subtitle.set_text(&if conv.is_shared() {
             trf!("{user} is typing…", "user" => user)
         } else {
             tr!("typing…")
@@ -2889,6 +2939,8 @@ fn subtitle(conv: &ConvId) -> String {
         tr!("On this local network")
     } else if conv.is_group() {
         tr!("Group")
+    } else if conv.is_room() {
+        tr!("Room chat")
     } else if chat::is_own(conv) {
         tr!("To your other devices")
     } else {

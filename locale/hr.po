@@ -1105,10 +1105,8 @@ msgid "Remove {user}?"
 msgstr "Ukloniti {user}?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user} napušta grupu {group} i više kroz nju ne dopire do njezinih članova."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} napušta grupu {group} i više kroz nju ne dopire do njezinih članova. Više ne može čitati ni njezine poruke."
 
 msgid "Remove"
 msgstr "Ukloni"
@@ -1121,12 +1119,9 @@ msgstr "{user} je uklonjen/a iz grupe."
 msgid "Leave {group}?"
 msgstr "Napustiti {group}?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Kroz nju više nećete dopirati do članova grupe. Da biste se vratili, netko "
-"vas mora ponovno pozvati."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Kroz nju više nećete dopirati do članova grupe. Njezine poruke nestaju s ovog uređaja. Da biste se vratili, netko vas mora ponovno pozvati. Tada se vraćaju i poruke."
 
 msgid "Leave"
 msgstr "Napusti"
@@ -1138,12 +1133,9 @@ msgstr "Napustili ste grupu."
 msgid "Delete {group}?"
 msgstr "Izbrisati {group}?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"Njezini članovi više neće dopirati jedni do drugih kroz ovu grupu. Osobe "
-"ostaju na mreži."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "Njezini članovi više neće dopirati jedni do drugih kroz ovu grupu. Njezin razgovor nestaje svima. Osobe ostaju na mreži."
 
 msgid "Group deleted."
 msgstr "Grupa izbrisana."
@@ -1267,8 +1259,9 @@ msgstr "pozivnica poslana, čeka se"
 msgid "Invite {user}"
 msgstr "Pozovi {user}"
 
-msgid "The group's conversation, beside the room"
-msgstr "Razgovor grupe, uz sobu"
+
+msgid "The room's chat, only for who is in it"
+msgstr "Chat sobe, samo za one koji su u njoj"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2424,6 +2417,14 @@ msgstr "niste prijavljeni u BigScale mrežu"
 
 msgid "you are not in that group"
 msgstr "niste u toj grupi"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "niste u toj sobi"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Chat sobe"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

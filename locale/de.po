@@ -1134,11 +1134,8 @@ msgid "Remove {user}?"
 msgstr "{user} entfernen?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user} verlässt die Gruppe {group} und erreicht ihre Mitglieder nicht mehr "
-"über sie."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} verlässt die Gruppe {group}, erreicht ihre Mitglieder nicht mehr über sie und kann auch die Nachrichten der Gruppe nicht mehr lesen."
 
 msgid "Remove"
 msgstr "Entfernen"
@@ -1151,12 +1148,9 @@ msgstr "{user} wurde aus der Gruppe entfernt."
 msgid "Leave {group}?"
 msgstr "{group} verlassen?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Du erreichst die Mitglieder der Gruppe nicht mehr über sie. Um "
-"zurückzukehren, muss dich jemand erneut einladen."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Du erreichst die Mitglieder der Gruppe nicht mehr über sie. Die Nachrichten der Gruppe verschwinden von diesem Gerät. Um zurückzukehren, muss dich jemand erneut einladen. Dann kommen auch die Nachrichten zurück."
 
 msgid "Leave"
 msgstr "Verlassen"
@@ -1168,12 +1162,9 @@ msgstr "Du hast die Gruppe verlassen."
 msgid "Delete {group}?"
 msgstr "{group} löschen?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"Ihre Mitglieder erreichen sich nicht mehr über diese Gruppe. Die Personen "
-"bleiben im Netzwerk."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "Ihre Mitglieder erreichen sich nicht mehr über diese Gruppe. Die Unterhaltung der Gruppe verschwindet für alle. Die Personen bleiben im Netzwerk."
 
 msgid "Group deleted."
 msgstr "Gruppe gelöscht."
@@ -1301,8 +1292,9 @@ msgstr "Einladung gesendet, wartet"
 msgid "Invite {user}"
 msgstr "{user} einladen"
 
-msgid "The group's conversation, beside the room"
-msgstr "Die Unterhaltung der Gruppe neben dem Raum"
+
+msgid "The room's chat, only for who is in it"
+msgstr "Der Chat des Raums, nur für die, die darin sind"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2470,6 +2462,14 @@ msgstr "nicht bei einem BigScale-Netzwerk angemeldet"
 
 msgid "you are not in that group"
 msgstr "du bist nicht in dieser Gruppe"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "du bist nicht in diesem Raum"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Raum-Chat"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

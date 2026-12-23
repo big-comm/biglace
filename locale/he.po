@@ -1068,9 +1068,8 @@ msgid "Remove {user}?"
 msgstr "להסיר את {user}?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr "{user} יעזוב את הקבוצה {group} ולא יגיע עוד לחבריה דרכה."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} יעזוב את הקבוצה {group}, לא יגיע עוד לחבריה דרכה וגם לא יוכל לקרוא את הודעותיה."
 
 msgid "Remove"
 msgstr "הסרה"
@@ -1083,10 +1082,9 @@ msgstr "{user} הוסר מהקבוצה."
 msgid "Leave {group}?"
 msgstr "לעזוב את {group}?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr "לא תגיע עוד לחברי הקבוצה דרכה. כדי לחזור, מישהו יצטרך להזמין אותך שוב."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "לא תגיע עוד לחברי הקבוצה דרכה. ההודעות של הקבוצה ייעלמו מהמכשיר הזה. כדי לחזור, מישהו יצטרך להזמין אותך שוב. אז גם ההודעות יחזרו."
 
 msgid "Leave"
 msgstr "עזיבה"
@@ -1098,10 +1096,9 @@ msgstr "עזבת את הקבוצה."
 msgid "Delete {group}?"
 msgstr "למחוק את {group}?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr "חבריה לא יגיעו עוד זה לזה דרך קבוצה זו. האנשים יישארו ברשת."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "חבריה לא יגיעו עוד זה לזה דרך קבוצה זו. השיחה של הקבוצה תיעלם אצל כולם. האנשים יישארו ברשת."
 
 msgid "Group deleted."
 msgstr "הקבוצה נמחקה."
@@ -1218,8 +1215,9 @@ msgstr "ההזמנה נשלחה, ממתין"
 msgid "Invite {user}"
 msgstr "הזמנת {user}"
 
-msgid "The group's conversation, beside the room"
-msgstr "שיחת הקבוצה, לצד החדר"
+
+msgid "The room's chat, only for who is in it"
+msgstr "הצ׳אט של החדר, רק למי שנמצא בו"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2338,6 +2336,14 @@ msgstr "לא מחובר לרשת BigScale"
 
 msgid "you are not in that group"
 msgstr "אינך בקבוצה הזו"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "אינך בחדר הזה"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "צ׳אט החדר"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

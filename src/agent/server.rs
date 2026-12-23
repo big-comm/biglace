@@ -153,6 +153,16 @@ fn handle(stream: TcpStream, peer: SocketAddr, auth: &Authenticator) {
         }
         return;
     }
+    // A group's conversation, for a member who is back in it.
+    if path.starts_with(crate::chat::groups::HISTORY_PREFIX) {
+        match (&identity, method.as_str()) {
+            (Some(id), "GET") => crate::chat::groups::serve_history(stream, peer.ip(), &parse_headers(&head), id, &path),
+            _ => {
+                let _ = respond(&stream, 403, "forbidden");
+            }
+        }
+        return;
+    }
     // Our profile photo (anyone the network lets reach us).
     if path == crate::avatars::PATH || path == crate::avatars::HASH_PATH {
         match (&identity, method.as_str()) {

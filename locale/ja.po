@@ -1110,11 +1110,8 @@ msgid "Remove {user}?"
 msgstr "{user} を削除しますか？"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user} はグループ {group} から外れ、このグループを通じてメンバーに接続できな"
-"くなります。"
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} はグループ {group} から外れ、このグループを通じてメンバーに接続できなくなります。グループのメッセージも読めなくなります。"
 
 msgid "Remove"
 msgstr "削除"
@@ -1127,12 +1124,9 @@ msgstr "{user} をグループから削除しました。"
 msgid "Leave {group}?"
 msgstr "{group} から退出しますか？"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"このグループを通じてメンバーに接続できなくなります。戻るには、誰かに再度招待"
-"してもらう必要があります。"
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "このグループを通じてメンバーに接続できなくなります。グループのメッセージはこのデバイスから消えます。戻るには、誰かに再度招待してもらう必要があります。戻るとメッセージも元に戻ります。"
 
 msgid "Leave"
 msgstr "退出"
@@ -1144,12 +1138,9 @@ msgstr "グループから退出しました。"
 msgid "Delete {group}?"
 msgstr "{group} を削除しますか？"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"メンバーはこのグループを通じて互いに接続できなくなります。ネットワーク上には"
-"残ります。"
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "メンバーはこのグループを通じて互いに接続できなくなります。グループの会話は全員から消えます。メンバーはネットワークに残ります。"
 
 msgid "Group deleted."
 msgstr "グループを削除しました。"
@@ -1274,8 +1265,9 @@ msgstr "招待送信済み、待機中"
 msgid "Invite {user}"
 msgstr "{user} を招待"
 
-msgid "The group's conversation, beside the room"
-msgstr "ルームの横にグループの会話"
+
+msgid "The room's chat, only for who is in it"
+msgstr "ルームのチャット（ルームにいる人だけ）"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2428,6 +2420,14 @@ msgstr "BigScale ネットワークにサインインしていません"
 
 msgid "you are not in that group"
 msgstr "そのグループに参加していません"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "そのルームに参加していません"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "ルームのチャット"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

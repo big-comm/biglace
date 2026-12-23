@@ -10,9 +10,13 @@
 //! - Trust: the sender is who the tunnel and the device key say, never what
 //!   the message claims; a group message is kept only if both of us are in
 //!   that group.
-//! - History lives on each computer (one JSON file per conversation, 0600).
+//! - A voice room's chat is apart from its group's conversation: it goes only
+//!   to the devices in the room, and stays on each one's disk.
+//! - History lives on each computer (see [`history`]); what happens to a
+//!   group's as people leave it and come back is in [`groups`].
 
 pub mod files;
+pub mod groups;
 mod history;
 pub mod markdown;
 pub mod voice;
@@ -40,8 +44,13 @@ pub const MAX_TEXT: usize = 16 * 1024;
 const RATE_PER_MINUTE: usize = 120;
 /// How often the outbox is retried (sooner when kicked).
 const RETRY: Duration = Duration::from_secs(15);
+/// How old a group's member list may be when something of the group is sent,
+/// taken or handed out: how long someone who left could still get it.
+const GROUPS_FRESH: Duration = Duration::from_secs(30);
+/// How often we ask by ourselves which groups we are in.
+const GROUPS_CHECK: Duration = Duration::from_secs(300);
 
-/// Which conversation: `dm` with a person, or a `group`.
+/// Which conversation: `dm` with a person, a `group`, a group's voice `room`, or a `lan` device.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct ConvId {
     pub kind: String,
@@ -61,6 +70,17 @@ impl ConvId {
     pub fn is_group(&self) -> bool {
         self.kind == "group"
     }
+    /// The chat of group `name`'s voice room.
+    pub fn room(name: &str) -> Self {
+        Self { kind: "room".into(), name: name.into() }
+    }
+    pub fn is_room(&self) -> bool {
+        self.kind == "room"
+    }
+    /// Between a group's people: its conversation, or its room's chat.
+    pub fn is_shared(&self) -> bool {
+        self.is_group() || self.is_room()
+    }
     /// With a device paired on the local network, named by its device key (see `crate::lan`).
     pub fn lan(key: &str) -> Self {
         Self { kind: "lan".into(), name: key.into() }
@@ -79,7 +99,7 @@ impl ConvId {
         conv.valid().then_some(conv)
     }
     fn valid(&self) -> bool {
-        matches!(self.kind.as_str(), "dm" | "group" | "lan") && name_ok(&self.name)
+        matches!(self.kind.as_str(), "dm" | "group" | "room" | "lan") && name_ok(&self.name)
     }
 }
 
@@ -87,6 +107,11 @@ impl ConvId {
 /// segment or file name.
 pub fn name_ok(s: &str) -> bool {
     !s.is_empty() && s.len() <= 64 && s.chars().all(name_char)
+}
+
+/// An id as [`new_id`] makes them.
+fn id_ok(id: &str) -> bool {
+    !id.is_empty() && id.len() <= 64 && id.bytes().all(|c| c.is_ascii_alphanumeric())
 }
 
 /// A character of such a name: letters, digits, "-" and "_".
@@ -208,6 +233,9 @@ pub enum Op {
     /// Read on another of our own devices, up to the message written at
     /// `at` (milliseconds); only between our devices, not kept.
     Read { at: u64 },
+    /// To someone back in the group, from its members and their own devices: what
+    /// it wrote since `since` (milliseconds) didn't reach them. Not kept.
+    Returned { since: u64 },
 }
 
 /// One emoji (or a short sequence of them) as a reaction.
@@ -301,8 +329,10 @@ pub enum ChatEvent {
     /// The local network went on or off, or we moved to another BigScale
     /// network: other conversations show (see [`shown`]).
     ShownChanged,
-    /// Removed from our list (see [`remove_conversation`]).
+    /// Removed from our list (see [`remove_conversation`]), or its group left.
     Removed(ConvId),
+    /// Older messages came in: what is drawn of it is drawn again.
+    Refilled(ConvId),
 }
 
 /// The history and the outbox, on disk under `dir`.
@@ -310,6 +340,9 @@ struct Store {
     dir: PathBuf,
     history: history::History,
     outbox: Vec<Pending>,
+    groups: groups::GroupLog,
+    /// Grows with each change of network: an answer asked for before it is another network's.
+    epoch: u64,
 }
 
 impl Store {
@@ -323,7 +356,8 @@ impl Store {
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
-        Self { dir: dir.to_path_buf(), history, outbox }
+        let groups = read_groups(&dir.join(GROUPS_FILE));
+        Self { dir: dir.to_path_buf(), history, outbox, groups, epoch: 0 }
     }
 
     /// Messages that wait for a person none of whose devices was known go to each device of theirs in `peers`.
@@ -359,9 +393,7 @@ impl Store {
     /// Conversation `old` is called `new` now: its history merges into any
     /// `new` already holds, its outbox follows. False when there was no `old`.
     fn rename_conv(&mut self, old: &ConvId, new: &ConvId) -> bool {
-        if !self.history.rename(old, new) {
-            return false;
-        }
+        let moved = self.history.rename(old, new);
         let mut outbox_changed = false;
         for p in self.outbox.iter_mut().filter(|p| p.wire.conv == *old) {
             p.wire.conv = new.clone();
@@ -370,13 +402,37 @@ impl Store {
         if outbox_changed {
             self.save_outbox();
         }
-        true
+        moved
+    }
+
+    /// Person `from` is called `to` now, in what we know of the groups and in what waits for them.
+    fn rename_person(&mut self, from: &str, to: &str) {
+        if self.groups.rename_person(from, to) {
+            self.save_groups();
+        }
+        let mut waited = false;
+        for p in self.outbox.iter_mut().filter(|p| p.to_user == from) {
+            p.to_user = to.to_string();
+            waited = true;
+        }
+        if waited {
+            self.save_outbox();
+        }
     }
 
     /// Park what waits to go on BigScale network `old`, with its
     /// conversations, and take up what `new` had; the local network's stays.
     fn switch_network(&mut self, old: &str, new: &str) {
+        self.epoch += 1;
         self.history.switch_network(old, new);
+        let log = self.dir.join(GROUPS_FILE);
+        if let Ok(json) = serde_json::to_vec(&self.groups) {
+            write_private(&crate::network::parked(&log, old), &json);
+        }
+        let returning = crate::network::parked(&log, new);
+        self.groups = read_groups(&returning);
+        self.save_groups();
+        let _ = std::fs::remove_file(returning);
         let read = |path: &Path| -> Vec<Pending> { std::fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default() };
         let live = self.dir.join("outbox");
         let (lan, mut leaving): (Vec<Pending>, Vec<Pending>) = std::mem::take(&mut self.outbox).into_iter().partition(|p| p.wire.conv.is_lan());
@@ -392,6 +448,12 @@ impl Store {
         self.outbox.extend(read(&parked_new));
         self.save_outbox();
         let _ = std::fs::remove_file(parked_new);
+    }
+
+    fn save_groups(&self) {
+        if let Ok(json) = serde_json::to_vec(&self.groups) {
+            write_private(&self.dir.join(GROUPS_FILE), &json);
+        }
     }
 
     fn save_outbox(&self) {
@@ -482,7 +544,7 @@ impl Store {
                 self.history.set_pinned(conv, target.as_deref());
                 true
             }
-            Op::Typing | Op::Call { .. } | Op::Send { .. } | Op::Read { .. } => false,
+            Op::Typing | Op::Call { .. } | Op::Send { .. } | Op::Read { .. } | Op::Returned { .. } => false,
         }
     }
 
@@ -508,6 +570,13 @@ impl Store {
     }
 }
 
+/// The [`groups::GroupLog`], in the chat folder.
+const GROUPS_FILE: &str = "groups";
+
+fn read_groups(path: &Path) -> groups::GroupLog {
+    std::fs::read(path).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
 fn write_private(path: &Path, data: &[u8]) {
     if let Err(e) = crate::os::storage::atomic_write_private(path, data) {
         crate::tailscale::dbg(&format!("chat: {} not saved: {e}", path.display()));
@@ -524,6 +593,8 @@ struct Me {
     /// Group → who created it (BigLace groups only).
     owners: HashMap<String, String>,
     fetched: Option<Instant>,
+    /// The last time the panel didn't answer.
+    failed: Option<Instant>,
 }
 
 fn me_slot() -> &'static Mutex<Me> {
@@ -531,17 +602,39 @@ fn me_slot() -> &'static Mutex<Me> {
     ME.get_or_init(|| Mutex::new(Me::default()))
 }
 
+/// What we know of us, if the panel was asked within `max_age`.
+fn known_me(max_age: Duration) -> Option<Me> {
+    let cur = me_slot().lock().ok()?.clone();
+    // A panel out of reach isn't asked again at every message.
+    let recent = |t: Option<Instant>, age: Duration| t.is_some_and(|t| t.elapsed() < age);
+    (!cur.user.is_empty() && (recent(cur.fetched, max_age) || recent(cur.failed, max_age.min(GROUPS_FRESH)))).then_some(cur)
+}
+
 /// Our account and groups, asking the panel when unknown or older than
 /// `max_age`. Blocking.
 fn me(max_age: Duration) -> Option<Me> {
-    let cur = me_slot().lock().ok()?.clone();
-    if !cur.user.is_empty() && cur.fetched.is_some_and(|t| t.elapsed() < max_age) {
-        return Some(cur);
+    /// One question at a time: an older answer never undoes a newer one.
+    static ASKING: Mutex<()> = Mutex::new(());
+    if let Some(known) = known_me(max_age) {
+        return Some(known);
     }
+    let _asking = ASKING.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    // Someone else may have just asked.
+    if let Some(known) = known_me(max_age) {
+        return Some(known);
+    }
+    let cur = me_slot().lock().ok()?.clone();
+    let epoch = store().lock().ok()?.epoch;
     match crate::invite::my_groups() {
         Ok(mine) => {
+            // Answered by the network we just moved away from: nothing here is about it.
+            if store().lock().ok()?.epoch != epoch || moving_networks() {
+                return None;
+            }
             follow_renames(&mine.groups);
             follow_people(&mine.renamed);
+            // The panel knows a renamed group's room by its new name alone: the old one ends too.
+            let room_lost = crate::room::active_group().is_some_and(|room| !mine.groups.iter().any(|g| g.name == room));
             let owners = mine
                 .groups
                 .iter()
@@ -553,14 +646,38 @@ fn me(max_age: Duration) -> Option<Me> {
                 groups: mine.groups.into_iter().map(|g| (g.name, g.members)).collect(),
                 owners,
                 fetched: Some(Instant::now()),
+                failed: None,
             };
-            if let Ok(mut slot) = me_slot().lock() {
-                *slot = fresh.clone();
+            let learned = {
+                let mut s = store().lock().ok()?;
+                if s.epoch != epoch {
+                    return None;
+                }
+                if let Ok(mut slot) = me_slot().lock() {
+                    *slot = fresh.clone();
+                }
+                s.groups_learned(&fresh.groups, &fresh.user, now_ms())
+            };
+            if room_lost {
+                let _ = std::thread::Builder::new().name("biglace-room-left".into()).spawn(crate::call::leave_room);
             }
+            groups::apply(learned, &fresh);
             Some(fresh)
         }
-        Err(_) => (!cur.user.is_empty()).then_some(cur),
+        Err(_) => {
+            if let Ok(mut slot) = me_slot().lock() {
+                slot.failed = Some(Instant::now());
+            }
+            (!cur.user.is_empty()).then_some(cur)
+        }
     }
+}
+
+/// Connected to another BigScale network while the data here is still the last one's
+/// (see [`crate::network::enter`]). Blocking the first time for each server.
+fn moving_networks() -> bool {
+    let cfg = crate::config::load();
+    !cfg.network.is_empty() && crate::network::network_of(&cfg.server_url).is_some_and(|now| now != cfg.network)
 }
 
 /// Groups renamed by their owner: their conversation and photo follow the new name.
@@ -574,11 +691,11 @@ fn follow_renames(groups: &[crate::invite::GroupInfo]) {
 
 /// Group `from` is called `to` now: its conversation and photo move over.
 pub fn group_renamed(from: &str, to: &str) {
-    let (old, new) = (ConvId::group(from), ConvId::group(to));
-    let moved = store().lock().is_ok_and(|mut s| s.rename_conv(&old, &new));
+    let moved = store().lock().is_ok_and(|mut s| s.rename_group(from, to));
+    files::group_renamed(from, to);
     crate::avatars::group_renamed(from, to);
     if moved {
-        emit(ChatEvent::Changed(new));
+        emit(ChatEvent::Changed(ConvId::group(to)));
     }
 }
 
@@ -587,7 +704,11 @@ pub fn group_renamed(from: &str, to: &str) {
 fn follow_people(renamed: &[crate::invite::Renamed]) {
     for (from, to) in crate::invite::current_names(renamed) {
         let (old, new) = (ConvId::direct(&from), ConvId::direct(&to));
-        if store().lock().is_ok_and(|mut s| s.rename_conv(&old, &new)) {
+        let moved = store().lock().is_ok_and(|mut s| {
+            s.rename_person(&from, &to);
+            s.rename_conv(&old, &new)
+        });
+        if moved {
             emit(ChatEvent::Changed(new));
         }
         crate::access::person_renamed(&from, &to);
@@ -645,6 +766,22 @@ pub fn people_on_devices() -> Vec<DevicePerson> {
 /// Who created group `name` (as last learned): only they set its photo.
 pub fn group_owner(name: &str) -> Option<String> {
     me_slot().lock().ok().and_then(|m| m.owners.get(name).cloned())
+}
+
+/// Who the messages of `conv` come from and go to, besides us.
+pub fn people(conv: &ConvId) -> Vec<String> {
+    let mut people = if conv.is_room() {
+        crate::room::others(&conv.name).into_iter().map(|p| p.user).collect()
+    } else if conv.is_group() {
+        group_members(&conv.name)
+    } else {
+        vec![conv.name.clone()]
+    };
+    let me = my_user();
+    people.retain(|p| Some(p) != me.as_ref());
+    people.sort();
+    people.dedup();
+    people
 }
 
 /// The members of group `name` (as last learned), if we're in it.
@@ -935,7 +1072,8 @@ pub fn mark_read(id: &ConvId) {
         s.history.last_received_at(id)
     };
     emit(ChatEvent::Read { conv: id.clone(), unread: 0 });
-    if let Some(at) = read_up_to.filter(|_| !id.is_lan()) {
+    // A room's chat is read in the room: our other devices don't hold it.
+    if let Some(at) = read_up_to.filter(|_| !id.is_lan() && !id.is_room()) {
         // Off the caller's thread: finding who we are may ask tailscale.
         let id = id.clone();
         let _ = std::thread::Builder::new().name("biglace-read".into()).spawn(move || post_own(&id, Op::Read { at }));
@@ -944,17 +1082,25 @@ pub fn mark_read(id: &ConvId) {
 
 /// Queue `op` in `conv` for our own other devices alone.
 fn post_own(conv: &ConvId, op: Op) {
-    let Some(me) = me(Duration::from_secs(300)) else { return };
-    let wire = match Wire::op(conv.clone(), op) {
-        Ok(wire) => wire,
-        Err(e) => return crate::tailscale::dbg(&format!("chat: {e}")),
-    };
-    queue(&wire, &[], &me.user, true);
+    if let Some(me) = me(GROUPS_CHECK) {
+        post_op(conv, op, &[], &me, true);
+    }
 }
 
-/// Who `conv` goes to besides us; `None` for a group we're not in.
+/// Queue `op` in `conv` for `users`, and for our own other devices when `ours`.
+fn post_op(conv: &ConvId, op: Op, users: &[String], me: &Me, ours: bool) {
+    match Wire::op(conv.clone(), op) {
+        Ok(wire) => queue(&wire, users, &me.user, ours),
+        Err(e) => crate::tailscale::dbg(&format!("chat: {e}")),
+    }
+}
+
+/// Who `conv` goes to besides us; `None` for a group, or a room, we're not in.
 fn recipients(conv: &ConvId, me: &Me) -> Option<Vec<String>> {
-    if conv.is_group() {
+    if conv.is_room() {
+        let inside = me.groups.contains_key(&conv.name) && crate::room::active_group().as_ref() == Some(&conv.name);
+        inside.then(|| people(conv))
+    } else if conv.is_group() {
         Some(me.groups.get(&conv.name)?.iter().filter(|u| **u != me.user).cloned().collect())
     } else {
         Some(vec![conv.name.clone()])
@@ -965,6 +1111,15 @@ fn recipients(conv: &ConvId, me: &Me) -> Option<Vec<String>> {
 /// A person with no device in sight yet gets one unplaced entry, so the message waits for them.
 fn pending_for(wire: &Wire, users: &[String], me: &str, ours: bool) -> Vec<Pending> {
     let peers = tailscale::get_peers();
+    if wire.conv.is_room() {
+        // The devices in the room, our own too when it is there with another.
+        let inside = crate::room::others(&wire.conv.name);
+        return peers
+            .iter()
+            .filter(|p| !p.id.is_empty() && inside.iter().any(|i| i.ip == p.ipv4))
+            .map(|p| Pending { wire: wire.clone(), to_user: p.user.clone(), node: p.id.clone() })
+            .collect();
+    }
     let mut pending: Vec<Pending> = peers
         .iter()
         .filter(|p| !p.user.is_empty() && !p.id.is_empty() && (users.contains(&p.user) || (ours && p.user == me)))
@@ -992,7 +1147,7 @@ fn queue(wire: &Wire, users: &[String], me: &str, ours: bool) {
 /// Pass on what reached us, in case its writer's device has gone quiet: our
 /// own words to the conversation's people, someone else's to our devices.
 fn pass_on(wire: &Wire, conv: &ConvId, author: &str, device: &str, me: &Me) {
-    if wire.relayed.is_some() || matches!(wire.op, Some(Op::Typing | Op::Call { .. } | Op::Send { .. } | Op::Read { .. })) {
+    if conv.is_room() || wire.relayed.is_some() || matches!(wire.op, Some(Op::Typing | Op::Call { .. } | Op::Send { .. } | Op::Read { .. } | Op::Returned { .. })) {
         return;
     }
     if author == me.user {
@@ -1190,8 +1345,10 @@ fn post_with(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: E
     if conv.is_lan() {
         return post_lan(conv, text, file, extra);
     }
-    let me = me(Duration::from_secs(300)).ok_or_else(|| crate::tr!("not signed in to a BigScale network"))?;
-    let recipients = recipients(conv, &me).ok_or_else(|| crate::tr!("you are not in that group"))?;
+    let age = if conv.is_shared() { GROUPS_FRESH } else { Duration::from_secs(300) };
+    let me = me(age).ok_or_else(|| crate::tr!("not signed in to a BigScale network"))?;
+    let recipients = recipients(conv, &me)
+        .ok_or_else(|| if conv.is_room() { crate::tr!("you are not in that room") } else { crate::tr!("you are not in that group") })?;
     let wire = Wire {
         id: new_id()?,
         conv: conv.clone(),
@@ -1227,6 +1384,9 @@ fn post_with(conv: &ConvId, text: &str, file: Option<(Offer, PathBuf)>, extra: E
     if let Some((o, path)) = &file {
         // Served to the recipient (and our own devices) when they ask.
         files::share(&wire.id, path, o.size, &recipients, None);
+        if conv.is_shared() {
+            files::share_in(&wire.id, conv);
+        }
     }
     // Every device of every recipient, and our own other devices.
     let pending = pending_for(&wire, &recipients, &me.user, true);
@@ -1461,7 +1621,7 @@ pub fn label(name: &str) -> String {
 
 /// Our own conversation: what we write there reaches our other devices.
 pub fn is_own(conv: &ConvId) -> bool {
-    !conv.is_group() && !conv.is_lan() && my_user().is_some_and(|me| me == conv.name)
+    conv.is_direct() && my_user().is_some_and(|me| me == conv.name)
 }
 
 /// How a conversation shows: ours as "My devices", the rest by [`label`].
@@ -1587,8 +1747,12 @@ pub fn typing(conv: &ConvId) {
         }
         let Some(me) = me(Duration::from_secs(300)) else { return };
         let recipients = recipients(&conv, &me).unwrap_or_default();
+        let inside = if conv.is_room() { crate::room::others(&conv.name) } else { vec![] };
         for p in tailscale::get_peers() {
             if !p.online || p.ipv4.is_empty() || !recipients.contains(&p.user) || !understands_ops(&p.ipv4) {
+                continue;
+            }
+            if conv.is_room() && (!inside.iter().any(|i| i.ip == p.ipv4) || !crate::agent::client::supports(&p.ipv4, ROOM_CAPABILITY)) {
                 continue;
             }
             let item = Pending { wire: wire.clone(), to_user: p.user.clone(), node: p.id.clone() };
@@ -1603,6 +1767,8 @@ pub const OPS_CAPABILITY: &str = "chat2";
 pub const READ_CAPABILITY: &str = "read-sync";
 /// Announced by versions that take messages our other devices pass on (see `pass_on`).
 pub const RELAY_CAPABILITY: &str = "relay";
+/// Announced by versions that keep a room's chat apart from its group's conversation.
+pub const ROOM_CAPABILITY: &str = "room-chat";
 
 fn understands_ops(ip: &str) -> bool {
     crate::agent::client::supports(ip, OPS_CAPABILITY)
@@ -1629,9 +1795,21 @@ pub fn kick() {
 /// Start the delivery worker (once).
 pub fn start() {
     let Some(rx) = kick_slot().1.lock().ok().and_then(|mut r| r.take()) else { return };
-    let _ = std::thread::Builder::new().name("biglace-chat".into()).spawn(move || loop {
-        let _ = rx.recv_timeout(RETRY);
-        deliver_pending();
+    let _ = std::thread::Builder::new().name("biglace-chat".into()).spawn(move || {
+        let mut checked = Instant::now();
+        loop {
+            let kicked = rx.recv_timeout(RETRY).is_ok();
+            let check = checked.elapsed() >= GROUPS_CHECK;
+            deliver_pending();
+            // Taken out of a group by someone else, nothing tells us: ask.
+            if check {
+                checked = Instant::now();
+                let _ = me(GROUPS_CHECK);
+            }
+            if check || kicked {
+                groups::catch_up();
+            }
+        }
     });
 }
 
@@ -1641,15 +1819,23 @@ fn deliver_pending() {
         return;
     }
     let peers = tailscale::get_peers();
+    let known = me_slot().lock().map(|m| m.clone()).unwrap_or_default();
     let outbox = store()
         .lock()
         .map(|mut s| {
+            let waiting = s.outbox.len();
+            s.outbox.retain(|p| !(p.wire.conv.is_room() && out_of_reach(p, &known.groups, &peers)) && !groups::too_late(&p.wire, now_ms()));
+            if s.outbox.len() != waiting {
+                s.save_outbox();
+            }
             s.place_unplaced(&peers);
             s.outbox.clone()
         })
         .unwrap_or_default();
+    // A group we're out of: what we wrote there waits.
+    let ours = |conv: &ConvId| !conv.is_shared() || known.user.is_empty() || known.groups.contains_key(&conv.name);
     let mut by_node: HashMap<String, Vec<Pending>> = HashMap::new();
-    for p in outbox.into_iter().filter(|p| !p.node.is_empty()) {
+    for p in outbox.into_iter().filter(|p| !p.node.is_empty() && ours(&p.wire.conv)) {
         by_node.entry(p.node.clone()).or_default().push(p);
     }
     // Each device on its own thread: one out of reach doesn't hold up the others.
@@ -1659,6 +1845,17 @@ fn deliver_pending() {
             scope.spawn(move || deliver_node(&node, items, peers));
         }
     });
+}
+
+/// Whether `p` may not go: written in a group its recipient isn't in, or in a
+/// room that device, or ours, is no longer in. `groups`: ours, with their members.
+fn out_of_reach(p: &Pending, groups: &HashMap<String, Vec<String>>, peers: &[tailscale::Peer]) -> bool {
+    let conv = &p.wire.conv;
+    if conv.is_room() {
+        let ip = peers.iter().find(|d| d.id == p.node).map(|d| d.ipv4.as_str());
+        return !crate::room::others(&conv.name).iter().any(|i| Some(i.ip.as_str()) == ip);
+    }
+    conv.is_group() && groups.get(&conv.name).is_some_and(|members| !members.contains(&p.to_user))
 }
 
 /// Send what waits for the device `node` to it, if it's reachable.
@@ -1679,9 +1876,37 @@ fn deliver_node(node: &str, items: Vec<Pending>, peers: &[tailscale::Peer]) {
     if !peer.online || peer.ipv4.is_empty() {
         return;
     }
+    let (mut shared, direct): (Vec<Pending>, Vec<Pending>) = items.into_iter().partition(|p| p.wire.conv.is_shared());
+    // A return waits for the update that takes it, asking nobody meanwhile.
+    shared.retain(|p| {
+        !matches!(p.wire.op, Some(Op::Returned { .. })) || crate::agent::client::announces(&peer.ipv4, groups::HISTORY_CAPABILITY) == Some(true)
+    });
+    if !send_to(peer, direct) || shared.is_empty() {
+        return;
+    }
+    // The panel is asked who is in the group only once that device can take the message.
+    if crate::agent::client::announces(&peer.ipv4, OPS_CAPABILITY).is_none() {
+        return;
+    }
+    let Some(me) = me(GROUPS_FRESH) else { return };
+    let (gone, items): (Vec<Pending>, Vec<Pending>) = shared
+        .into_iter()
+        .filter(|p| me.groups.contains_key(&p.wire.conv.name))
+        .partition(|p| out_of_reach(p, &me.groups, peers));
+    if !gone.is_empty() {
+        if let Ok(mut s) = store().lock() {
+            s.withdraw(&gone, now_ms());
+        }
+    }
+    send_to(peer, items);
+}
+
+/// Deliver `items` to `peer`; false when it can't be reached.
+fn send_to(peer: &tailscale::Peer, items: Vec<Pending>) -> bool {
+    let node = &peer.id;
     let items = heard_by(&peer.ipv4, items);
     if items.is_empty() {
-        return;
+        return true;
     }
     // Devices whose last delivery failed (taken alone, never across I/O): the
     // failure is logged once, not every retry.
@@ -1694,7 +1919,7 @@ fn deliver_node(node: &str, items: Vec<Pending>, peers: &[tailscale::Peer]) {
                 unreachable.remove(node);
                 false
             }
-            Err(_) => unreachable.insert(node.to_string()),
+            Err(_) => unreachable.insert(node.clone()),
         }
     };
     match result {
@@ -1713,25 +1938,49 @@ fn deliver_node(node: &str, items: Vec<Pending>, peers: &[tailscale::Peer]) {
             for c in changed {
                 emit(ChatEvent::Changed(c));
             }
+            true
         }
-        Err(e) if newly_unreachable => tailscale::dbg(&format!("chat: {} unreachable: {e}", peer.hostname)),
-        Err(_) => {}
+        Err(e) => {
+            if newly_unreachable {
+                tailscale::dbg(&format!("chat: {} unreachable: {e}", peer.hostname));
+            }
+            false
+        }
     }
 }
 
-/// What of `items` the device at `ip` hears; the rest leaves the outbox.
+/// What a device must announce to take `p`: an older one would refuse a read
+/// for ever, and show what was passed on as ours.
+fn needs(p: &Pending) -> Option<&'static str> {
+    match p.wire.op {
+        Some(Op::Returned { .. }) => Some(groups::HISTORY_CAPABILITY),
+        Some(Op::Read { .. }) => Some(READ_CAPABILITY),
+        _ if p.wire.relayed.is_some() => Some(RELAY_CAPABILITY),
+        _ if p.wire.conv.is_room() => Some(ROOM_CAPABILITY),
+        _ => None,
+    }
+}
+
+/// What of `items` the device at `ip` hears now. What its version doesn't take
+/// leaves the outbox, but for a return: it waits for the update that does.
 fn heard_by(ip: &str, items: Vec<Pending>) -> Vec<Pending> {
-    // A device that doesn't take reads would refuse them for ever: it
-    // doesn't hear them.
-    // Nor what was passed on, which it would show as ours.
-    let (unheard, items): (Vec<Pending>, Vec<Pending>) = items.into_iter().partition(|p| {
-        (matches!(p.wire.op, Some(Op::Read { .. })) && !crate::agent::client::supports(ip, READ_CAPABILITY))
-            || (p.wire.relayed.is_some() && !crate::agent::client::supports(ip, RELAY_CAPABILITY))
-    });
-    drop_pending(&unheard);
+    let mut unheard = Vec::new();
+    let mut heard = Vec::new();
+    for p in items {
+        match needs(&p).map(|capability| crate::agent::client::announces(ip, capability)) {
+            None | Some(Some(true)) => heard.push(p),
+            Some(Some(false)) if !matches!(p.wire.op, Some(Op::Returned { .. })) => unheard.push(p),
+            // No answer says nothing of its version.
+            Some(_) => {}
+        }
+    }
+    if !unheard.is_empty() {
+        drop_pending(&unheard);
+    }
+    let items = heard;
     // Older versions: ops become their plain-text stand-in; those with
     // nothing to say (a reaction taken back, typing) are skipped.
-    if items.iter().any(|p| p.wire.op.is_some()) && !understands_ops(ip) {
+    if items.iter().any(|p| p.wire.op.is_some()) && crate::agent::client::announces(ip, OPS_CAPABILITY) == Some(false) {
         let (silent, rest): (Vec<Pending>, Vec<Pending>) = items.into_iter().partition(|p| {
             matches!(p.wire.op, Some(Op::React { on: false, .. } | Op::Typing | Op::Call { .. } | Op::Send { .. }))
         });
@@ -1803,10 +2052,7 @@ fn rate_ok(sender: &str) -> bool {
 /// Where a message from `sender` belongs on this computer, or `None` to
 /// drop it. `me`: our account and groups.
 fn place(wire: &Wire, sender: &str, me: &Me) -> Option<(ConvId, bool)> {
-    if !wire.conv.valid() || wire.text.len() > MAX_TEXT || wire.id.is_empty() || wire.id.len() > 64 {
-        return None;
-    }
-    if !wire.id.bytes().all(|c| c.is_ascii_alphanumeric()) {
+    if !wire.conv.valid() || wire.text.len() > MAX_TEXT || !id_ok(&wire.id) {
         return None;
     }
     if wire.file.as_ref().is_some_and(|f| !f.valid()) {
@@ -1816,7 +2062,7 @@ fn place(wire: &Wire, sender: &str, me: &Me) -> Option<(ConvId, bool)> {
         return None;
     }
     let mine = sender == me.user;
-    if wire.conv.is_group() {
+    if wire.conv.is_shared() {
         let members = me.groups.get(&wire.conv.name)?;
         if !members.iter().any(|m| m == sender) {
             return None;
@@ -1862,30 +2108,48 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
             break;
         }
         let (sender, device) = author_of(&wire, &caller, &identity.device, &me.user);
+        if wire.conv.is_shared() {
+            me = self::me(GROUPS_FRESH).unwrap_or(me);
+        }
         let mut placed = place(&wire, &sender, &me);
         // A group we don't know of yet (just created, or just joined)?
-        if placed.is_none() && wire.conv.is_group() && !refreshed {
+        if placed.is_none() && wire.conv.is_shared() && !refreshed {
             refreshed = true;
             if let Some(fresh) = self::me(Duration::ZERO) {
                 me = fresh;
                 placed = place(&wire, &sender, &me);
             }
         }
+        // A room's chat is for who is in it.
+        placed = placed.filter(|(conv, _)| !conv.is_room() || crate::room::active_group().as_ref() == Some(&conv.name));
         if let (Some((conv, _)), Some(op)) = (&placed, &wire.op) {
             if *op == Op::Typing {
                 emit(ChatEvent::Typing { conv: conv.clone(), user: sender.clone() });
             } else if let Op::Call { call, action, video } = op {
-                if !conv.is_group() && conv.name == sender {
+                if conv.is_direct() && conv.name == sender {
                     crate::call::received(&sender, &identity.device, &peer.to_string(), call, *action, *video);
                 }
             } else if let Op::Send { send, action, items } = op {
-                if !conv.is_group() && conv.name == sender {
+                if conv.is_direct() && conv.name == sender {
                     crate::transfer::received(&sender, &identity.device, &peer.to_string(), send, *action, items);
                 }
             } else if let Op::Read { at } = op {
                 let left = if sender == me.user { store().lock().ok().and_then(|mut s| s.read_until(conv, *at)) } else { None };
                 if let Some(unread) = left {
                     emit(ChatEvent::Read { conv: conv.clone(), unread });
+                }
+            } else if let Op::Returned { since } = op {
+                let asked = conv.is_group()
+                    && wire.relayed.is_none()
+                    && store().lock().is_ok_and(|mut s| {
+                        let told = s.groups.told(&conv.name, *since, wire.at, now_ms());
+                        if told {
+                            s.save_groups();
+                        }
+                        told
+                    });
+                if asked {
+                    kick();
                 }
             } else if store().lock().map(|mut s| s.apply_op(conv, &sender, op)).unwrap_or(false) {
                 emit(ChatEvent::Changed(conv.clone()));
@@ -1960,6 +2224,7 @@ mod tests {
             groups: HashMap::from([("familia".into(), vec!["tales".into(), "bruna".into()])]),
             owners: HashMap::new(),
             fetched: None,
+            failed: None,
         }
     }
 
@@ -1982,6 +2247,9 @@ mod tests {
         assert_eq!(place(&wire(ConvId::group("familia")), "bruna", &me), Some((ConvId::group("familia"), false)));
         assert_eq!(place(&wire(ConvId::group("familia")), "bruno", &me), None);
         assert_eq!(place(&wire(ConvId::group("trabalho")), "bruna", &me), None);
+        // Its room's chat, by the same rule, stays apart.
+        assert_eq!(place(&wire(ConvId::room("familia")), "bruna", &me), Some((ConvId::room("familia"), false)));
+        assert_eq!(place(&wire(ConvId::room("familia")), "bruno", &me), None);
         // Junk.
         assert_eq!(place(&wire(ConvId { kind: "dm".into(), name: "../x".into() }), "bruna", &me), None);
         assert_eq!(place(&wire(ConvId { kind: "x".into(), name: "tales".into() }), "bruna", &me), None);
@@ -2397,6 +2665,29 @@ mod tests {
         ] {
             assert_eq!(lan_wire_ok(&w, &own), ok, "{case}");
         }
+    }
+
+    /// What waits for someone out of the group doesn't go; what waits for who is in it does.
+    #[test]
+    fn left_member_gets_nothing_that_waited() {
+        let groups = me().groups;
+        let waiting = |conv: ConvId, to: &str| Pending { wire: wire(conv), to_user: to.into(), node: "n".into() };
+        for (p, gone, case) in [
+            (waiting(ConvId::group("familia"), "bruna"), false, "a member"),
+            (waiting(ConvId::group("familia"), "bruno"), true, "left the group"),
+            (waiting(ConvId::group("trabalho"), "bruno"), false, "a group we're out of"),
+            (waiting(ConvId::direct("bruno"), "bruno"), false, "between two"),
+            (waiting(ConvId::room("familia"), "bruna"), true, "nobody is in that room"),
+        ] {
+            assert_eq!(out_of_reach(&p, &groups, &[]), gone, "{case}");
+        }
+    }
+
+    /// The return step as the phone app reads and writes it.
+    #[test]
+    fn returned_step_matches_phone_wire() {
+        let json = serde_json::to_value(Op::Returned { since: 12 }).unwrap();
+        assert_eq!(json, serde_json::json!({"type": "returned", "since": 12}));
     }
 
     /// The read step as the phone app reads and writes it.

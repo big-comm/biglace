@@ -1136,11 +1136,8 @@ msgid "Remove {user}?"
 msgstr "Αφαίρεση του {user};"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"Ο/Η {user} αποχωρεί από την ομάδα {group} και δεν προσεγγίζει πλέον τα μέλη "
-"της μέσω αυτής."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "Ο/Η {user} αποχωρεί από την ομάδα {group} και δεν προσεγγίζει πλέον τα μέλη της μέσω αυτής. Δεν διαβάζει πλέον ούτε τα μηνύματα της ομάδας."
 
 msgid "Remove"
 msgstr "Αφαίρεση"
@@ -1153,12 +1150,9 @@ msgstr "Ο/Η {user} αφαιρέθηκε από την ομάδα."
 msgid "Leave {group}?"
 msgstr "Αποχώρηση από το {group};"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Σταματάτε να προσεγγίζετε τα μέλη της ομάδας μέσω αυτής. Για να επιστρέψετε, "
-"κάποιος πρέπει να σας προσκαλέσει ξανά."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Σταματάτε να προσεγγίζετε τα μέλη της ομάδας μέσω αυτής. Τα μηνύματά της φεύγουν από αυτή τη συσκευή. Για να επιστρέψετε, κάποιος πρέπει να σας προσκαλέσει ξανά. Τότε επιστρέφουν και τα μηνύματα."
 
 msgid "Leave"
 msgstr "Αποχώρηση"
@@ -1170,12 +1164,9 @@ msgstr "Αποχωρήσατε από την ομάδα."
 msgid "Delete {group}?"
 msgstr "Διαγραφή του {group};"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"Τα μέλη της σταματούν να προσεγγίζουν ο ένας τον άλλον μέσω αυτής της "
-"ομάδας. Τα άτομα παραμένουν στο δίκτυο."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "Τα μέλη της σταματούν να προσεγγίζουν ο ένας τον άλλον μέσω αυτής της ομάδας. Η συνομιλία της εξαφανίζεται για όλους. Τα άτομα παραμένουν στο δίκτυο."
 
 msgid "Group deleted."
 msgstr "Η ομάδα διαγράφηκε."
@@ -1306,8 +1297,9 @@ msgstr "η πρόσκληση στάλθηκε, σε αναμονή"
 msgid "Invite {user}"
 msgstr "Πρόσκληση του {user}"
 
-msgid "The group's conversation, beside the room"
-msgstr "Η συνομιλία της ομάδας, δίπλα στο δωμάτιο"
+
+msgid "The room's chat, only for who is in it"
+msgstr "Η συνομιλία του δωματίου, μόνο για όσους βρίσκονται σε αυτό"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2489,6 +2481,14 @@ msgstr "δεν έχετε συνδεθεί σε δίκτυο BigScale"
 
 msgid "you are not in that group"
 msgstr "δεν είστε σε αυτή την ομάδα"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "δεν είστε σε αυτό το δωμάτιο"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Συνομιλία δωματίου"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

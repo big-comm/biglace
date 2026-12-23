@@ -265,7 +265,7 @@ impl RoomsPage {
         chat_content.add_overlay(&chat_badge);
         let btn_chat = gtk4::ToggleButton::builder()
             .child(&chat_content)
-            .tooltip_text(tr!("The group's conversation, beside the room"))
+            .tooltip_text(tr!("The room's chat, only for who is in it"))
             .visible(false)
             .build();
         header.pack_end(&btn_chat);
@@ -474,8 +474,8 @@ impl RoomsPage {
             .icon_name("audio-input-microphone-symbolic")
             .title(tr!("Rooms unavailable"))
             .build();
-        // The room's chat: the group's conversation, embedded — beside the
-        // room on wide windows, over it on narrower ones.
+        // The room's chat, embedded: beside the room on wide windows, over it
+        // on narrower ones.
         let chat = super::chat::ChatPage::build(win, toast, &gtk4::Label::new(None));
         chat.embed();
         // Solid: over the room (narrow windows) nothing shows through it.
@@ -1026,12 +1026,12 @@ impl RoomsPage {
         *self.room_hook.borrow_mut() = Some(Box::new(hook));
     }
 
-    /// The conversation beside the room: the group's, or the person's in a call.
+    /// The chat beside the room: its own, or the conversation with the person in a call.
     fn conversation(&self) -> Option<crate::chat::ConvId> {
         if let Some(user) = self.call_with.borrow().as_deref() {
             return Some(crate::chat::conversation_with(user));
         }
-        self.group.borrow().as_deref().map(crate::chat::ConvId::group)
+        self.group.borrow().as_deref().map(crate::chat::ConvId::room)
     }
 
     fn chat_message_arrived(&self, conv: &crate::chat::ConvId, message: &crate::chat::Message) {
@@ -1072,7 +1072,7 @@ impl RoomsPage {
         ours
     }
 
-    /// Show (or hide) the group's conversation beside the room.
+    /// Show (or hide) the chat beside the room.
     fn show_chat(&self, on: bool) {
         let conv = self.conversation().filter(|_| on);
         self.chat_split.set_show_sidebar(conv.is_some());

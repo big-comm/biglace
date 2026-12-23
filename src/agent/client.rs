@@ -149,24 +149,34 @@ where
 /// fresh "no"s are kept for a minute so older peers aren't asked each time.
 /// Blocking.
 pub fn supports(ip: &str, capability: &str) -> bool {
+    announces(ip, capability) == Some(true)
+}
+
+/// [`supports`], with `None` when no BigLace answers at `ip`: closed, or not started yet.
+pub fn announces(ip: &str, capability: &str) -> Option<bool> {
     if cached(ip).is_some_and(|h| h.supports(capability)) {
-        return true;
+        return Some(true);
     }
-    static NO: OnceLock<Mutex<HashMap<(String, String), Instant>>> = OnceLock::new();
+    /// When a device was asked for a capability it doesn't announce, and whether it answered.
+    type Refused = HashMap<(String, String), (Instant, bool)>;
+    static NO: OnceLock<Mutex<Refused>> = OnceLock::new();
     let no = NO.get_or_init(Default::default);
     let key = (ip.to_string(), capability.to_string());
-    if no.lock().is_ok_and(|n| n.get(&key).is_some_and(|t| t.elapsed() < Duration::from_secs(60))) {
-        return false;
+    let known = no.lock().ok().and_then(|n| n.get(&key).copied());
+    // No answer is soon out of date: the program may be starting.
+    let keep = |answered| Duration::from_secs(if answered { 60 } else { 10 });
+    if let Some((_, answered)) = known.filter(|(at, answered)| at.elapsed() < keep(*answered)) {
+        return answered.then_some(false);
     }
-    let yes = probe(ip).is_some_and(|h| h.supports(capability));
+    let said = probe(ip).map(|h| h.supports(capability));
     if let Ok(mut n) = no.lock() {
-        if yes {
+        if said == Some(true) {
             n.remove(&key);
         } else {
-            n.insert(key, Instant::now());
+            n.insert(key, (Instant::now(), said.is_some()));
         }
     }
-    yes
+    said
 }
 
 /// Ask the agent on `ip` (a tailnet IPv4) who it is. Blocking.

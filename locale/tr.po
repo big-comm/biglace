@@ -1103,11 +1103,8 @@ msgid "Remove {user}?"
 msgstr "{user} çıkarılsın mı?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user}, {group} grubundan ayrılır ve artık bu grup üzerinden üyelerine "
-"ulaşamaz."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user}, {group} grubundan ayrılır ve artık bu grup üzerinden üyelerine ulaşamaz. Grubun mesajlarını da artık okuyamaz."
 
 msgid "Remove"
 msgstr "Çıkar"
@@ -1120,12 +1117,9 @@ msgstr "{user} gruptan çıkarıldı."
 msgid "Leave {group}?"
 msgstr "{group} grubundan ayrılınsın mı?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"Artık bu grup üzerinden üyelerine ulaşamazsınız. Geri dönmek için birinin "
-"sizi yeniden davet etmesi gerekir."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "Artık bu grup üzerinden üyelerine ulaşamazsınız. Grubun mesajları bu cihazdan kaldırılır. Geri dönmek için birinin sizi yeniden davet etmesi gerekir. O zaman mesajlar da geri gelir."
 
 msgid "Leave"
 msgstr "Ayrıl"
@@ -1137,11 +1131,9 @@ msgstr "Gruptan ayrıldınız."
 msgid "Delete {group}?"
 msgstr "{group} silinsin mi?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"Üyeleri artık bu grup üzerinden birbirine ulaşamaz. Kişiler ağda kalır."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "Üyeleri artık bu grup üzerinden birbirine ulaşamaz. Grubun sohbeti herkes için kaybolur. Kişiler ağda kalır."
 
 msgid "Group deleted."
 msgstr "Grup silindi."
@@ -1264,8 +1256,9 @@ msgstr "davet gönderildi, bekleniyor"
 msgid "Invite {user}"
 msgstr "{user} kişisini davet et"
 
-msgid "The group's conversation, beside the room"
-msgstr "Grubun sohbeti, odanın yanında"
+
+msgid "The room's chat, only for who is in it"
+msgstr "Odanın sohbeti, yalnızca içindekiler için"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2418,6 +2411,14 @@ msgstr "bir BigScale ağında oturum açılmadı"
 
 msgid "you are not in that group"
 msgstr "bu grupta değilsiniz"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "o odada değilsiniz"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Oda sohbeti"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

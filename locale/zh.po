@@ -1052,9 +1052,8 @@ msgid "Remove {user}?"
 msgstr "移除 {user}？"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr "{user} 将离开群组 {group}，并且无法再通过该群组访问其成员。"
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} 将离开群组 {group}，并且无法再通过该群组访问其成员。对方也无法再阅读该群组的消息。"
 
 msgid "Remove"
 msgstr "移除"
@@ -1067,10 +1066,9 @@ msgstr "已将 {user} 移出群组。"
 msgid "Leave {group}?"
 msgstr "离开 {group}？"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr "你将无法再通过该群组访问其成员。若要重新加入，需要有人再次邀请你。"
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "你将无法再通过该群组访问其成员。群组的消息将从此设备上消失。若要重新加入，需要有人再次邀请你。届时消息也会恢复。"
 
 msgid "Leave"
 msgstr "离开"
@@ -1082,10 +1080,9 @@ msgstr "你已离开群组。"
 msgid "Delete {group}?"
 msgstr "删除 {group}？"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr "其成员将无法再通过此群组互相访问。成员仍会留在网络中。"
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "其成员将无法再通过此群组互相访问。群组的对话将对所有人消失。成员仍会留在网络中。"
 
 msgid "Group deleted."
 msgstr "群组已删除。"
@@ -1203,8 +1200,9 @@ msgstr "邀请已发送，等待中"
 msgid "Invite {user}"
 msgstr "邀请 {user}"
 
-msgid "The group's conversation, beside the room"
-msgstr "房间旁边的群组对话"
+
+msgid "The room's chat, only for who is in it"
+msgstr "房间的聊天，仅限房间中的人"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2317,6 +2315,14 @@ msgstr "未登录 BigScale 网络"
 
 msgid "you are not in that group"
 msgstr "你不在该群组中"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "你不在该房间中"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "房间聊天"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

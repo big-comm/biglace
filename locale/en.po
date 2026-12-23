@@ -1099,10 +1099,8 @@ msgid "Remove {user}?"
 msgstr "Remove {user}?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user} leaves the group {group} and no longer reaches its members through it."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
 
 msgid "Remove"
 msgstr "Remove"
@@ -1115,12 +1113,9 @@ msgstr "{user} was removed from the group."
 msgid "Leave {group}?"
 msgstr "Leave {group}?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
 
 msgid "Leave"
 msgstr "Leave"
@@ -1132,12 +1127,9 @@ msgstr "You left the group."
 msgid "Delete {group}?"
 msgstr "Delete {group}?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
 
 msgid "Group deleted."
 msgstr "Group deleted."
@@ -1261,8 +1253,9 @@ msgstr "invitation sent, waiting"
 msgid "Invite {user}"
 msgstr "Invite {user}"
 
-msgid "The group's conversation, beside the room"
-msgstr "The group's conversation, beside the room"
+
+msgid "The room's chat, only for who is in it"
+msgstr "The room's chat, only for who is in it"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2414,6 +2407,14 @@ msgstr "not signed in to a BigScale network"
 
 msgid "you are not in that group"
 msgstr "you are not in that group"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "you are not in that room"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "Room chat"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"

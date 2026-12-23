@@ -1090,11 +1090,8 @@ msgid "Remove {user}?"
 msgstr "{user}님을 제거할까요?"
 
 #, rust-format
-msgid ""
-"{user} leaves the group {group} and no longer reaches its members through it."
-msgstr ""
-"{user}님이 {group} 그룹을 나가며, 이 그룹을 통해 더 이상 멤버에 연결할 수 없"
-"게 됩니다."
+msgid "{user} leaves the group {group}: no longer reaches its members through it, nor reads its messages."
+msgstr "{user}님이 {group} 그룹을 나가며, 이 그룹을 통해 더 이상 멤버에게 연결할 수 없게 됩니다. 그룹의 메시지도 더 이상 읽을 수 없습니다."
 
 msgid "Remove"
 msgstr "제거"
@@ -1107,12 +1104,9 @@ msgstr "{user}님을 그룹에서 제거했습니다."
 msgid "Leave {group}?"
 msgstr "{group}을(를) 나갈까요?"
 
-msgid ""
-"You stop reaching the group's members through it. To come back, someone has "
-"to invite you again."
-msgstr ""
-"이 그룹을 통해 더 이상 멤버에 연결할 수 없게 됩니다. 다시 참여하려면 누군가 "
-"다시 초대해야 합니다."
+
+msgid "You stop reaching the group's members through it, and its messages leave this device. To come back, someone has to invite you again; the messages then come back too."
+msgstr "이 그룹을 통해 더 이상 멤버에게 연결할 수 없게 됩니다. 그룹의 메시지가 이 기기에서 사라집니다. 다시 참여하려면 누군가 다시 초대해야 합니다. 그러면 메시지도 다시 돌아옵니다."
 
 msgid "Leave"
 msgstr "나가기"
@@ -1124,12 +1118,9 @@ msgstr "그룹을 나갔습니다."
 msgid "Delete {group}?"
 msgstr "{group}을(를) 삭제할까요?"
 
-msgid ""
-"Its members stop reaching each other through this group. People stay on the "
-"network."
-msgstr ""
-"멤버들은 이 그룹을 통해 더 이상 서로 연결할 수 없게 됩니다. 사람들은 네트워크"
-"에 그대로 남습니다."
+
+msgid "Its members stop reaching each other through this group, and its conversation disappears for everyone. People stay on the network."
+msgstr "멤버들은 이 그룹을 통해 더 이상 서로 연결할 수 없게 됩니다. 그룹의 대화가 모두에게서 사라집니다. 사람들은 네트워크에 그대로 남습니다."
 
 msgid "Group deleted."
 msgstr "그룹을 삭제했습니다."
@@ -1250,8 +1241,9 @@ msgstr "초대 보냄, 대기 중"
 msgid "Invite {user}"
 msgstr "{user}님 초대"
 
-msgid "The group's conversation, beside the room"
-msgstr "룸 옆에 그룹 대화"
+
+msgid "The room's chat, only for who is in it"
+msgstr "룸에 있는 사람만 보는 룸 채팅"
 
 msgid ""
 "Each of your groups has a voice room. Join it and talk with whoever is there "
@@ -2398,6 +2390,14 @@ msgstr "BigScale 네트워크에 로그인되어 있지 않습니다"
 
 msgid "you are not in that group"
 msgstr "해당 그룹에 속해 있지 않습니다"
+
+#: src/chat/mod.rs
+msgid "you are not in that room"
+msgstr "해당 룸에 있지 않습니다"
+
+#: src/window/chat.rs
+msgid "Room chat"
+msgstr "룸 채팅"
 
 #, rust-format
 msgid "{emoji} (reaction to: {text})"
