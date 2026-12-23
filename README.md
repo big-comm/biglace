@@ -9,12 +9,16 @@ See, reach and talk to all your computers, phones and people on one private netw
 [![Latest release](https://img.shields.io/github/v/release/big-comm/biglace?label=release&color=brightgreen)](https://github.com/big-comm/biglace/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+[Install](#install) · [Use](#use) · [Features](#features) · [Privacy](#privacy) · [Help](#help) · [Contributing](#contributing)
+
 </div>
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/devices-light.png">
   <img src="docs/screenshots/devices-dark.png" alt="BigLace main window: this computer, the devices on the network with their address and status, and buttons to send files, open files, open a terminal and see the screen">
 </picture>
+
+<p align="center"><sub>The people and devices in the screenshots are made up.</sub></p>
 
 - Open the files, the terminal or the screen of any of your computers, wherever it is.
 - Chat, call and meet in rooms with cameras and shared screens, straight between the devices
@@ -27,9 +31,9 @@ BigLace connects through [Tailscale](https://tailscale.com). The network can be 
 computer is already signed in to, or one run by a server with BigScale or Headscale, the
 programs that let devices in. Two devices on the same local network need no server at all.
 
-The screenshots show a fictitious network.
-
 ## Install
+
+### BigLinux and BigCommunity
 
 BigLace is in the BigCommunity repositories. With them enabled, install it with:
 
@@ -37,15 +41,20 @@ BigLace is in the BigCommunity repositories. With them enabled, install it with:
 sudo pacman -S biglace
 ```
 
-On another distribution based on Arch Linux, take the package from the
-[Releases page](https://github.com/big-comm/biglace/releases) and install it with
-`sudo pacman -U`. It needs GTK 4.24, libadwaita 1.10, GStreamer and the `tailscaled`
-service, which BigLace offers to start.
+### Other distributions based on Arch Linux
 
-The Android app, for Android 8 or later, is at [biglace.org](https://biglace.org/).
+Take the package from the [Releases page](https://github.com/big-comm/biglace/releases)
+and install it with `sudo pacman -U`. It needs GTK 4.24, libadwaita 1.10, GStreamer and
+the `tailscaled` service, which BigLace offers to start.
 
-The current version runs on Linux only. The Windows installer on the Releases page
-is from an older version, without the chat, the rooms and the remote screen.
+### Android
+
+Get the app, for Android 8 or later, at [biglace.org](https://biglace.org/).
+
+### Windows and macOS
+
+The current version runs on Linux only. The Windows installer on the Releases page is from
+an older version, without the chat, the rooms and the remote screen.
 
 ## Use
 
@@ -72,8 +81,8 @@ the desktop's settings:
 
 | Keys | Action |
 |---|---|
-| Ctrl+Alt+M | Mute or unmute the microphone in a room |
-| Ctrl+Alt+X | End everyone's remote access to this computer |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd> | Mute or unmute the microphone in a room |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>X</kbd> | End everyone's remote access to this computer |
 
 ## Features
 
@@ -91,6 +100,8 @@ see its names, its owner and the login used for SSH.
 - Route your internet traffic through a device that offers itself as an exit node.
 
 ### Remote screen and support
+
+<img src="docs/screenshots/remote-access.webp" alt="The question BigLace shows before a remote access: who is asking, from which device, what they can do, and the buttons to deny or allow">
 
 - See and control another screen, on X11 or Wayland, with its sound.
 - Restart the computer and reconnect by itself, or shut it down.
@@ -118,7 +129,7 @@ see its names, its owner and the login used for SSH.
 
 ### Live on YouTube
 
-<img src="docs/screenshots/stream.webp" alt="The dialog to stream on YouTube, with the picture size, the frames per second, the stream key and the opening, intermission and ending videos">
+<img src="docs/screenshots/live.webp" alt="The dialog to stream on YouTube, with the picture size, the frames per second, the stream key and the opening, intermission and ending videos">
 
 - Stream the room from **More**, **Stream on YouTube**. The stream key stays in the
   system's keyring.
