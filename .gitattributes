@@ -1,0 +1,2 @@
+# Bash refuses a script checked out with Windows line ends.
+*.sh text eol=lf

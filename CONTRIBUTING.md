@@ -38,6 +38,17 @@ cargo clippy --all-targets --locked --config 'build.warnings="deny"'
 - Do not run `cargo fmt` or `rustfmt`: the code is not formatted with them, and they rewrite
   lines you did not touch. Match the lines around your change.
 
+BigLace also compiles for Windows and macOS. When you touch code outside
+`target_os = "linux"`, or add a dependency, run Clippy for both from Linux:
+
+```sh
+scripts/check-targets.sh
+```
+
+It needs `podman` or `docker`, and it only checks types: it links nothing. Code that needs
+Linux goes behind `src/os.rs` or in a module chosen by platform, and a feature the
+platform lacks hides its control.
+
 Check packaging files with `shellcheck`, `namcap` and `desktop-file-validate`.
 
 ## Translations
@@ -72,11 +83,12 @@ Check packaging files with `shellcheck`, `namcap` and `desktop-file-validate`.
 | `src/chat/`, `src/call.rs` | Messages, files, history and calls |
 | `src/room/` | Rooms: voices, cameras, shared screens and the YouTube stream |
 | `src/link.rs`, `src/clipboard/`, `src/webcam.rs` | The phone linked to the computer |
+| `src/os.rs`, `src/os/` | What differs between Linux, Windows and macOS |
 | `src/config.rs`, `src/secrets.rs`, `src/network.rs` | Settings, keyring and data kept per network |
 | `src/tray.rs`, `src/tray/` | The tray icon |
 | `usr/` | Installed files: desktop entry, icons, catalogs, stream videos, GNOME extension |
 | `pkgbuild/` | The Arch Linux package |
 | `wix/`, `.github/workflows/windows.yml` | The Windows installer |
 
-The Windows installer does not build from the current code: the rooms, the chat and the
-remote screen use GStreamer, which `Cargo.toml` takes only on Linux.
+The Windows installer needs a `big-gtk-kit` that takes `gdk4-wayland` only on Linux. The
+revision pinned in `Cargo.toml` takes it everywhere, so linking for Windows and macOS fails.
