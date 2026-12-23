@@ -101,7 +101,7 @@ pub mod random {
     }
 }
 
-#[expect(clippy::disallowed_types, reason = "the owner of running programs outside Linux")]
+#[expect(clippy::disallowed_types, reason = "kept: this module owns running programs outside Linux")]
 pub mod subprocess {
     use std::ffi::OsString;
     use std::io::{self, Read};
