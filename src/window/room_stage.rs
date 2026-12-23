@@ -1259,12 +1259,13 @@ impl Stage {
     }
 
     /// Where a window watching `ip`'s screen leaves its frames for the live
-    /// picture: nowhere it looks when the share is only between two.
+    /// picture: nowhere it looks unless the whole room sees the share.
     pub fn live_screens_of(&self, ip: &str) -> live_picture::Screens {
-        if self.tile(ip).is_some_and(|t| t.view.borrow().private_share) {
-            return live_picture::Screens::default();
+        if self.tile(ip).is_some_and(|t| !t.view.borrow().private_share) {
+            self.live_screens()
+        } else {
+            live_picture::Screens::default()
         }
-        self.live_screens()
     }
 
     /// What the live picture draws around the pictures, as of now.

@@ -1096,19 +1096,24 @@ impl RoomsPage {
                 set_share_look(&self.btn_share, presenting);
                 let watchers = members.iter().filter(|m| m.watching.is_some()).count();
                 self.share_card.set_visible(presenting);
-                let only_for = room::stage::only_for().and_then(|ip| members.iter().find(|m| m.ip == ip));
-                self.share_text.set_text(&if let Some(only) = only_for {
-                    trf!("You're sharing your screen only with {user}", "user" => only.user)
-                } else if watchers == 0 {
-                    tr!("You're sharing your screen")
-                } else if watchers == 1 {
-                    tr!("You're sharing your screen · 1 watching")
+                if let Some(ip) = room::stage::only_for() {
+                    // Gone from the room, they are still the only one it is for.
+                    if let Some(only) = members.iter().find(|m| m.ip == ip) {
+                        self.share_text.set_text(&trf!("You're sharing your screen only with {user}", "user" => only.user));
+                    }
                 } else {
-                    trf!("You're sharing your screen · {count} watching", "count" => watchers.to_string())
-                });
+                    self.share_text.set_text(&match watchers {
+                        0 => tr!("You're sharing your screen"),
+                        1 => tr!("You're sharing your screen · 1 watching"),
+                        _ => trf!("You're sharing your screen · {count} watching", "count" => watchers.to_string()),
+                    });
+                }
                 self.fill_control(&members);
                 *self.others.borrow_mut() =
                     members.iter().filter(|m| !m.me && m.connected).map(|m| (m.ip.clone(), m.user.clone(), m.device.clone())).collect();
+                // Before a share opens its window, which stays out of the stream
+                // when the tile says it is only between two.
+                self.stage.update(&group, &members);
                 self.announce_shares(&members);
                 self.announce_streams(&members);
                 self.in_title.set_label(&room_title(&group, call_with.as_deref()));
@@ -1130,7 +1135,6 @@ impl RoomsPage {
                     self.syncing.set(false);
                 }
                 self.announce_hands(&members);
-                self.stage.update(&group, &members);
                 // Half way through a switch the room says off.
                 if !self.camera_busy.get() {
                     self.show_camera(members.iter().find(|m| m.me).is_some_and(|m| m.camera));

@@ -18,7 +18,6 @@ const CALL_DECLINE: &str = "call-decline";
 const CALL_HANG_UP: &str = "call-hang-up";
 const NOTIFICATION_ID: &str = "biglace-call";
 
-
 /// "Voice call" and "Video call" for `user`, an account or a paired device's
 /// address (the chat header's call button).
 pub fn call_menu(user: &str) -> gio::Menu {

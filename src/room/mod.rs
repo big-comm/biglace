@@ -326,7 +326,7 @@ impl Room {
                         (
                             peer.muted.load(Ordering::Relaxed),
                             peer.last_voice_us.load(Ordering::Relaxed),
-                            peer.sharing.load(Ordering::Relaxed),
+                            peer.sharing.load(Ordering::Acquire),
                             peer.camera.load(Ordering::Relaxed),
                             peer.live.load(Ordering::Relaxed),
                             peer.tiles.load(Ordering::Relaxed),
@@ -560,9 +560,12 @@ impl Room {
                     Ok((Kind::RoomState, payload)) => {
                         if let Ok(v) = serde_json::from_slice::<serde_json::Value>(&payload) {
                             muted.store(v.get("muted").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
-                            // Before `sharing`, so no view has the share without it.
-                            private_share.store(v.get("private_share").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
-                            sharing.store(v.get("sharing").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
+                            let shares = v.get("sharing").and_then(|m| m.as_bool()).unwrap_or(false);
+                            // Set before `sharing` and kept after it, so no view has the share without it.
+                            if shares {
+                                private_share.store(v.get("private_share").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Release);
+                            }
+                            sharing.store(shares, Ordering::Release);
                             live.store(v.get("live").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             tiles.store(v.get("tiles").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             offers_control
