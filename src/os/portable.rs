@@ -5,7 +5,6 @@ pub mod storage {
     use std::fs::{File, OpenOptions};
     use std::io::{self, Write};
     use std::path::Path;
-    use std::sync::atomic::{AtomicU64, Ordering};
 
     /// Replace `path` with `bytes` at once, making its folder when missing.
     pub fn atomic_write(path: &Path, bytes: &[u8]) -> io::Result<()> {
@@ -24,19 +23,15 @@ pub mod storage {
     }
 
     fn write(path: &Path, bytes: &[u8], private: bool, durable: bool) -> io::Result<()> {
-        static NEXT: AtomicU64 = AtomicU64::new(0);
         let folder = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
         std::fs::create_dir_all(folder)?;
         let name = path.file_name().ok_or(io::ErrorKind::InvalidInput)?.to_string_lossy();
-        let temporary = folder.join(format!(".{name}.tmp.{}.{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
-        let written = create(&temporary, private).and_then(|mut file| {
-            file.write_all(bytes)?;
-            if durable {
-                file.sync_all()?;
-            }
-            drop(file);
-            replace(&temporary, path)
-        });
+        let temporary = folder.join(format!(".{name}.tmp.{}", super::random::random_hex_id()?));
+        let mut file = create(&temporary, private)?;
+        let filled = file.write_all(bytes).and_then(|()| if durable { file.sync_all() } else { Ok(()) });
+        // Windows moves no file that is still open.
+        drop(file);
+        let written = filled.and_then(|()| replace(&temporary, path));
         if written.is_err() {
             let _ = std::fs::remove_file(&temporary);
         }

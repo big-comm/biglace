@@ -240,9 +240,13 @@ fn launch_desktop_handler(desktop_id: &str, url: &str) -> bool {
 /// into a URL unbracketed, the colons read as a port separator and every file
 /// manager rejects the location.
 fn sftp_url(target: &str) -> String {
+    url_to("sftp", target)
+}
+
+fn url_to(scheme: &str, target: &str) -> String {
     match target.rsplit_once('@') {
-        Some((user, host)) => format!("sftp://{user}@{}/", bracket_ipv6(host)),
-        None => format!("sftp://{}/", bracket_ipv6(target)),
+        Some((user, host)) => format!("{scheme}://{user}@{}/", bracket_ipv6(host)),
+        None => format!("{scheme}://{}/", bracket_ipv6(target)),
     }
 }
 
@@ -338,7 +342,7 @@ pub fn open_terminal(host: &str, user: &str) -> Result<(), String> {
     let Some(target) = ssh_target(host, user) else {
         return Err(tr!("Invalid device address."));
     };
-    if opened(&format!("ssh://{target}")) {
+    if opened(&url_to("ssh", &target)) {
         return Ok(());
     }
     Err(tr!("The terminal couldn't be opened."))
