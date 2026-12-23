@@ -566,9 +566,9 @@ fn windows_name(name: &str) -> String {
 
 /// `name` in `dir`, numbered if taken: `foto.jpg`, `foto (1).jpg`…
 pub(crate) fn unique_path(dir: &Path, name: &str) -> PathBuf {
-    let name = if cfg!(windows) { windows_name(name) } else { name.to_owned() };
     let name = name.trim_start_matches('.');
-    let name = if name.is_empty() { "file" } else { name };
+    let name = if cfg!(windows) { windows_name(name) } else { name.to_owned() };
+    let name = if name.is_empty() { "file" } else { &name };
     let first = dir.join(name);
     if !first.exists() {
         return first;
