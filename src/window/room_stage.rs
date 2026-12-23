@@ -1106,10 +1106,11 @@ impl Stage {
     /// Connect to every screen shared in the room, ours included, and let
     /// go of those no longer shared.
     fn follow_screens(&self) {
-        // A screen no longer shared leaves the stream, whoever brought its frames.
+        // A screen no longer shared, or only between two, stays out of the stream,
+        // whoever brought its frames.
         if let Ok(mut screens) = self.live_screens.lock() {
             let tiles = self.tiles.borrow();
-            screens.retain(|ip, _| tiles.iter().any(|t| t.ip == *ip && t.view.borrow().sharing));
+            screens.retain(|ip, _| tiles.iter().any(|t| t.ip == *ip && t.view.borrow().sharing && !t.view.borrow().private_share));
         }
         let wanted: Vec<(String, bool)> = {
             let paused = self.paused.borrow();
@@ -1196,10 +1197,14 @@ impl Stage {
                     client::Event::Frame(f) => {
                         shown = true;
                         let picture = live_picture::Picture { width: f.width, height: f.height, stride: f.stride, data: f.data.clone() };
-                        if let Ok(mut screens) = stage.live_screens.lock() {
-                            screens.insert(ip.clone(), picture);
+                        let tile = stage.tile(&ip);
+                        let private = tile.as_ref().is_some_and(|t| t.view.borrow().private_share);
+                        if !private {
+                            if let Ok(mut screens) = stage.live_screens.lock() {
+                                screens.insert(ip.clone(), picture);
+                            }
                         }
-                        if let Some(t) = stage.tile(&ip) {
+                        if let Some(t) = tile {
                             t.show_screen(f);
                         }
                     }
@@ -1251,6 +1256,15 @@ impl Stage {
     /// The screens the live picture shows, kept up to date by the tiles.
     pub fn live_screens(&self) -> live_picture::Screens {
         self.live_screens.clone()
+    }
+
+    /// Where a window watching `ip`'s screen leaves its frames for the live
+    /// picture: nowhere it looks when the share is only between two.
+    pub fn live_screens_of(&self, ip: &str) -> live_picture::Screens {
+        if self.tile(ip).is_some_and(|t| t.view.borrow().private_share) {
+            return live_picture::Screens::default();
+        }
+        self.live_screens()
     }
 
     /// What the live picture draws around the pictures, as of now.

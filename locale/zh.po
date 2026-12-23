@@ -3773,24 +3773,40 @@ msgid "Share your screen"
 msgstr "共享你的屏幕"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "房间中的所有人都会看到你的屏幕。"
+msgid "Everyone in the room"
+msgstr "房间中的所有人"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "包括之后加入的人"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "谁会看到你的屏幕"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "对方能看到你的屏幕，但不能操作。"
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "你选择的人能看到你的屏幕，并使用你的鼠标和键盘。其他人都看不到。"
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "展示屏幕"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "授予访问权限"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "你仅与 {user} 共享屏幕"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "谁可以使用你的鼠标和键盘"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "无人"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "所有人都只观看"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "可以使用你的屏幕"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

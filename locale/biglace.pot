@@ -2872,28 +2872,44 @@ msgid "Share your screen"
 msgstr ""
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
+msgid "Everyone in the room"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr ""
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
 msgstr ""
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr ""
 
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr ""
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr ""
-
 #: src/window/rooms.rs src/window/access_page.rs src/window/visits_ui.rs
 #, rust-format
 msgid "{user} ({device})"
-msgstr ""
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
 msgstr ""
 
 #: src/window/rooms.rs

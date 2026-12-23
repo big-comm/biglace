@@ -3930,24 +3930,40 @@ msgid "Share your screen"
 msgstr "Zdieľať obrazovku"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "Všetci v miestnosti uvidia vašu obrazovku."
+msgid "Everyone in the room"
+msgstr "Všetci v miestnosti"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "Aj tí, ktorí sa pripoja neskôr"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "Kto uvidí vašu obrazovku"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "Druhá osoba vidí vašu obrazovku, ale nemôže ju ovládať."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "Vybraná osoba vidí vašu obrazovku a používa vašu myš a klávesnicu. Nikto iný ju nevidí."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "Ukázať obrazovku"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "Povoliť prístup"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "Svoju obrazovku zdieľate len s používateľom {user}"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "Kto môže používať vašu myš a klávesnicu"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "Nikto"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "Všetci len sledujú"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "Môže používať vašu obrazovku"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

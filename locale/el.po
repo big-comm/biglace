@@ -4028,24 +4028,40 @@ msgid "Share your screen"
 msgstr "Κοινή χρήση της οθόνης σας"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "Όλοι στο δωμάτιο θα βλέπουν την οθόνη σας."
+msgid "Everyone in the room"
+msgstr "Όλοι στο δωμάτιο"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "Και όποιος μπει αργότερα"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "Ποιος θα βλέπει την οθόνη σας"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "Το άλλο άτομο βλέπει την οθόνη σας, αλλά δεν μπορεί να τη χειριστεί."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "Το άτομο που επιλέγετε βλέπει την οθόνη σας και χρησιμοποιεί το ποντίκι και το πληκτρολόγιό σας. Κανείς άλλος δεν τη βλέπει."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "Προβολή οθόνης"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "Παροχή πρόσβασης"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "Μοιράζεστε την οθόνη σας μόνο με: {user}"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "Ποιος μπορεί να χρησιμοποιεί το ποντίκι και το πληκτρολόγιό σας"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "Κανείς"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "Όλοι απλώς παρακολουθούν"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "Μπορεί να χρησιμοποιεί την οθόνη σας"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

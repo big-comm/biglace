@@ -105,6 +105,8 @@ pub struct MemberView {
     pub tiles: bool,
     /// Their share gives us control as soon as we watch it.
     pub offers_control: bool,
+    /// The share is between two people: it stays out of a live stream of the room.
+    pub private_share: bool,
 }
 
 /// What the window learns about the room.
@@ -191,6 +193,7 @@ struct Peer {
     live: Arc<AtomicBool>,
     tiles: Arc<AtomicBool>,
     offers_control: Arc<AtomicBool>,
+    private_share: Arc<AtomicBool>,
     /// When we learned its hand went up (µs, our clock), or 0.
     hand_since_us: Arc<AtomicU64>,
     last_voice_us: Arc<AtomicU64>,
@@ -323,6 +326,7 @@ impl Room {
                             peer.tiles.load(Ordering::Relaxed),
                             peer.hand_since_us.load(Ordering::Relaxed),
                             peer.offers_control.load(Ordering::Relaxed),
+                            peer.private_share.load(Ordering::Relaxed),
                         ),
                     )
                 })
@@ -331,6 +335,7 @@ impl Room {
         let peers = peers.unwrap_or_default();
         let me_muted = self.muted.load(Ordering::Relaxed);
         let presenting = stage::presenting();
+        let only_for = stage::only_for();
         let audience = stage::audience();
         let members = self
             .roster
@@ -350,6 +355,7 @@ impl Room {
                     live: if me { self.live.load(Ordering::Relaxed) } else { peer.is_some_and(|l| l.4) },
                     tiles: me || peer.is_some_and(|l| l.5),
                     offers_control: !me && peer.is_some_and(|l| l.7),
+                    private_share: if me { only_for.is_some() } else { peer.is_some_and(|l| l.8) },
                     hand: Some(if me { self.hand_since_us.load(Ordering::Relaxed) } else { peer.map_or(0, |l| l.6) })
                         .filter(|&since| since != 0),
                     me,
@@ -473,6 +479,7 @@ impl Room {
         let live = Arc::new(AtomicBool::new(false));
         let tiles = Arc::new(AtomicBool::new(false));
         let offers_control = Arc::new(AtomicBool::new(false));
+        let private_share = Arc::new(AtomicBool::new(false));
         let hand = Arc::new(AtomicU64::new(0));
         let cam = Arc::new(AtomicBool::new(false));
         let last_voice = Arc::new(AtomicU64::new(0));
@@ -507,6 +514,7 @@ impl Room {
                     live: live.clone(),
                     tiles: tiles.clone(),
                     offers_control: offers_control.clone(),
+                    private_share: private_share.clone(),
                     hand_since_us: hand.clone(),
                     last_voice_us: last_voice.clone(),
                     layers: layers.clone(),
@@ -546,6 +554,8 @@ impl Room {
                     Ok((Kind::RoomState, payload)) => {
                         if let Ok(v) = serde_json::from_slice::<serde_json::Value>(&payload) {
                             muted.store(v.get("muted").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
+                            // Before `sharing`, so no view has the share without it.
+                            private_share.store(v.get("private_share").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             sharing.store(v.get("sharing").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             live.store(v.get("live").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
                             tiles.store(v.get("tiles").and_then(|m| m.as_bool()).unwrap_or(false), Ordering::Relaxed);
@@ -972,7 +982,8 @@ impl Room {
         let hand_since = self.hand_since_us.load(Ordering::Relaxed);
         serde_json::json!({
             "muted": self.muted.load(Ordering::Relaxed),
-            "sharing": stage::presenting(),
+            "sharing": stage::shares_with(ip),
+            "private_share": stage::only_for().is_some(),
             "camera": self.camera_on(),
             "camera_layers": self.camera_layers.load(Ordering::Relaxed),
             "camera_layer": camera_layer,

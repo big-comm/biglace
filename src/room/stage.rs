@@ -1,9 +1,9 @@
 //! Showing your screen to the voice room: captured and encoded once, sent
 //! to everyone who watches (no consent prompt for them — sharing *is* the
-//! consent), in its own window or small in the room's tile. Watching is
-//! view-only; the presenter may hand control to one viewer at a time
-//! (asked for with "Request control", or given directly), and takes it back
-//! with one click.
+//! consent), in its own window or small in the room's tile; or shown to one
+//! person of the room, whom alone it exists for. Watching is view-only; the
+//! presenter may hand control to one viewer at a time (asked for with
+//! "Request control", or given directly), and takes it back with one click.
 
 use std::collections::HashMap;
 use std::io::{BufReader, Write};
@@ -31,6 +31,16 @@ const KEY_INTERVAL: Duration = Duration::from_secs(1);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(8);
 
 type Out = (Kind, Arc<Vec<u8>>);
+
+/// Whom the presenter shows the screen to; the addresses are the room's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Audience {
+    Everyone,
+    /// This person alone.
+    Only(String),
+    /// This person alone, who takes control once they watch.
+    Controls(String),
+}
 
 struct Viewer {
     id: u64,
@@ -66,6 +76,8 @@ pub(super) struct Stage {
     /// window on the share takes it without asking. Locked before
     /// `controller` when both are.
     offered: Mutex<Option<String>>,
+    /// The only address that sees the share; everyone in the room without one.
+    only: Option<String>,
     sink: Mutex<Option<InputSink>>,
     group: String,
     /// The presenter's pointer is in the frames (viewers hide their own).
@@ -100,10 +112,19 @@ pub(super) fn offers_control_to(ip: &str) -> bool {
     stage().is_some_and(|s| s.offered.lock().is_ok_and(|o| o.as_deref() == Some(ip)))
 }
 
-/// Start showing our screen to the room we're in, giving control to the
-/// person at `offer` once they watch. The capture starts in the background
-/// (on Wayland the desktop asks which screen first).
-pub fn start(offer: Option<String>) -> Result<(), String> {
+/// Whether the person at `ip` sees our share: to anyone else we share nothing.
+pub(super) fn shares_with(ip: &str) -> bool {
+    stage().is_some_and(|s| s.shows_to(ip))
+}
+
+/// The address our share is only for, when it isn't for the whole room.
+pub fn only_for() -> Option<String> {
+    stage()?.only.clone()
+}
+
+/// Start showing our screen to `audience` in the room we're in. The capture
+/// starts in the background (on Wayland the desktop asks which screen first).
+pub fn start(audience: Audience) -> Result<(), String> {
     let current = room().ok_or_else(|| crate::tr!("you are not in a room"))?;
     if !crate::remote::can_host() {
         return Err(crate::tr!("screen sharing isn't available on this computer"));
@@ -111,6 +132,11 @@ pub fn start(offer: Option<String>) -> Result<(), String> {
     if presenting() {
         return Ok(());
     }
+    let (only, offer) = match audience {
+        Audience::Everyone => (None, None),
+        Audience::Only(ip) => (Some(ip), None),
+        Audience::Controls(ip) => (Some(ip.clone()), Some(ip)),
+    };
     let stage = Arc::new(Stage {
         stop: StopHandle::detached(),
         viewers: Mutex::new(Vec::new()),
@@ -122,6 +148,7 @@ pub fn start(offer: Option<String>) -> Result<(), String> {
         last_info: Mutex::new(None),
         controller: Mutex::new(None),
         offered: Mutex::new(offer),
+        only,
         sink: Mutex::new(None),
         group: current.group.clone(),
         pointer_in_video: AtomicBool::new(false),
@@ -338,6 +365,10 @@ fn is_keyframe(au: &[u8]) -> bool {
 }
 
 impl Stage {
+    fn shows_to(&self, ip: &str) -> bool {
+        self.only.as_deref().is_none_or(|only| only == ip)
+    }
+
     fn audience(&self) -> HashMap<String, (u64, bool)> {
         let controller = self.controller.lock().ok().and_then(|c| *c);
         self.viewers
@@ -545,9 +576,9 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
     let Some(stage) = stage().filter(|s| s.group == group) else {
         return respond(&stream, 404, "Not Found");
     };
-    // Only the people in this room may watch.
+    // Only the people in this room may watch, or the one it is shown to.
     let ip = peer.to_string();
-    if !in_room(&ip) {
+    if !in_room(&ip) || !stage.shows_to(&ip) {
         return respond(&stream, 403, "Forbidden");
     }
     let _ = write!(&stream, "HTTP/1.1 200 OK\r\nContent-Type: application/x-biglace-screen\r\n\r\n");
@@ -567,7 +598,7 @@ fn in_room(ip: &str) -> bool {
 pub fn accept_lan(tls: openssl::ssl::SslStream<TcpStream>, key: &str, name: &str, group: &str, tile: bool) {
     use crate::lan::pairing::{answer, Handed};
     let ip = crate::chat::lan_address(key);
-    let Some(stage) = stage().filter(|s| s.group == group && in_room(&ip)) else {
+    let Some(stage) = stage().filter(|s| s.group == group && in_room(&ip) && s.shows_to(&ip)) else {
         answer(tls, Some("unavailable"));
         return;
     };
@@ -703,6 +734,7 @@ mod tests {
             last_info: Mutex::new(None),
             controller: Mutex::new(None),
             offered: Mutex::new(None),
+            only: None,
             sink: Mutex::new(None),
             group: "familia".into(),
             pointer_in_video: AtomicBool::new(false),
@@ -756,6 +788,18 @@ mod tests {
         assert_eq!(*stage.controller.lock().unwrap(), Some(2));
         assert_eq!(stage.claim_offer("100.64.0.2", 4), None);
         assert_eq!(*stage.controller.lock().unwrap(), Some(2));
+    }
+
+    /// Guards: security refusal: a share for one person exists for nobody else.
+    #[test]
+    fn private_share_shows_to_one() {
+        let everyone = test_stage();
+        assert!(everyone.shows_to("100.64.0.2") && everyone.shows_to("100.64.0.3"));
+        let private = Stage { only: Some("100.64.0.2".into()), ..test_stage() };
+        assert!(private.shows_to("100.64.0.2"));
+        for other in ["100.64.0.3", "100.64.0.20", ""] {
+            assert!(!private.shows_to(other), "{other:?}");
+        }
     }
 
     fn frame(key: bool) -> Vec<u8> {

@@ -3878,24 +3878,40 @@ msgid "Share your screen"
 msgstr "내 화면 공유"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "룸의 모든 사람이 내 화면을 보게 됩니다."
+msgid "Everyone in the room"
+msgstr "룸의 모든 사람"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "나중에 들어오는 사람도 포함"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "내 화면을 볼 사람"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "상대방은 내 화면을 볼 수 있지만 제어할 수는 없습니다."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "선택한 사람이 내 화면을 보고 내 마우스와 키보드를 사용합니다. 다른 사람에게는 보이지 않습니다."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "화면 보여 주기"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "접근 허용"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "{user}님에게만 화면을 공유하고 있습니다"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "내 마우스와 키보드를 사용할 수 있는 사람"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "없음"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "모두 보기만 함"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "내 화면을 사용할 수 있음"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

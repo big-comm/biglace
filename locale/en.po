@@ -3919,24 +3919,40 @@ msgid "Share your screen"
 msgstr "Share your screen"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "Everyone in the room will see your screen."
+msgid "Everyone in the room"
+msgstr "Everyone in the room"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "Also whoever joins later"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "Who will see your screen"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "The other person sees your screen and can't touch it."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "Show screen"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "Give access"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "You're sharing your screen only with {user}"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "Who can use your mouse and keyboard"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "Nobody"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "Everyone only watches"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "Can use your screen"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

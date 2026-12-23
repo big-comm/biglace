@@ -8,6 +8,7 @@ use std::rc::Rc;
 
 use crate::invite::{self, RoomInfo};
 use super::live_dialog;
+use crate::room::stage::Audience;
 use crate::room::live_clip::{Playing, Videos};
 use crate::room::broadcast::{self, Broadcast, Quality};
 use crate::room::{self, MemberView, RoomEvent};
@@ -976,6 +977,7 @@ impl RoomsPage {
             live: false,
             tiles: true,
             offers_control: false,
+            private_share: false,
             hand: (user == "maria").then_some(1),
         };
         self.on_event(RoomEvent::State {
@@ -1093,7 +1095,10 @@ impl RoomsPage {
                 set_share_look(&self.btn_share, presenting);
                 let watchers = members.iter().filter(|m| m.watching.is_some()).count();
                 self.share_card.set_visible(presenting);
-                self.share_text.set_text(&if watchers == 0 {
+                let only_for = room::stage::only_for().and_then(|ip| members.iter().find(|m| m.ip == ip));
+                self.share_text.set_text(&if let Some(only) = only_for {
+                    trf!("You're sharing your screen only with {user}", "user" => only.user)
+                } else if watchers == 0 {
                     tr!("You're sharing your screen")
                 } else if watchers == 1 {
                     tr!("You're sharing your screen · 1 watching")
@@ -1208,8 +1213,8 @@ impl RoomsPage {
         self.btn_control.set_tooltip_text(if any { None } else { Some(tr!("Nobody is watching your screen yet")) }.as_deref());
     }
 
-    /// Start showing our screen to the room, or stop. With others in the
-    /// room, first ask who may also control it.
+    /// Start showing our screen, or stop. With others in the room, first ask
+    /// who sees it and who may use it.
     fn toggle_share(&self) {
         if self.presenting.get() {
             std::thread::spawn(room::stage::stop);
@@ -1217,18 +1222,18 @@ impl RoomsPage {
         }
         let others = self.others.borrow().clone();
         if others.is_empty() {
-            self.start_share(None);
+            self.start_share(Audience::Everyone);
             return;
         }
         let page = self.clone();
-        ask_whom_to_offer(&self.toast, others, move |offer| page.start_share(offer));
+        let in_call = self.call_with.borrow().is_some();
+        ask_how_to_share(&self.toast, others, in_call, move |audience| page.start_share(audience));
     }
 
-    /// Start showing our screen, giving control to the person at `offer` once they watch.
-    fn start_share(&self, offer: Option<String>) {
+    fn start_share(&self, audience: Audience) {
         self.btn_share.set_sensitive(false);
         let page = self.clone();
-        super::run_in_background(move || room::stage::start(offer), move |r| {
+        super::run_in_background(move || room::stage::start(audience), move |r| {
             page.btn_share.set_sensitive(true);
             if let Err(e) = r {
                 super::show_toast(&page.toast, &trf!("Could not share the screen: {error}", "error" => e), 6);
@@ -1584,7 +1589,7 @@ impl RoomsPage {
             return;
         }
         let Some(group) = self.group.borrow().clone() else { return };
-        let win = super::remote_ui::open_stage_viewer(ip, user, &group, &self.toast, self.stage.live_screens());
+        let win = super::remote_ui::open_stage_viewer(ip, user, &group, &self.toast, self.stage.live_screens_of(ip));
         self.watched.borrow_mut().insert(ip.to_string(), win.downgrade());
         self.stage.pause_screen(ip);
         let (stage, watched, ip) = (self.stage.clone(), self.watched.clone(), ip.to_string());
@@ -1635,86 +1640,168 @@ fn room_title(group: &str, call_with: Option<&str>) -> String {
     }
 }
 
-/// Ask, over `parent`, which of `others` (ip, user, device) may also control
-/// the screen about to be shared; `on_offer` gets the chosen one's ip, `None`
-/// for nobody. Nothing when the question is dismissed.
-fn ask_whom_to_offer(
+/// The pages of [`ask_how_to_share`].
+const SHOW: &str = "show";
+const CONTROL: &str = "control";
+
+/// Ask, over `parent`, whom to share the screen with: a page to show it, to
+/// everyone in the room or one of `others` (ip, user, device), and a page to
+/// let one of them use it. `on_share` gets the answer; nothing when the
+/// question is dismissed. In a call (`in_call`) the screen has one viewer.
+fn ask_how_to_share(
     parent: &impl IsA<gtk4::Widget>,
     others: Vec<(String, String, String)>,
-    on_offer: impl FnOnce(Option<String>) + 'static,
+    in_call: bool,
+    on_share: impl FnOnce(Audience) + 'static,
 ) {
     let alert = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
     let hero = super::alert_face::symbol("video-display-symbolic", super::alert_face::Tone::Plain);
-    let content = super::alert_face::face(alert.dialog(), &hero, &tr!("Share your screen"), &tr!("Everyone in the room will see your screen."));
-    let question = tr!("Who can use your mouse and keyboard");
-    let label = gtk4::Label::builder().label(&question).xalign(0.0).wrap(true).margin_top(8).css_classes(["heading"]).build();
-    let list = super::alert_face::rows();
-    big_gtk_kit::accessible::relate(&list, gtk4::AccessibleRelation::LabelledBy, &[label.upcast_ref()]);
-    let mut choices: Vec<(libadwaita::ActionRow, gtk4::Image, Option<String>)> = Vec::new();
-    let nobody = std::iter::once((None, String::new(), String::new()));
-    for (ip, user, device) in nobody.chain(others.into_iter().map(|(ip, user, device)| (Some(ip), user, device))) {
-        let (title, subtitle, avatar) = match ip {
-            None => {
-                let avatar = libadwaita::Avatar::new(32, None, false);
-                avatar.set_icon_name(Some("view-reveal-symbolic"));
-                avatar.add_css_class("neutral");
-                (tr!("Nobody"), tr!("Everyone only watches"), avatar)
-            }
-            Some(_) => {
-                let avatar = libadwaita::Avatar::new(32, Some(&user), true);
-                crate::avatars::bind(&avatar, &user);
-                let title = if device.is_empty() || device == user {
-                    user
-                } else {
-                    trf!("{user} ({device})", "user" => user, "device" => device)
-                };
-                (title, tr!("Can use your screen"), avatar)
-            }
-        };
-        let row = libadwaita::ActionRow::builder()
-            .title(glib::markup_escape_text(&title).as_str())
-            .subtitle(glib::markup_escape_text(&subtitle).as_str())
-            .activatable(true)
-            .accessible_role(gtk4::AccessibleRole::Radio)
-            .build();
-        row.add_prefix(&avatar);
-        let mark = gtk4::Image::builder().icon_name("object-select-symbolic").css_classes(["accent"]).build();
-        row.add_suffix(&mark);
-        list.append(&row);
-        choices.push((row, mark, ip));
+    let content = super::alert_face::face(alert.dialog(), &hero, &tr!("Share your screen"), "");
+    // No transition: after one, the stack cuts off its pages' shadows.
+    let pages = gtk4::Stack::builder().vhomogeneous(false).build();
+
+    let people: Vec<PersonRow> = others.iter().map(PersonRow::of).collect();
+    let viewers = (!in_call).then(|| {
+        let everyone = PersonRow::new("system-users-symbolic", &tr!("Everyone in the room"), &tr!("Also whoever joins later"));
+        let only = others.iter().map(PersonRow::of);
+        OneOf::new(std::iter::once(everyone).chain(only).collect(), Some(0))
+    });
+    let show = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+    match &viewers {
+        Some(viewers) => viewers.put_in(&show, &tr!("Who will see your screen")),
+        None => show.append(&page_text(&tr!("The other person sees your screen and can't touch it."))),
     }
-    let choices = Rc::new(choices);
-    let current = Rc::new(std::cell::Cell::new(0));
-    let choose = {
-        let (choices, current) = (choices.clone(), current.clone());
-        move |index: usize| {
-            current.set(index);
-            for (i, (row, mark, _)) in choices.iter().enumerate() {
-                let on = i == index;
-                mark.set_opacity(if on { 1.0 } else { 0.0 });
-                if on {
-                    row.add_css_class("chosen");
-                } else {
-                    row.remove_css_class("chosen");
-                }
-                let checked = if on { gtk4::AccessibleTristate::True } else { gtk4::AccessibleTristate::False };
-                row.update_state(&[gtk4::accessible::State::Checked(checked)]);
-            }
-        }
-    };
-    choose(0);
-    list.connect_row_activated(move |_, row| choose(row.index().max(0) as usize));
-    content.append(&label);
-    content.append(&list);
+    // One person is the only choice; among several none is chosen for them.
+    let controller = OneOf::new(people, (others.len() == 1).then_some(0));
+    let control = gtk4::Box::new(gtk4::Orientation::Vertical, 12);
+    control.append(&page_text(&tr!("The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it.")));
+    controller.put_in(&control, &tr!("Who can use your mouse and keyboard"));
+    pages.add_titled(&show, Some(SHOW), &tr!("Show screen"));
+    pages.add_titled(&control, Some(CONTROL), &tr!("Remote access"));
+    let tabs = big_gtk_kit::view_switcher::toggles_for(&pages, false);
+    tabs.set_homogeneous(true);
+    tabs.add_css_class("round");
+    content.append(&tabs);
+    content.append(&pages);
+
     alert.add_responses(&[("cancel", &tr!("Cancel")), ("share", &tr!("Share"))]);
     alert.dialog().set_response_appearance("share", libadwaita::ResponseAppearance::Suggested);
     alert.set_default_response(Some("share"));
     alert.dialog().set_close_response("cancel");
+    // The button says what the page in front does, once its question has an answer.
+    let refresh: Rc<dyn Fn()> = {
+        let (dialog, pages, chosen) = (alert.dialog().downgrade(), pages.downgrade(), controller.chosen.clone());
+        Rc::new(move || {
+            let (Some(dialog), Some(pages)) = (dialog.upgrade(), pages.upgrade()) else { return };
+            let controls = pages.visible_child_name().as_deref() == Some(CONTROL);
+            dialog.set_response_label("share", &if controls { tr!("Give access") } else { tr!("Share") });
+            dialog.set_response_enabled("share", !controls || chosen.get().is_some());
+        })
+    };
+    {
+        let refresh = refresh.clone();
+        pages.connect_visible_child_notify(move |_| refresh());
+    }
+    controller.list.connect_row_activated(move |_, _| refresh());
+
+    let pages = pages.downgrade();
     alert.choose(move |response| {
-        if response == "share" {
-            on_offer(choices.get(current.get()).and_then(|(_, _, ip)| ip.clone()));
+        if response != "share" {
+            return;
+        }
+        let ip = |index: usize| others.get(index).map(|(ip, _, _)| ip.clone());
+        let controls = pages.upgrade().is_some_and(|p| p.visible_child_name().as_deref() == Some(CONTROL));
+        let audience = if controls {
+            controller.chosen.get().and_then(ip).map(Audience::Controls)
+        } else {
+            match viewers.and_then(|v| v.chosen.get()) {
+                None | Some(0) => Some(Audience::Everyone),
+                Some(row) => ip(row - 1).map(Audience::Only),
+            }
+        };
+        if let Some(audience) = audience {
+            on_share(audience);
         }
     });
+}
+
+fn page_text(text: &str) -> gtk4::Label {
+    gtk4::Label::builder().label(text).wrap(true).justify(gtk4::Justification::Center).css_classes(["dimmed"]).build()
+}
+
+/// Someone to pick in a [`OneOf`], with the check that shows they are picked.
+struct PersonRow {
+    row: libadwaita::ActionRow,
+    mark: gtk4::Image,
+}
+
+impl PersonRow {
+    fn new(icon: &str, title: &str, subtitle: &str) -> Self {
+        let avatar = libadwaita::Avatar::new(32, None, false);
+        avatar.set_icon_name(Some(icon));
+        avatar.add_css_class("neutral");
+        Self::with(&avatar, title, subtitle)
+    }
+
+    fn of((_, user, device): &(String, String, String)) -> Self {
+        let avatar = libadwaita::Avatar::new(32, Some(user), true);
+        crate::avatars::bind(&avatar, user);
+        Self::with(&avatar, user, if device == user { "" } else { device })
+    }
+
+    fn with(avatar: &libadwaita::Avatar, title: &str, subtitle: &str) -> Self {
+        let row = libadwaita::ActionRow::builder().use_markup(false).activatable(true).accessible_role(gtk4::AccessibleRole::Radio).build();
+        row.set_title(title);
+        row.set_subtitle(subtitle);
+        row.add_prefix(avatar);
+        let mark = gtk4::Image::builder().icon_name("object-select-symbolic").css_classes(["accent"]).build();
+        row.add_suffix(&mark);
+        Self { row, mark }
+    }
+
+    fn choose(&self, on: bool) {
+        self.mark.set_opacity(if on { 1.0 } else { 0.0 });
+        if on {
+            self.row.add_css_class("chosen");
+        } else {
+            self.row.remove_css_class("chosen");
+        }
+        let checked = if on { gtk4::AccessibleTristate::True } else { gtk4::AccessibleTristate::False };
+        self.row.update_state(&[gtk4::accessible::State::Checked(checked)]);
+    }
+}
+
+/// A card of people of whom one is chosen, by the row's index.
+struct OneOf {
+    list: gtk4::ListBox,
+    chosen: Rc<std::cell::Cell<Option<usize>>>,
+}
+
+impl OneOf {
+    fn new(rows: Vec<PersonRow>, first: Option<usize>) -> Self {
+        let list = super::alert_face::rows();
+        for (index, person) in rows.iter().enumerate() {
+            person.choose(first == Some(index));
+            list.append(&person.row);
+        }
+        let chosen = Rc::new(std::cell::Cell::new(first));
+        let current = chosen.clone();
+        list.connect_row_activated(move |_, row| {
+            let index = usize::try_from(row.index()).ok();
+            current.set(index);
+            for (i, person) in rows.iter().enumerate() {
+                person.choose(index == Some(i));
+            }
+        });
+        Self { list, chosen }
+    }
+
+    fn put_in(&self, page: &gtk4::Box, question: &str) {
+        let label = gtk4::Label::builder().label(question).xalign(0.0).wrap(true).css_classes(["heading"]).build();
+        big_gtk_kit::accessible::relate(&self.list, gtk4::AccessibleRelation::LabelledBy, &[label.upcast_ref()]);
+        page.append(&label);
+        page.append(&self.list);
+    }
 }
 
 /// `user`'s request to control the screen, drawn into `dlg`, with `keys`

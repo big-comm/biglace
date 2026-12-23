@@ -3950,24 +3950,40 @@ msgid "Share your screen"
 msgstr "Показати свій екран"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "Усі в кімнаті бачитимуть ваш екран."
+msgid "Everyone in the room"
+msgstr "Усі в кімнаті"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "І ті, хто приєднається пізніше"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "Хто бачитиме ваш екран"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "Співрозмовник бачить ваш екран, але не може ним керувати."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "Обрана вами людина бачить ваш екран і користується вашою мишею та клавіатурою. Більше його ніхто не бачить."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "Показ екрана"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "Надати доступ"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "Ваш екран бачить лише {user}"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "Хто може користуватися вашою мишею та клавіатурою"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "Ніхто"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "Усі лише дивляться"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "Може користуватися вашим екраном"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"
