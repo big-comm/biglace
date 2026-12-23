@@ -212,7 +212,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 [[package]]
 name = "big-gtk-kit"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=7aeea24dc101224383ceee1cf18163aba577d404#7aeea24dc101224383ceee1cf18163aba577d404"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=74d8f79dfd29c5edc560c3ec0fed7c87caaf039d#74d8f79dfd29c5edc560c3ec0fed7c87caaf039d"
 dependencies = [
  "futures-channel",
  "gdk4-wayland",
@@ -224,7 +224,7 @@ dependencies = [
 [[package]]
 name = "big-os-kit"
 version = "0.1.0"
-source = "git+https://github.com/biglinux/big-gtk-kit?rev=7aeea24dc101224383ceee1cf18163aba577d404#7aeea24dc101224383ceee1cf18163aba577d404"
+source = "git+https://github.com/biglinux/big-gtk-kit?rev=74d8f79dfd29c5edc560c3ec0fed7c87caaf039d#74d8f79dfd29c5edc560c3ec0fed7c87caaf039d"
 dependencies = [
  "base64",
  "bon",
@@ -238,7 +238,7 @@ dependencies = [
 
 [[package]]
 name = "biglace"
-version = "1.115.3"
+version = "1.116.0"
 dependencies = [
  "anyhow",
  "ashpd",

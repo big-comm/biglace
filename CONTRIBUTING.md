@@ -89,6 +89,3 @@ Check packaging files with `shellcheck`, `namcap` and `desktop-file-validate`.
 | `usr/` | Installed files: desktop entry, icons, catalogs, stream videos, GNOME extension |
 | `pkgbuild/` | The Arch Linux package |
 | `wix/`, `.github/workflows/windows.yml` | The Windows installer |
-
-The Windows installer needs a `big-gtk-kit` that takes `gdk4-wayland` only on Linux. The
-revision pinned in `Cargo.toml` takes it everywhere, so linking for Windows and macOS fails.
