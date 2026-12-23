@@ -128,8 +128,7 @@ jobs:
           MSYSTEM: UCRT64
           CHERE_INVOKING: '1'
         run: |
-          export GETTEXT_DIR="$(cygpath -m "$MINGW_PREFIX")"
-          export OPENSSL_DIR="$GETTEXT_DIR"
+          export OPENSSL_DIR="$(cygpath -m "$MINGW_PREFIX")"
           cargo build --release --locked --no-default-features --target "$TARGET"
 
       # ── Stage runtime alongside the .exe ─────────────────────────────────

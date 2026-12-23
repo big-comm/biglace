@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copies what biglace.exe loads at run time, from an MSYS2 UCRT64 prefix, into
 # the folder the installer packs. Every DLL sits beside the executable: GLib,
-# GTK and GStreamer then look for lib/, libexec/ and share/ in that folder.
+# GTK and GStreamer then look for lib/ and share/ in that folder.
 #
 # Usage: wix/copy-libraries.sh BIGLACE_EXE PREFIX STAGE_DIR
 set -euo pipefail
@@ -27,11 +27,10 @@ plugins=(
 )
 
 mkdir -p "$stage"/lib/gstreamer-1.0 "$stage"/lib/gio/modules \
-  "$stage"/libexec/gstreamer-1.0 "$stage"/share/{glib-2.0/schemas,icons,locale}
+  "$stage"/share/{glib-2.0/schemas,icons,locale}
 for plugin in "${plugins[@]}"; do
   cp "$prefix/lib/gstreamer-1.0/libgst$plugin.dll" "$stage/lib/gstreamer-1.0/"
 done
-cp "$prefix/libexec/gstreamer-1.0/gst-plugin-scanner.exe" "$stage/libexec/gstreamer-1.0/"
 cp "$prefix"/lib/gio/modules/*.dll "$stage/lib/gio/modules/"
 cp -R "$prefix/lib/gdk-pixbuf-2.0" "$stage/lib/"
 find "$stage/lib/gdk-pixbuf-2.0" -name '*.a' -delete
@@ -39,13 +38,15 @@ find "$stage/lib/gdk-pixbuf-2.0" -name '*.a' -delete
 cp "$prefix"/bin/{gdbus,gspawn-win64-helper,gspawn-win64-helper-console}.exe "$stage/"
 cp "$prefix/share/glib-2.0/schemas/gschemas.compiled" "$stage/share/glib-2.0/schemas/"
 cp -R "$prefix"/share/icons/{Adwaita,hicolor} usr/share/icons/hicolor "$stage/share/icons/"
+# Written by a package hook, without BigLace's own icons.
+rm -f "$stage/share/icons/hicolor/icon-theme.cache"
 cp -R usr/share/locale/. "$stage/share/locale/"
 
 # A DLL that the prefix does not have belongs to Windows.
 mapfile -t pending < <(find "$stage" -name '*.dll' -o -name '*.exe')
 pending+=("$exe")
 while ((${#pending[@]})); do
-  imports=$("$objdump" -p "${pending[@]}" | awk '/DLL Name:/ {print $3}' | sort -u)
+  imports=$(LC_ALL=C "$objdump" -p "${pending[@]}" | awk '/DLL Name:/ {sub(/\r$/, "", $3); print $3}' | sort -u)
   pending=()
   for dll in $imports; do
     if [[ -e $prefix/bin/$dll && ! -e $stage/$dll ]]; then
@@ -53,6 +54,14 @@ while ((${#pending[@]})); do
       pending+=("$stage/$dll")
     fi
   done
+done
+
+# Both missing means the imports were not read, not that Windows has them.
+for dll in libgtk-4-1.dll libgstreamer-1.0-0.dll; do
+  if [[ ! -e $stage/$dll ]]; then
+    printf '%s was not copied\n' "$dll" >&2
+    exit 1
+  fi
 done
 
 du -sh "$stage"

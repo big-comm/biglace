@@ -1523,7 +1523,7 @@ fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesDialog, gtk4::Button) {
         });
     }
     operator.add_suffix(&gtk4::Image::from_icon_name("go-next-symbolic"));
-    operator.set_visible(cfg!(target_os = "linux"));
+    system.set_visible(cfg!(target_os = "linux"));
     system.add(&operator);
     page.add(&system);
 
@@ -1549,9 +1549,12 @@ fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesDialog, gtk4::Button) {
     dialog.add(&page);
     // Who may use this computer, and the history of accesses (read again
     // each time the dialog opens).
-    let access = access_page::AccessPage::build();
-    dialog.add(&access.page);
-    dialog.connect_map(move |_| access.refresh());
+    // Windows has nothing to show there.
+    if cfg!(unix) {
+        let access = access_page::AccessPage::build();
+        dialog.add(&access.page);
+        dialog.connect_map(move |_| access.refresh());
+    }
     (dialog, sign_out)
 }
 

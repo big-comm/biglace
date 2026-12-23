@@ -876,9 +876,7 @@ pub fn open_logs() {
 pub fn open_logs() {
     // `-NoExit` keeps the window open after Get-Content is interrupted.
     let cmd = r#"$d = Join-Path $env:ProgramData 'Tailscale\Logs'; if (Test-Path $d) { $f = Get-ChildItem $d -Filter *.txt | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if ($f) { Get-Content $f.FullName -Wait -Tail 200 } else { Write-Host 'no log files yet' } } else { Write-Host 'Tailscale log dir not found' }"#;
-    if started("wt.exe", ["new-tab", "powershell.exe", "-NoExit", "-Command", cmd]) {
-        return;
-    }
+    // Not through Windows Terminal: `wt.exe` splits its command line at each `;`.
     started("powershell.exe", ["-NoExit", "-Command", cmd]);
 }
 

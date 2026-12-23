@@ -553,8 +553,20 @@ pub(crate) fn downloads_dir() -> PathBuf {
         .join("BigLace")
 }
 
+/// `name` as Windows can store it. There `C:x` leaves the folder it is joined to,
+/// `a:b` is a stream of the file `a`, and `NUL.txt` is a device.
+fn windows_name(name: &str) -> String {
+    let name: String = name.chars().map(|c| if "<>:\"|?*/\\".contains(c) { '_' } else { c }).collect();
+    let name = name.trim_end_matches(['.', ' ']);
+    let stem = name.split('.').next().unwrap_or_default().trim_end().to_uppercase();
+    let numbered = |port| stem.strip_prefix(port).is_some_and(|n| n.chars().count() == 1 && n.chars().all(|c| c.is_ascii_digit() || "¹²³".contains(c)));
+    let device = ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"].contains(&stem.as_str()) || numbered("COM") || numbered("LPT");
+    if device { format!("_{name}") } else { name.to_owned() }
+}
+
 /// `name` in `dir`, numbered if taken: `foto.jpg`, `foto (1).jpg`…
 pub(crate) fn unique_path(dir: &Path, name: &str) -> PathBuf {
+    let name = if cfg!(windows) { windows_name(name) } else { name.to_owned() };
     let name = name.trim_start_matches('.');
     let name = if name.is_empty() { "file" } else { name };
     let first = dir.join(name);
@@ -892,6 +904,25 @@ mod tests {
         assert_eq!(unique_path(&dir, "foto.jpg"), dir.join("foto (1).jpg"));
         assert_eq!(unique_path(&dir, ".hidden"), dir.join("hidden"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn windows_names_stay_plain_files() {
+        for (sent, saved) in [
+            ("foto.jpg", "foto.jpg"),
+            ("C:evil.dll", "C_evil.dll"),
+            ("a.txt:stream", "a.txt_stream"),
+            ("Foto 10:30?.png", "Foto 10_30_.png"),
+            ("fim. . ", "fim"),
+            ("nul.txt", "_nul.txt"),
+            ("COM1", "_COM1"),
+            ("lpt¹.log", "_lpt¹.log"),
+            ("COM10.txt", "COM10.txt"),
+            ("console.log", "console.log"),
+            ("...", ""),
+        ] {
+            assert_eq!(windows_name(sent), saved);
+        }
     }
 
     #[test]

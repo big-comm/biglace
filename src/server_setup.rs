@@ -213,7 +213,8 @@ fn ssh_command(
         "ServerAliveCountMax=4",
     ])
     .arg("-o")
-    .arg(format!("UserKnownHostsFile={}", known_hosts.display()))
+    // Quoted: ssh reads a list of files here, split at spaces.
+    .arg(format!("UserKnownHostsFile=\"{}\"", known_hosts.display()))
     .stdin(Stdio::piped())
     .stdout(Stdio::piped())
     .stderr(Stdio::piped());

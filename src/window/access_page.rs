@@ -50,6 +50,8 @@ impl AccessPage {
             .valign(gtk4::Align::Center)
             .build();
         history.set_header_suffix(Some(&clear));
+        people.set_visible(crate::remote::SHARES_COMPUTER);
+        history.set_visible(crate::remote::SHARES_COMPUTER);
         page.add(&people);
         #[cfg(unix)]
         page.add(&keys);

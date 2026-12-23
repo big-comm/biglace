@@ -4,8 +4,8 @@
 //! Seeing a copy made in another program depends on the session:
 //! - Wayland with ext-data-control (KWin, wlroots): [`data_control`];
 //! - GNOME: the BigLace shell extension, over D-Bus ([`gnome`]);
-//! - X11, Windows, macOS and the rest: GTK's clipboard, which on Wayland only learns of a
-//!   copy while a BigLace window has focus.
+//! - X11, Windows, macOS and the rest: GTK's clipboard, which on Wayland only
+//!   learns of a copy while a BigLace window has focus.
 
 #[cfg(target_os = "linux")]
 mod data_control;
