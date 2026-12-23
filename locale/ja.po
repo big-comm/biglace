@@ -4297,3 +4297,11 @@ msgstr "繰り返し再生されます"
 #: src/window/live_dialog.rs
 msgid "People watching see this video, and don't see or hear the room, until you show it again."
 msgstr "もう一度ルームを表示するまで、視聴者にはこの動画が表示され、ルームの映像も音声も届きません。"
+
+#: src/launchers.rs
+msgid "No app on this Mac opens SFTP locations. Install one (Cyberduck, for example) and try again."
+msgstr "この Mac には SFTP の場所を開けるアプリがありません。Cyberduck などをインストールして、もう一度お試しください。"
+
+#: src/launchers.rs
+msgid "The terminal couldn't be opened."
+msgstr "ターミナルを開けませんでした。"

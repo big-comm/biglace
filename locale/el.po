@@ -4404,3 +4404,11 @@ msgstr "Επαναλαμβάνεται"
 #: src/window/live_dialog.rs
 msgid "People watching see this video, and don't see or hear the room, until you show it again."
 msgstr "Οι θεατές βλέπουν αυτό το βίντεο και δεν βλέπουν ούτε ακούν το δωμάτιο, μέχρι να το εμφανίσετε ξανά."
+
+#: src/launchers.rs
+msgid "No app on this Mac opens SFTP locations. Install one (Cyberduck, for example) and try again."
+msgstr "Καμία εφαρμογή σε αυτό το Mac δεν ανοίγει τοποθεσίες SFTP. Εγκαταστήστε μία (για παράδειγμα το Cyberduck) και δοκιμάστε ξανά."
+
+#: src/launchers.rs
+msgid "The terminal couldn't be opened."
+msgstr "Δεν ήταν δυνατό το άνοιγμα του τερματικού."

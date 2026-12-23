@@ -4335,3 +4335,11 @@ msgstr "Den gentages"
 #: src/window/live_dialog.rs
 msgid "People watching see this video, and don't see or hear the room, until you show it again."
 msgstr "Seerne ser denne video og kan hverken se eller høre rummet, før du viser det igen."
+
+#: src/launchers.rs
+msgid "No app on this Mac opens SFTP locations. Install one (Cyberduck, for example) and try again."
+msgstr "Ingen app på denne Mac kan åbne SFTP-placeringer. Installer en (for eksempel Cyberduck) og prøv igen."
+
+#: src/launchers.rs
+msgid "The terminal couldn't be opened."
+msgstr "Terminalen kunne ikke åbnes."

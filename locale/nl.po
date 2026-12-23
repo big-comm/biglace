@@ -4354,3 +4354,11 @@ msgstr "Wordt herhaald"
 #: src/window/live_dialog.rs
 msgid "People watching see this video, and don't see or hear the room, until you show it again."
 msgstr "Kijkers zien deze video en zien en horen de ruimte niet, tot je die weer toont."
+
+#: src/launchers.rs
+msgid "No app on this Mac opens SFTP locations. Install one (Cyberduck, for example) and try again."
+msgstr "Geen enkele app op deze Mac opent SFTP-locaties. Installeer er een (bijvoorbeeld Cyberduck) en probeer het opnieuw."
+
+#: src/launchers.rs
+msgid "The terminal couldn't be opened."
+msgstr "De terminal kon niet worden geopend."

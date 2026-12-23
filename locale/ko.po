@@ -4254,3 +4254,11 @@ msgstr "반복 재생됩니다"
 #: src/window/live_dialog.rs
 msgid "People watching see this video, and don't see or hear the room, until you show it again."
 msgstr "룸을 다시 표시할 때까지 시청자는 이 동영상을 보며, 룸을 보거나 들을 수 없습니다."
+
+#: src/launchers.rs
+msgid "No app on this Mac opens SFTP locations. Install one (Cyberduck, for example) and try again."
+msgstr "이 Mac에는 SFTP 위치를 여는 앱이 없습니다. 앱(예: Cyberduck)을 설치한 후 다시 시도하세요."
+
+#: src/launchers.rs
+msgid "The terminal couldn't be opened."
+msgstr "터미널을 열 수 없습니다."

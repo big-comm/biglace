@@ -4387,3 +4387,11 @@ msgstr "Lue en boucle"
 #: src/window/live_dialog.rs
 msgid "People watching see this video, and don't see or hear the room, until you show it again."
 msgstr "Les spectateurs voient cette vidéo, sans voir ni entendre le salon, jusqu'à ce que vous le montriez à nouveau."
+
+#: src/launchers.rs
+msgid "No app on this Mac opens SFTP locations. Install one (Cyberduck, for example) and try again."
+msgstr "Aucune application de ce Mac n'ouvre les emplacements SFTP. Installez-en une (Cyberduck, par exemple) et réessayez."
+
+#: src/launchers.rs
+msgid "The terminal couldn't be opened."
+msgstr "Impossible d'ouvrir le terminal."

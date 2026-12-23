@@ -4290,3 +4290,11 @@ msgstr "Seda korratakse"
 #: src/window/live_dialog.rs
 msgid "People watching see this video, and don't see or hear the room, until you show it again."
 msgstr "Vaatajad näevad seda videot ning ei näe ega kuule ruumi enne, kui sa ruumi uuesti näitad."
+
+#: src/launchers.rs
+msgid "No app on this Mac opens SFTP locations. Install one (Cyberduck, for example) and try again."
+msgstr "Ükski rakendus selles Macis ei ava SFTP-asukohti. Paigalda mõni (näiteks Cyberduck) ja proovi uuesti."
+
+#: src/launchers.rs
+msgid "The terminal couldn't be opened."
+msgstr "Terminali ei saanud avada."

@@ -4299,3 +4299,11 @@ msgstr "Tekrarlanır"
 #: src/window/live_dialog.rs
 msgid "People watching see this video, and don't see or hear the room, until you show it again."
 msgstr "Siz odayı yeniden gösterene kadar izleyenler bu videoyu görür, odayı görmez ve duymaz."
+
+#: src/launchers.rs
+msgid "No app on this Mac opens SFTP locations. Install one (Cyberduck, for example) and try again."
+msgstr "Bu Mac'te SFTP konumlarını açan bir uygulama yok. Bir tane kurun (örneğin Cyberduck) ve tekrar deneyin."
+
+#: src/launchers.rs
+msgid "The terminal couldn't be opened."
+msgstr "Terminal açılamadı."

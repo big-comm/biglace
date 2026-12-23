@@ -4149,3 +4149,11 @@ msgstr "循环播放"
 #: src/window/live_dialog.rs
 msgid "People watching see this video, and don't see or hear the room, until you show it again."
 msgstr "在你重新显示房间之前，观众看到的是这个视频，看不到也听不到房间。"
+
+#: src/launchers.rs
+msgid "No app on this Mac opens SFTP locations. Install one (Cyberduck, for example) and try again."
+msgstr "这台 Mac 上没有能打开 SFTP 位置的应用。请安装一个（例如 Cyberduck）后重试。"
+
+#: src/launchers.rs
+msgid "The terminal couldn't be opened."
+msgstr "无法打开终端。"
