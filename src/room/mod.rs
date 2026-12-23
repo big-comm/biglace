@@ -463,7 +463,7 @@ impl Room {
             .spawn(move || {
                 let mut buf = [0u8; datagram::MAX_DATAGRAM + 1];
                 loop {
-                    let received = receiver.recv_from(&mut buf);
+                    let received = datagram::receive(&receiver, &mut buf);
                     let Some(room) = weak.upgrade().filter(|r| !r.stop.load(Ordering::Acquire)) else { break };
                     match received {
                         Ok((n, from)) => room.datagram(from, &buf[..n]),

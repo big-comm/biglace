@@ -410,6 +410,18 @@ pub fn wake(socket: &UdpSocket) {
     let _ = socket2::SockRef::from(socket).shutdown(std::net::Shutdown::Read);
 }
 
+/// The next datagram on `socket`, and where it came from; an error once
+/// [`wake`] was called. `UdpSocket::recv_from` panics there: the woken call
+/// succeeds without an address, which it reads all the same.
+pub fn receive(socket: &UdpSocket, buf: &mut [u8]) -> std::io::Result<(usize, SocketAddr)> {
+    // SAFETY: a `[u8]` is a valid `[MaybeUninit<u8>]` of the same length, and
+    // `recv_from` only writes received bytes to it, so `buf` stays initialized.
+    let unfilled = unsafe { &mut *(std::ptr::from_mut(buf) as *mut [std::mem::MaybeUninit<u8>]) };
+    let (n, from) = socket2::SockRef::from(socket).recv_from(unfilled)?;
+    let from = from.as_socket().ok_or(std::io::ErrorKind::NotConnected)?;
+    Ok((n, from))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -640,19 +652,30 @@ mod tests {
         assert!(!unbound.takes_video());
     }
 
-    /// Leaving wakes the datagram thread without sending it anything.
+    /// Leaving wakes the datagram thread without sending it anything, also
+    /// after a datagram left its sender's address behind.
     #[test]
     fn wake_unblocks_the_receiver() {
         let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
         let receiver = socket.try_clone().unwrap();
-        let (done, finished) = std::sync::mpsc::channel();
-        std::thread::spawn(move || {
+        let (got, received) = std::sync::mpsc::channel();
+        let thread = std::thread::spawn(move || {
             let mut buf = [0u8; 16];
-            let _ = receiver.recv_from(&mut buf);
-            let _ = done.send(());
+            loop {
+                let result = receive(&receiver, &mut buf).map(|(n, _)| n);
+                let over = result.is_err();
+                let _ = got.send(result);
+                if over {
+                    break;
+                }
+            }
         });
+        let wait = std::time::Duration::from_secs(2);
+        socket.send_to(b"voice", socket.local_addr().unwrap()).unwrap();
+        assert_eq!(received.recv_timeout(wait).expect("no datagram").unwrap(), 5);
         std::thread::sleep(std::time::Duration::from_millis(50));
         wake(&socket);
-        assert!(finished.recv_timeout(std::time::Duration::from_secs(2)).is_ok(), "the receiver is still blocked");
+        assert!(received.recv_timeout(wait).expect("the receiver is still blocked, or panicked").is_err());
+        thread.join().unwrap();
     }
 }
