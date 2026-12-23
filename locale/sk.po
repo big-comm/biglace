@@ -884,8 +884,8 @@ msgstr "Odstrániť správu?"
 msgid "Delete {count} messages?"
 msgstr "Odstrániť správy ({count})?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„Pre všetkých“ ju odstráni aj z ostatných počítačov."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„Pre všetkých“ ju odstráni aj z ostatných počítačov."
 
 msgid "It's removed from this computer only."
 msgstr "Odstráni sa len z tohto počítača."
@@ -1280,9 +1280,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Zatiaľ nie ste v žiadnej skupine. Vytvorte ju v Skupinách."
 
-msgid "People in the room"
-msgstr "Ľudia v miestnosti"
-
 msgid "Everyone"
 msgstr "Všetci"
 
@@ -1295,11 +1292,12 @@ msgstr "Stlmiť"
 msgid "Mute your microphone for everyone"
 msgstr "Stlmiť mikrofón pre všetkých"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Ktorý mikrofón"
+
 msgid "Which camera"
 msgstr "Ktorá kamera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Zahrnúť zvuk počítača pri zdieľaní obrazovky"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1334,23 +1332,9 @@ msgstr "Pripojiť sa k miestnosti {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Nepodarilo sa pripojiť k {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Ukazujete svoju obrazovku miestnosti"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Ukazujete svoju obrazovku · sleduje 1 osoba"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Ukazujete svoju obrazovku · sledujúci: {count}"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Miestnosť {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · hovorí: {talking}"
 
 msgid "connecting…"
 msgstr "pripája sa…"
@@ -1370,14 +1354,8 @@ msgstr "Zdieľa obrazovku"
 msgid "In control"
 msgstr "Ovláda"
 
-msgid "Controls your screen now"
-msgstr "Teraz ovláda vašu obrazovku"
-
 msgid "Watching"
 msgstr "Sleduje"
-
-msgid "Watching your screen"
-msgstr "Sleduje vašu obrazovku"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1387,15 +1365,20 @@ msgid "Watch"
 msgstr "Sledovať"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} žiada o ovládanie vašej obrazovky"
+msgid "{user} wants to control your screen"
+msgstr "{user} chce ovládať vašu obrazovku"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Bude môcť používať vašu myš a klávesnicu. Ovládanie si môžete kedykoľvek "
-"vziať späť."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Bude môcť používať vašu myš a klávesnicu."
+
+msgid "To take control back"
+msgstr "Prevzatie ovládania späť"
+
+msgid "At any time"
+msgstr "Kedykoľvek"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Bez odpovede bude žiadosť po 1 minúte zamietnutá."
 
 msgid "Deny"
 msgstr "Zamietnuť"
@@ -1415,9 +1398,6 @@ msgstr "V tomto počítači sa nenašla žiadna kamera"
 msgid "Stop sharing"
 msgstr "Zastaviť zdieľanie"
 
-msgid "Share screen"
-msgstr "Zdieľať obrazovku"
-
 msgid "Stop showing your screen to the room"
 msgstr "Prestať ukazovať obrazovku miestnosti"
 
@@ -1435,9 +1415,6 @@ msgstr "Zabrániť mu používať vašu myš a klávesnicu"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Nechať ho používať vašu myš a klávesnicu"
-
-msgid "Sound level"
-msgstr "Úroveň zvuku"
 
 msgid "Unmute"
 msgstr "Zapnúť zvuk"
@@ -1523,15 +1500,14 @@ msgstr "Vyberte obrázok pozadia"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "VPN klient pre mesh siete BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "Hotovo. Na pripojenie alebo odpojenie už nebudete potrebovať heslo."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "Hotovo. Na pripojenie alebo odpojenie už nebudete potrebovať heslo."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Zlyhalo: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Zlyhalo: {error}"
 
-msgid "Tailscale operator"
-msgstr "Operátor Tailscale"
+#~ msgid "Tailscale operator"
+#~ msgstr "Operátor Tailscale"
 
 msgid "OK"
 msgstr "OK"
@@ -1551,19 +1527,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Opustiť sieť?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Toto zariadenie opustí sieť a jeho názov sa uvoľní. Váš účet {user} zostane "
-"zachovaný: neskôr sa môžete vrátiť z tohto počítača bez pozvánky.\n"
-"\n"
-"Ak sa nevrátite, odstráňte účet a uvoľní sa aj meno {user}."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Toto zariadenie opustí sieť a jeho názov sa uvoľní. Váš účet {user} zostane "
+#~ "zachovaný: neskôr sa môžete vrátiť z tohto počítača bez pozvánky.\n"
+#~ "\n"
+#~ "Ak sa nevrátite, odstráňte účet a uvoľní sa aj meno {user}."
 
 msgid "Leave and delete account"
 msgstr "Opustiť a odstrániť účet"
@@ -1597,19 +1572,18 @@ msgstr "Odhlásené."
 msgid "Couldn't reach the server"
 msgstr "Server je nedostupný"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Riadiaci server nepotvrdil odhlásenie: {error}\n"
-"\n"
-"Na tomto počítači sa môžete aj tak odhlásiť: BigLace zabudne uložený kľúč a "
-"účet a odpojí sa. Server bude toto zariadenie uvádzať, kým ho správca "
-"neodstráni."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Riadiaci server nepotvrdil odhlásenie: {error}\n"
+#~ "\n"
+#~ "Na tomto počítači sa môžete aj tak odhlásiť: BigLace zabudne uložený kľúč a "
+#~ "účet a odpojí sa. Server bude toto zariadenie uvádzať, kým ho správca "
+#~ "neodstráni."
 
 msgid "Sign out on this computer"
 msgstr "Odhlásiť sa na tomto počítači"
@@ -1844,8 +1818,8 @@ msgstr "Povoliť vzdialený prístup?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> chce <b>vidieť a ovládať</b> túto obrazovku."
 
-msgid "Person"
-msgstr "Osoba"
+#~ msgid "Person"
+#~ msgstr "Osoba"
 
 msgid "Device"
 msgstr "Zariadenie"
@@ -2503,6 +2477,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Stlmiť alebo zapnúť mikrofón v miestnosti BigLace"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Ukončiť vzdialený prístup všetkých k tomuto počítaču"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace ešte nepozná sieťovú kartu tohto počítača"
 
@@ -2873,8 +2850,8 @@ msgid ""
 msgstr ""
 "{name} nie je v miestnej sieti dostupné — skúste to znova, keď bude nablízku"
 
-msgid "End remote access"
-msgstr "Ukončiť vzdialený prístup"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Ukončiť vzdialený prístup (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Ako vás všetci vidia v konverzáciách."
@@ -3277,9 +3254,8 @@ msgstr "Použiť ako webkameru"
 msgid "Use {name} as a webcam?"
 msgstr "Použiť {name} ako webkameru?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Vyberte, čo môže tento počítač používať. Telefón sa pred spustením opýta a ktorákoľvek strana to môže zastaviť."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Vyberte, čo môže tento počítač používať. Telefón sa pred spustením opýta a ktorákoľvek strana to môže zastaviť."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3903,3 +3879,430 @@ msgstr "Používateľ {user} neodpovedal"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Spojenie s používateľom {user} sa stratilo. Požiadajte o opätovné odoslanie súborov."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Ponechať túto osobu veľkú, nech hovorí ktokoľvek"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Celá obrazovka"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Ukončiť celú obrazovku"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Zvuk počítača"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Vašu obrazovku zatiaľ nikto nesleduje"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Viac"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Zdieľate svoju obrazovku"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Zdieľate svoju obrazovku · sleduje 1"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Zdieľate svoju obrazovku · sledujúci: {count}"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Zdieľa sa"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Zdieľať"
+
+#: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Zdieľať obrazovku"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room will see your screen."
+msgstr "Všetci v miestnosti uvidia vašu obrazovku."
+
+#: src/window/rooms.rs
+msgid "Who can use your mouse and keyboard"
+msgstr "Kto môže používať vašu myš a klávesnicu"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Nikto"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Všetci len sledujú"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Môže používať vašu obrazovku"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Naživo na YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Vysielať na YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Zastaviť vysielanie"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Vložte kľúč streamu z YouTube Štúdia (Vytvoriť, Spustiť živý prenos, Stream). Zostane vo vašej kľúčenke na budúce."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Kľúč streamu"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Spustiť naživo"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Nepodarilo sa spustiť živý prenos: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Kľúč streamu sa nepodarilo uložiť: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "Stream na YouTube sa zastavil: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Zmeniť kľúč"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} vysiela miestnosť naživo na YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "vybraná kamera nie je pripojená"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Kamera sa zastavila a bola vypnutá"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kamera na 30 snímok/s"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Menej snímok za sekundu pre menej vyťažený počítač aj pripojenie"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Mikrofón nie je možné použiť: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Šírka konverzácie"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Zdvihnúť ruku"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Spustiť ruku"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Spustiť ruku"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Požiadajte o slovo; ruka sa spustí, keď prehovoríte"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} dvíha ruku"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Ruka zdvihnutá"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "ruka zdvihnutá"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Len z tohto počítača"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Aj z ostatných počítačov"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Adresa"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Pri pripájaní a odpájaní už nemusíte zadávať heslo."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Pri pripájaní a odpájaní ďalej zadávajte heslo."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Nepodarilo sa to povoliť"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Meno {user} sa uvoľní; na návrat bude potrebná pozvánka"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Váš účet {user} zostane: môžete sa vrátiť z tohto počítača, bez pozvánky"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Server neodpovedal"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Nechať pomôcť"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Ukončí hovor a zatvorí okno"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Hovor pokračuje, so zapnutým mikrofónom"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Vypne mikrofón a zatvorí okno"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Zostanete v miestnosti, so zapnutým mikrofónom"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Telefón sa spýta pred spustením a ktorákoľvek strana to môže zastaviť."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Najprv sa pripojte k sieti."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Zložiť?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Opustiť miestnosť?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Pokračovať na pozadí"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Na tomto počítači sa môžete aj tak odhlásiť: BigLace zabudne uložený kľúč a účet a odpojí sa. Server bude toto zariadenie uvádzať, kým ho správca neodstráni."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "alebo"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Predvolený v systéme"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Obraz"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Snímky za sekundu"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} snímok/s"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Vaše pripojenie musí odosielať až {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Uložený vo vašej kľúčenke"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Zmeniť"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Zmeniť kvalitu"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Tento počítač nestíha {quality}: divákom sa obraz seká"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Tento počítač vysiela vo Full HD pri 30 snímkach za sekundu. Ostrejší alebo plynulejší obraz potrebuje grafickú kartu, ktorú na to BigLace dokáže využiť."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Vaše pripojenie nestíha {quality}: divákom sa obraz seká"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Úvod, prestávka a záver"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videá namiesto miestnosti"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Opakovať úvod"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Kým nezobrazíte miestnosť. Inak sa prehrá raz a potom sa zobrazí miestnosť."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Úvod"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Skôr než sa zobrazí miestnosť"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Prestávka"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Kým si dávate pauzu"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Záver"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Skôr než sa vysielanie zastaví"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Žiadne video"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Polárna žiara"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Krajina"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Vybrať video…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Vyberte video"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videá"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} tam už nie je"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace nedokáže prehrať {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Začať prestávku"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Zobraziť miestnosť"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Zastaviť hneď"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream"
+msgstr "Vysiela sa úvod"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream"
+msgstr "Vysiela sa prestávka"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream"
+msgstr "Vysiela sa záver"
+
+#: src/window/rooms.rs
+msgid "People watching don't see or hear the room"
+msgstr "Diváci nevidia ani nepočujú miestnosť"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Vysielanie sa po ňom zastaví"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Toto video sa nedá prehrať"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Diváci vidia čierny obraz a nepočujú miestnosť"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Opakuje sa"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Diváci vidia toto video a nevidia ani nepočujú miestnosť, kým ju znova nezobrazíte."

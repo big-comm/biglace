@@ -887,8 +887,8 @@ msgstr "Izbrisati poruku?"
 msgid "Delete {count} messages?"
 msgstr "Izbrisati poruke ({count})?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„Za sve” je uklanja i s ostalih računala."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„Za sve” je uklanja i s ostalih računala."
 
 msgid "It's removed from this computer only."
 msgstr "Uklanja se samo s ovog računala."
@@ -1280,9 +1280,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Još niste ni u jednoj grupi. Stvorite je u Grupama."
 
-msgid "People in the room"
-msgstr "Osobe u sobi"
-
 msgid "Everyone"
 msgstr "Svi"
 
@@ -1295,11 +1292,12 @@ msgstr "Utišaj"
 msgid "Mute your microphone for everyone"
 msgstr "Utišaj svoj mikrofon za sve"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Koji mikrofon"
+
 msgid "Which camera"
 msgstr "Koja kamera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Uključi zvuk računala pri dijeljenju zaslona"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1334,23 +1332,9 @@ msgstr "Uđi u sobu {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Ulazak u {group} nije uspio: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Pokazujete svoj zaslon sobi"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Pokazujete svoj zaslon · gleda 1 osoba"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Pokazujete svoj zaslon · gleda osoba: {count}"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Soba {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · govori: {talking}"
 
 msgid "connecting…"
 msgstr "povezivanje…"
@@ -1370,14 +1354,8 @@ msgstr "Dijeli zaslon"
 msgid "In control"
 msgstr "Upravlja"
 
-msgid "Controls your screen now"
-msgstr "Sada upravlja vašim zaslonom"
-
 msgid "Watching"
 msgstr "Gleda"
-
-msgid "Watching your screen"
-msgstr "Gleda vaš zaslon"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1387,15 +1365,20 @@ msgid "Watch"
 msgstr "Gledaj"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} traži upravljanje vašim zaslonom"
+msgid "{user} wants to control your screen"
+msgstr "{user} želi upravljati vašim zaslonom"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Moći će koristiti vaš miš i tipkovnicu. Upravljanje možete preuzeti natrag u "
-"bilo kojem trenutku."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Moći će koristiti vaš miš i tipkovnicu."
+
+msgid "To take control back"
+msgstr "Za preuzimanje upravljanja natrag"
+
+msgid "At any time"
+msgstr "U bilo kojem trenutku"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Bez odgovora zahtjev se odbija nakon 1 minute."
 
 msgid "Deny"
 msgstr "Odbij"
@@ -1415,9 +1398,6 @@ msgstr "Na ovom računalu nije pronađena kamera"
 msgid "Stop sharing"
 msgstr "Zaustavi dijeljenje"
 
-msgid "Share screen"
-msgstr "Dijeli zaslon"
-
 msgid "Stop showing your screen to the room"
 msgstr "Prestani pokazivati svoj zaslon sobi"
 
@@ -1435,9 +1415,6 @@ msgstr "Spriječi ih da koriste vaš miš i tipkovnicu"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Dopusti im korištenje vašeg miša i tipkovnice"
-
-msgid "Sound level"
-msgstr "Razina zvuka"
 
 msgid "Unmute"
 msgstr "Uključi zvuk"
@@ -1523,15 +1500,14 @@ msgstr "Odaberite sliku pozadine"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN klijent za BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "Gotovo. Više vam neće trebati lozinka za spajanje ili prekidanje veze."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "Gotovo. Više vam neće trebati lozinka za spajanje ili prekidanje veze."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Neuspješno: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Neuspješno: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale operater"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale operater"
 
 msgid "OK"
 msgstr "U redu"
@@ -1551,20 +1527,19 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Napustiti mrežu?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Ovaj uređaj napušta mrežu i njegov naziv postaje slobodan. Vaš račun {user} "
-"ostaje sačuvan: kasnije se možete vratiti s ovog računala, bez pozivnice.\n"
-"\n"
-"Ako se nećete vraćati, izbrišite račun i naziv {user} također postaje "
-"slobodan."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Ovaj uređaj napušta mrežu i njegov naziv postaje slobodan. Vaš račun {user} "
+#~ "ostaje sačuvan: kasnije se možete vratiti s ovog računala, bez pozivnice.\n"
+#~ "\n"
+#~ "Ako se nećete vraćati, izbrišite račun i naziv {user} također postaje "
+#~ "slobodan."
 
 msgid "Leave and delete account"
 msgstr "Napusti i izbriši račun"
@@ -1597,19 +1572,18 @@ msgstr "Odjavljeni ste."
 msgid "Couldn't reach the server"
 msgstr "Poslužitelj nije dostupan"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Upravljački poslužitelj nije potvrdio odjavu: {error}\n"
-"\n"
-"Ipak se možete odjaviti na ovom računalu: BigLace zaboravlja spremljeni "
-"ključ i račun te prekida vezu. Poslužitelj će i dalje navoditi ovaj uređaj "
-"dok ga administrator ne ukloni."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Upravljački poslužitelj nije potvrdio odjavu: {error}\n"
+#~ "\n"
+#~ "Ipak se možete odjaviti na ovom računalu: BigLace zaboravlja spremljeni "
+#~ "ključ i račun te prekida vezu. Poslužitelj će i dalje navoditi ovaj uređaj "
+#~ "dok ga administrator ne ukloni."
 
 msgid "Sign out on this computer"
 msgstr "Odjavi se na ovom računalu"
@@ -1844,8 +1818,8 @@ msgstr "Dopustiti daljinski pristup?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> želi <b>gledati i upravljati</b> ovim zaslonom."
 
-msgid "Person"
-msgstr "Osoba"
+#~ msgid "Person"
+#~ msgstr "Osoba"
 
 msgid "Device"
 msgstr "Uređaj"
@@ -2506,6 +2480,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Isključi ili uključi mikrofon u BigLace sobi"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Završi daljinski pristup svih ovom računalu"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace još ne poznaje mrežnu karticu tog računala"
 
@@ -2875,8 +2852,8 @@ msgid ""
 msgstr ""
 "{name} nije dostupan u lokalnoj mreži — pokušajte ponovno kad bude u blizini"
 
-msgid "End remote access"
-msgstr "Završi daljinski pristup"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Završi daljinski pristup (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Kako vas svi vide u razgovorima."
@@ -3279,9 +3256,8 @@ msgstr "Koristi kao web-kameru"
 msgid "Use {name} as a webcam?"
 msgstr "Koristiti {name} kao web-kameru?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Odaberite što ovo računalo smije koristiti. Telefon pita prije početka, a bilo koja strana može to zaustaviti."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Odaberite što ovo računalo smije koristiti. Telefon pita prije početka, a bilo koja strana može to zaustaviti."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3911,3 +3887,430 @@ msgstr "Korisnik {user} nije odgovorio"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Veza s korisnikom {user} je prekinuta. Zatražite da ponovno pošalje datoteke."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Zadrži ovu osobu velikom, tko god govori"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Cijeli zaslon"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Izađi iz cijelog zaslona"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Zvuk računala"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Još nitko ne gleda vaš zaslon"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Više"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Dijelite svoj zaslon"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Dijelite svoj zaslon · gleda 1"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Dijelite svoj zaslon · gledatelji: {count}"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Dijeljenje"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Dijeli"
+
+#: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Dijeljenje zaslona"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room will see your screen."
+msgstr "Svi u sobi vidjet će vaš zaslon."
+
+#: src/window/rooms.rs
+msgid "Who can use your mouse and keyboard"
+msgstr "Tko smije koristiti vaš miš i tipkovnicu"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Nitko"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Svi samo gledaju"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Smije koristiti vaš zaslon"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Uživo na YouTubeu"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Emitiraj na YouTubeu"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Zaustavi emitiranje"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Zalijepite ključ streama iz YouTube Studija (Izradi, Emitiraj uživo, Stream). Ostaje u vašem privjesku ključeva za sljedeći put."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Ključ streama"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Kreni uživo"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Nije moguće krenuti uživo: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Ključ streama nije moguće sačuvati: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "Emitiranje na YouTubeu je zaustavljeno: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Promijeni ključ"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} emitira sobu uživo na YouTubeu"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "odabrana kamera nije povezana"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Kamera se zaustavila i isključena je"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kamera na 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Manje sličica u sekundi, za manje opterećeno računalo i vezu"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Mikrofon se ne može koristiti: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Širina razgovora"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Podigni ruku"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Spusti ruku"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Spusti svoju ruku"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Zatraži riječ; ruka se spušta kad progovoriš"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} diže ruku"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Ruka podignuta"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "ruka podignuta"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Samo s ovog računala"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "I s ostalih računala"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Adresa"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Više ne morate upisivati lozinku za povezivanje ili prekid veze."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "I dalje upisujte lozinku za povezivanje i prekid veze."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Nije uspjelo dopustiti"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Ime {user} postaje slobodno; za povratak je potrebna pozivnica"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Vaš račun {user} ostaje: možete se vratiti s ovog računala, bez pozivnice"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Poslužitelj nije odgovorio"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Dopusti pomoć"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Završava poziv i zatvara prozor"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Poziv se nastavlja, s uključenim mikrofonom"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Isključuje mikrofon i zatvara prozor"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Ostajete u sobi, s uključenim mikrofonom"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Telefon pita prije početka, a bilo koja strana može prekinuti."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Najprije se povežite s mrežom."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Prekinuti poziv?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Napustiti sobu?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Nastavi u pozadini"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Ipak se možete odjaviti na ovom računalu: BigLace zaboravlja spremljeni ključ i račun te prekida vezu. Poslužitelj će i dalje navoditi ovaj uređaj dok ga administrator ne ukloni."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "ili"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Zadani u sustavu"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Slika"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Sličice u sekundi"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Vaša veza mora slati do {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Čuva se u vašem privjesku ključeva"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Promijeni"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Promijeni kvalitetu"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Ovo računalo ne može pratiti {quality}: gledateljima slika zapinje"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Ovo računalo emitira u Full HD-u uz 30 sličica u sekundi. Za oštriju ili glatkiju sliku potrebna je grafička kartica koju BigLace može koristiti za to."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Vaša veza ne može pratiti {quality}: gledateljima slika zapinje"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Uvod, pauza i završetak"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videozapisi umjesto sobe"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Ponavljaj uvod"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Dok ne prikažete sobu. Inače se reproducira jednom, a zatim se prikazuje soba."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Uvod"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Prije nego što se prikaže soba"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Pauza"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Dok ste na pauzi"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Završetak"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Prije nego što emitiranje prestane"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Bez videozapisa"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Polarna svjetlost"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Krajolik"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Odaberi videozapis…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Odaberite videozapis"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videozapisi"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} više nije ondje"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace ne može reproducirati {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Započni pauzu"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Prikaži sobu"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Zaustavi odmah"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream"
+msgstr "Emitira se uvod"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream"
+msgstr "Emitira se pauza"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream"
+msgstr "Emitira se završetak"
+
+#: src/window/rooms.rs
+msgid "People watching don't see or hear the room"
+msgstr "Gledatelji ne vide i ne čuju sobu"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Emitiranje nakon njega prestaje"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Ovaj se videozapis ne može reproducirati"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Gledatelji vide crnu sliku i ne čuju sobu"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Ponavlja se"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Gledatelji vide ovaj videozapis, a ne vide i ne čuju sobu dok je ponovno ne prikažete."

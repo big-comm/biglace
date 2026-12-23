@@ -886,8 +886,8 @@ msgstr "Eliminar a mensagem?"
 msgid "Delete {count} messages?"
 msgstr "Eliminar {count} mensagens?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "“Para todos” também a elimina dos outros computadores."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "“Para todos” também a elimina dos outros computadores."
 
 msgid "It's removed from this computer only."
 msgstr "É eliminada apenas deste computador."
@@ -1288,9 +1288,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Ainda não está em nenhum grupo. Crie um em Grupos."
 
-msgid "People in the room"
-msgstr "Pessoas na sala"
-
 msgid "Everyone"
 msgstr "Todos"
 
@@ -1303,11 +1300,12 @@ msgstr "Silenciar"
 msgid "Mute your microphone for everyone"
 msgstr "Silenciar o seu microfone para todos"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Qual microfone"
+
 msgid "Which camera"
 msgstr "Qual câmara"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Incluir o som do computador ao partilhar o ecrã"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1342,23 +1340,9 @@ msgstr "Entrar na sala {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Não foi possível entrar em {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Está a mostrar o seu ecrã à sala"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Está a mostrar o seu ecrã · 1 pessoa a ver"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Está a mostrar o seu ecrã · {count} pessoas a ver"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Sala {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} a falar"
 
 msgid "connecting…"
 msgstr "a ligar…"
@@ -1378,14 +1362,8 @@ msgstr "A partilhar o ecrã"
 msgid "In control"
 msgstr "No controlo"
 
-msgid "Controls your screen now"
-msgstr "Está a controlar o seu ecrã agora"
-
 msgid "Watching"
 msgstr "A ver"
-
-msgid "Watching your screen"
-msgstr "A ver o seu ecrã"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1395,15 +1373,20 @@ msgid "Watch"
 msgstr "Ver"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} pede para controlar o seu ecrã"
+msgid "{user} wants to control your screen"
+msgstr "{user} quer controlar o seu ecrã"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"A pessoa poderá usar o seu rato e teclado. Pode retomar o controlo a "
-"qualquer momento."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "A pessoa poderá usar o seu rato e teclado."
+
+msgid "To take control back"
+msgstr "Para retomar o controlo"
+
+msgid "At any time"
+msgstr "A qualquer momento"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Sem resposta, é recusado em 1 minuto."
 
 msgid "Deny"
 msgstr "Recusar"
@@ -1423,9 +1406,6 @@ msgstr "Nenhuma câmara encontrada neste computador"
 msgid "Stop sharing"
 msgstr "Parar de partilhar"
 
-msgid "Share screen"
-msgstr "Partilhar ecrã"
-
 msgid "Stop showing your screen to the room"
 msgstr "Parar de mostrar o seu ecrã à sala"
 
@@ -1443,9 +1423,6 @@ msgstr "Impedir que a pessoa use o seu rato e teclado"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Deixar a pessoa usar o seu rato e teclado"
-
-msgid "Sound level"
-msgstr "Nível do som"
 
 msgid "Unmute"
 msgstr "Reativar microfone"
@@ -1531,15 +1508,14 @@ msgstr "Escolha uma imagem de fundo"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Cliente VPN em malha para BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "Pronto. Já não precisará da palavra-passe para ligar ou desligar."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "Pronto. Já não precisará da palavra-passe para ligar ou desligar."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Falhou: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Falhou: {error}"
 
-msgid "Tailscale operator"
-msgstr "Operador do Tailscale"
+#~ msgid "Tailscale operator"
+#~ msgstr "Operador do Tailscale"
 
 msgid "OK"
 msgstr "OK"
@@ -1559,20 +1535,19 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Sair da rede?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Este dispositivo sai da rede e o respetivo nome fica livre. A sua conta "
-"{user} é mantida: pode voltar mais tarde a partir deste computador, sem "
-"convite.\n"
-"\n"
-"Se não pretende voltar, elimine a conta e o nome {user} também fica livre."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Este dispositivo sai da rede e o respetivo nome fica livre. A sua conta "
+#~ "{user} é mantida: pode voltar mais tarde a partir deste computador, sem "
+#~ "convite.\n"
+#~ "\n"
+#~ "Se não pretende voltar, elimine a conta e o nome {user} também fica livre."
 
 msgid "Leave and delete account"
 msgstr "Sair e eliminar a conta"
@@ -1606,19 +1581,18 @@ msgstr "Sessão terminada."
 msgid "Couldn't reach the server"
 msgstr "Não foi possível contactar o servidor"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"O servidor de controlo não confirmou o fim da sessão: {error}\n"
-"\n"
-"Pode mesmo assim terminar a sessão neste computador: o BigLace esquece a "
-"chave e a conta guardadas e desliga-se. O servidor continua a listar este "
-"dispositivo até um administrador o remover."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "O servidor de controlo não confirmou o fim da sessão: {error}\n"
+#~ "\n"
+#~ "Pode mesmo assim terminar a sessão neste computador: o BigLace esquece a "
+#~ "chave e a conta guardadas e desliga-se. O servidor continua a listar este "
+#~ "dispositivo até um administrador o remover."
 
 msgid "Sign out on this computer"
 msgstr "Terminar sessão neste computador"
@@ -1855,8 +1829,8 @@ msgstr "Permitir acesso remoto?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> quer <b>ver e controlar</b> este ecrã."
 
-msgid "Person"
-msgstr "Pessoa"
+#~ msgid "Person"
+#~ msgstr "Pessoa"
 
 msgid "Device"
 msgstr "Dispositivo"
@@ -2521,6 +2495,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Silenciar ou reativar o microfone numa sala do BigLace"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Encerrar o acesso remoto de todos a este computador"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "o BigLace ainda não conhece a placa de rede desse computador"
 
@@ -2893,8 +2870,8 @@ msgstr ""
 "não é possível chegar a {name} na rede local — tente de novo quando estiver "
 "por perto"
 
-msgid "End remote access"
-msgstr "Encerrar acesso remoto"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Encerrar acesso remoto (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Como todos o veem nas conversas."
@@ -3172,13 +3149,12 @@ msgstr "Usar como câmara web"
 msgid "Use {name} as a webcam?"
 msgstr "Usar {name} como câmara web?"
 
-#: src/window/webcam_ui.rs
-msgid ""
-"Pick what this computer gets. The phone asks before it starts, and either "
-"side can stop it."
-msgstr ""
-"Escolha o que este computador pode usar. O telemóvel pergunta antes de "
-"começar, e qualquer um dos lados pode parar."
+#~ msgid ""
+#~ "Pick what this computer gets. The phone asks before it starts, and either "
+#~ "side can stop it."
+#~ msgstr ""
+#~ "Escolha o que este computador pode usar. O telemóvel pergunta antes de "
+#~ "começar, e qualquer um dos lados pode parar."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -4041,3 +4017,430 @@ msgstr "{user} não respondeu"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "A ligação a {user} foi interrompida. Peça para enviarem os ficheiros de novo."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Manter esta pessoa em grande, seja quem for a falar"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Ecrã inteiro"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Sair do ecrã inteiro"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Som do PC"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Ainda ninguém está a ver o seu ecrã"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Mais"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Está a partilhar o seu ecrã"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Está a partilhar o seu ecrã · 1 a ver"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Está a partilhar o seu ecrã · {count} a ver"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "A partilhar"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Partilhar"
+
+#: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Partilhar o seu ecrã"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room will see your screen."
+msgstr "Todos na sala vão ver o seu ecrã."
+
+#: src/window/rooms.rs
+msgid "Who can use your mouse and keyboard"
+msgstr "Quem pode usar o seu rato e teclado"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Ninguém"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Todos apenas veem"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Pode usar o seu ecrã"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Em direto no YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Transmitir no YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Parar a transmissão"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Cole a chave de stream do YouTube Studio (Criar, Emitir em direto, Stream). Fica guardada no seu porta-chaves para a próxima vez."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Chave de stream"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Emitir em direto"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Não foi possível emitir em direto: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Não foi possível guardar a chave de stream: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "A transmissão no YouTube parou: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Mudar a chave"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} está a transmitir a sala em direto no YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "a câmara escolhida não está conectada"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "A câmara parou e foi desligada"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Câmara a 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Menos imagens por segundo, para aliviar o computador e a ligação"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Não é possível usar o microfone: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Largura da conversa"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Levantar a mão"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Baixar a mão"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Baixar a sua mão"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Peça a vez para falar; a mão baixa sozinha quando falar"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} levantou a mão"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Mão levantada"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "mão levantada"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Só deste computador"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Também dos outros computadores"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Endereço"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Já não precisa de escrever a palavra-passe para ligar ou desligar."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Continue a escrever a palavra-passe para ligar e desligar."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Não foi possível permitir"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "O nome {user} fica livre; para voltar, é preciso um convite"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "A sua conta {user} mantém-se: pode voltar a partir deste computador, sem convite"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "O servidor não respondeu"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Deixar ajudar"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Termina a chamada e fecha a janela"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "A chamada continua, com o microfone ligado"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Desliga o microfone e fecha a janela"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Continua na sala, com o microfone ligado"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "O telemóvel pergunta antes de começar, e qualquer um dos lados pode parar."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Ligue-se primeiro à rede."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Desligar a chamada?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Sair da sala?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Manter em segundo plano"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Pode mesmo assim terminar a sessão neste computador: o BigLace esquece a chave e a conta guardadas e desliga-se. O servidor continua a listar este dispositivo até um administrador o remover."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "ou"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Predefinido do sistema"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Imagem"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Fotogramas por segundo"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "A sua ligação tem de enviar até {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Guardada no seu porta-chaves"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Alterar"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Alterar qualidade"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Este computador não acompanha {quality}: quem assiste vê a imagem aos saltos"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Este computador transmite em Full HD a 30 fotogramas por segundo. Uma imagem mais nítida ou mais fluida precisa de uma placa gráfica que o BigLace possa usar para isso."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "A sua ligação não acompanha {quality}: quem assiste vê a imagem aos saltos"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Abertura, intervalo e encerramento"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Vídeos no lugar da sala"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Repetir a abertura"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Até mostrar a sala. Caso contrário, é reproduzida uma vez e a sala aparece a seguir."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Abertura"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Antes de a sala aparecer"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Intervalo"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Enquanto faz uma pausa"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Encerramento"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Antes de a transmissão parar"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Nenhum vídeo"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Aurora"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Paisagem"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Escolher um vídeo…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Escolha um vídeo"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Vídeos"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} já não está lá"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "O BigLace não consegue reproduzir {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Iniciar o intervalo"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Mostrar a sala"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Parar agora"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream"
+msgstr "A abertura está no ar"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream"
+msgstr "O intervalo está no ar"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream"
+msgstr "O encerramento está no ar"
+
+#: src/window/rooms.rs
+msgid "People watching don't see or hear the room"
+msgstr "Quem assiste não vê nem ouve a sala"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "A transmissão termina a seguir"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Não é possível reproduzir este vídeo"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Quem assiste vê o ecrã preto e não ouve a sala"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Repete-se"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Quem assiste vê este vídeo, sem ver nem ouvir a sala, até que a sala seja mostrada de novo."

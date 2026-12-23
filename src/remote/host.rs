@@ -554,14 +554,14 @@ fn pipewire_capture(fd: i32, node: u32, serial: Option<u64>) -> String {
 }
 
 #[cfg(target_os = "linux")]
-pub(crate) fn open_source(want: Pointer, rate: RateMode) -> anyhow::Result<Source> {
+pub(crate) fn open_source(want: Pointer, rate: RateMode, input: bool) -> anyhow::Result<Source> {
     use std::os::fd::AsRawFd;
     if super::wayland_session() {
         // Only a room's shared screen keeps the pointer in the video (the
         // people watching follow it). One person seeing and controlling
         // uses their own pointer — it follows their hand at once, where one
         // drawn in the video comes back late.
-        let portal = super::portal::start(want == Pointer::Embedded)?;
+        let portal = super::portal::start(want == Pointer::Embedded, input)?;
         let pointer = if portal.cursor_embedded { Pointer::Embedded } else { Pointer::Local };
         let capture = pipewire_capture(portal.fd.as_raw_fd(), portal.node, portal.serial);
         // Copy path, for compositors or GPUs without DMA-BUF/VA-API.
@@ -594,7 +594,7 @@ pub(crate) fn open_source(want: Pointer, rate: RateMode) -> anyhow::Result<Sourc
 }
 
 #[cfg(not(target_os = "linux"))]
-pub(crate) fn open_source(_want: Pointer, _rate: RateMode) -> anyhow::Result<Source> {
+pub(crate) fn open_source(_want: Pointer, _rate: RateMode, _input: bool) -> anyhow::Result<Source> {
     anyhow::bail!("screen sharing is not available on this system")
 }
 
@@ -608,7 +608,7 @@ fn run_session(mut stream: TcpStream, stop: &StopHandle, protocol: u32, identity
     // Protocol 4 viewers learn the pointer's shape (X11) or get it in the
     // frames (Wayland).
     let want = if protocol >= 4 { Pointer::Shapes } else { Pointer::Local };
-    let source = match open_source(want, RateMode::FollowsLink) {
+    let source = match open_source(want, RateMode::FollowsLink, true) {
         Ok(s) => s,
         Err(e) => {
             tailscale::dbg(&format!("remote: no screen source: {e}"));
@@ -795,7 +795,7 @@ fn run_session(mut stream: TcpStream, stop: &StopHandle, protocol: u32, identity
             keep_fd = None;
             keep_damage = None;
         }
-        match open_source(want, RateMode::FollowsLink) {
+        match open_source(want, RateMode::FollowsLink, true) {
             Ok(fresh) => {
                 pipelines = fresh.pipelines;
                 dirty = fresh.dirty;

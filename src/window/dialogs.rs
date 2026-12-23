@@ -41,12 +41,21 @@ pub fn show_set_operator(parent: &libadwaita::ApplicationWindow) {
     super::run_in_background(
         || tailscale::set_operator_current_user().map_err(|e| e.to_string()),
         move |result| {
-            let body = match &result {
-                Ok(()) => tr!("Done. You will no longer need a password to connect or disconnect."),
-                Err(e) => trf!("Failed: {error}", "error" => e),
-            };
-            let dlg = big_gtk_kit::alert::Alert::new(Some(&parent_w), Some(&tr!("Tailscale operator")), Some(&body));
+            use super::alert_face::{face, symbol, Tone};
+            let dlg = big_gtk_kit::alert::Alert::new(Some(&parent_w), None, None);
+            match &result {
+                Ok(()) => {
+                    let hero = symbol("emblem-ok-symbolic", Tone::Success);
+                    face(dlg.dialog(), &hero, &tr!("Done"), &tr!("You no longer need to type the password to connect or disconnect."));
+                }
+                Err(e) => {
+                    let hero = symbol("dialog-warning-symbolic", Tone::Warning);
+                    let body = tr!("Keep typing the password to connect and disconnect.");
+                    face(dlg.dialog(), &hero, &tr!("Couldn't allow it"), &body).append(&super::alert_face::error_text(e));
+                }
+            }
             dlg.add_response("ok", &tr!("OK"));
+            dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Suggested);
             dlg.present();
         },
     );
@@ -75,58 +84,67 @@ pub fn confirm_sign_out(
     let account = cfg.borrow().account_user.clone();
     let external = cfg.borrow().external_login;
 
+    use super::alert_face::{face, symbol, Choice, Tone};
     let dlg = if external {
         // Tailscale's own login: leaving only makes BigLace forget it.
-        let dlg = big_gtk_kit::alert::Alert::new(
-            Some(parent),
-            Some(&tr!("Stop using this network?")),
-            Some(&tr!(
-                "BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."
-            )),
+        let dlg = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
+        face(
+            dlg.dialog(),
+            &symbol("system-log-out-symbolic", Tone::Plain),
+            &tr!("Stop using this network?"),
+            &tr!("BigLace forgets this network. Tailscale stays signed in and connected on this computer: to sign out of it, use Tailscale itself."),
         );
         dlg.add_response("cancel", &tr!("Cancel"));
         dlg.add_response("forget", &tr!("Stop using"));
         dlg.set_response_appearance("forget", libadwaita::ResponseAppearance::Destructive);
         dlg
     } else if account.is_empty() {
-        let dlg = big_gtk_kit::alert::Alert::new(
-            Some(parent),
-            Some(&tr!("Sign out of current account?")),
-            Some(&tr!(
+        let dlg = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
+        face(
+            dlg.dialog(),
+            &symbol("system-log-out-symbolic", Tone::Danger),
+            &tr!("Sign out of current account?"),
+            &tr!(
                 "This will disconnect from the network, sign this device out of \
                  the current control server, and forget the saved password. You'll \
                  then be able to sign in with a different account."
-            )),
+            ),
         );
         dlg.add_response("cancel", &tr!("Cancel"));
         dlg.add_response("ok", &tr!("Sign out"));
         dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Destructive);
         dlg
     } else {
-        let dlg = big_gtk_kit::alert::Alert::new(
-            Some(parent),
-            Some(&tr!("Leave the network?")),
-            Some(&trf!(
-                "This device leaves the network and its name becomes free. Your account {user} is kept: you can come back later from this computer, without an invite.\n\nIf you won't come back, delete the account and the name {user} becomes free too.",
-                "user" => account
-            )),
-        );
-        dlg.add_response("cancel", &tr!("Cancel"));
-        dlg.add_response("delete", &tr!("Leave and delete account"));
-        dlg.add_response("ok", &tr!("Leave"));
-        dlg.set_response_appearance("delete", libadwaita::ResponseAppearance::Destructive);
-        dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Suggested);
+        let dlg = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
+        let column = face(dlg.dialog(), &symbol("system-log-out-symbolic", Tone::Plain), &tr!("Leave the network?"), "");
         // Deleting goes through the panel, reached over the tunnel.
-        if !online {
-            dlg.set_response_enabled("delete", false);
-            dlg.set_extra_child(Some(
-                &gtk4::Label::builder()
-                    .label(tr!("Connect first to delete the account."))
-                    .css_classes(["dim-label", "caption"])
-                    .wrap(true)
-                    .build(),
-            ));
+        let delete_note = if online {
+            trf!("The name {user} becomes free; coming back takes an invite", "user" => account)
+        } else {
+            tr!("Connect first to delete the account.")
+        };
+        let options = [
+            Choice {
+                response: "ok",
+                icon: "system-log-out-symbolic",
+                title: &tr!("Leave"),
+                subtitle: &trf!("Your account {user} is kept: you can come back from this computer, without an invite", "user" => account),
+                tone: Tone::Plain,
+            },
+            Choice {
+                response: "delete",
+                icon: "user-trash-symbolic",
+                title: &tr!("Leave and delete account"),
+                subtitle: &delete_note,
+                tone: Tone::Danger,
+            },
+        ];
+        let list = super::alert_face::choices(dlg.dialog(), &options);
+        if let Some(row) = list.row_at_index(1).filter(|_| !online) {
+            row.set_sensitive(false);
         }
+        column.append(&list);
+        dlg.add_response("cancel", &tr!("Cancel"));
         dlg
     };
     dlg.set_default_response(Some("cancel"));
@@ -279,14 +297,15 @@ fn offer_local_sign_out(
     cfg: &Rc<RefCell<config::Config>>,
     error: &str,
 ) {
-    let dlg = big_gtk_kit::alert::Alert::new(
-        Some(parent),
-        Some(&tr!("Couldn't reach the server")),
-        Some(&trf!(
-            "The control server didn't confirm the sign-out: {error}\n\nYou can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it.",
-            "error" => error
-        )),
-    );
+    use super::alert_face::{error_text, face, symbol, Tone};
+    let dlg = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
+    face(
+        dlg.dialog(),
+        &symbol("network-error-symbolic", Tone::Warning),
+        &tr!("The server didn't answer"),
+        &tr!("You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."),
+    )
+    .append(&error_text(error));
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("local", &tr!("Sign out on this computer"));
     dlg.set_response_appearance("local", libadwaita::ResponseAppearance::Destructive);
@@ -635,13 +654,14 @@ pub fn show_names(parent: &libadwaita::ApplicationWindow, overlay: &libadwaita::
         &tr!("How this computer appears in the device list."),
     );
 
-    let dlg = big_gtk_kit::alert::Alert::new(Some(parent), Some(&tr!("Your names")), None);
+    let dlg = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
+    let hero = super::alert_face::symbol("avatar-default-symbolic", super::alert_face::Tone::Plain);
+    super::alert_face::face(dlg.dialog(), &hero, &tr!("Your names"), "").append(&outer);
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("save", &tr!("Save"));
     dlg.set_response_appearance("save", libadwaita::ResponseAppearance::Suggested);
     dlg.set_default_response(Some("save"));
     dlg.set_close_response("cancel");
-    dlg.set_extra_child(Some(&outer));
 
     let checks = NameChecks::new(panel, &dlg);
     let typing = checks.typing.clone();

@@ -1,4 +1,5 @@
 mod access_page;
+mod alert_face;
 mod animated_emoji;
 mod call_ui;
 mod chat;
@@ -9,15 +10,20 @@ mod composer;
 mod content;
 mod create_network;
 mod emoji_picker;
+mod device_picker;
 mod dialogs;
 mod groups;
 mod invites;
 mod join_dialog;
 mod launcher_badge;
+mod live_card;
+mod live_dialog;
+mod live_videos;
 mod peer_row;
 mod phone_link;
 mod phone_signin;
 mod remote_ui;
+mod room_dock;
 mod room_stage;
 mod rooms;
 mod sidebar;
@@ -53,9 +59,9 @@ use crate::tray;
 use crate::trf;
 
 /// The sidebar's width: a share of the window, within these bounds.
-const SIDEBAR_MIN: f64 = 220.0;
-const SIDEBAR_MAX: f64 = 280.0;
-const SIDEBAR_FRACTION: f64 = 0.26;
+const SIDEBAR_MIN: f64 = 180.0;
+const SIDEBAR_MAX: f64 = 220.0;
+const SIDEBAR_FRACTION: f64 = 0.2;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum AppState {
@@ -128,7 +134,7 @@ struct Ctx {
     /// (tailscale's `Online` field can oscillate around DERP heartbeats), so
     /// the user doesn't get spammed by KDE/GNOME's notification daemon.
     last_peer_notifications: Rc<RefCell<HashMap<String, std::time::Instant>>>,
-    /// Most recent Headscale `/health` result. Drives the badge in the header.
+    /// Most recent Headscale `/health` result. Drives the notice under the header.
     /// Defaults to true so a fresh launch doesn't briefly flash a red banner.
     health_ok: Arc<Mutex<bool>>,
     /// Auto-reconnect attempt counter — used to compute the exponential
@@ -201,8 +207,8 @@ struct Ctx {
 }
 
 pub fn build(app: &libadwaita::Application, start_hidden: bool) {
-    let ui = assemble(app);
     let cfg = Rc::new(RefCell::new(config::load()));
+    let ui = assemble(app, &cfg);
     let (refresh_tx, refresh_rx) = async_channel::unbounded::<()>();
     let (refresh_done_tx, refresh_done_rx) = async_channel::unbounded::<RefreshData>();
     let ctx = Ctx {
@@ -246,7 +252,7 @@ pub fn build(app: &libadwaita::Application, start_hidden: bool) {
 }
 
 /// The main window and its pages, nothing wired to the network yet.
-fn assemble(app: &libadwaita::Application) -> Ui {
+fn assemble(app: &libadwaita::Application, cfg: &Rc<RefCell<config::Config>>) -> Ui {
     style::install();
 
     // The size it had last time (or a comfortable first one).
@@ -264,7 +270,8 @@ fn assemble(app: &libadwaita::Application) -> Ui {
     chat_theme::apply_scheme(&chat_theme::load());
 
     // Navigation sidebar (sections + this device) | the selected section.
-    // Collapses to one pane with a back button on narrow windows.
+    // No width breakpoint on the window: GTK then keeps it as wide as the
+    // sidebar and the widest page need, in every language and text size.
     let split = libadwaita::NavigationSplitView::builder()
         .min_sidebar_width(SIDEBAR_MIN)
         .max_sidebar_width(SIDEBAR_MAX)
@@ -310,7 +317,7 @@ fn assemble(app: &libadwaita::Application) -> Ui {
     sections.add_named(&chat_page.toolbar, Some("chat"));
     crate::chat::start();
     crate::avatars::start();
-    let rooms_page = rooms::RoomsPage::build(&win, &toast);
+    let rooms_page = rooms::RoomsPage::build(&win, &toast, cfg);
     sections.add_named(&rooms_page.toolbar, Some("rooms"));
     sections.add_named(&groups_page.toolbar, Some("groups"));
     sections.add_named(&invites_page.toolbar, Some("invites"));
@@ -335,12 +342,6 @@ fn assemble(app: &libadwaita::Application) -> Ui {
     split.set_content(Some(&content_page));
 
     fold_sidebar(&split, &sidebar_widgets);
-
-    let breakpoint = libadwaita::Breakpoint::new(
-        libadwaita::BreakpointCondition::parse("max-width: 640sp").expect("valid breakpoint"),
-    );
-    breakpoint.add_setter(&split, "collapsed", Some(&true.to_value()));
-    big_gtk_kit::breakpoint::add(&win, breakpoint);
 
     // Typing on the device list goes straight into the search.
     content_widgets.search.set_key_capture_widget(Some(&content_widgets.peers_list));
@@ -410,10 +411,6 @@ fn fold_sidebar(split: &libadwaita::NavigationSplitView, sidebar_widgets: &sideb
     let compact = Rc::new(std::cell::Cell::new(window_geometry::load().sidebar_compact));
     {
         let (set_rail, compact) = (set_rail.clone(), compact.clone());
-        split.connect_collapsed_notify(move |split| set_rail(!split.is_collapsed() && compact.get()));
-    }
-    {
-        let (set_rail, compact) = (set_rail.clone(), compact.clone());
         sidebar_widgets.btn_rail.connect_clicked(move |_| {
             compact.set(!compact.get());
             window_geometry::set_sidebar_compact(compact.get());
@@ -432,19 +429,12 @@ fn rail_switch(split: &libadwaita::NavigationSplitView, sidebar: &sidebar::Sideb
     let anim: RefCell<Option<libadwaita::TimedAnimation>> = RefCell::default();
     let railed = Cell::new(false);
     move |rail: bool| {
-        // A narrow window shows one pane at a time: no rail there.
-        let rail = rail && !split.is_collapsed();
         if railed.replace(rail) == rail {
             return;
         }
         sidebar.set_rail(rail);
         if let Some(a) = anim.borrow_mut().take() {
             a.skip();
-        }
-        if split.is_collapsed() {
-            split.set_min_sidebar_width(SIDEBAR_MIN);
-            split.set_max_sidebar_width(SIDEBAR_MAX);
-            return;
         }
         let full = (f64::from(split.width()) * SIDEBAR_FRACTION).clamp(SIDEBAR_MIN, SIDEBAR_MAX);
         let (from, to) = if rail { (full, sidebar::RAIL_WIDTH) } else { (sidebar::RAIL_WIDTH, full) };
@@ -529,7 +519,7 @@ fn wire(ctx: &Ctx) -> bool {
                 h.update_room(room.clone());
             }
             if room.is_some() {
-                crate::room::shortcut::ensure();
+                crate::shortcut::ensure();
             }
         });
     }
@@ -836,25 +826,44 @@ fn setup_close_to_tray(ctx: &Ctx, tray_active: bool) {
 /// Hidden in a room or call, BigLace keeps the microphone with nothing on
 /// screen: closing asks whether to leave first.
 fn ask_before_hiding_in_a_room(win: &libadwaita::ApplicationWindow) -> big_gtk_kit::alert::WeakAlert {
-    let (heading, body, leave) = if matches!(crate::call::state(), crate::call::CallView::Active { .. }) {
+    use alert_face::{Choice, Tone};
+    let in_call = matches!(crate::call::state(), crate::call::CallView::Active { .. });
+    let (heading, leave, keep) = if in_call {
         (
             tr!("Hang up?"),
-            tr!("Closing only hides the window: the call goes on, with your microphone, until you hang up."),
-            tr!("Hang up and close"),
+            Choice {
+                response: "leave",
+                icon: "call-stop-symbolic",
+                title: &tr!("Hang up"),
+                subtitle: &tr!("Ends the call and closes the window"),
+                tone: Tone::Danger,
+            },
+            tr!("The call goes on, with your microphone on"),
         )
     } else {
         (
             tr!("Leave the room?"),
-            tr!("Closing only hides the window: you stay in the room, with your microphone, until you leave it."),
-            tr!("Leave and close"),
+            Choice {
+                response: "leave",
+                icon: "system-log-out-symbolic",
+                title: &tr!("Leave the room"),
+                subtitle: &tr!("Turns off your microphone and closes the window"),
+                tone: Tone::Plain,
+            },
+            tr!("You stay in the room, with your microphone on"),
         )
     };
-    let dlg = big_gtk_kit::alert::Alert::new(Some(win), Some(&heading), Some(&body));
+    let dlg = big_gtk_kit::alert::Alert::new(Some(win), None, None);
+    let face = alert_face::face(dlg.dialog(), &alert_face::symbol("audio-input-microphone-symbolic", Tone::Plain), &heading, "");
+    let keep = Choice {
+        response: "keep",
+        icon: "go-down-symbolic",
+        title: &tr!("Keep in background"),
+        subtitle: &keep,
+        tone: Tone::Plain,
+    };
+    face.append(&alert_face::choices(dlg.dialog(), &[leave, keep]));
     dlg.add_response("cancel", &tr!("Cancel"));
-    dlg.add_response("keep", &tr!("Keep in background"));
-    dlg.add_response("leave", &leave);
-    dlg.set_response_appearance("leave", libadwaita::ResponseAppearance::Suggested);
-    dlg.set_default_response(Some("leave"));
     dlg.set_close_response("cancel");
     let win = win.downgrade();
     dlg.connect_response(None, move |_, response| {
@@ -949,7 +958,7 @@ fn spawn_latency_worker(ctx: &Ctx) {
     });
 }
 
-/// Poll Headscale's `/health` every 60s and update the badge in the header.
+/// Poll Headscale's `/health` every 60s and update the notice under the header.
 /// Skipped while the user has no server configured.
 fn spawn_health_worker(ctx: &Ctx) {
     let kick = |url: String, health_ok: Arc<Mutex<bool>>, tx: async_channel::Sender<()>| {
@@ -1042,8 +1051,8 @@ fn spawn_reconnect_worker(ctx: &Ctx) {
 
 /// One-shot Github releases check. Compares `crate::BUILD_VERSION` against the
 /// `tag_name` of the latest release and stashes the new version string in
-/// `update_available` for the header badge to pick up. Silent on failure —
-/// no internet, rate-limit, or repo rename should never spam the user.
+/// `update_available` for the update notice to pick up. Silent on failure:
+/// no internet, a rate limit or a repository rename never bothers the user.
 fn spawn_update_check(ctx: &Ctx) {
     let update_available = ctx.update_available.clone();
     let tx = ctx.refresh_tx.clone();
@@ -1186,7 +1195,7 @@ fn version_minutes(version: &str) -> Option<u64> {
 /// its release tag is created, so a release must be more than an hour newer
 /// than the build to count — otherwise the release a user just installed
 /// would advertise itself as an update. A build without a date version is a
-/// developer build and never gets the badge.
+/// developer build and never gets the notice.
 fn release_is_newer(candidate: &str, current: &str) -> bool {
     const SAME_RELEASE_WINDOW_MIN: u64 = 60;
     match (version_minutes(candidate), version_minutes(current)) {
@@ -1546,10 +1555,20 @@ fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesDialog, gtk4::Button) {
 
 // ─── Menu (hamburger) ────────────────────────────────────────────────────────
 
+/// Where each main menu holds its own network mode switch.
+const NETWORK_MODE_SLOT: &str = "network-mode";
+
 fn setup_menu(ctx: &Ctx) {
     let menu = gtk4::gio::Menu::new();
-    // Sections: what you do with the network, then joining it, then the
-    // app itself.
+    // Sections: how this device connects, what you do with the network,
+    // then joining it, the app itself and leaving the connection.
+    big_gtk_kit::menu::append_shared_section(&menu, None, "network-mode", || {
+        let mode = gtk4::gio::Menu::new();
+        let item = gtk4::gio::MenuItem::new(None, None);
+        item.set_attribute_value("custom", Some(&NETWORK_MODE_SLOT.to_variant()));
+        mode.append_item(&item);
+        mode
+    });
     big_gtk_kit::menu::append_shared_section(&menu, None, "people", || {
         let people = gtk4::gio::Menu::new();
         people.append(Some(&tr!("Connect a phone")), Some("win.pair-phone"));
@@ -1581,11 +1600,42 @@ fn setup_menu(ctx: &Ctx) {
         app_section.append(Some(&tr!("About BigLace")), Some("win.about"));
         app_section
     });
-    ctx.ui.content.btn_menu.set_menu_model(Some(&menu));
-    ctx.ui.groups.menu_btn.set_menu_model(Some(&menu));
-    ctx.ui.rooms.menu_btn.set_menu_model(Some(&menu));
-    ctx.ui.chat.menu_btn.set_menu_model(Some(&menu));
-    ctx.ui.invites.menu_btn.set_menu_model(Some(&menu));
+    big_gtk_kit::menu::append_shared_section(&menu, None, "connection", || {
+        let connection = gtk4::gio::Menu::new();
+        let item = gtk4::gio::MenuItem::new(Some(&tr!("Disconnect")), Some("win.disconnect"));
+        item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+        connection.append_item(&item);
+        connection
+    });
+    for button in [
+        &ctx.ui.content.btn_menu,
+        &ctx.ui.groups.menu_btn,
+        &ctx.ui.rooms.menu_btn,
+        &ctx.ui.chat.menu_btn,
+        &ctx.ui.invites.menu_btn,
+    ] {
+        button.set_menu_model(Some(&menu));
+        if let Some(popover) = button.popover().and_downcast::<gtk4::PopoverMenu>() {
+            popover.add_child(&sidebar::network_mode_switch(&ctx.ui.sidebar.switch_lan), NETWORK_MODE_SLOT);
+        }
+    }
+
+    {
+        // Shown in the menu while connected over the internet; Connect stays
+        // in the sidebar for the other way.
+        let action = gtk4::gio::SimpleAction::new("disconnect", None);
+        action.set_enabled(false);
+        let connect = ctx.ui.sidebar.btn_connect.downgrade();
+        action.connect_activate(move |action, _| {
+            // A disconnect already under way keeps the button insensitive.
+            if let Some(connect) = connect.upgrade().filter(|c| c.is_sensitive() && c.has_css_class("destructive-action")) {
+                // Off until the state after it comes back.
+                action.set_enabled(false);
+                connect.emit_clicked();
+            }
+        });
+        ctx.ui.win.add_action(&action);
+    }
 
     {
         let action = gtk4::gio::SimpleAction::new("about", None);
@@ -2159,13 +2209,18 @@ pub(super) const SHOW_SECTION: &str = "show-section";
 fn wire_notification_clicks(ui: &Ui) {
     let Some(app) = ui.win.application() else { return };
     let chat_open = gtk4::gio::SimpleAction::new(CHAT_OPEN, Some(glib::VariantTy::STRING));
-    let (win, nav, chat) = (ui.win.downgrade(), ui.sidebar.nav.clone(), ui.chat.clone());
+    let (win, nav, chat, rooms) = (ui.win.downgrade(), ui.sidebar.nav.clone(), ui.chat.clone(), ui.rooms.clone());
     chat_open.connect_activate(move |_, param| {
         let Some(win) = win.upgrade() else { return };
         win.present();
         let Some(conv) = param.and_then(|p| p.get::<String>()).and_then(|k| crate::chat::ConvId::from_key(&k)) else { return };
-        show_section(&nav, "chat");
-        chat.open(&conv);
+        // In a room, its conversation is beside the people.
+        if rooms.open_chat(&conv) {
+            show_section(&nav, "rooms");
+        } else {
+            show_section(&nav, "chat");
+            chat.open(&conv);
+        }
     });
     app.add_action(&chat_open);
     let show = gtk4::gio::SimpleAction::new(SHOW_SECTION, Some(glib::VariantTy::STRING));
@@ -2542,51 +2597,34 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
     ui.content.status_dot.add_css_class(dot_class);
     ui.content.status_label.set_text(&status_text);
 
-    // ── Headscale health badge (header) ──
+    // ── Headscale health notice ──
     // Only flag the server as unreachable when *we're not connected*. If the
     // tunnel is up, the server is obviously routable — and many Headscale
     // deployments behind nginx/Caddy don't expose /health anyway, so a
     // failed probe there is not a useful signal while connected.
     let health_ok = ctx.health_ok.lock().map(|g| *g).unwrap_or(true);
     let server_set = !cfg_snap.server_url.is_empty();
-    let show_health_badge =
-        server_set && !health_ok && matches!(state, AppState::Disconnected | AppState::NotSignedIn);
-    if show_health_badge {
-        ui.content.health_badge.set_visible(true);
-        ui.content
-            .health_badge
-            .set_label(&tr!("Server unreachable"));
-    } else {
-        ui.content.health_badge.set_visible(false);
-    }
+    ui.content.health_banner.set_revealed(
+        server_set && !health_ok && matches!(state, AppState::Disconnected | AppState::NotSignedIn),
+    );
 
-    // ── Broken-DNS badge (header) ──
-    // Independent of the Headscale badge and shown in every state: the tunnel
+    // ── Broken-DNS notice ──
+    // Independent of the Headscale notice and shown in every state: the tunnel
     // can be perfectly healthy while MagicDNS is dead, and that combination is
     // exactly what makes the SSH/SFTP buttons quietly fall back to raw IPs.
-    // The label deliberately says "can't set DNS", not "DNS not working":
+    // The title deliberately says "can't set DNS", not "DNS not working":
     // resolution often still succeeds from the configuration left behind
-    // before the failure, so a badge claiming DNS is down contradicts what the
+    // before the failure, so a notice claiming DNS is down contradicts what the
     // user can plainly see and reads as a false alarm. What's actually broken
     // is tailscaled's ability to *manage* it.
-    ui.content.dns_badge.set_visible(status.dns_broken && !lan_only);
-    if status.dns_broken {
-        ui.content
-            .dns_badge
-            .set_label(&tr!("Tailscale can't set DNS"));
-    }
+    ui.content.dns_banner.set_revealed(status.dns_broken && !lan_only);
 
     // ── Self-update banner ──
     let latest_release = ctx.update_available.lock().ok().and_then(|g| g.clone());
-    if let Some(latest) = latest_release {
-        ui.content.update_badge.set_visible(true);
-        ui.content.update_badge.set_label(&trf!(
-            "Update available: v{version}",
-            "version" => latest
-        ));
-    } else {
-        ui.content.update_badge.set_visible(false);
+    if let Some(latest) = &latest_release {
+        ui.content.update_banner.set_title(&trf!("Update available: v{version}", "version" => latest));
     }
+    ui.content.update_banner.set_revealed(latest_release.is_some());
 
     // ── Stack page ──
     let page = match state {
@@ -2697,7 +2735,10 @@ fn apply_state(ctx: &Ctx, state: AppState, status: &Status, peers: &[Peer]) {
 
     // ── Connect / Disconnect button ──
     // On the local network its switch is the way back to BigScale.
-    ui.sidebar.btn_connect.set_visible(!lan_only);
+    ui.sidebar.btn_connect.set_visible(!lan_only && state != AppState::Connected);
+    if let Some(act) = ui.win.lookup_action("disconnect").and_downcast::<gtk4::gio::SimpleAction>() {
+        act.set_enabled(!lan_only && state == AppState::Connected);
+    }
     ui.sidebar.btn_connect.remove_css_class("suggested-action");
     ui.sidebar
         .btn_connect
@@ -3133,7 +3174,7 @@ mod tests {
         assert!(!release_is_newer("26.09.01-0157", "26.09.01-0155"));
         assert!(!release_is_newer("26.09.01-0155", "26.09.01-0210"));
         assert!(!release_is_newer("26.08.31-2300", "26.09.01-0155"));
-        // Development builds (crate version) and odd tags never get a badge.
+        // Development builds (crate version) and odd tags never get a notice.
         assert!(!release_is_newer("26.09.01-0155", "1.0.0"));
         assert!(!release_is_newer(
             "biglace-26.09.01-0157-x86_64",

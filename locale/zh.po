@@ -842,8 +842,8 @@ msgstr "删除这条消息？"
 msgid "Delete {count} messages?"
 msgstr "删除 {count} 条消息？"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "“为所有人删除”也会将其从其他计算机上移除。"
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "“为所有人删除”也会将其从其他计算机上移除。"
 
 msgid "It's removed from this computer only."
 msgstr "仅从这台计算机上移除。"
@@ -1216,9 +1216,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "你还不在任何群组中。请在“群组”中创建一个。"
 
-msgid "People in the room"
-msgstr "房间中的人"
-
 msgid "Everyone"
 msgstr "所有人"
 
@@ -1231,11 +1228,12 @@ msgstr "静音"
 msgid "Mute your microphone for everyone"
 msgstr "为所有人静音你的麦克风"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "选择麦克风"
+
 msgid "Which camera"
 msgstr "选择摄像头"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "共享屏幕时包含计算机声音"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1268,23 +1266,9 @@ msgstr "加入房间 {group}"
 msgid "Could not join {group}: {error}"
 msgstr "无法加入 {group}：{error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 你正在向房间展示你的屏幕"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 你正在展示你的屏幕 · 1 人正在观看"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 你正在展示你的屏幕 · {count} 人正在观看"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "房间 {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} 人正在说话"
 
 msgid "connecting…"
 msgstr "正在连接…"
@@ -1304,14 +1288,8 @@ msgstr "正在共享屏幕"
 msgid "In control"
 msgstr "控制中"
 
-msgid "Controls your screen now"
-msgstr "正在控制你的屏幕"
-
 msgid "Watching"
 msgstr "观看中"
-
-msgid "Watching your screen"
-msgstr "正在观看你的屏幕"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1321,13 +1299,20 @@ msgid "Watch"
 msgstr "观看"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} 请求控制你的屏幕"
+msgid "{user} wants to control your screen"
+msgstr "{user} 想要控制你的屏幕"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr "对方将能够使用你的鼠标和键盘。你可以随时收回控制权。"
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "对方将能够使用你的鼠标和键盘。"
+
+msgid "To take control back"
+msgstr "收回控制权"
+
+msgid "At any time"
+msgstr "随时"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "若未回应，将在 1 分钟后自动拒绝。"
 
 msgid "Deny"
 msgstr "拒绝"
@@ -1347,9 +1332,6 @@ msgstr "此电脑上未找到摄像头"
 msgid "Stop sharing"
 msgstr "停止共享"
 
-msgid "Share screen"
-msgstr "共享屏幕"
-
 msgid "Stop showing your screen to the room"
 msgstr "停止向房间展示你的屏幕"
 
@@ -1367,9 +1349,6 @@ msgstr "阻止对方使用你的鼠标和键盘"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "让对方使用你的鼠标和键盘"
-
-msgid "Sound level"
-msgstr "音量"
 
 msgid "Unmute"
 msgstr "取消静音"
@@ -1455,15 +1434,14 @@ msgstr "选择背景图片"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "适用于 BigScale/Headscale 的 Mesh VPN 客户端。"
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "完成。您将不再需要密码即可连接或断开连接。"
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "完成。您将不再需要密码即可连接或断开连接。"
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "失败：{error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "失败：{error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale 操作员"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale 操作员"
 
 msgid "OK"
 msgstr "确定"
@@ -1482,19 +1460,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "离开网络？"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"此设备将离开网络，其名称将被释放。你的账户 {user} 会保留：之后你可以从这台计"
-"算机重新加入，无需邀请。\n"
-"\n"
-"如果你不会再回来，请删除账户，名称 {user} 也将被释放。"
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "此设备将离开网络，其名称将被释放。你的账户 {user} 会保留：之后你可以从这台计"
+#~ "算机重新加入，无需邀请。\n"
+#~ "\n"
+#~ "如果你不会再回来，请删除账户，名称 {user} 也将被释放。"
 
 msgid "Leave and delete account"
 msgstr "离开并删除账户"
@@ -1524,18 +1501,17 @@ msgstr "已退出登录。"
 msgid "Couldn't reach the server"
 msgstr "无法连接到服务器"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"控制服务器未确认退出登录：{error}\n"
-"\n"
-"你仍可以在这台计算机上退出登录：BigLace 会清除保存的密钥和账户并断开连接。在"
-"管理员将其移除之前，服务器仍会列出此设备。"
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "控制服务器未确认退出登录：{error}\n"
+#~ "\n"
+#~ "你仍可以在这台计算机上退出登录：BigLace 会清除保存的密钥和账户并断开连接。在"
+#~ "管理员将其移除之前，服务器仍会列出此设备。"
 
 msgid "Sign out on this computer"
 msgstr "在这台计算机上退出登录"
@@ -1755,8 +1731,8 @@ msgstr "允许远程访问？"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> 想要<b>查看并控制</b>此屏幕。"
 
-msgid "Person"
-msgstr "用户"
+#~ msgid "Person"
+#~ msgstr "用户"
 
 msgid "Device"
 msgstr "设备"
@@ -2393,6 +2369,9 @@ msgstr "那边的屏幕已锁定，而 GNOME 不允许远程访问锁定的屏�
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "在 BigLace 房间中静音或取消静音麦克风"
 
+msgid "End everyone's remote access to this computer"
+msgstr "结束所有人对这台电脑的远程访问"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace 还不知道那台电脑的网卡"
 
@@ -2757,8 +2736,8 @@ msgid ""
 "{name} can't be reached on the local network — try again when it's nearby"
 msgstr "无法在本地网络上连接到 {name} — 等它在附近时再试"
 
-msgid "End remote access"
-msgstr "结束远程访问"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "结束远程访问 (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "大家在对话中看到的你的名称。"
@@ -3151,9 +3130,8 @@ msgstr "用作网络摄像头"
 msgid "Use {name} as a webcam?"
 msgstr "要将 {name} 用作网络摄像头吗？"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "选择这台计算机获取的内容。手机会在开始前询问，任何一方都可以停止。"
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "选择这台计算机获取的内容。手机会在开始前询问，任何一方都可以停止。"
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3744,3 +3722,430 @@ msgstr "{user} 没有回应"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "与 {user} 的连接已断开。请让对方重新发送文件。"
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "无论谁在说话，都让此人保持大画面"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "全屏"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "退出全屏"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "电脑声音"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "还没有人在看你的屏幕"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "更多"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "你正在共享屏幕"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "你正在共享屏幕 · 1 人观看"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "你正在共享屏幕 · {count} 人观看"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "共享中"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "共享"
+
+#: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "共享你的屏幕"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room will see your screen."
+msgstr "房间中的所有人都会看到你的屏幕。"
+
+#: src/window/rooms.rs
+msgid "Who can use your mouse and keyboard"
+msgstr "谁可以使用你的鼠标和键盘"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "无人"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "所有人都只观看"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "可以使用你的屏幕"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "正在 YouTube 直播"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "在 YouTube 上直播"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "停止直播"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "粘贴 YouTube 工作室中的串流密钥（创建、开始直播、串流）。它会保存在你的密钥环中，供下次使用。"
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "串流密钥"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "开始直播"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "无法开始直播：{error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "无法保存串流密钥：{error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube 直播已停止：{error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "更换密钥"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} 正在 YouTube 上直播此房间"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "所选摄像头未连接"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "摄像头已停止并已关闭"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "摄像头 30 帧/秒"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "每秒帧数更少，减轻电脑和网络连接的负担"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "无法使用麦克风：{error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "对话宽度"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "举手"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "放下手"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "放下你的手"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "请求发言；你开始说话后会自动放下"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} 举手了"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "已举手"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "已举手"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "仅此计算机"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "其他计算机也删除"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "地址"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "连接或断开时不再需要输入密码。"
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "连接和断开时仍需输入密码。"
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "无法允许"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "名称 {user} 将被释放；要回来需要邀请"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "你的账户 {user} 会保留：可以从这台计算机回来，无需邀请"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "服务器没有响应"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "让对方帮忙"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "结束通话并关闭窗口"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "通话继续，麦克风保持开启"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "关闭麦克风并关闭窗口"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "你仍在房间里，麦克风保持开启"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "手机会在开始前询问，任何一方都可以停止。"
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "请先连接到网络。"
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "挂断？"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "离开房间？"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "在后台继续"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "你仍可以在这台计算机上退出登录：BigLace 会清除保存的密钥和账户并断开连接。在管理员将其移除之前，服务器仍会列出此设备。"
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "或"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "系统默认"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "画面"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "每秒帧数"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "全高清 (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}，{rate} 帧/秒"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "你的网络需要能以最高 {rate} Mbit/s 的速度上传。"
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "已保存在你的密钥环中"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "更换"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "更改画质"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "这台电脑跟不上 {quality}：观众会看到画面卡顿"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "这台电脑以全高清、每秒 30 帧直播。要获得更清晰或更流畅的画面，需要一块 BigLace 能用来处理直播的显卡。"
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "你的网络跟不上 {quality}：观众会看到画面卡顿"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "片头、中场休息和片尾"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "代替房间画面的视频"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "重复播放片头"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "直到你显示房间。否则只播放一次，随后显示房间。"
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "片头"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "显示房间之前"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "中场休息"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "你休息的时候"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "片尾"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "直播停止之前"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "无视频"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "极光"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "风景"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "选择视频…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "选择视频"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "视频"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} 已不在原位置"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace 无法播放 {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "开始中场休息"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "显示房间"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "立即停止"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream"
+msgstr "正在播放片头"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream"
+msgstr "正在播放中场休息视频"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream"
+msgstr "正在播放片尾"
+
+#: src/window/rooms.rs
+msgid "People watching don't see or hear the room"
+msgstr "观众看不到也听不到房间"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "结束后直播将停止"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "此视频无法播放"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "观众看到黑屏，也听不到房间的声音"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "循环播放"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "在你重新显示房间之前，观众看到的是这个视频，看不到也听不到房间。"

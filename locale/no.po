@@ -889,8 +889,8 @@ msgstr "Slette meldingen?"
 msgid "Delete {count} messages?"
 msgstr "Slette {count} meldinger?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "«For alle» fjerner den også fra de andre datamaskinene."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "«For alle» fjerner den også fra de andre datamaskinene."
 
 msgid "It's removed from this computer only."
 msgstr "Den fjernes bare fra denne datamaskinen."
@@ -1291,9 +1291,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Du er ikke med i noen gruppe ennå. Opprett en under Grupper."
 
-msgid "People in the room"
-msgstr "Personer i rommet"
-
 msgid "Everyone"
 msgstr "Alle"
 
@@ -1306,11 +1303,12 @@ msgstr "Demp"
 msgid "Mute your microphone for everyone"
 msgstr "Demp mikrofonen din for alle"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Hvilken mikrofon"
+
 msgid "Which camera"
 msgstr "Hvilket kamera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Ta med lyden fra datamaskinen når skjermen deles"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1345,23 +1343,9 @@ msgstr "Bli med i rommet {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Kunne ikke bli med i {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Du viser skjermen din til rommet"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Du viser skjermen din · 1 person ser på"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Du viser skjermen din · {count} personer ser på"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Rom {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} snakker"
 
 msgid "connecting…"
 msgstr "kobler til…"
@@ -1381,14 +1365,8 @@ msgstr "Deler skjerm"
 msgid "In control"
 msgstr "Har kontrollen"
 
-msgid "Controls your screen now"
-msgstr "Styrer skjermen din nå"
-
 msgid "Watching"
 msgstr "Ser på"
-
-msgid "Watching your screen"
-msgstr "Ser på skjermen din"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1398,15 +1376,20 @@ msgid "Watch"
 msgstr "Se på"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} ber om å styre skjermen din"
+msgid "{user} wants to control your screen"
+msgstr "{user} vil styre skjermen din"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"De vil kunne bruke musen og tastaturet ditt. Du kan ta tilbake kontrollen "
-"når som helst."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "De vil kunne bruke musen og tastaturet ditt."
+
+msgid "To take control back"
+msgstr "For å ta tilbake kontrollen"
+
+msgid "At any time"
+msgstr "Når som helst"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Uten svar avslås det etter 1 minutt."
 
 msgid "Deny"
 msgstr "Avslå"
@@ -1426,9 +1409,6 @@ msgstr "Fant ikke noe kamera på denne datamaskinen"
 msgid "Stop sharing"
 msgstr "Stopp deling"
 
-msgid "Share screen"
-msgstr "Del skjerm"
-
 msgid "Stop showing your screen to the room"
 msgstr "Slutt å vise skjermen din til rommet"
 
@@ -1446,9 +1426,6 @@ msgstr "Hindre dem i å bruke musen og tastaturet ditt"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "La dem bruke musen og tastaturet ditt"
-
-msgid "Sound level"
-msgstr "Lydnivå"
 
 msgid "Unmute"
 msgstr "Slå på lyd"
@@ -1534,16 +1511,15 @@ msgstr "Velg et bakgrunnsbilde"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN-klient for BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Fullført. Du vil ikke lenger trenge et passord for å koble til eller fra."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Fullført. Du vil ikke lenger trenge et passord for å koble til eller fra."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Mislyktes: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Mislyktes: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale-operatør"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale-operatør"
 
 msgid "OK"
 msgstr "OK"
@@ -1563,20 +1539,19 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Forlate nettverket?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Denne enheten forlater nettverket, og navnet blir ledig. Kontoen din {user} "
-"beholdes: du kan komme tilbake senere fra denne datamaskinen, uten "
-"invitasjon.\n"
-"\n"
-"Hvis du ikke kommer tilbake, slett kontoen, så blir også navnet {user} ledig."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Denne enheten forlater nettverket, og navnet blir ledig. Kontoen din {user} "
+#~ "beholdes: du kan komme tilbake senere fra denne datamaskinen, uten "
+#~ "invitasjon.\n"
+#~ "\n"
+#~ "Hvis du ikke kommer tilbake, slett kontoen, så blir også navnet {user} ledig."
 
 msgid "Leave and delete account"
 msgstr "Forlat og slett konto"
@@ -1609,19 +1584,18 @@ msgstr "Utlogget."
 msgid "Couldn't reach the server"
 msgstr "Kunne ikke nå serveren"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Kontrollserveren bekreftet ikke utloggingen: {error}\n"
-"\n"
-"Du kan likevel logge ut på denne datamaskinen: BigLace glemmer den lagrede "
-"nøkkelen og kontoen og kobler fra. Serveren fortsetter å vise denne enheten "
-"til en administrator fjerner den."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Kontrollserveren bekreftet ikke utloggingen: {error}\n"
+#~ "\n"
+#~ "Du kan likevel logge ut på denne datamaskinen: BigLace glemmer den lagrede "
+#~ "nøkkelen og kontoen og kobler fra. Serveren fortsetter å vise denne enheten "
+#~ "til en administrator fjerner den."
 
 msgid "Sign out on this computer"
 msgstr "Logg ut på denne datamaskinen"
@@ -1856,8 +1830,8 @@ msgstr "Tillate fjerntilgang?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> vil <b>se og styre</b> denne skjermen."
 
-msgid "Person"
-msgstr "Person"
+#~ msgid "Person"
+#~ msgstr "Person"
 
 msgid "Device"
 msgstr "Enhet"
@@ -2519,6 +2493,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Slå mikrofonen av eller på i et BigLace-rom"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Avslutt alles fjerntilgang til denne datamaskinen"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace kjenner ikke nettverkskortet til den datamaskinen ennå"
 
@@ -2892,8 +2869,8 @@ msgstr ""
 "{name} kan ikke nås på det lokale nettverket — prøv igjen når den er i "
 "nærheten"
 
-msgid "End remote access"
-msgstr "Avslutt fjerntilgang"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Avslutt fjerntilgang (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Slik ser alle deg i samtaler."
@@ -3296,9 +3273,8 @@ msgstr "Bruk som webkamera"
 msgid "Use {name} as a webcam?"
 msgstr "Vil du bruke {name} som webkamera?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Velg hva denne datamaskinen kan bruke. Telefonen spør før det starter, og begge sider kan stoppe det."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Velg hva denne datamaskinen kan bruke. Telefonen spør før det starter, og begge sider kan stoppe det."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3926,3 +3902,430 @@ msgstr "{user} svarte ikke"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Forbindelsen til {user} ble brutt. Be om å få filene sendt på nytt."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Hold denne personen stor, uansett hvem som snakker"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Fullskjerm"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Avslutt fullskjerm"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Datamaskinlyd"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Ingen ser på skjermen din ennå"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Mer"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Du deler skjermen din"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Du deler skjermen din · 1 ser på"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Du deler skjermen din · {count} ser på"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Deler"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Del"
+
+#: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Del skjermen din"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room will see your screen."
+msgstr "Alle i rommet vil se skjermen din."
+
+#: src/window/rooms.rs
+msgid "Who can use your mouse and keyboard"
+msgstr "Hvem som kan bruke musen og tastaturet ditt"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Ingen"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Alle ser bare på"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Kan bruke skjermen din"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Direkte på YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Strøm på YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Stopp strømmingen"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Lim inn strømmenøkkelen fra YouTube Studio (Opprett, Strøm direkte, Strøm). Den blir lagret i nøkkelringen din til neste gang."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Strømmenøkkel"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Gå direkte"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Kunne ikke gå direkte: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Kunne ikke lagre strømmenøkkelen: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube-strømmen stoppet: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Bytt nøkkel"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} strømmer rommet direkte på YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "det valgte kameraet er ikke tilkoblet"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Kameraet stoppet og ble slått av"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kamera på 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Færre bilder i sekundet, for en mindre belastet datamaskin og tilkobling"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Mikrofonen kan ikke brukes: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Samtalens bredde"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Rekk opp hånden"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Ta ned hånden"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Ta ned hånden din"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Be om ordet; hånden tas ned når du snakker"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} rakk opp hånden"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Hånden er oppe"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "hånden er oppe"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Bare på denne datamaskinen"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Også på de andre datamaskinene"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Adresse"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Du trenger ikke lenger å skrive passordet for å koble til eller fra."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Fortsett å skrive passordet for å koble til og fra."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Kunne ikke tillate det"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Navnet {user} blir ledig; for å komme tilbake trengs en invitasjon"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Kontoen din {user} beholdes: du kan komme tilbake fra denne datamaskinen, uten invitasjon"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Serveren svarte ikke"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "La dem hjelpe"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Avslutter samtalen og lukker vinduet"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Samtalen fortsetter, med mikrofonen på"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Slår av mikrofonen og lukker vinduet"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Du blir i rommet, med mikrofonen på"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Telefonen spør før den starter, og begge sider kan stoppe den."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Koble til nettverket først."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Legge på?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Forlate rommet?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Fortsett i bakgrunnen"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Du kan likevel logge ut på denne datamaskinen: BigLace glemmer den lagrede nøkkelen og kontoen og kobler fra. Serveren fortsetter å vise denne enheten til en administrator fjerner den."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "eller"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Systemstandard"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Bilde"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Bilder per sekund"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Tilkoblingen din må kunne laste opp inntil {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Lagret i nøkkelringen din"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Bytt"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Endre kvalitet"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Denne datamaskinen klarer ikke å holde følge med {quality}: seerne ser at bildet hakker"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Denne datamaskinen strømmer i Full HD med 30 bilder per sekund. Et skarpere eller jevnere bilde krever et skjermkort BigLace kan bruke til det."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Tilkoblingen din klarer ikke å holde følge med {quality}: seerne ser at bildet hakker"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Åpning, pause og avslutning"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videoer i stedet for rommet"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Gjenta åpningen"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Til du viser rommet. Ellers spilles den én gang, og deretter vises rommet."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Åpning"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Før rommet vises"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Pause"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Mens du tar en pause"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Avslutning"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Før strømmingen stopper"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Ingen video"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Nordlys"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Landskap"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Velg en video…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Velg en video"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videoer"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} er ikke der lenger"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace kan ikke spille av {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Start pausen"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Vis rommet"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Stopp nå"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream"
+msgstr "Åpningen vises i strømmen"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream"
+msgstr "Pausen vises i strømmen"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream"
+msgstr "Avslutningen vises i strømmen"
+
+#: src/window/rooms.rs
+msgid "People watching don't see or hear the room"
+msgstr "Seerne verken ser eller hører rommet"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Strømmingen stopper etterpå"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Denne videoen kan ikke spilles av"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Seerne ser et svart bilde og hører ikke rommet"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Den gjentas"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Seerne ser denne videoen og verken ser eller hører rommet før du viser det igjen."

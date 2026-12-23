@@ -55,6 +55,9 @@ impl ConvId {
     pub fn group(name: &str) -> Self {
         Self { kind: "group".into(), name: name.into() }
     }
+    pub fn is_direct(&self) -> bool {
+        self.kind == "dm"
+    }
     pub fn is_group(&self) -> bool {
         self.kind == "group"
     }
@@ -292,8 +295,9 @@ pub enum ChatEvent {
     TransferFailed { conv: ConvId, id: String, reason: String },
     /// Someone is typing in this conversation.
     Typing { conv: ConvId, user: String },
-    /// Read on another of our devices: its notification goes.
-    ReadElsewhere(ConvId),
+    /// Read, on the Chat page, in the room's chat or on another of our
+    /// devices: what still tells of more than `unread` messages goes.
+    Read { conv: ConvId, unread: u32 },
     /// The local network went on or off, or we moved to another BigScale
     /// network: other conversations show (see [`shown`]).
     ShownChanged,
@@ -413,15 +417,15 @@ impl Store {
     }
 
     /// Read up to `at` on another of our devices: what came later stays
-    /// unread. True when that changed the count.
-    fn read_until(&mut self, conv: &ConvId, at: u64) -> bool {
+    /// unread. The count left, when that changed it.
+    fn read_until(&mut self, conv: &ConvId, at: u64) -> Option<u32> {
         let before = self.history.unread(conv);
         let unread = self.history.received_after(conv, at).min(before);
         if unread == before {
-            return false;
+            return None;
         }
         self.history.set_unread(conv, unread);
-        true
+        Some(unread)
     }
 
     /// `sender` did `op` in `conv`. True when something changed.
@@ -919,26 +923,23 @@ pub fn in_order(id: &ConvId, ids: &[String]) -> Vec<String> {
     store().lock().map(|s| s.history.in_order(id, ids)).unwrap_or_default()
 }
 
-/// The conversation is on screen: nothing unread in it anymore, here and
-/// (once they hear it) on our other devices.
-/// `id` is read: its unread count goes, and our other devices hear it.
-/// True when something was unread.
-pub fn mark_read(id: &ConvId) -> bool {
-    let mut read_up_to = None;
-    let mut was_unread = false;
-    if let Ok(s) = store().lock() {
-        if s.history.unread(id) > 0 {
-            was_unread = true;
-            s.history.set_unread(id, 0);
-            read_up_to = s.history.last_received_at(id);
+/// The conversation is on screen: nothing unread in it anymore, wherever it
+/// shows here and (once they hear it) on our other devices.
+pub fn mark_read(id: &ConvId) {
+    let read_up_to = {
+        let Ok(s) = store().lock() else { return };
+        if s.history.unread(id) == 0 {
+            return;
         }
-    }
+        s.history.set_unread(id, 0);
+        s.history.last_received_at(id)
+    };
+    emit(ChatEvent::Read { conv: id.clone(), unread: 0 });
     if let Some(at) = read_up_to.filter(|_| !id.is_lan()) {
         // Off the caller's thread: finding who we are may ask tailscale.
         let id = id.clone();
         let _ = std::thread::Builder::new().name("biglace-read".into()).spawn(move || post_own(&id, Op::Read { at }));
     }
-    was_unread
 }
 
 /// Queue `op` in `conv` for our own other devices alone.
@@ -1882,8 +1883,9 @@ pub fn accept(stream: TcpStream, peer: IpAddr, headers: &HashMap<String, String>
                     crate::transfer::received(&sender, &identity.device, &peer.to_string(), send, *action, items);
                 }
             } else if let Op::Read { at } = op {
-                if sender == me.user && store().lock().map(|mut s| s.read_until(conv, *at)).unwrap_or(false) {
-                    emit(ChatEvent::ReadElsewhere(conv.clone()));
+                let left = if sender == me.user { store().lock().ok().and_then(|mut s| s.read_until(conv, *at)) } else { None };
+                if let Some(unread) = left {
+                    emit(ChatEvent::Read { conv: conv.clone(), unread });
                 }
             } else if store().lock().map(|mut s| s.apply_op(conv, &sender, op)).unwrap_or(false) {
                 emit(ChatEvent::Changed(conv.clone()));
@@ -2327,11 +2329,10 @@ mod tests {
             };
             assert!(s.add(&conv, m, true));
         }
-        assert!(s.read_until(&conv, 20), "read up to b on the phone: c, later, stays unread");
-        assert_eq!(s.history.unread(&conv), 1);
-        assert!(!s.read_until(&conv, 20), "nothing new");
-        assert!(!s.read_until(&conv, 5), "an older read never adds unread messages back");
-        assert!(!s.read_until(&ConvId::direct("nobody"), 30));
+        assert_eq!(s.read_until(&conv, 20), Some(1), "read up to b on the phone: c, later, stays unread");
+        assert_eq!(s.read_until(&conv, 20), None, "nothing new");
+        assert_eq!(s.read_until(&conv, 5), None, "an older read never adds unread messages back");
+        assert_eq!(s.read_until(&ConvId::direct("nobody"), 30), None);
         assert_eq!(Store::open(&dir).history.unread(&conv), 1, "saved");
         let _ = std::fs::remove_dir_all(&dir);
     }

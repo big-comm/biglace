@@ -2,7 +2,9 @@
 //! remote-desktop portal (xdg-desktop-portal: GNOME, KDE Plasma, …). The
 //! compositor shows its own "Allow remote control?" the first time; the
 //! token it hands back is kept so the next sessions start without asking it
-//! again (BigLace's own "Allow / Deny" still asks every time).
+//! again (BigLace's own "Allow / Deny" still asks every time). A screen
+//! shown to a room with nobody in control goes through the screencast
+//! portal alone, which never asks to control the computer.
 
 use std::collections::HashMap;
 use std::os::fd::OwnedFd;
@@ -24,10 +26,13 @@ use xkbcommon::xkb;
 use super::Input;
 
 const TOKEN_FILE: &str = "remote-desktop.token";
+/// The screencast portal's own restore token: it can't restore a
+/// remote-desktop session, nor the reverse.
+const VIEW_TOKEN_FILE: &str = "screencast.token";
 
-/// Shown to the viewer when this desktop's remote-desktop portal has no
+/// Shown to the viewer when this desktop's screen-sharing portals have no
 /// working backend.
-pub const NO_PORTAL: &str = "this computer's desktop has no working remote-desktop portal \
+pub const NO_PORTAL: &str = "this computer's desktop has no working screen-sharing portal \
      (xdg-desktop-portal). Check its configuration in ~/.config/xdg-desktop-portal/";
 
 /// Whether the desktop's remote-desktop portal can actually share a screen
@@ -77,8 +82,8 @@ pub struct Portal {
     pub cursor_embedded: bool,
 }
 
-fn saved_token() -> Option<String> {
-    std::fs::read_to_string(crate::config::private_file(TOKEN_FILE))
+fn saved_token(file: &str) -> Option<String> {
+    std::fs::read_to_string(crate::config::private_file(file))
         .ok()
         .map(|t| t.trim().to_string())
         .filter(|t| !t.is_empty() && t.len() < 512)
@@ -86,10 +91,10 @@ fn saved_token() -> Option<String> {
 
 /// No token back means the portal will not restore this session: a kept one
 /// would be offered again, and refused, every time.
-fn save_token(token: Option<&str>) {
+fn save_token(file: &str, token: Option<&str>) {
     let saved = match token {
-        Some(t) => crate::config::write_private_file(TOKEN_FILE, t.as_bytes()),
-        None => match std::fs::remove_file(crate::config::private_file(TOKEN_FILE)) {
+        Some(t) => crate::config::write_private_file(file, t.as_bytes()),
+        None => match std::fs::remove_file(crate::config::private_file(file)) {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
             other => other,
         },
@@ -99,10 +104,29 @@ fn save_token(token: Option<&str>) {
     }
 }
 
+/// Pointer modes to ask for, best first. No pointer in the frames (the
+/// viewer draws its own): Hidden where offered, else Metadata (also kept out
+/// of the frames); some compositors offer only one of them. Viewers that
+/// understand it get the pointer in the frames instead (its real shape; the
+/// portal doesn't tell the shape apart).
+fn cursor_mode(modes: CursorMode, embed_cursor: bool) -> CursorMode {
+    let order = if embed_cursor {
+        [CursorMode::EMBEDDED, CursorMode::HIDDEN, CursorMode::METADATA]
+    } else {
+        [CursorMode::HIDDEN, CursorMode::METADATA, CursorMode::EMBEDDED]
+    };
+    order.into_iter().find(|m| modes.contains(*m)).unwrap_or(CursorMode::EMBEDDED)
+}
+
 /// Start a portal session on its own thread. Blocks until the compositor
 /// answers (the person may have to click "Share") and returns the stream,
-/// or why it failed.
-pub fn start(embed_cursor: bool) -> anyhow::Result<Portal> {
+/// or why it failed. Without `input` the session only shows the screen: the
+/// compositor never asks to hand over the keyboard and pointer, and input
+/// sent to it is dropped.
+pub fn start(embed_cursor: bool, input: bool) -> anyhow::Result<Portal> {
+    if !input {
+        return start_view_only(embed_cursor);
+    }
     let (ready_tx, ready_rx) = mpsc::channel::<anyhow::Result<Portal>>();
     std::thread::Builder::new()
         .name("biglace-portal".into())
@@ -116,7 +140,7 @@ pub fn start(embed_cursor: bool) -> anyhow::Result<Portal> {
                         anyhow::bail!(NO_PORTAL);
                     }
                     let session = rd.create_session(Default::default()).await?;
-                    let token = saved_token();
+                    let token = saved_token(TOKEN_FILE);
                     rd.select_devices(
                         &session,
                         SelectDevicesOptions::default()
@@ -125,19 +149,7 @@ pub fn start(embed_cursor: bool) -> anyhow::Result<Portal> {
                             .set_restore_token(token.as_deref()),
                     )
                     .await?;
-                    // No pointer in the frames (the viewer draws its own):
-                    // Hidden where offered, else Metadata (also kept out of
-                    // the frames); some compositors offer only one of them.
-                    // Viewers that understand it get the pointer in the
-                    // frames instead (its real shape; the portal doesn't
-                    // tell the shape apart).
-                    let modes = sc.available_cursor_modes().await?;
-                    let order = if embed_cursor {
-                        [CursorMode::EMBEDDED, CursorMode::HIDDEN, CursorMode::METADATA]
-                    } else {
-                        [CursorMode::HIDDEN, CursorMode::METADATA, CursorMode::EMBEDDED]
-                    };
-                    let cursor = order.into_iter().find(|m| modes.contains(*m)).unwrap_or(CursorMode::EMBEDDED);
+                    let cursor = cursor_mode(sc.available_cursor_modes().await?, embed_cursor);
                     sc.select_sources(
                         &session,
                         SelectSourcesOptions::default()
@@ -147,7 +159,7 @@ pub fn start(embed_cursor: bool) -> anyhow::Result<Portal> {
                     )
                     .await?;
                     let response = rd.start(&session, None, Default::default()).await?.response()?;
-                    save_token(response.restore_token());
+                    save_token(TOKEN_FILE, response.restore_token());
                     let stream = response
                         .streams()
                         .first()
@@ -245,6 +257,73 @@ pub fn start(embed_cursor: bool) -> anyhow::Result<Portal> {
                 drop(input_rx);
                 if let Some(libei) = libei {
                     libei.end();
+                }
+                let _ = session.close().await;
+            });
+        })?;
+    ready_rx.recv()?
+}
+
+/// [`start`] for a screen that is only shown.
+fn start_view_only(embed_cursor: bool) -> anyhow::Result<Portal> {
+    let (ready_tx, ready_rx) = mpsc::channel::<anyhow::Result<Portal>>();
+    std::thread::Builder::new()
+        .name("biglace-portal".into())
+        .spawn(move || {
+            zbus::block_on(async move {
+                let (input_tx, input_rx) = async_channel::unbounded::<Input>();
+                let setup = async {
+                    let sc = Screencast::new().await?;
+                    let modes = sc
+                        .available_cursor_modes()
+                        .await
+                        .ok()
+                        .filter(|m| !m.is_empty())
+                        .ok_or_else(|| anyhow::anyhow!(NO_PORTAL))?;
+                    let session = sc.create_session(Default::default()).await?;
+                    let cursor = cursor_mode(modes, embed_cursor);
+                    let token = saved_token(VIEW_TOKEN_FILE);
+                    sc.select_sources(
+                        &session,
+                        SelectSourcesOptions::default()
+                            .set_cursor_mode(cursor)
+                            .set_sources(SourceType::MONITOR)
+                            .set_multiple(false)
+                            .set_persist_mode(PersistMode::ExplicitlyRevoked)
+                            .set_restore_token(token.as_deref()),
+                    )
+                    .await?;
+                    let response = sc.start(&session, None, Default::default()).await?.response()?;
+                    save_token(VIEW_TOKEN_FILE, response.restore_token());
+                    let stream = response
+                        .streams()
+                        .first()
+                        .ok_or_else(|| anyhow::anyhow!("no screen was shared"))?
+                        .clone();
+                    let fd = sc.open_pipe_wire_remote(&session, Default::default()).await?;
+                    anyhow::Ok((session, stream, fd, cursor == CursorMode::EMBEDDED))
+                };
+                let (session, stream, fd, cursor_embedded) = match setup.await {
+                    Ok(v) => v,
+                    Err(e) => {
+                        let _ = ready_tx.send(Err(e));
+                        return;
+                    }
+                };
+                let handled = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
+                let portal = Portal {
+                    fd,
+                    node: stream.pipe_wire_node_id(),
+                    serial: stream.pipewire_serial(),
+                    input: input_tx,
+                    handled: handled.clone(),
+                    cursor_embedded,
+                };
+                let _ = ready_tx.send(Ok(portal));
+                // Lives as long as the sink; anything sent is counted as
+                // handled so a wait for it ends.
+                while input_rx.recv().await.is_ok() {
+                    handled.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
                 }
                 let _ = session.close().await;
             });
@@ -705,11 +784,11 @@ mod tests {
         let _env = crate::test_env_lock();
         let dir = std::env::temp_dir().join(format!("biglace-portal-{}", std::process::id()));
         std::env::set_var("XDG_CONFIG_HOME", &dir);
-        save_token(Some("restore-me"));
-        assert_eq!(saved_token().as_deref(), Some("restore-me"));
-        save_token(None);
-        assert_eq!(saved_token(), None);
-        save_token(None);
+        save_token(TOKEN_FILE, Some("restore-me"));
+        assert_eq!(saved_token(TOKEN_FILE).as_deref(), Some("restore-me"));
+        save_token(TOKEN_FILE, None);
+        assert_eq!(saved_token(TOKEN_FILE), None);
+        save_token(TOKEN_FILE, None);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

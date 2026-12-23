@@ -17,8 +17,8 @@ pub const CAPABILITY: &str = "webcam";
 const PATH: &str = "/v1/webcam";
 /// The webcam's picture, whichever way the phone is held: programs keep one size from start to end,
 /// so an upright phone shows with bars at its sides.
-const FRAME_WIDTH: u32 = 1280;
-const FRAME_HEIGHT: u32 = 720;
+const FRAME_WIDTH: u32 = 1920;
+const FRAME_HEIGHT: u32 = 1080;
 /// Adds and removes the `/dev/video` camera named "BigLace" (v4l2loopback), as root through polkit.
 const CAMERA_HELPER: &str = "/usr/lib/biglace/biglace-camera";
 /// From the optional v4l2loopback-utils, which brings a v4l2loopback module with it.

@@ -20,19 +20,20 @@ use ksni::{
 use super::Command;
 use crate::{tr, trf};
 
-/// A new message on the tray icon: it travels from one node through the
-/// center to another. Symbolic icons, recolored by the panel like the icon.
-const MESSAGE_FRAMES: [&str; 8] = [
-    "org.communitybig.biglace-tray-message-1-symbolic",
-    "org.communitybig.biglace-tray-message-2-symbolic",
-    "org.communitybig.biglace-tray-message-3-symbolic",
-    "org.communitybig.biglace-tray-message-4-symbolic",
-    "org.communitybig.biglace-tray-message-5-symbolic",
-    "org.communitybig.biglace-tray-message-6-symbolic",
-    "org.communitybig.biglace-tray-message-7-symbolic",
-    "org.communitybig.biglace-tray-message-8-symbolic",
-];
-const FRAME_TIME: Duration = Duration::from_millis(90);
+/// The tray's mesh, recolored by the panel. Not named "<app id>-symbolic":
+/// docks like XFCE's docklike prefer that name over the app icon and would
+/// show the bare glyph in the dock.
+const LACE: &str = "org.communitybig.biglace-tray-symbolic";
+/// The mesh with its middle node in the panel's color for a state:
+/// green, red and orange through the success, error and warning classes
+/// every host knows, the highlight color where the host has one (KDE).
+const LACE_ROOM: &str = "org.communitybig.biglace-tray-room-symbolic";
+const LACE_MUTED: &str = "org.communitybig.biglace-tray-muted-symbolic";
+const LACE_VISIT: &str = "org.communitybig.biglace-tray-visit-symbolic";
+const LACE_MESSAGE: &str = "org.communitybig.biglace-tray-message-symbolic";
+/// A new message blinks the node three times.
+const MESSAGE_FRAMES: [bool; 6] = [true, false, true, false, true, false];
+const FRAME_TIME: Duration = Duration::from_millis(250);
 /// Side of the unread badge drawn over the icon, in pixels.
 const BADGE_SIDE: i32 = 32;
 
@@ -45,8 +46,8 @@ pub struct BigLaceTray {
     pub room: Option<(String, bool)>,
     /// People in this computer (terminal, files, screen): a line each, and the icon for it.
     visits: Vec<(String, &'static str)>,
-    /// The new-message animation's frame on show, if it plays.
-    frame: Option<&'static str>,
+    /// The new-message node is lit in this frame of its animation.
+    message_lit: bool,
     /// The unread count over the icon (none when nothing is unread).
     badge: Vec<Icon>,
     sender: async_channel::Sender<Command>,
@@ -69,22 +70,21 @@ impl Tray for BigLaceTray {
         "BigLace".into()
     }
 
+    /// The node shows, in this order: a new message's blink, someone in
+    /// this computer, a voice room.
     fn icon_name(&self) -> String {
-        // Symbolic SVG ships under usr/share/icons/hicolor/symbolic/apps/.
-        // Themes recolor it to the panel's foreground, so we get a true
-        // monochrome indicator on light and dark panels alike. Not named
-        // "<app id>-symbolic": docks like XFCE's docklike prefer that name
-        // over the app icon and would show the bare glyph in the dock.
-        if let Some((_, icon)) = self.visits.first() {
-            // Someone is in this computer: that matters most.
-            return (*icon).into();
-        }
-        match &self.room {
-            // In a room: a microphone, so it's obvious at a glance.
-            Some((_, false)) => "audio-input-microphone-symbolic".into(),
-            Some((_, true)) => "microphone-disabled-symbolic".into(),
-            None => self.frame.unwrap_or("org.communitybig.biglace-tray-symbolic").into(),
-        }
+        let name = if self.message_lit {
+            LACE_MESSAGE
+        } else if !self.visits.is_empty() {
+            LACE_VISIT
+        } else {
+            match self.room {
+                Some((_, true)) => LACE_MUTED,
+                Some((_, false)) => LACE_ROOM,
+                None => LACE,
+            }
+        };
+        name.into()
     }
 
     fn overlay_icon_pixmap(&self) -> Vec<Icon> {
@@ -171,7 +171,7 @@ impl Tray for BigLaceTray {
             }
             items.push(
                 StandardItem {
-                    label: tr!("End remote access"),
+                    label: tr!("End remote access (Ctrl+Alt+X)"),
                     icon_name: "process-stop-symbolic".into(),
                     activate: Box::new(|t: &mut BigLaceTray| t.send(Command::EndVisits)),
                     ..Default::default()
@@ -266,7 +266,7 @@ impl HandleImpl {
             let mut frames = MESSAGE_FRAMES.iter();
             glib::timeout_add_local(FRAME_TIME, move || {
                 let frame = frames.next().copied();
-                handle.update(|t| t.frame = frame);
+                handle.update(|t| t.message_lit = frame == Some(true));
                 if frame.is_some() {
                     return glib::ControlFlow::Continue;
                 }
@@ -339,7 +339,7 @@ pub fn spawn() -> Option<(async_channel::Receiver<Command>, HandleImpl)> {
         local: false,
         room: None,
         visits: Vec::new(),
-        frame: None,
+        message_lit: false,
         badge: vec![],
         sender: tx,
     };

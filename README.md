@@ -1,289 +1,174 @@
-<div align="center">
-
-<img src="usr/share/icons/hicolor/scalable/apps/org.communitybig.biglace.svg" width="112" alt="BigLace logo">
-
 # BigLace
 
-**A native mesh VPN client for BigScale and Headscale — on Linux and Windows.**
-
-[![Latest release](https://img.shields.io/github/v/release/big-comm/biglace?label=release&color=brightgreen)](https://github.com/big-comm/biglace/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-blue)](#download)
-[![Rust](https://img.shields.io/badge/Rust-GTK4%20%C2%B7%20libadwaita-orange?logo=rust&logoColor=white)](https://gtk.org)
+[![Latest release](https://img.shields.io/github/v/release/big-comm/biglace?label=release&color=brightgreen)](https://github.com/big-comm/biglace/releases)
 
-[Download](#download) ·
-[Features](#features) ·
-[Getting started](#getting-started) ·
-[Build from source](#build-from-source) ·
-[Contributing](#development)
-
-<br>
+See, reach and talk to all your computers, phones and people on one private network.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/overview-light.png">
-  <img src="docs/screenshots/overview-dark.png" width="880" alt="BigLace main window: this device, a list of peers with status, OS and latency, and quick SSH and SFTP actions">
+  <img src="docs/screenshots/overview-dark.png" alt="BigLace main window: this computer, the devices on the network with their address and status, and buttons to send files, open files, open a terminal and see the screen">
 </picture>
 
-<sub>Screenshots use a fictitious network.</sub>
+- Open the files, the terminal or the screen of any of your computers, wherever it is.
+- Chat, call and meet in rooms with cameras and shared screens, straight between the devices
+  whenever the network allows it.
+- Help someone from a distance: they see who has access and end it whenever they want.
+- Stream a room live on YouTube, with your own opening, intermission and ending videos.
+- Keep your phone and your computer in step: notifications, clipboard, files and webcam.
 
-</div>
+BigLace connects through [Tailscale](https://tailscale.com). The network can be one this
+computer is already signed in to, or one run by a server with BigScale or Headscale, the
+programs that let devices in. Two devices on the same local network need no server at all.
 
----
+The screenshots show a fictitious network.
 
-BigLace puts your private mesh network one click away. Join a BigScale or
-Headscale tailnet, see every device you own at a glance, and open an SSH
-terminal or browse files on any of them without remembering a single IP
-address.
+## Install
 
-A GTK4 / libadwaita app for Linux and Windows that drives the system
-`tailscale` client and lives in the tray.
+BigLace is in the BigCommunity repositories. With them enabled, install it with:
+
+```sh
+sudo pacman -S biglace
+```
+
+On another distribution based on Arch Linux, take the package from the
+[Releases page](https://github.com/big-comm/biglace/releases) and install it with
+`sudo pacman -U`. It needs GTK 4.24, libadwaita 1.10, GStreamer and the `tailscaled`
+service, which BigLace offers to start.
+
+The Android app, for Android 8 or later, is at [biglace.org](https://biglace.org/).
+
+The current version runs on Linux only. The Windows installer on the Releases page
+is from an older version, without the chat, the rooms and the remote screen.
+
+## Use
+
+Open BigLace and choose how to get in:
+
+| You have | Choose |
+|---|---|
+| A link or a QR code someone sent you | **I have an invite** |
+| A phone already on the network | **Sign in with my phone** |
+| A key from the administrator | **I have an access key** |
+| The panel's administrator account | **I'm the administrator** |
+| Tailscale already signed in on this computer | **Use this computer's network** |
+| Your own Linux server and no network yet | **Create my network** |
+
+**Create my network** installs the BigScale server over SSH and makes you its
+administrator. The [guide at biglace.org](https://biglace.org/guide/) shows how to get
+a server.
+
+On a BigScale network, **Invite** creates a link for the next person, and **Connect a
+phone** in the menu shows a code for your phone to scan.
+
+Two shortcuts work while another program has the focus. On Wayland you can change them in
+the desktop's settings:
+
+| Keys | Action |
+|---|---|
+| Ctrl+Alt+M | Mute or unmute the microphone in a room |
+| Ctrl+Alt+X | End everyone's remote access to this computer |
 
 ## Features
 
-<table>
-<tr>
-<td valign="top">
+### Your devices
 
-### Desktop
+Each device shows its status and address, with buttons for what it offers. Open it to
+see its names, its owner and the login used for SSH.
 
-- **One-click connect** — reconnects without a key once the device is enrolled.
-- **Live device list** with online state, OS, latency and owner; pinned
-  devices stay on top.
-- **SSH and SFTP in one click** — opens the terminal and file manager you
-  actually use (Ashyterm, Konsole, GNOME Console, Dolphin, Nautilus, …;
-  WinSCP on Windows).
-- **Sign in with a panel account** — BigLace requests a fresh pre-auth key
-  for you; no copy-pasting.
-- **Tray icon** with quick connect / disconnect; optional start with the
-  session, hidden in the tray.
-- **Auto-reconnect** with exponential backoff and **peer notifications**
-  with flap protection.
-- **Rename the device**, set a per-device SSH login, and route traffic
-  through any peer that offers itself as an **exit node**.
-- **Update notice** when a newer release is published.
-- **29 languages**, credentials in the OS keyring.
+- Browse its files or open a terminal in the programs you already use. A terminal can
+  rejoin a session AshyTerm kept open there.
+- Send files to it. They arrive in `~/Downloads/BigLace`, or a folder the receiver picks,
+  checked against their SHA-256.
+- Turn it on over the network, when it has Wake-on-LAN enabled, a network cable, and this or
+  another BigLace computer on its local network.
+- Route your internet traffic through a device that offers itself as an exit node.
 
-</td>
-</tr>
-</table>
-
-<div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/details-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/details-light.png">
-  <img src="docs/screenshots/details-dark.png" width="880" alt="A peer expanded to show its DNS name, IPv4 and IPv6 addresses, owner, SSH login override and tags">
+  <img src="docs/screenshots/details-dark.png" alt="A device opened in the list, with its DNS name, IPv4 and IPv6 addresses, owner, BigLace version and SSH login">
 </picture>
 
-<sub>Expand any device for its DNS name, addresses, owner, tags and a per-device SSH login.</sub>
-</div>
+### Remote screen and support
 
-## Download
+- See and control another screen, on X11 or Wayland, with its sound.
+- Restart the computer and reconnect by itself, or shut it down.
+- Choose for each person whether BigLace asks, always allows or never allows. A
+  history lists who came in and what they did.
+- Send a support invite when you only need to help for a while: the access goes one way
+  and ends on its own.
 
-Every release is published on the
-[**Releases page**](https://github.com/big-comm/biglace/releases) with
-packages for all platforms.
+### Chat and calls
 
-| Platform | Package | Notes |
-|---|---|---|
-| **Arch Linux, BigLinux, Manjaro** | `biglace-<version>-x86_64.pkg.tar.zst` | `sudo pacman -U biglace-*.pkg.tar.zst` — requires `tailscale`. |
-| **Windows 10 / 11 (x64)** | `biglace-<version>-x86_64.msi` | Requires the official [Tailscale for Windows](https://tailscale.com/download/windows) service. |
-| **Other Linux distributions, macOS** | — | [Build from source](#build-from-source). The code builds on macOS, but no installer ships yet. |
+<img src="docs/screenshots/chat.webp" alt="A conversation with a photo, a voice message, a file, reactions, a reply and a pinned message">
 
-On Linux, the `tailscaled` service must be installed and running. BigLace
-offers to start it if it is stopped.
+- Talk to one person or a group. The network's server can't read the messages, and the
+  history stays on the devices.
+- Send photos, files and voice messages. Reply, react, edit, forward, pin and mention.
+- Call one person with voice or video.
 
-## Getting started
+### Rooms
 
-BigScale and Headscale involve three different things that are easy to mix up:
+<img src="docs/screenshots/room.webp" alt="A room with four people: three cameras, a shared screen with its owner's camera over it, a raised hand and the room's controls">
 
-| Term | What it is | Where it goes in BigLace |
-|---|---|---|
-| **Server** | The coordination server (BigScale / Headscale), e.g. `https://vpn.example.com`. | **Server URL** |
-| **Panel** | The BigScale web interface where an administrator manages users and keys. | Only in **Sign in with panel account** |
-| **Pre-auth key** | A personal key an administrator creates for you in the panel. | **Pre-auth key** |
+- Each group has a room with voices, cameras and the group's chat beside it.
+- Share your screen and the computer's sound, and hand the control to someone in the room.
+- Raise a hand, pin a picture or follow whoever is speaking.
 
-> [!IMPORTANT]
-> The server's administrative API key (`hskey-api-…`) never goes into BigLace.
-> It exists only so the panel can talk to the server.
+### Live on YouTube
 
-### Option A — sign in with a panel account
+<img src="docs/screenshots/stream.webp" alt="The dialog to stream on YouTube, with the picture size, the frames per second, the stream key and the opening, intermission and ending videos">
 
-Open the menu (☰) → **Sign in with panel account** and enter the panel
-address, your panel username and password, and a name for this device.
-BigLace asks the panel for a fresh pre-auth key and fills everything in.
-Press **Connect**.
+- Stream the room from **More**, **Stream on YouTube**. The stream key stays in the
+  system's keyring.
+- Pick Full HD, or 2K and 4K when the graphics card encodes video through VA-API.
+- Choose the opening, intermission and ending videos: your own files or one of the three
+  sets that come with BigLace.
+- Pause the stream whenever the room is showing. People watching see the intermission and
+  don't hear the room.
 
-### Option B — use a pre-auth key
+### Phone and computer
 
-If an administrator sent you a key, expand **Advanced: use a pre-auth key** in
-the sidebar and fill in:
+- See the phone's notifications and battery on the computer.
+- Copy text or a picture on one and paste it on the other.
+- Use the phone as the computer's webcam and microphone.
 
-- **Server URL** — e.g. `https://vpn.example.com` (`https://` is added if you
-  leave it out);
-- **Pre-auth key** — the key you received;
-- **Device name** — how this device appears to others, e.g. `alex-laptop`.
-  Spaces and accents are converted for you.
+### Local network, without a server
 
-Press **Save**, then **Connect**. The key is only needed the first time: once
-the device is registered, it reconnects without it.
+Two devices on the same network pair once by comparing a six-digit code. The
+connection is encrypted with TLS, and each device proves the key it showed when pairing.
 
-### No more password prompts (Linux)
+## Privacy
 
-`tailscale up` and `tailscale down` need root or the configured *tailscale
-operator*. Until then, BigLace asks for your password through polkit. To stop
-the prompts, choose **Make this user the tailscale operator** in the menu once
-— it runs `tailscale set --operator=$USER` with your permission.
+- Traffic between devices goes through Tailscale's encrypted tunnel. On the local network
+  without a server it uses TLS, and SSH for the terminal and files.
+- Access keys, panel passwords and the YouTube key live in the system's keyring, never
+  in the settings file.
+- Conversations, favorites and permissions are kept apart for each network you join.
 
-On Windows the Tailscale service already accepts commands from local users.
+## Help
 
-## Privacy and security
+Report a problem or suggest something in the
+[issues](https://github.com/big-comm/biglace/issues). **View tailscaled logs** in the
+menu shows what the connection is doing; read it before you paste it, since it names
+your devices.
 
-- **Keys stay out of plain text.** Pre-auth keys and panel passwords live in
-  the OS keyring (Secret Service, Windows Credential Manager, macOS Keychain).
-  Settings are still saved when no keyring is available.
-- **Keys stay out of process lists and logs.** `tailscale up` reads the key
-  from a private temporary file, never from the command line, and logs mask
-  it.
-- **HTTPS only** for the panel, with redirects disabled for credentialed
-  requests and response sizes capped. Plain HTTP is accepted only for
-  `localhost` during development.
-- **No guessing on SSH.** Launchers validate host names and logins, and pick
-  the tailnet address when MagicDNS answers with something else.
-- **Crash-safe settings.** Configuration is written atomically; a file that
-  can't be read is backed up instead of overwritten.
+Settings are in `~/.config/biglace/config.toml`. Change them in the app, under
+**Preferences** in the menu.
 
-## Configuration
+BigLace speaks 29 languages. To fix a translation, see
+[Translations](CONTRIBUTING.md#translations).
 
-Settings are stored per user:
+## Contributing
 
-| Platform | Location |
-|---|---|
-| Linux | `~/.config/biglace/config.toml` |
-| Windows | `%APPDATA%\biglace\config.toml` |
-| macOS | `~/Library/Application Support/biglace/config.toml` |
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the build, the checks and the layout of the
+code. To build and run it:
 
-```toml
-server_url          = "https://vpn.example.com"
-hostname            = "alex-laptop"
-enrolled            = true          # this device is registered and can reconnect without a key
-auto_connect        = true
-auto_reconnect      = true
-notify_peer_changes = true
-favorites           = ["build-server"]
-
-[peer_overrides]                    # per-device SSH login
-build-server = "deploy"
-```
-
-Everything can be changed from the app; secrets are never written to this
-file.
-
-## Build from source
-
-### Linux
-
-Runtime: `gtk4` (≥ 4.24), `libadwaita` (≥ 1.10), `tailscale`, `openssl`.
-Build: `rust`, `cargo`, `pkgconf`.
-
-```bash
+```sh
 cargo build --release --locked
 ./target/release/biglace
 ```
 
-Arch / BigLinux package:
-
-```bash
-cd pkgbuild && makepkg -si
-```
-
-The `usr/` directory mirrors the installed layout (desktop entry, icons and
-compiled translations), and the PKGBUILD copies it as-is.
-
-> [!NOTE]
-> Distribution packages are built with `--no-default-features`, which leaves
-> out the bundled jemalloc allocator; some hardened linker setups can't link
-> it.
-
-### Windows
-
-The MSI is built by [`.github/workflows/windows.yml`](.github/workflows/windows.yml)
-with a pinned [gvsbuild](https://github.com/wingtk/gvsbuild) GTK4 runtime and
-WiX 3. To build manually on Windows with Rust (MSVC), WiX 3 and gvsbuild:
-
-```powershell
-cargo build --release --no-default-features --target x86_64-pc-windows-msvc
-cargo install cargo-wix --locked --version 0.3.9
-heat.exe dir target\wix-stage -cg RuntimeFiles -dr APPLICATIONFOLDER -ag -srd -sfrag -var var.StageDir -out wix\runtime.wxs
-cargo wix --no-build --nocapture --target x86_64-pc-windows-msvc -C "-dStageDir=target\wix-stage"
-```
-
-## Development
-
-### Releases and versioning
-
-Packages are produced with **gitrepo**, which publishes a GitHub release for
-each build.
-
-- **Version.** `APP_VERSION` in [`src/main.rs`](src/main.rs) is the app's
-  semantic version. gitrepo bumps it on every commit it creates: `feat` →
-  minor, `fix` / `perf` / `docs` / … → patch, breaking change → major. Keep it
-  a plain `"MAJOR.MINOR.PATCH"` literal so gitrepo can find it.
-- **Build stamp.** The PKGBUILD also embeds the build date (`YY.MM.DD-HHMM`,
-  the release tag format), which the update notice compares with the latest
-  release.
-- **One release, every platform.** Publishing a release triggers the
-  [Windows](.github/workflows/windows.yml) workflow, which attaches the MSI
-  to that same release.
-
-### Checks
-
-```bash
-# Desktop
-cargo fmt --all -- --check
-cargo test --all-targets --locked
-cargo clippy --all-targets --locked -- -D warnings
-cargo audit --deny warnings
-```
-
-Packaging files can also be checked with `shellcheck`, `namcap`,
-`desktop-file-validate` and `msgfmt -c`.
-
-### Translations
-
-Translations live in `locale/<lang>.po` (languages listed in
-`locale/LINGUAS`). The template and the compiled catalogues under
-`usr/share/locale/` are regenerated by the project's translation pipeline,
-which extracts strings marked with `tr!` / `trf!`. To add a language, add its
-code to `locale/LINGUAS` and translate a copy of `locale/biglace.pot`
-(use `pt_BR`, not `pt-BR`).
-
-To try local catalogues, point `BIGLACE_LOCALEDIR` at them.
-
-### Project layout
-
-```
-biglace/
-├── src/                     Desktop app (Rust, GTK4 + libadwaita)
-│   ├── main.rs              entry point, APP_VERSION
-│   ├── tailscale.rs         tailscale CLI, peer parsing, SSH / SFTP launchers
-│   ├── panel.rs             BigScale panel client
-│   ├── config.rs            settings file
-│   ├── secrets.rs           OS keyring
-│   ├── tray.rs, tray/       tray icon (Linux · Windows · stub)
-│   └── window/              main window, sidebar, peer rows, dialogs
-├── usr/                     installed files: desktop entry, icons, translations
-├── locale/                  translation sources
-├── pkgbuild/                Arch / BigLinux package
-├── wix/                     Windows installer
-├── docs/screenshots/        images used in this README
-└── .github/workflows/       Windows release pipeline
-```
-
 ## License
 
-BigLace is released under the [MIT License](LICENSE).
-
-<div align="center">
-<sub>Made by the <a href="https://github.com/big-comm">BigCommunity</a>.</sub>
-</div>
+[MIT](LICENSE)

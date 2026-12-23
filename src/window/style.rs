@@ -23,24 +23,6 @@ const CSS: &str = r#"
     color: alpha(@card_fg_color, 0.75);
 }
 
-/* Header badges — small pills sitting next to the title.
-   `badge-warning` is used for "server unreachable" / health issues,
-   `badge-info` for the self-update notice. */
-.badge {
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: 0.85em;
-    font-weight: 600;
-}
-.badge-warning {
-    background-color: alpha(@warning_color, 0.18);
-    color: @warning_color;
-}
-.badge-info {
-    background-color: alpha(@accent_color, 0.18);
-    color: @accent_color;
-}
-
 /* ── Navigation sidebar ── */
 .navigation-sidebar row {
     border-radius: 10px;
@@ -108,13 +90,23 @@ const CSS: &str = r#"
    viewport would clip the list's own edge. */
 .scrolling-list > viewport > list.boxed-list { background: none; box-shadow: none; }
 .room-chat { background-color: @window_bg_color; }
-/* New message in the room's conversation while it is closed. */
-.room-chat-badge { margin: -6px -10px 0 0; font-size: 0.7em; min-width: 16px; padding: 0 5px; }
-button.room-chat-news { animation: room-chat-news 0.7s ease-in-out 3; }
-@keyframes room-chat-news {
-    0%   { background-color: transparent; }
-    50%  { background-color: alpha(@accent_bg_color, 0.45); }
-    100% { background-color: transparent; }
+.room-chat-toast {
+    padding: 8px 14px 8px 8px;
+    border-radius: 14px;
+    background-color: alpha(@window_bg_color, 0.82);
+    box-shadow: 0 2px 10px alpha(black, 0.30), inset 0 0 0 1px alpha(@view_fg_color, 0.10);
+}
+.room-chat-toast:hover { background-color: alpha(@window_bg_color, 0.92); }
+/* The conversation's edge, dragged to resize it. */
+.room-chat-edge:hover, .room-chat-edge:focus-visible { background-color: alpha(@accent_bg_color, 0.5); }
+/* New messages in the room's conversation while it is closed. */
+.room-chat-badge {
+    margin: -6px -10px 0 0;
+    font-size: 0.7em;
+    min-width: 16px;
+    padding: 0 5px;
+    background-color: @destructive_bg_color;
+    color: @destructive_fg_color;
 }
 window.media-viewer, window.media-viewer > * { background-color: black; }
 .media-viewer-bar {
@@ -350,7 +342,9 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
 
 /* ── Voice rooms ── */
 /* Video stage: grid or speaker view. */
-.room-stage { min-height: 140px; }
+.room-stage { min-height: 140px; background-color: @window_bg_color; }
+/* The room sizes its tiles to the cell: no padding of the cell's own. */
+.room-stage flowboxchild { padding: 0; }
 .stage-tile {
     border-radius: 14px;
     background-color: alpha(@view_fg_color, 0.08);
@@ -359,24 +353,54 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
 }
 .stage-tile.speaking { box-shadow: inset 0 0 0 3px @accent_color, 0 0 12px alpha(@accent_color, 0.5); }
 .stage-tile-back { background-color: alpha(black, 0.25); }
+.stage-corner { margin: 10px; transition: opacity 150ms ease; }
+.stage-tile.acting .stage-corner { opacity: 0; }
 .stage-name {
-    margin: 8px;
-    padding: 2px 8px;
-    border-radius: 8px;
+    padding: 3px 10px 3px 3px;
+    border-radius: 999px;
     background-color: alpha(black, 0.55);
     color: white;
     font-size: 0.85em;
     font-weight: 600;
 }
 .stage-big .stage-tile { min-height: 270px; }
-/* Showing your screen to the room. */
-.share-banner {
-    padding: 6px 16px;
-    border-radius: 999px;
-    background-color: alpha(@error_color, 0.14);
-    color: @error_color;
-    font-weight: 700;
+/* A shared screen fills the tile; the camera floats over it. */
+.stage-screen { background-color: black; }
+.stage-pip {
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px alpha(white, 0.85), 0 4px 12px alpha(black, 0.45);
 }
+/* The room's photo square, beside its name. */
+.room-icon {
+    padding: 12px;
+    border-radius: 12px;
+    background-color: alpha(@view_fg_color, 0.08);
+    -gtk-icon-size: 24px;
+}
+/* Showing your screen to the room: how many watch, and stop. */
+.share-card {
+    padding: 6px 6px 6px 14px;
+    border-radius: 12px;
+    background-color: alpha(@view_fg_color, 0.06);
+    box-shadow: inset 0 0 0 1px alpha(@view_fg_color, 0.10);
+    font-weight: 600;
+}
+/* The room's controls, each icon over its name, over the stage: see-through
+   enough to keep the room in view. */
+.room-dock {
+    padding: 6px;
+    border-radius: 16px;
+    background-color: alpha(@window_bg_color, 0.78);
+    box-shadow: 0 2px 10px alpha(black, 0.30), inset 0 0 0 1px alpha(@view_fg_color, 0.10);
+    transition: opacity 250ms ease-out;
+}
+.room-dock.room-dock-hidden { opacity: 0; }
+.room-dock > button, .room-dock > menubutton > button, .room-dock > .linked > button {
+    min-width: 64px;
+    padding: 6px 10px;
+    font-size: 0.85em;
+}
+.room-dock .device-arrow > button { min-width: 24px; padding: 6px 0; }
 .screen-tag {
     padding: 2px 10px;
     border-radius: 999px;
@@ -386,35 +410,56 @@ popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
     font-weight: 700;
 }
 .live-pill.controlling { background-color: @success_bg_color; }
-/* Ring around the avatar: lights up and pulses while the person talks. */
-.speaking-ring {
-    padding: 3px;
+.stage-corner .screen-tag { padding: 4px 10px; background-color: alpha(black, 0.55); color: white; }
+.screen-tag image { -gtk-icon-size: 12px; }
+/* Voice meter on a tile's right edge, drawn in this color, in a capsule. */
+.stage-meter { color: @success_color; }
+.stage-meter-capsule {
+    margin: 0 10px;
+    padding: 5px 4px;
     border-radius: 999px;
-    box-shadow: 0 0 0 2px transparent;
-    transition: box-shadow 180ms ease-out, background-color 180ms ease-out;
+    background-color: alpha(black, 0.45);
 }
-.speaking-ring.speaking {
-    background-color: alpha(@success_color, 0.18);
-    box-shadow: 0 0 0 2px @success_color, 0 0 12px 2px alpha(@success_color, 0.45);
-    animation: speaking-pulse 1.1s ease-in-out infinite;
+/* A tile's full-screen button, and the full-screen view. */
+.stage-full {
+    margin: 8px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    background-color: alpha(black, 0.55);
+    color: white;
 }
-@keyframes speaking-pulse {
-    0%   { box-shadow: 0 0 0 2px @success_color, 0 0 6px 1px alpha(@success_color, 0.35); }
-    50%  { box-shadow: 0 0 0 2px @success_color, 0 0 16px 4px alpha(@success_color, 0.55); }
-    100% { box-shadow: 0 0 0 2px @success_color, 0 0 6px 1px alpha(@success_color, 0.35); }
+.stage-fullscreen { background-color: black; }
+/* Top left of a tile: the pin, and a raised hand that waves in as it goes up. */
+.stage-top-left { margin: 8px; }
+.stage-top-left .stage-full { margin: 0; }
+.stage-hand {
+    padding: 0 8px;
+    border-radius: 8px;
+    min-height: 32px;
+    background-color: alpha(black, 0.55);
+    font-size: 1.3em;
 }
-/* The wave meter takes its colour from here (drawn with the CSS color). */
-.voice-wave { color: @card_fg_color; }
-.voice-wave.speaking { color: @success_color; }
-.room-muted { color: @error_color; }
+.stage-hand.raised { animation: hand-wave 900ms ease-in-out; }
+@keyframes hand-wave {
+    0% { opacity: 0; transform: scale(0.4); }
+    30% { opacity: 1; transform: scale(1.2) rotate(-15deg); }
+    55% { transform: rotate(15deg); }
+    80% { transform: rotate(-8deg); }
+    100% { transform: none; }
+}
+/* A tile's actions, over its picture. */
+.stage-actions {
+    margin-bottom: 10px;
+    padding: 4px;
+    border-radius: 999px;
+    background-color: alpha(black, 0.6);
+    color: white;
+}
+.stage-actions button { border-radius: 999px; }
 
 /* "Allow remote access?" */
-.consent-badge {
-    padding: 16px;
-    border-radius: 999px;
-    color: @accent_color;
-    background-color: alpha(@accent_bg_color, 0.18);
-}
 .consent-warning {
     padding: 10px 12px;
     border-radius: 10px;
@@ -473,6 +518,86 @@ banner.remote-banner.pulsing > revealer > widget { animation: remote-pulse 2s ea
     border-radius: 8px;
     background-color: alpha(@card_fg_color, 0.06);
 }
+/* An alert's icon over its heading, on a tint of the accent. */
+.alert-hero {
+    min-width: 64px;
+    min-height: 64px;
+    border-radius: 999px;
+    background-color: alpha(@accent_bg_color, 0.18);
+    color: @accent_color;
+}
+/* What a person asks for, on the corner of their photo; the ring cuts it from the photo. */
+.alert-hero-badge {
+    min-width: 24px;
+    min-height: 24px;
+    border-radius: 999px;
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    box-shadow: 0 0 0 3px @dialog_bg_color;
+}
+/* An alert that deletes, warns or reports success takes that color. */
+.alert-hero.danger { background-color: alpha(@destructive_bg_color, 0.18); color: @destructive_color; }
+.alert-hero.warning { background-color: alpha(@warning_bg_color, 0.22); color: @warning_color; }
+.alert-hero.success { background-color: alpha(@success_bg_color, 0.2); color: @success_color; }
+.alert-hero-badge.danger { background-color: @destructive_bg_color; color: @destructive_fg_color; }
+/* A row that answers an alert: its icon on a small disc of its tone. */
+.choice-icon {
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 999px;
+    background-color: alpha(@accent_bg_color, 0.18);
+    color: @accent_color;
+}
+.choice-icon.danger { background-color: alpha(@destructive_bg_color, 0.18); color: @destructive_color; }
+row.danger label.title { color: @destructive_color; }
+/* Key caps: one per key of a shortcut, one per digit of a pairing code. */
+.keycap, .code-digit {
+    background-color: alpha(@window_fg_color, 0.08);
+    box-shadow: inset 0 -2px alpha(@window_fg_color, 0.18);
+}
+.keycap {
+    min-width: 16px;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+.code-digit {
+    min-width: 40px;
+    min-height: 48px;
+    border-radius: 8px;
+}
+/* What a program or server said when it failed, as it said it. */
+.error-text {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: alpha(@window_fg_color, 0.06);
+}
+/* An avatar standing for nobody in particular: no color of its own. The
+ * color class sits on AdwAvatar's inner node. */
+.neutral avatar {
+    background-image: none;
+    background-color: alpha(@window_fg_color, 0.12);
+    color: @window_fg_color;
+}
+/* A video in the room's place on the stream. */
+.live-card {
+    padding: 12px 16px 12px 12px;
+    border-radius: var(--r-card, 12px);
+    background-color: var(--accent-container, color-mix(in srgb, var(--accent-bg-color) 15%, transparent));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-bg-color) 45%, transparent);
+}
+.live-card-icon {
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 999px;
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    -gtk-icon-size: 24px;
+}
+/* A small picture of the video picked for the stream; empty without one. */
+.live-video { border-radius: 6px; background-color: alpha(@window_fg_color, 0.08); }
+/* The chosen row of a list that picks one, with its check; an image, so
+ * the row's own hover and press colors still show over it. */
+.boxed-list > row.chosen { background-image: image(alpha(@accent_bg_color, 0.14)); }
 "#;
 
 pub fn install() {

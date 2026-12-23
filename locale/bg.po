@@ -888,8 +888,8 @@ msgstr "Изтриване на съобщението?"
 msgid "Delete {count} messages?"
 msgstr "Изтриване на {count} съобщения?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„За всички“ го премахва и от другите компютри."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„За всички“ го премахва и от другите компютри."
 
 msgid "It's removed from this computer only."
 msgstr "Премахва се само от този компютър."
@@ -1286,9 +1286,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Още не сте в никоя група. Създайте такава в Групи."
 
-msgid "People in the room"
-msgstr "Хора в стаята"
-
 msgid "Everyone"
 msgstr "Всички"
 
@@ -1301,11 +1298,12 @@ msgstr "Заглушаване"
 msgid "Mute your microphone for everyone"
 msgstr "Заглушаване на микрофона ви за всички"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Кой микрофон"
+
 msgid "Which camera"
 msgstr "Коя камера"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Включване на звука на компютъра при споделяне на екрана"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1340,23 +1338,9 @@ msgstr "Влизане в стая {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Неуспешно влизане в {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Показвате екрана си на стаята"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Показвате екрана си · 1 човек гледа"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Показвате екрана си · {count} души гледат"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Стая {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} говорят"
 
 msgid "connecting…"
 msgstr "свързване…"
@@ -1376,14 +1360,8 @@ msgstr "Споделя екрана"
 msgid "In control"
 msgstr "Управлява"
 
-msgid "Controls your screen now"
-msgstr "Сега управлява екрана ви"
-
 msgid "Watching"
 msgstr "Гледа"
-
-msgid "Watching your screen"
-msgstr "Гледа екрана ви"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1393,15 +1371,20 @@ msgid "Watch"
 msgstr "Гледане"
 
 #, rust-format
-msgid "{user} asks to control your screen"
+msgid "{user} wants to control your screen"
 msgstr "{user} иска да управлява екрана ви"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Ще може да използва мишката и клавиатурата ви. Можете да си върнете "
-"управлението по всяко време."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Ще може да използва мишката и клавиатурата ви."
+
+msgid "To take control back"
+msgstr "За да си върнете управлението"
+
+msgid "At any time"
+msgstr "По всяко време"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Без отговор искането се отхвърля след 1 минута."
 
 msgid "Deny"
 msgstr "Отказ"
@@ -1421,9 +1404,6 @@ msgstr "На този компютър не е намерена камера"
 msgid "Stop sharing"
 msgstr "Спиране на споделянето"
 
-msgid "Share screen"
-msgstr "Споделяне на екрана"
-
 msgid "Stop showing your screen to the room"
 msgstr "Спиране на показването на екрана ви на стаята"
 
@@ -1441,9 +1421,6 @@ msgstr "Спрете ги да използват мишката и клавиа
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Позволете им да използват мишката и клавиатурата ви"
-
-msgid "Sound level"
-msgstr "Ниво на звука"
 
 msgid "Unmute"
 msgstr "Включване на звука"
@@ -1529,17 +1506,16 @@ msgstr "Изберете фоново изображение"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN клиент за BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Готово. Вече няма да имате нужда от парола за свързване или прекъсване на "
-"връзката."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Готово. Вече няма да имате нужда от парола за свързване или прекъсване на "
+#~ "връзката."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Неуспешно: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Неуспешно: {error}"
 
-msgid "Tailscale operator"
-msgstr "Оператор на tailscale"
+#~ msgid "Tailscale operator"
+#~ msgstr "Оператор на tailscale"
 
 msgid "OK"
 msgstr "OK"
@@ -1559,20 +1535,19 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Напускане на мрежата?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Това устройство напуска мрежата и името му се освобождава. Акаунтът ви "
-"{user} се запазва: можете да се върнете по-късно от този компютър без "
-"покана.\n"
-"\n"
-"Ако няма да се връщате, изтрийте акаунта и името {user} също ще се освободи."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Това устройство напуска мрежата и името му се освобождава. Акаунтът ви "
+#~ "{user} се запазва: можете да се върнете по-късно от този компютър без "
+#~ "покана.\n"
+#~ "\n"
+#~ "Ако няма да се връщате, изтрийте акаунта и името {user} също ще се освободи."
 
 msgid "Leave and delete account"
 msgstr "Напускане и изтриване на акаунта"
@@ -1605,19 +1580,18 @@ msgstr "Излязохте."
 msgid "Couldn't reach the server"
 msgstr "Неуспешна връзка със сървъра"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Контролният сървър не потвърди излизането: {error}\n"
-"\n"
-"Все пак можете да излезете на този компютър: BigLace забравя запазения ключ "
-"и акаунт и прекъсва връзката. Сървърът ще продължи да показва това "
-"устройство, докато администратор не го премахне."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Контролният сървър не потвърди излизането: {error}\n"
+#~ "\n"
+#~ "Все пак можете да излезете на този компютър: BigLace забравя запазения ключ "
+#~ "и акаунт и прекъсва връзката. Сървърът ще продължи да показва това "
+#~ "устройство, докато администратор не го премахне."
 
 msgid "Sign out on this computer"
 msgstr "Излизане на този компютър"
@@ -1853,8 +1827,8 @@ msgstr "Разрешаване на отдалечен достъп?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> иска да <b>вижда и управлява</b> този екран."
 
-msgid "Person"
-msgstr "Човек"
+#~ msgid "Person"
+#~ msgstr "Човек"
 
 msgid "Device"
 msgstr "Устройство"
@@ -2516,6 +2490,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Заглушаване или включване на микрофона в стая на BigLace"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Прекратяване на отдалечения достъп на всички до този компютър"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace все още не познава мрежовата карта на този компютър"
 
@@ -2890,8 +2867,8 @@ msgstr ""
 "{name} не може да бъде достигнат в локалната мрежа — опитайте отново, когато "
 "е наблизо"
 
-msgid "End remote access"
-msgstr "Прекратяване на отдалечения достъп"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Прекратяване на отдалечения достъп (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Как ви виждат всички в разговорите."
@@ -3293,9 +3270,8 @@ msgstr "Използване като уеб камера"
 msgid "Use {name} as a webcam?"
 msgstr "Да се използва ли {name} като уеб камера?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Изберете какво може да използва този компютър. Телефонът пита, преди да започне, и всяка от страните може да го спре."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Изберете какво може да използва този компютър. Телефонът пита, преди да започне, и всяка от страните може да го спре."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3925,3 +3901,430 @@ msgstr "{user} не отговори"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Връзката с {user} прекъсна. Помолете да ви изпратят файловете отново."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Този човек остава голям, който и да говори"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Цял екран"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Изход от цял екран"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Звук на компютъра"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Още никой не гледа екрана ви"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Още"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Споделяте екрана си"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Споделяте екрана си · 1 гледа"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Споделяте екрана си · {count} гледат"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Споделя се"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Споделяне"
+
+#: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Споделяне на екрана ви"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room will see your screen."
+msgstr "Всички в стаята ще виждат екрана ви."
+
+#: src/window/rooms.rs
+msgid "Who can use your mouse and keyboard"
+msgstr "Кой може да използва мишката и клавиатурата ви"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Никой"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Всички само гледат"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Може да използва екрана ви"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "На живо в YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Излъчване в YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Спиране на излъчването"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Поставете ключа за поток от YouTube Studio (Създаване, Излъчване на живо, Поток). Той остава в ключодържателя ви за следващия път."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Ключ за поток"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Излъчване на живо"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Не може да се започне излъчване на живо: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Ключът за поток не може да бъде запазен: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "Излъчването в YouTube спря: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Смяна на ключа"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} излъчва стаята на живо в YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "избраната камера не е свързана"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Камерата спря и беше изключена"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Камера с 30 кадъра/с"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "По-малко кадри в секунда, за по-малко натоварване на компютъра и връзката"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Микрофонът не може да се използва: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Ширина на разговора"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Вдигане на ръка"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Сваляне на ръката"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Сваляне на ръката ви"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Поискайте думата; ръката се сваля, когато заговорите"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} вдигна ръка"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Вдигната ръка"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "вдигната ръка"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Само от този компютър"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "И от другите компютри"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Адрес"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Вече не е нужно да въвеждате паролата, за да се свържете или прекъснете връзката."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Продължете да въвеждате паролата, за да се свързвате и прекъсвате връзката."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Не можа да се разреши"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Името {user} се освобождава; за връщане е нужна покана"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Акаунтът ви {user} се запазва: можете да се върнете от този компютър, без покана"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Сървърът не отговори"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Разрешаване на помощ"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Прекратява разговора и затваря прозореца"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Разговорът продължава, с включен микрофон"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Изключва микрофона и затваря прозореца"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Оставате в стаята, с включен микрофон"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Телефонът пита, преди да започне, и всяка от страните може да спре."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Първо се свържете с мрежата."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Затваряне на разговора?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Напускане на стаята?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Продължаване във фонов режим"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Все пак можете да излезете на този компютър: BigLace забравя запазения ключ и акаунт и прекъсва връзката. Сървърът ще продължи да показва това устройство, докато администратор не го премахне."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "или"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "По подразбиране за системата"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Картина"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Кадри в секунда"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} кадъра/с"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Връзката ви трябва да качва до {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Пази се в ключодържателя ви"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Смяна"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Промяна на качеството"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Този компютър не смогва с {quality}: зрителите виждат картината да прекъсва"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Този компютър излъчва във Full HD при 30 кадъра в секунда. За по-ясна или по-плавна картина е нужна видеокарта, която BigLace може да използва за това."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Връзката ви не смогва с {quality}: зрителите виждат картината да прекъсва"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Начало, пауза и край"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Видеоклипове вместо стаята"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Повтаряне на началото"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Докато не покажете стаята. Иначе се възпроизвежда веднъж и след него се показва стаята."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Начало"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Преди да се покаже стаята"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Пауза"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Докато си почивате"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Край"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Преди излъчването да спре"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Без видео"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Северно сияние"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Пейзаж"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Избор на видео…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Избор на видео"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Видеоклипове"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} вече не е там"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace не може да възпроизведе {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Започване на паузата"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Показване на стаята"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Спиране веднага"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream"
+msgstr "Началото е в ефир"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream"
+msgstr "Паузата е в ефир"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream"
+msgstr "Краят е в ефир"
+
+#: src/window/rooms.rs
+msgid "People watching don't see or hear the room"
+msgstr "Зрителите не виждат и не чуват стаята"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Излъчването ще спре след него"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Това видео не може да се възпроизведе"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Зрителите виждат черен екран и не чуват стаята"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Повтаря се"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Зрителите виждат това видео и не виждат и не чуват стаята, докато не я покажете отново."

@@ -47,6 +47,19 @@ pub fn error(pipeline: &gst::Pipeline, wait: gst::ClockTime) -> Option<gst::glib
     }
 }
 
+/// Takes `elements`, which feed `pad` of `mixer`, out of a playing `pipeline`.
+/// A pad off tells them to stop; one gone is an error to them, which ends the
+/// whole pipeline.
+pub fn unplug(pipeline: &gst::Pipeline, mixer: &gst::Element, pad: &gst::Pad, elements: &[gst::Element]) -> anyhow::Result<()> {
+    pad.set_active(false)?;
+    for element in elements {
+        element.set_state(gst::State::Null)?;
+    }
+    pipeline.remove_many(elements)?;
+    mixer.release_request_pad(pad);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -871,8 +871,8 @@ msgstr "메시지를 삭제할까요?"
 msgid "Delete {count} messages?"
 msgstr "메시지 {count}개를 삭제할까요?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "“모두에게서 삭제”하면 다른 컴퓨터에서도 삭제됩니다."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "“모두에게서 삭제”하면 다른 컴퓨터에서도 삭제됩니다."
 
 msgid "It's removed from this computer only."
 msgstr "이 컴퓨터에서만 삭제됩니다."
@@ -1263,9 +1263,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "아직 어떤 그룹에도 속해 있지 않습니다. 그룹에서 하나 만드세요."
 
-msgid "People in the room"
-msgstr "룸에 있는 사람"
-
 msgid "Everyone"
 msgstr "모두"
 
@@ -1278,11 +1275,12 @@ msgstr "음소거"
 msgid "Mute your microphone for everyone"
 msgstr "모든 사람에게 내 마이크 음소거"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "마이크 선택"
+
 msgid "Which camera"
 msgstr "카메라 선택"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "화면 공유 시 컴퓨터 소리 포함"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1317,23 +1315,9 @@ msgstr "{group} 룸 참여"
 msgid "Could not join {group}: {error}"
 msgstr "{group}에 참여할 수 없습니다: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 룸에 내 화면을 보여 주는 중"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 내 화면을 보여 주는 중 · 1명 시청 중"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 내 화면을 보여 주는 중 · {count}명 시청 중"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "{group} 룸"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking}명 말하는 중"
 
 msgid "connecting…"
 msgstr "연결 중…"
@@ -1353,14 +1337,8 @@ msgstr "화면 공유 중"
 msgid "In control"
 msgstr "제어 중"
 
-msgid "Controls your screen now"
-msgstr "지금 내 화면을 제어하는 중"
-
 msgid "Watching"
 msgstr "시청 중"
-
-msgid "Watching your screen"
-msgstr "내 화면을 시청하는 중"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1370,15 +1348,20 @@ msgid "Watch"
 msgstr "시청"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user}님이 내 화면 제어를 요청합니다"
+msgid "{user} wants to control your screen"
+msgstr "{user}님이 내 화면을 제어하려고 합니다"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"상대방이 내 마우스와 키보드를 사용할 수 있게 됩니다. 언제든지 제어권을 되찾"
-"을 수 있습니다."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "상대방이 내 마우스와 키보드를 사용할 수 있게 됩니다."
+
+msgid "To take control back"
+msgstr "제어권을 되찾으려면"
+
+msgid "At any time"
+msgstr "언제든지"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "응답하지 않으면 1분 후에 거부됩니다."
 
 msgid "Deny"
 msgstr "거부"
@@ -1398,9 +1381,6 @@ msgstr "이 컴퓨터에서 카메라를 찾을 수 없습니다"
 msgid "Stop sharing"
 msgstr "공유 중지"
 
-msgid "Share screen"
-msgstr "화면 공유"
-
 msgid "Stop showing your screen to the room"
 msgstr "룸에 내 화면 보여 주기 중지"
 
@@ -1418,9 +1398,6 @@ msgstr "상대방이 내 마우스와 키보드를 사용하지 못하게 합니
 
 msgid "Let them use your mouse and keyboard"
 msgstr "상대방이 내 마우스와 키보드를 사용하게 합니다"
-
-msgid "Sound level"
-msgstr "소리 크기"
 
 msgid "Unmute"
 msgstr "음소거 해제"
@@ -1506,15 +1483,14 @@ msgstr "배경 사진 선택"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "BigScale/Headscale용 메시 VPN 클라이언트"
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "완료되었습니다. 이제 연결 또는 해제 시 비밀번호가 필요하지 않습니다."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "완료되었습니다. 이제 연결 또는 해제 시 비밀번호가 필요하지 않습니다."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "실패: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "실패: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale 운영자"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale 운영자"
 
 msgid "OK"
 msgstr "확인"
@@ -1534,20 +1510,19 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "네트워크를 나갈까요?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"이 기기가 네트워크를 나가고 이름은 다시 사용할 수 있게 됩니다. 계정 {user}은"
-"(는) 유지되므로 나중에 초대 없이 이 컴퓨터에서 돌아올 수 있습니다.\n"
-"\n"
-"돌아오지 않을 거라면 계정을 삭제하세요. 그러면 {user} 이름도 다시 사용할 수 "
-"있게 됩니다."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "이 기기가 네트워크를 나가고 이름은 다시 사용할 수 있게 됩니다. 계정 {user}은"
+#~ "(는) 유지되므로 나중에 초대 없이 이 컴퓨터에서 돌아올 수 있습니다.\n"
+#~ "\n"
+#~ "돌아오지 않을 거라면 계정을 삭제하세요. 그러면 {user} 이름도 다시 사용할 수 "
+#~ "있게 됩니다."
 
 msgid "Leave and delete account"
 msgstr "나가고 계정 삭제"
@@ -1581,19 +1556,18 @@ msgstr "로그아웃되었습니다."
 msgid "Couldn't reach the server"
 msgstr "서버에 연결할 수 없음"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"제어 서버가 로그아웃을 확인하지 않았습니다: {error}\n"
-"\n"
-"이 컴퓨터에서는 계속 로그아웃할 수 있습니다: BigLace가 저장된 키와 계정을 잊"
-"고 연결을 해제합니다. 관리자가 제거할 때까지 서버에는 이 기기가 계속 표시됩니"
-"다."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "제어 서버가 로그아웃을 확인하지 않았습니다: {error}\n"
+#~ "\n"
+#~ "이 컴퓨터에서는 계속 로그아웃할 수 있습니다: BigLace가 저장된 키와 계정을 잊"
+#~ "고 연결을 해제합니다. 관리자가 제거할 때까지 서버에는 이 기기가 계속 표시됩니"
+#~ "다."
 
 msgid "Sign out on this computer"
 msgstr "이 컴퓨터에서 로그아웃"
@@ -1827,8 +1801,8 @@ msgstr "원격 접근을 허용할까요?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b>님이 이 화면을 <b>보고 제어</b>하려고 합니다."
 
-msgid "Person"
-msgstr "사람"
+#~ msgid "Person"
+#~ msgstr "사람"
 
 msgid "Device"
 msgstr "기기"
@@ -2479,6 +2453,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "BigLace 룸에서 마이크 음소거 또는 음소거 해제"
 
+msgid "End everyone's remote access to this computer"
+msgstr "이 컴퓨터에 대한 모든 원격 접근 종료"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace가 아직 해당 컴퓨터의 네트워크 카드를 알지 못합니다"
 
@@ -2851,8 +2828,8 @@ msgstr ""
 "로컬 네트워크에서 {name}에 연결할 수 없습니다 — 가까이 있을 때 다시 시도하세"
 "요"
 
-msgid "End remote access"
-msgstr "원격 접근 종료"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "원격 접근 종료 (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "대화에서 모두에게 보이는 이름입니다."
@@ -3248,9 +3225,8 @@ msgstr "웹캠으로 사용"
 msgid "Use {name} as a webcam?"
 msgstr "{name}을(를) 웹캠으로 사용할까요?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "이 컴퓨터가 받을 항목을 선택하세요. 시작하기 전에 휴대폰에서 확인하며, 어느 쪽에서든 중지할 수 있습니다."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "이 컴퓨터가 받을 항목을 선택하세요. 시작하기 전에 휴대폰에서 확인하며, 어느 쪽에서든 중지할 수 있습니다."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3851,3 +3827,430 @@ msgstr "{user}님이 응답하지 않았습니다"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "{user}님과의 연결이 끊겼습니다. 파일을 다시 보내 달라고 요청하세요."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "누가 말하든 이 사람을 크게 유지"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "전체 화면"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "전체 화면 종료"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "PC 소리"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "아직 아무도 내 화면을 보고 있지 않음"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "더 보기"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "내 화면을 공유하는 중"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "내 화면을 공유하는 중 · 1명 시청 중"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "내 화면을 공유하는 중 · {count}명 시청 중"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "공유 중"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "공유"
+
+#: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "내 화면 공유"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room will see your screen."
+msgstr "룸의 모든 사람이 내 화면을 보게 됩니다."
+
+#: src/window/rooms.rs
+msgid "Who can use your mouse and keyboard"
+msgstr "내 마우스와 키보드를 사용할 수 있는 사람"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "없음"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "모두 보기만 함"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "내 화면을 사용할 수 있음"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "YouTube 라이브 중"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "YouTube로 스트리밍"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "스트리밍 중지"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "YouTube 스튜디오의 스트림 키를 붙여넣으세요(만들기, 라이브 스트리밍 시작, 스트림). 다음을 위해 키링에 보관됩니다."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "스트림 키"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "라이브 시작"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "라이브를 시작할 수 없습니다: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "스트림 키를 보관할 수 없습니다: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube 스트림이 중지되었습니다: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "키 변경"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user}님이 이 룸을 YouTube에서 라이브 스트리밍하고 있습니다"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "선택한 카메라가 연결되어 있지 않습니다"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "카메라가 중지되어 꺼졌습니다"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "카메라 30fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "초당 프레임 수를 줄여 컴퓨터와 연결의 부담을 덜어 줍니다"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "마이크를 사용할 수 없습니다: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "대화 너비"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "손 들기"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "손 내리기"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "손 내리기"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "발언을 요청합니다. 말하기 시작하면 내려갑니다"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} 님이 손을 들었습니다"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "손 든 상태"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "손 든 상태"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "이 컴퓨터에서만"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "다른 컴퓨터에서도"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "주소"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "이제 연결하거나 연결을 끊을 때 비밀번호를 입력하지 않아도 됩니다."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "연결하고 끊을 때 계속 비밀번호를 입력하세요."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "허용할 수 없었습니다"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "{user} 이름이 해제됩니다. 다시 오려면 초대가 필요합니다"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "{user} 계정은 유지됩니다. 이 컴퓨터에서 초대 없이 돌아올 수 있습니다"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "서버가 응답하지 않았습니다"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "도움 받기"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "통화를 끝내고 창을 닫습니다"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "마이크가 켜진 채로 통화가 계속됩니다"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "마이크를 끄고 창을 닫습니다"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "마이크가 켜진 채로 룸에 남습니다"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "휴대폰이 시작하기 전에 묻고, 어느 쪽이든 중지할 수 있습니다."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "먼저 네트워크에 연결하세요."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "통화를 끊을까요?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "룸에서 나갈까요?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "백그라운드에서 계속"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "그래도 이 컴퓨터에서는 로그아웃할 수 있습니다: BigLace가 저장된 키와 계정을 잊고 연결을 해제합니다. 관리자가 제거할 때까지 서버에는 이 기기가 계속 표시됩니다."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "또는"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "시스템 기본값"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "화면"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "초당 프레임"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "연결이 최대 {rate} Mbit/s로 업로드할 수 있어야 합니다."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "키링에 보관됨"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "변경"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "품질 변경"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "이 컴퓨터가 {quality}를 따라가지 못해 시청자에게 화면이 끊겨 보입니다"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "이 컴퓨터는 Full HD, 초당 30프레임으로 스트리밍합니다. 더 선명하거나 부드러운 화면에는 BigLace가 이 작업에 사용할 수 있는 그래픽 카드가 필요합니다."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "연결이 {quality}를 따라가지 못해 시청자에게 화면이 끊겨 보입니다"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "오프닝, 휴식, 엔딩"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "룸 대신 보여 줄 동영상"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "오프닝 반복"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "룸을 표시할 때까지 반복합니다. 끄면 한 번만 재생한 뒤 룸이 표시됩니다."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "오프닝"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "룸이 표시되기 전"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "휴식"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "쉬는 동안"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "엔딩"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "스트리밍이 중지되기 전"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "동영상 없음"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "오로라"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "풍경"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "동영상 선택…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "동영상 선택"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "동영상"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} 파일이 더 이상 없습니다"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace에서 {file} 파일을 재생할 수 없습니다"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "휴식 시작"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "룸 표시"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "지금 중지"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream"
+msgstr "오프닝이 방송 중입니다"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream"
+msgstr "휴식 동영상이 방송 중입니다"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream"
+msgstr "엔딩이 방송 중입니다"
+
+#: src/window/rooms.rs
+msgid "People watching don't see or hear the room"
+msgstr "시청자는 룸을 보거나 들을 수 없습니다"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "끝나면 스트리밍이 중지됩니다"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "이 동영상을 재생할 수 없습니다"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "시청자에게는 검은 화면이 보이고 룸의 소리가 들리지 않습니다"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "반복 재생됩니다"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "룸을 다시 표시할 때까지 시청자는 이 동영상을 보며, 룸을 보거나 들을 수 없습니다."

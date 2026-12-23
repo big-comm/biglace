@@ -905,8 +905,8 @@ msgstr "Nachricht löschen?"
 msgid "Delete {count} messages?"
 msgstr "{count} Nachrichten löschen?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„Für alle“ entfernt sie auch von den anderen Computern."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„Für alle“ entfernt sie auch von den anderen Computern."
 
 msgid "It's removed from this computer only."
 msgstr "Sie wird nur von diesem Computer entfernt."
@@ -1314,9 +1314,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Du bist noch in keiner Gruppe. Erstelle eine unter Gruppen."
 
-msgid "People in the room"
-msgstr "Personen im Raum"
-
 msgid "Everyone"
 msgstr "Alle"
 
@@ -1329,11 +1326,12 @@ msgstr "Stummschalten"
 msgid "Mute your microphone for everyone"
 msgstr "Dein Mikrofon für alle stummschalten"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Welches Mikrofon"
+
 msgid "Which camera"
 msgstr "Welche Kamera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Computerton beim Teilen des Bildschirms einbeziehen"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1368,23 +1366,9 @@ msgstr "Dem Raum {group} beitreten"
 msgid "Could not join {group}: {error}"
 msgstr "Beitritt zu {group} fehlgeschlagen: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Du zeigst dem Raum deinen Bildschirm"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Du zeigst deinen Bildschirm · 1 Person schaut zu"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Du zeigst deinen Bildschirm · {count} Personen schauen zu"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Raum {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} sprechen"
 
 msgid "connecting…"
 msgstr "verbinde…"
@@ -1404,14 +1388,8 @@ msgstr "Teilt Bildschirm"
 msgid "In control"
 msgstr "Hat Steuerung"
 
-msgid "Controls your screen now"
-msgstr "Steuert jetzt deinen Bildschirm"
-
 msgid "Watching"
 msgstr "Schaut zu"
-
-msgid "Watching your screen"
-msgstr "Schaut deinen Bildschirm an"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1421,15 +1399,20 @@ msgid "Watch"
 msgstr "Ansehen"
 
 #, rust-format
-msgid "{user} asks to control your screen"
+msgid "{user} wants to control your screen"
 msgstr "{user} möchte deinen Bildschirm steuern"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Die Person kann dann deine Maus und Tastatur benutzen. Du kannst die "
-"Steuerung jederzeit zurücknehmen."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Die Person kann dann deine Maus und Tastatur benutzen."
+
+msgid "To take control back"
+msgstr "Um die Steuerung zurückzunehmen"
+
+msgid "At any time"
+msgstr "Jederzeit"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Ohne Antwort wird die Anfrage nach 1 Minute abgelehnt."
 
 msgid "Deny"
 msgstr "Ablehnen"
@@ -1449,9 +1432,6 @@ msgstr "Keine Kamera auf diesem Computer gefunden"
 msgid "Stop sharing"
 msgstr "Teilen beenden"
 
-msgid "Share screen"
-msgstr "Bildschirm teilen"
-
 msgid "Stop showing your screen to the room"
 msgstr "Dem Raum deinen Bildschirm nicht mehr zeigen"
 
@@ -1469,9 +1449,6 @@ msgstr "Verhindern, dass die Person deine Maus und Tastatur benutzt"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Die Person deine Maus und Tastatur benutzen lassen"
-
-msgid "Sound level"
-msgstr "Lautstärke"
 
 msgid "Unmute"
 msgstr "Stummschaltung aufheben"
@@ -1557,15 +1534,14 @@ msgstr "Hintergrundbild auswählen"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh-VPN-Client für BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "Erledigt. Sie benötigen kein Passwort mehr zum Verbinden oder Trennen."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "Erledigt. Sie benötigen kein Passwort mehr zum Verbinden oder Trennen."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Fehlgeschlagen: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Fehlgeschlagen: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale-Operator"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale-Operator"
 
 msgid "OK"
 msgstr "OK"
@@ -1585,21 +1561,20 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Netzwerk verlassen?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Dieses Gerät verlässt das Netzwerk und sein Name wird frei. Dein Konto "
-"{user} bleibt erhalten: Du kannst später von diesem Computer aus "
-"zurückkehren, ohne Einladung.\n"
-"\n"
-"Wenn du nicht zurückkehrst, lösche das Konto, dann wird auch der Name {user} "
-"frei."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Dieses Gerät verlässt das Netzwerk und sein Name wird frei. Dein Konto "
+#~ "{user} bleibt erhalten: Du kannst später von diesem Computer aus "
+#~ "zurückkehren, ohne Einladung.\n"
+#~ "\n"
+#~ "Wenn du nicht zurückkehrst, lösche das Konto, dann wird auch der Name {user} "
+#~ "frei."
 
 msgid "Leave and delete account"
 msgstr "Verlassen und Konto löschen"
@@ -1633,19 +1608,18 @@ msgstr "Abgemeldet."
 msgid "Couldn't reach the server"
 msgstr "Server nicht erreichbar"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Der Steuerungsserver hat die Abmeldung nicht bestätigt: {error}\n"
-"\n"
-"Du kannst dich trotzdem auf diesem Computer abmelden: BigLace vergisst den "
-"gespeicherten Schlüssel und das Konto und trennt die Verbindung. Der Server "
-"listet dieses Gerät weiter, bis ein Administrator es entfernt."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Der Steuerungsserver hat die Abmeldung nicht bestätigt: {error}\n"
+#~ "\n"
+#~ "Du kannst dich trotzdem auf diesem Computer abmelden: BigLace vergisst den "
+#~ "gespeicherten Schlüssel und das Konto und trennt die Verbindung. Der Server "
+#~ "listet dieses Gerät weiter, bis ein Administrator es entfernt."
 
 msgid "Sign out on this computer"
 msgstr "Auf diesem Computer abmelden"
@@ -1883,8 +1857,8 @@ msgstr "Fernzugriff erlauben?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> möchte diesen Bildschirm <b>sehen und steuern</b>."
 
-msgid "Person"
-msgstr "Person"
+#~ msgid "Person"
+#~ msgstr "Person"
 
 msgid "Device"
 msgstr "Gerät"
@@ -2552,6 +2526,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Mikrofon in einem BigLace-Raum stumm- oder lautschalten"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Den Fernzugriff aller auf diesen Computer beenden"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace kennt die Netzwerkkarte dieses Computers noch nicht"
 
@@ -2930,8 +2907,8 @@ msgstr ""
 "{name} ist im lokalen Netzwerk nicht erreichbar — versuche es erneut, wenn "
 "das Gerät in der Nähe ist"
 
-msgid "End remote access"
-msgstr "Fernzugriff beenden"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Fernzugriff beenden (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "So sehen dich alle in Unterhaltungen."
@@ -3341,9 +3318,8 @@ msgstr "Als Webcam verwenden"
 msgid "Use {name} as a webcam?"
 msgstr "{name} als Webcam verwenden?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Wähle, was dieser Computer verwenden darf. Das Telefon fragt vor dem Start, und beide Seiten können es beenden."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Wähle, was dieser Computer verwenden darf. Das Telefon fragt vor dem Start, und beide Seiten können es beenden."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3979,3 +3955,430 @@ msgstr "{user} hat nicht geantwortet"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Die Verbindung zu {user} wurde unterbrochen. Bitte die Person, dir die Dateien erneut zu senden."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Diese Person groß zeigen, egal wer spricht"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Vollbild"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Vollbild verlassen"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Computerton"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Noch schaut niemand deinen Bildschirm an"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Mehr"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Du teilst deinen Bildschirm"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Du teilst deinen Bildschirm · 1 schaut zu"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Du teilst deinen Bildschirm · {count} schauen zu"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Wird geteilt"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Teilen"
+
+#: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Bildschirm teilen"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room will see your screen."
+msgstr "Alle im Raum sehen deinen Bildschirm."
+
+#: src/window/rooms.rs
+msgid "Who can use your mouse and keyboard"
+msgstr "Wer deine Maus und Tastatur benutzen darf"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Niemand"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Alle sehen nur zu"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Darf deinen Bildschirm benutzen"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Live auf YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Auf YouTube streamen"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Stream beenden"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Füge den Streamschlüssel aus YouTube Studio ein (Erstellen, Livestream starten, Stream). Er bleibt für das nächste Mal in deinem Schlüsselbund."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Streamschlüssel"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Live gehen"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Livestream konnte nicht gestartet werden: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Streamschlüssel konnte nicht gespeichert werden: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "Der YouTube-Stream wurde beendet: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Schlüssel ändern"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} streamt den Raum live auf YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "die gewählte Kamera ist nicht verbunden"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Die Kamera ist ausgefallen und wurde ausgeschaltet"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kamera mit 30 fps"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Weniger Bilder pro Sekunde, entlastet Computer und Verbindung"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Das Mikrofon kann nicht verwendet werden: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Breite der Unterhaltung"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Hand heben"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Hand senken"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Deine Hand senken"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Um das Wort bitten; die Hand senkt sich, sobald du sprichst"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} hat die Hand gehoben"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Hand gehoben"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "Hand gehoben"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Nur auf diesem Computer"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Auch auf den anderen Computern"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Adresse"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Du musst das Passwort zum Verbinden oder Trennen nicht mehr eingeben."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Gib das Passwort zum Verbinden und Trennen weiterhin ein."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Konnte nicht erlaubt werden"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Der Name {user} wird frei; zurück geht es nur mit einer Einladung"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Dein Konto {user} bleibt: Du kannst von diesem Computer aus zurückkommen, ohne Einladung"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Der Server hat nicht geantwortet"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Helfen lassen"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Beendet den Anruf und schließt das Fenster"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Der Anruf läuft weiter, mit deinem Mikrofon an"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Schaltet dein Mikrofon aus und schließt das Fenster"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Du bleibst im Raum, mit deinem Mikrofon an"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Das Telefon fragt vor dem Start, und beide Seiten können es beenden."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Verbinde dich zuerst mit dem Netzwerk."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Auflegen?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Raum verlassen?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Im Hintergrund weiterlaufen"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Du kannst dich trotzdem auf diesem Computer abmelden: BigLace vergisst den gespeicherten Schlüssel und das Konto und trennt die Verbindung. Der Server listet dieses Gerät weiter, bis ein Administrator es entfernt."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "oder"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Systemstandard"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Bild"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Bilder pro Sekunde"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} fps"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Deine Verbindung muss bis zu {rate} Mbit/s hochladen können."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "In deinem Schlüsselbund gespeichert"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Ändern"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Qualität ändern"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Dieser Computer kommt bei {quality} nicht hinterher: Bei den Zuschauenden ruckelt das Bild"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Dieser Computer streamt in Full HD mit 30 Bildern pro Sekunde. Für ein schärferes oder flüssigeres Bild braucht es eine Grafikkarte, die BigLace dafür nutzen kann."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Deine Verbindung kommt bei {quality} nicht hinterher: Bei den Zuschauenden ruckelt das Bild"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Intro, Pause und Outro"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videos anstelle des Raums"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Intro wiederholen"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Bis du den Raum zeigst. Sonst läuft es einmal, danach folgt der Raum."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Intro"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Bevor der Raum zu sehen ist"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Pause"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Während du eine Pause machst"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Outro"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Bevor der Stream endet"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Kein Video"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Polarlicht"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Landschaft"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Video auswählen…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Video auswählen"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videos"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} ist nicht mehr vorhanden"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace kann {file} nicht abspielen"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Pause starten"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Raum zeigen"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Jetzt beenden"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream"
+msgstr "Das Intro läuft im Stream"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream"
+msgstr "Die Pause läuft im Stream"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream"
+msgstr "Das Outro läuft im Stream"
+
+#: src/window/rooms.rs
+msgid "People watching don't see or hear the room"
+msgstr "Zuschauende sehen und hören den Raum nicht"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Der Stream endet danach"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Dieses Video kann nicht abgespielt werden"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Zuschauende sehen ein schwarzes Bild und hören den Raum nicht"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Wird wiederholt"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Zuschauende sehen dieses Video und sehen und hören den Raum nicht, bis du ihn wieder zeigst."

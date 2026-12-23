@@ -507,8 +507,9 @@ impl GroupsPage {
         row
     }
 
-    fn ask(&self, heading: &str, body: &str, verb: &str, then: impl Fn() + 'static) {
-        let dlg = big_gtk_kit::alert::Alert::new(Some(&self.win), Some(heading), Some(body));
+    fn ask(&self, hero: gtk4::Widget, heading: &str, body: &str, verb: &str, then: impl Fn() + 'static) {
+        let dlg = big_gtk_kit::alert::Alert::new(Some(&self.win), None, None);
+        super::alert_face::face(dlg.dialog(), &hero, heading, body);
         dlg.add_response("cancel", &tr!("Cancel"));
         dlg.add_response("ok", verb);
         dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Destructive);
@@ -570,6 +571,7 @@ impl GroupsPage {
         let page = self.clone();
         let (g, u) = (group.to_string(), user.to_string());
         self.ask(
+            super::alert_face::person(user, "list-remove-symbolic", super::alert_face::Tone::Danger),
             &trf!("Remove {user}?", "user" => user),
             &trf!(
                 "{user} leaves the group {group} and no longer reaches its members through it.",
@@ -591,6 +593,7 @@ impl GroupsPage {
         let page = self.clone();
         let (g, m) = (group.to_string(), me.to_string());
         self.ask(
+            super::alert_face::symbol("system-log-out-symbolic", super::alert_face::Tone::Danger),
             &trf!("Leave {group}?", "group" => group),
             &tr!("You stop reaching the group's members through it. To come back, someone has to invite you again."),
             &tr!("Leave"),
@@ -605,6 +608,7 @@ impl GroupsPage {
         let page = self.clone();
         let g = group.to_string();
         self.ask(
+            super::alert_face::symbol("user-trash-symbolic", super::alert_face::Tone::Danger),
             &trf!("Delete {group}?", "group" => group),
             &tr!("Its members stop reaching each other through this group. People stay on the network."),
             &tr!("Delete"),
@@ -625,32 +629,42 @@ impl GroupsPage {
                 Ok(l) => l,
                 Err(e) => return super::show_toast(&page.toast, &explain(&e), 8),
             };
-            let (heading, body) = match (&link.group, &link.invited_by) {
+            use super::alert_face::{person, symbol, Tone};
+            let (hero, heading, body, verb) = match (&link.group, &link.invited_by) {
                 (_, Some(u)) if link.support_hours.is_some() => (
+                    person(u, "help-about-symbolic", Tone::Plain),
                     trf!("Let {user} help you?", "user" => u),
                     match link.support_hours {
                         Some(1) => trf!("For 1 hour, {user} will reach your devices. You won't see or reach theirs, and you can end it any time.", "user" => u),
                         Some(168) => trf!("For 1 week, {user} will reach your devices. You won't see or reach theirs, and you can end it any time.", "user" => u),
                         _ => trf!("For 1 day, {user} will reach your devices. You won't see or reach theirs, and you can end it any time.", "user" => u),
                     },
+                    tr!("Let them help"),
                 ),
                 (Some(g), Some(u)) => (
+                    symbol("system-users-symbolic", Tone::Plain),
                     trf!("Join {group}?", "group" => g),
                     trf!("{user} invited you. You and the group's members will reach each other's devices.", "user" => u),
+                    tr!("Join"),
                 ),
                 (Some(g), None) => (
+                    symbol("system-users-symbolic", Tone::Plain),
                     trf!("Join {group}?", "group" => g),
                     tr!("You and the group's members will reach each other's devices."),
+                    tr!("Join"),
                 ),
                 (None, Some(u)) => (
+                    person(u, "insert-link-symbolic", Tone::Plain),
                     trf!("Connect with {user}?", "user" => u),
                     trf!("You and {user} will reach each other's devices.", "user" => u),
+                    tr!("Connect"),
                 ),
                 (None, None) => return,
             };
-            let dlg = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(&page.win)), Some(&heading), Some(&body));
+            let dlg = big_gtk_kit::alert::Alert::new(Some(&super::raise_for_unprompted(&page.win)), None, None);
+            super::alert_face::face(dlg.dialog(), &hero, &heading, &body);
             dlg.add_response("cancel", &tr!("Cancel"));
-            dlg.add_response("ok", &tr!("Join"));
+            dlg.add_response("ok", &verb);
             dlg.set_response_appearance("ok", libadwaita::ResponseAppearance::Suggested);
             dlg.set_default_response(Some("ok"));
             dlg.set_close_response("cancel");

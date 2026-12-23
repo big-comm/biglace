@@ -55,6 +55,15 @@ pub fn wire(win: &libadwaita::ApplicationWindow, tray: super::TrayHandle) {
     app.add_action(&end);
     TRAY.set(Some(tray));
 
+    let presses = crate::shortcut::end_access_presses();
+    let weak = app.downgrade();
+    glib::spawn_future_local(async move {
+        while presses.recv().await.is_ok() {
+            let Some(app) = weak.upgrade() else { break };
+            end_all(&app);
+        }
+    });
+
     let (tx, rx) = async_channel::unbounded();
     ssh_watch::watch(move |event| {
         let _ = tx.send_blocking(event);
@@ -74,6 +83,7 @@ pub fn wire(win: &libadwaita::ApplicationWindow, tray: super::TrayHandle) {
 
 /// `session` sees and controls this screen, until [`screen_ended`].
 pub fn screen_started(session: HostSession) {
+    crate::shortcut::ensure();
     SCREENS.with_borrow_mut(|s| s.push(session));
     show_on_tray();
 }
@@ -109,6 +119,7 @@ fn started(app: &gtk4::Application, v: Visit) {
     n.add_button_with_target_value(&tr!("End access"), &format!("app.{END}"), Some(&v.id.to_variant()));
     app.send_notification(Some(&notification_id(&v.id)), &n);
     crate::access::log(&v.who, &v.device, v.kind.what(), "allowed");
+    crate::shortcut::ensure();
     VISITS.with(|m| m.borrow_mut().insert(v.id.clone(), v));
 }
 
@@ -149,12 +160,14 @@ pub fn end_from(app: &gtk4::Application, who: &str) {
     }
 }
 
-/// End everyone's access (the tray's End remote access).
+/// End everyone's access (the tray's End remote access, Ctrl+Alt+X),
+/// control of the screen shared in a room included.
 pub fn end_all(app: &gtk4::Application) {
     for id in VISITS.with(|m| m.borrow().keys().cloned().collect::<Vec<_>>()) {
         end_visit(app, id);
     }
     SCREENS.with_borrow(|s| s.iter().for_each(|session| session.stop.stop()));
+    std::thread::spawn(crate::room::stage::revoke);
 }
 
 fn show_on_tray() {

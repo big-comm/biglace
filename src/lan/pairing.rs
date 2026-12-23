@@ -212,7 +212,7 @@ fn incoming(tcp: TcpStream, server: &tls::Server) {
             // The name the person saw when pairing, not the one it gives now.
             let name = peers::list().into_iter().find(|p| p.key == peer.key).map_or(peer.name, |p| p.name);
             match takeover {
-                Takeover::Screen(ScreenAsk { stage: Some(room), .. }) => crate::room::stage::accept_lan(s, &peer.key, &name, &room),
+                Takeover::Screen(ScreenAsk { stage: Some(room), tile, .. }) => crate::room::stage::accept_lan(s, &peer.key, &name, &room, tile),
                 Takeover::Screen(ask) => crate::remote::host::serve_lan(s, &name, &address, &ask),
                 Takeover::Room(ask) => crate::room::accept_lan(s, &peer.key, &ask.room),
                 Takeover::Link => crate::link::accept_lan(s, &peer.key, &name),
@@ -268,6 +268,9 @@ pub(crate) struct ScreenAsk {
     pub chroma: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stage: Option<String>,
+    /// The room share, as a tile in the room (see `room::stage`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub tile: bool,
 }
 
 /// A paired device in the call or room `room` with us connects to it.

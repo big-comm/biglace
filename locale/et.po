@@ -879,8 +879,8 @@ msgstr "Kas kustutada sõnum?"
 msgid "Delete {count} messages?"
 msgstr "Kas kustutada {count} sõnumit?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„Kõigi jaoks“ eemaldab selle ka teistest arvutitest."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„Kõigi jaoks“ eemaldab selle ka teistest arvutitest."
 
 msgid "It's removed from this computer only."
 msgstr "See eemaldatakse ainult sellest arvutist."
@@ -1269,9 +1269,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Sa pole veel üheski grupis. Loo grupp jaotises Grupid."
 
-msgid "People in the room"
-msgstr "Inimesed ruumis"
-
 msgid "Everyone"
 msgstr "Kõik"
 
@@ -1284,11 +1281,12 @@ msgstr "Vaigista"
 msgid "Mute your microphone for everyone"
 msgstr "Vaigista oma mikrofon kõigi jaoks"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Milline mikrofon"
+
 msgid "Which camera"
 msgstr "Milline kaamera"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Kaasa arvuti heli ekraani jagamisel"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1323,23 +1321,9 @@ msgstr "Liitu ruumiga {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Ruumiga {group} ei saanud liituda: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Sa näitad ruumile oma ekraani"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Sa näitad oma ekraani · 1 inimene vaatab"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Sa näitad oma ekraani · {count} inimest vaatab"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Ruum {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} räägib"
 
 msgid "connecting…"
 msgstr "ühendamine…"
@@ -1359,14 +1343,8 @@ msgstr "Jagab ekraani"
 msgid "In control"
 msgstr "Juhib"
 
-msgid "Controls your screen now"
-msgstr "Juhib nüüd sinu ekraani"
-
 msgid "Watching"
 msgstr "Vaatab"
-
-msgid "Watching your screen"
-msgstr "Vaatab sinu ekraani"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1376,18 +1354,23 @@ msgid "Watch"
 msgstr "Vaata"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} palub sinu ekraani juhtida"
+msgid "{user} wants to control your screen"
+msgstr "{user} soovib sinu ekraani juhtida"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Ta saab kasutada sinu hiirt ja klaviatuuri. Saad juhtimise igal ajal tagasi "
-"võtta."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Ta saab kasutada sinu hiirt ja klaviatuuri."
+
+msgid "To take control back"
+msgstr "Juhtimise tagasivõtmiseks"
+
+msgid "At any time"
+msgstr "Igal ajal"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Vastuseta lükatakse taotlus 1 minuti pärast tagasi."
 
 msgid "Deny"
-msgstr "Keela"
+msgstr "Lükka tagasi"
 
 msgid "Allow"
 msgstr "Luba"
@@ -1403,9 +1386,6 @@ msgstr "Selles arvutis ei leitud kaamerat"
 
 msgid "Stop sharing"
 msgstr "Lõpeta jagamine"
-
-msgid "Share screen"
-msgstr "Jaga ekraani"
 
 msgid "Stop showing your screen to the room"
 msgstr "Lõpeta ruumile oma ekraani näitamine"
@@ -1424,9 +1404,6 @@ msgstr "Keela neil sinu hiire ja klaviatuuri kasutamine"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Luba neil kasutada sinu hiirt ja klaviatuuri"
-
-msgid "Sound level"
-msgstr "Helitase"
 
 msgid "Unmute"
 msgstr "Lülita heli sisse"
@@ -1512,16 +1489,15 @@ msgstr "Vali taustapilt"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN klient BigScale/Headscale jaoks."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr ""
-"Valmis. Sul pole enam vaja parooli ühenduse loomiseks või katkestamiseks."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr ""
+#~ "Valmis. Sul pole enam vaja parooli ühenduse loomiseks või katkestamiseks."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Ebaõnnestus: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Ebaõnnestus: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale operaator"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale operaator"
 
 msgid "OK"
 msgstr "OK"
@@ -1541,19 +1517,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Kas lahkuda võrgust?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"See seade lahkub võrgust ja selle nimi vabaneb. Sinu konto {user} jääb "
-"alles: saad hiljem sellest arvutist tagasi tulla, ilma kutseta.\n"
-"\n"
-"Kui sa tagasi ei tule, kustuta konto ja ka nimi {user} vabaneb."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "See seade lahkub võrgust ja selle nimi vabaneb. Sinu konto {user} jääb "
+#~ "alles: saad hiljem sellest arvutist tagasi tulla, ilma kutseta.\n"
+#~ "\n"
+#~ "Kui sa tagasi ei tule, kustuta konto ja ka nimi {user} vabaneb."
 
 msgid "Leave and delete account"
 msgstr "Lahku ja kustuta konto"
@@ -1586,19 +1561,18 @@ msgstr "Välja logitud."
 msgid "Couldn't reach the server"
 msgstr "Serverini ei jõutud"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Juhtserver ei kinnitanud väljalogimist: {error}\n"
-"\n"
-"Saad siiski sellest arvutist välja logida: BigLace unustab salvestatud võtme "
-"ja konto ning katkestab ühenduse. Server näitab seda seadet seni, kuni "
-"administraator selle eemaldab."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Juhtserver ei kinnitanud väljalogimist: {error}\n"
+#~ "\n"
+#~ "Saad siiski sellest arvutist välja logida: BigLace unustab salvestatud võtme "
+#~ "ja konto ning katkestab ühenduse. Server näitab seda seadet seni, kuni "
+#~ "administraator selle eemaldab."
 
 msgid "Sign out on this computer"
 msgstr "Logi sellest arvutist välja"
@@ -1831,8 +1805,8 @@ msgstr "Kas lubada kaugjuurdepääs?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> soovib seda ekraani <b>näha ja juhtida</b>."
 
-msgid "Person"
-msgstr "Inimene"
+#~ msgid "Person"
+#~ msgstr "Inimene"
 
 msgid "Device"
 msgstr "Seade"
@@ -2095,7 +2069,7 @@ msgid "Pin to top"
 msgstr "Kinnita üles"
 
 msgid "Pinned to top"
-msgstr "Kinnitatud üles<br>"
+msgstr "Kinnitatud üles"
 
 msgid "Unpinned"
 msgstr "Kinnitusest eemaldatud"
@@ -2489,6 +2463,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Vaigista või luba mikrofon BigLace'i ruumis"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Lõpeta kõigi kaugjuurdepääs sellele arvutile"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace ei tunne veel selle arvuti võrgukaarti"
 
@@ -2858,8 +2835,8 @@ msgid ""
 "{name} can't be reached on the local network — try again when it's nearby"
 msgstr "{name} pole kohtvõrgus kättesaadav — proovi uuesti, kui see on lähedal"
 
-msgid "End remote access"
-msgstr "Lõpeta kaugjuurdepääs"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Lõpeta kaugjuurdepääs (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Kuidas kõik sind vestlustes näevad."
@@ -3259,9 +3236,8 @@ msgstr "Kasuta veebikaamerana"
 msgid "Use {name} as a webcam?"
 msgstr "Kas kasutada seadet {name} veebikaamerana?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Vali, mida see arvuti kasutada saab. Telefon küsib enne alustamist ja kumbki pool saab selle peatada."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Vali, mida see arvuti kasutada saab. Telefon küsib enne alustamist ja kumbki pool saab selle peatada."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3887,3 +3863,430 @@ msgstr "{user} ei vastanud"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Ühendus kasutajaga {user} katkes. Palu failid uuesti saata."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Hoia see inimene suurena, ükskõik kes räägib"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Täisekraan"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Välju täisekraanist"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Arvuti heli"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Keegi ei vaata veel sinu ekraani"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Rohkem"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Sa jagad oma ekraani"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Sa jagad oma ekraani · 1 vaatab"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Sa jagad oma ekraani · {count} vaatavad"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Jagamine käib"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Jaga"
+
+#: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Jaga oma ekraani"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room will see your screen."
+msgstr "Kõik ruumis näevad sinu ekraani."
+
+#: src/window/rooms.rs
+msgid "Who can use your mouse and keyboard"
+msgstr "Kes võib sinu hiirt ja klaviatuuri kasutada"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Mitte keegi"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Kõik ainult vaatavad"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Võib sinu ekraani kasutada"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Otse YouTube'is"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Voogedasta YouTube'i"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Lõpeta voogedastus"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Kleebi voo võti YouTube Studiost (Loo, Mine otse-eetrisse, Voog). See jääb järgmiseks korraks sinu võtmerõngasse."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Voo võti"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Mine otse-eetrisse"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Otse-eetrisse minek ebaõnnestus: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Voo võtme salvestamine ebaõnnestus: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube'i voog peatus: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Vaheta võti"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} edastab ruumi otse YouTube'i"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "valitud kaamera pole ühendatud"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Kaamera peatus ja lülitati välja"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Kaamera 30 kaadrit/s"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Vähem kaadreid sekundis, et arvuti ja ühendus oleksid vähem koormatud"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Mikrofoni ei saa kasutada: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Vestluse laius"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Tõsta käsi"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Lase käsi alla"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Lase oma käsi alla"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Palu sõna; käsi langeb, kui hakkad rääkima"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} tõstis käe"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Käsi tõstetud"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "käsi tõstetud"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Ainult sellest arvutist"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Ka teistest arvutitest"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Aadress"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Sa ei pea enam ühendamiseks ega ühenduse katkestamiseks parooli sisestama."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Sisesta ühendamiseks ja ühenduse katkestamiseks endiselt parool."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Seda ei õnnestunud lubada"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Nimi {user} vabaneb; tagasitulekuks on vaja kutset"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Sinu konto {user} jääb alles: saad sellest arvutist tagasi tulla ilma kutseta"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Server ei vastanud"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Luba aidata"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Lõpetab kõne ja sulgeb akna"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Kõne jätkub, mikrofon on sees"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Lülitab mikrofoni välja ja sulgeb akna"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Jääd ruumi, mikrofon on sees"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Telefon küsib enne alustamist ja kumbki pool saab selle peatada."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Ühenda esmalt võrguga."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Lõpetada kõne?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Lahkuda ruumist?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Jätka taustal"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Saad siiski sellest arvutist välja logida: BigLace unustab salvestatud võtme ja konto ning katkestab ühenduse. Server näitab seda seadet seni, kuni administraator selle eemaldab."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "või"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Süsteemi vaikemikrofon"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Pilt"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Kaadrit sekundis"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} kaadrit/s"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Sinu ühendus peab üles laadima kuni {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Hoitakse sinu võtmerõngas"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Vaheta"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Muuda kvaliteeti"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "See arvuti ei jõua sammu pidada ({quality}): vaatajatel pilt hakib"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "See arvuti voogedastab Full HD-s, 30 kaadrit sekundis. Teravam või sujuvam pilt vajab graafikakaarti, mida BigLace saab selleks kasutada."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Sinu ühendus ei jõua sammu pidada ({quality}): vaatajatel pilt hakib"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Avaklipp, vaheaeg ja lõpuklipp"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Videod ruumi asemel"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Korda avaklippi"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Kuni hakkad ruumi näitama. Muidu mängitakse seda üks kord ja siis järgneb ruum."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Avaklipp"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Enne ruumi näitamist"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Vaheaeg"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Sel ajal, kui teed pausi"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Lõpuklipp"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Enne voogedastuse lõppu"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Videot pole"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Virmalised"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Maastik"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Vali video…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Vali video"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Videod"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "Faili {file} pole enam seal"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace ei saa faili {file} esitada"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Alusta vaheaega"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Näita ruumi"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Lõpeta kohe"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream"
+msgstr "Eetris on avaklipp"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream"
+msgstr "Eetris on vaheaeg"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream"
+msgstr "Eetris on lõpuklipp"
+
+#: src/window/rooms.rs
+msgid "People watching don't see or hear the room"
+msgstr "Vaatajad ei näe ega kuule ruumi"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Voogedastus lõpeb pärast seda"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Seda videot ei saa esitada"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Vaatajad näevad musta pilti ega kuule ruumi"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Seda korratakse"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Vaatajad näevad seda videot ning ei näe ega kuule ruumi enne, kui sa ruumi uuesti näitad."

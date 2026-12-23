@@ -159,14 +159,14 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
             session.running.clone()
         };
         let row = libadwaita::ActionRow::builder()
-            .title(program.as_str())
+            .use_markup(false)
             .title_lines(1)
-            .subtitle(short_path(&session.cwd))
             .subtitle_lines(1)
             .tooltip_text(session.cwd.as_str())
-            .use_markup(false)
             .activatable(true)
             .build();
+        row.set_title(program.as_str());
+        row.set_subtitle(&short_path(&session.cwd));
         let time = gtk4::Label::builder()
             .label(when)
             .css_classes(["dim-label", "caption"])
@@ -269,10 +269,12 @@ fn ask_password(
             "name" => remote.name
         )
     };
-    let alert = big_gtk_kit::alert::Alert::new(
-        Some(toast),
-        Some(&trf!("Sign in to {name}", "name" => remote.name)),
-        Some(&body),
+    let alert = big_gtk_kit::alert::Alert::new(Some(toast), None, None);
+    let face = super::alert_face::face(
+        alert.dialog(),
+        &super::alert_face::symbol("utilities-terminal-symbolic", super::alert_face::Tone::Plain),
+        &trf!("Sign in to {name}", "name" => remote.name),
+        &body,
     );
     let entry = big_gtk_kit::password::password_row(
         libadwaita::PasswordEntryRow::builder()
@@ -284,7 +286,7 @@ fn ask_password(
         .css_classes(["boxed-list"])
         .build();
     list.append(&entry);
-    alert.dialog().set_extra_child(Some(&list));
+    face.append(&list);
     alert.add_responses(&[("cancel", &tr!("Cancel")), ("sign-in", &tr!("Sign in"))]);
     alert
         .dialog()

@@ -927,11 +927,19 @@ impl ChatPage {
             let adj = page.scroll.vadjustment();
             let p = page.clone();
             adj.connect_value_changed(move |adj| p.state.at_end.set(adj.upper() - adj.page_size() - adj.value() < 80.0));
-            let p = page.clone();
-            adj.connect_changed(move |adj| {
-                if p.state.at_end.get() {
-                    adj.set_value(adj.upper() - adj.page_size());
+            let (p, following) = (page.clone(), Rc::new(Cell::new(false)));
+            adj.connect_changed(move |_| {
+                if !p.state.at_end.get() || following.replace(true) {
+                    return;
                 }
+                let (page, following) = (p.clone(), following.clone());
+                scroll_next_frame(&p.scroll, move |adj| {
+                    following.set(false);
+                    // The person may have scrolled away since.
+                    if page.state.at_end.get() {
+                        adj.set_value(adj.upper() - adj.page_size());
+                    }
+                });
             });
         }
         // Older messages as the person scrolls up to them (or the first page
@@ -960,6 +968,11 @@ impl ChatPage {
                     page.mark_current_read();
                 }
             });
+        }
+        // And when its section, or the room's chat, comes on screen.
+        {
+            let page = page.clone();
+            page.toolbar.clone().connect_map(move |_| page.mark_current_read());
         }
         page.update_badge();
         page
@@ -1177,26 +1190,44 @@ impl ChatPage {
             .find(|row| row_conv(row).as_ref() == Some(id))
     }
 
+    /// The conversation open here is in front of the person: the room's chat
+    /// stays open behind another section.
+    fn looked_at(&self) -> bool {
+        self.state.visible.get() && self.win.is_active() && self.toolbar.is_mapped()
+    }
+
     fn mark_current_read(&self) {
-        if !self.state.visible.get() || !self.win.is_active() {
+        if !self.looked_at() {
             return;
         }
         let Some(id) = self.state.current.borrow().clone() else { return };
-        if !chat::mark_read(&id) {
+        chat::mark_read(&id);
+    }
+
+    /// `id` was read, here or elsewhere, but for its last `unread` messages.
+    fn show_read(&self, id: &ConvId, unread: u32) {
+        // The Chat page's own to tell.
+        if self.embedded.get() {
             return;
         }
-        if let Some(app) = self.win.application() {
-            app.withdraw_notification(&notification_id(&id));
+        if let Some(app) = self.win.application().filter(|_| unread == 0) {
+            app.withdraw_notification(&notification_id(id));
         }
         self.update_badge();
-        // Only its row changed (its unread count went): the rest of the list stays.
-        let summary = chat::conversations().into_iter().find(|c| c.id == id);
-        match (self.listed_row(&id), summary) {
+        if !self.state.visible.get() {
+            return;
+        }
+        // Only its row changed (its unread count): the rest of the list stays.
+        let summary = chat::conversations().into_iter().find(|c| c.id == *id);
+        match (self.listed_row(id), summary) {
             (Some(old), Some(summary)) => {
                 let row = conv_row(&summary, None);
+                let selected = old.is_selected();
                 self.list.insert(&row, old.index());
                 self.list.remove(&old);
-                self.list.select_row(Some(&row));
+                if selected {
+                    self.list.select_row(Some(&row));
+                }
             }
             _ => self.refresh_list(),
         }
@@ -1286,19 +1317,9 @@ impl ChatPage {
                 self.refresh_list();
                 self.update_badge();
             }
-            ChatEvent::ReadElsewhere(conv) => {
-                if let Some(app) = self.win.application() {
-                    app.withdraw_notification(&notification_id(&conv));
-                }
-                if self.state.visible.get() {
-                    self.refresh_list();
-                } else {
-                    self.update_badge();
-                }
-            }
+            ChatEvent::Read { conv, unread } => self.show_read(&conv, unread),
             ChatEvent::Incoming { conv, message } => {
-                let looking = self.state.visible.get()
-                    && self.win.is_active()
+                let looking = self.looked_at()
                     && self.state.current.borrow().as_ref() == Some(&conv);
                 // One notification per message: the Chat page sends it (the
                 // room's chat doesn't), unless the room's chat shows it now.
@@ -1441,10 +1462,10 @@ impl ChatPage {
         if older.is_empty() {
             return false;
         }
-        let adj = self.scroll.vadjustment();
-        let (upper, value) = (adj.upper(), adj.value());
+        let upper = self.scroll.vadjustment().upper();
         self.draw_above(&id, &older);
-        once_changed(&adj, move |adj| adj.set_value(value + adj.upper() - upper));
+        // From where the view is then: another page may have come above meanwhile.
+        once_changed(&self.scroll, move |adj| adj.set_value(adj.value() + adj.upper() - upper));
         true
     }
 
@@ -1814,11 +1835,20 @@ fn row_conv(row: &gtk4::ListBoxRow) -> Option<ConvId> {
 
 /// Ask before taking `id` out of the list with its history.
 fn confirm_remove(win: &libadwaita::ApplicationWindow, id: &ConvId) {
+    use super::alert_face::{face, person, symbol, Tone};
     let name = chat::title(id);
-    let dlg = big_gtk_kit::alert::Alert::new(
-        Some(win),
-        Some(&trf!("Remove the conversation with {name}?", "name" => name)),
-        Some(&tr!("Its messages are deleted from this device. If a new message arrives, the conversation comes back.")),
+    let dlg = big_gtk_kit::alert::Alert::new(Some(win), None, None);
+    // A person's conversation shows them; a group's or a device's, the bin.
+    let hero = if id.is_direct() {
+        person(&id.name, "user-trash-symbolic", Tone::Danger)
+    } else {
+        symbol("user-trash-symbolic", Tone::Danger)
+    };
+    face(
+        dlg.dialog(),
+        &hero,
+        &trf!("Remove the conversation with {name}?", "name" => name),
+        &tr!("Its messages are deleted from this device. If a new message arrives, the conversation comes back."),
     );
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("remove", &tr!("Remove"));
@@ -1954,15 +1984,16 @@ fn fetch_missing(id: &ConvId, m: &Message) {
     }
 }
 
-/// Run `f` once, the next time `adj` changes (the content was laid out again).
-fn once_changed(adj: &gtk4::Adjustment, f: impl FnOnce(&gtk4::Adjustment) + 'static) {
+/// Move the view of `scroll` once its content was laid out again.
+fn once_changed(scroll: &gtk4::ScrolledWindow, f: impl FnOnce(&gtk4::Adjustment) + 'static) {
     let f = Cell::new(Some(f));
     let handler: Rc<Cell<Option<glib::SignalHandlerId>>> = Rc::default();
-    let id = adj.connect_changed({
+    let weak = scroll.downgrade();
+    let id = scroll.vadjustment().connect_changed({
         let handler = handler.clone();
         move |adj| {
-            if let Some(f) = f.take() {
-                f(adj);
+            if let (Some(f), Some(scroll)) = (f.take(), weak.upgrade()) {
+                scroll_next_frame(&scroll, f);
             }
             if let Some(id) = handler.take() {
                 adj.disconnect(id);
@@ -1970,6 +2001,19 @@ fn once_changed(adj: &gtk4::Adjustment, f: impl FnOnce(&gtk4::Adjustment) + 'sta
         }
     });
     handler.set(Some(id));
+}
+
+/// Move the view of `scroll` on the next frame, before its layout. The
+/// viewport reports a new size (`changed`) while it lays the list out, and a
+/// value set then is lost: the view stays drawn where it was.
+fn scroll_next_frame(scroll: &gtk4::ScrolledWindow, f: impl FnOnce(&gtk4::Adjustment) + 'static) {
+    let f = Cell::new(Some(f));
+    scroll.add_tick_callback(move |scroll, _| {
+        if let Some(f) = f.take() {
+            f(&scroll.vadjustment());
+        }
+        glib::ControlFlow::Break
+    });
 }
 
 fn day_separator(at_ms: u64) -> gtk4::Widget {
@@ -2018,7 +2062,7 @@ fn short_time(at_ms: u64) -> String {
 }
 
 /// One line about a message: its file, or its text.
-fn message_line(m: &Message, max_chars: usize) -> String {
+pub(super) fn message_line(m: &Message, max_chars: usize) -> String {
     if m.deleted {
         return tr!("🗑 Message deleted");
     }
@@ -2498,20 +2542,31 @@ impl ChatPage {
         } else {
             trf!("Delete {count} messages?", "count" => ids.len().to_string())
         };
-        let dlg = big_gtk_kit::alert::Alert::builder(Some(&self.win))
-            .heading(heading)
-            .body(if ours {
-                tr!("“For everyone” removes it from the other computers too.")
-            } else {
-                tr!("It's removed from this computer only.")
-            })
-            .build();
+        use super::alert_face::{choices, face, symbol, Choice, Tone};
+        let dlg = big_gtk_kit::alert::Alert::new(Some(&self.win), None, None);
+        let hero = symbol("edit-delete-symbolic", Tone::Danger);
         dlg.add_response("cancel", &tr!("Cancel"));
-        dlg.add_response("me", &tr!("Delete for me"));
         if ours {
-            dlg.add_response("all", &tr!("Delete for everyone"));
-            dlg.set_response_appearance("all", libadwaita::ResponseAppearance::Destructive);
+            let options = [
+                Choice {
+                    response: "me",
+                    icon: "computer-symbolic",
+                    title: &tr!("Delete for me"),
+                    subtitle: &tr!("This computer only"),
+                    tone: Tone::Plain,
+                },
+                Choice {
+                    response: "all",
+                    icon: "system-users-symbolic",
+                    title: &tr!("Delete for everyone"),
+                    subtitle: &tr!("The other computers too"),
+                    tone: Tone::Danger,
+                },
+            ];
+            face(dlg.dialog(), &hero, &heading, "").append(&choices(dlg.dialog(), &options));
         } else {
+            face(dlg.dialog(), &hero, &heading, &tr!("It's removed from this computer only."));
+            dlg.add_response("me", &tr!("Delete for me"));
             dlg.set_response_appearance("me", libadwaita::ResponseAppearance::Destructive);
         }
         dlg.set_default_response(Some("cancel"));
@@ -2626,9 +2681,7 @@ impl ChatPage {
     /// Select messages `from` to `to` (either order) and nothing else.
     fn select_range(&self, from: &str, to: &str) {
         if !self.state.selecting.get() {
-            self.cancel_reply();
-            self.state.selecting.set(true);
-            self.compose_stack.set_visible_child_name("select");
+            self.enter_selection();
         }
         {
             let rendered = self.state.rendered.borrow();
@@ -2656,11 +2709,21 @@ impl ChatPage {
     }
 
     fn start_selection(&self, id: &str) {
+        self.state.selected.borrow_mut().clear();
+        self.enter_selection();
+        self.toggle_select(id);
+    }
+
+    /// The selection bar takes the composer's place, and the keyboard focus
+    /// with it: the composer leaving would drop it outside the chat, where
+    /// Esc and Ctrl+C no longer reach the selection.
+    fn enter_selection(&self) {
         self.cancel_reply();
         self.state.selecting.set(true);
-        self.state.selected.borrow_mut().clear();
-        self.toggle_select(id);
         self.compose_stack.set_visible_child_name("select");
+        if let Some(bar) = self.compose_stack.child_by_name("select") {
+            bar.child_focus(gtk4::DirectionType::TabForward);
+        }
     }
 
     fn toggle_select(&self, id: &str) {
@@ -2699,7 +2762,11 @@ impl ChatPage {
         }
         self.state.selected.borrow_mut().clear();
         self.update_selection();
+        let focused_bar = self.compose_stack.child_by_name("select").is_some_and(|bar| bar.focus_child().is_some());
         self.compose_stack.set_visible_child_name("compose");
+        if focused_bar {
+            self.composer.view.grab_focus();
+        }
     }
 
     /// The selected messages, oldest first.

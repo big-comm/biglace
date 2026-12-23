@@ -885,8 +885,8 @@ msgstr "Eyða skilaboðunum?"
 msgid "Delete {count} messages?"
 msgstr "Eyða {count} skilaboðum?"
 
-msgid "“For everyone” removes it from the other computers too."
-msgstr "„Fyrir alla“ fjarlægir þau líka af hinum tölvunum."
+#~ msgid "“For everyone” removes it from the other computers too."
+#~ msgstr "„Fyrir alla“ fjarlægir þau líka af hinum tölvunum."
 
 msgid "It's removed from this computer only."
 msgstr "Þau eru aðeins fjarlægð af þessari tölvu."
@@ -1277,9 +1277,6 @@ msgstr ""
 msgid "You're not in any group yet. Create one in Groups."
 msgstr "Þú ert ekki enn í neinum hópi. Búðu til einn undir Hópar."
 
-msgid "People in the room"
-msgstr "Fólk í herberginu"
-
 msgid "Everyone"
 msgstr "Allir"
 
@@ -1292,11 +1289,12 @@ msgstr "Þagga"
 msgid "Mute your microphone for everyone"
 msgstr "Þagga hljóðnemann þinn fyrir alla"
 
+#: src/window/rooms.rs
+msgid "Which microphone"
+msgstr "Hvaða hljóðnemi"
+
 msgid "Which camera"
 msgstr "Hvaða myndavél"
-
-msgid "Include the computer's sound when sharing the screen"
-msgstr "Taka hljóð tölvunnar með þegar skjánum er deilt"
 
 msgid ""
 "Videos and music playing here go to the room too; the room's voices don't "
@@ -1331,23 +1329,9 @@ msgstr "Ganga í herbergið {group}"
 msgid "Could not join {group}: {error}"
 msgstr "Ekki tókst að ganga í {group}: {error}"
 
-msgid "📺 You're showing your screen to the room"
-msgstr "📺 Þú sýnir herberginu skjáinn þinn"
-
-msgid "📺 You're showing your screen · 1 person watching"
-msgstr "📺 Þú sýnir skjáinn þinn · 1 horfir"
-
-#, rust-format
-msgid "📺 You're showing your screen · {count} people watching"
-msgstr "📺 Þú sýnir skjáinn þinn · {count} horfa"
-
 #, rust-format
 msgid "Room {group}"
 msgstr "Herbergi {group}"
-
-#, rust-format
-msgid "{people} · {talking} talking"
-msgstr "{people} · {talking} tala"
 
 msgid "connecting…"
 msgstr "tengist…"
@@ -1367,14 +1351,8 @@ msgstr "Deilir skjá"
 msgid "In control"
 msgstr "Með stjórn"
 
-msgid "Controls your screen now"
-msgstr "Stjórnar skjánum þínum núna"
-
 msgid "Watching"
 msgstr "Horfir"
-
-msgid "Watching your screen"
-msgstr "Horfir á skjáinn þinn"
 
 #, rust-format
 msgid "{user} is showing their screen"
@@ -1384,15 +1362,20 @@ msgid "Watch"
 msgstr "Horfa"
 
 #, rust-format
-msgid "{user} asks to control your screen"
-msgstr "{user} biður um að stjórna skjánum þínum"
+msgid "{user} wants to control your screen"
+msgstr "{user} vill stjórna skjánum þínum"
 
-msgid ""
-"They'll be able to use your mouse and keyboard. You can take control back at "
-"any time."
-msgstr ""
-"Viðkomandi getur notað músina og lyklaborðið þitt. Þú getur tekið stjórnina "
-"aftur hvenær sem er."
+msgid "They'll be able to use your mouse and keyboard."
+msgstr "Viðkomandi getur notað músina og lyklaborðið þitt."
+
+msgid "To take control back"
+msgstr "Til að taka stjórnina aftur"
+
+msgid "At any time"
+msgstr "Hvenær sem er"
+
+msgid "Unanswered, it's denied in 1 minute."
+msgstr "Án svars er því hafnað eftir 1 mínútu."
 
 msgid "Deny"
 msgstr "Hafna"
@@ -1412,9 +1395,6 @@ msgstr "Engin myndavél fannst í þessari tölvu"
 msgid "Stop sharing"
 msgstr "Hætta að deila"
 
-msgid "Share screen"
-msgstr "Deila skjá"
-
 msgid "Stop showing your screen to the room"
 msgstr "Hætta að sýna herberginu skjáinn þinn"
 
@@ -1432,9 +1412,6 @@ msgstr "Stöðva notkun viðkomandi á músinni og lyklaborðinu þínu"
 
 msgid "Let them use your mouse and keyboard"
 msgstr "Leyfa viðkomandi að nota músina og lyklaborðið þitt"
-
-msgid "Sound level"
-msgstr "Hljóðstyrkur"
 
 msgid "Unmute"
 msgstr "Kveikja á hljóði"
@@ -1520,15 +1497,14 @@ msgstr "Veldu bakgrunnsmynd"
 msgid "Mesh VPN client for BigScale/Headscale."
 msgstr "Mesh VPN-biðlari fyrir BigScale/Headscale."
 
-msgid "Done. You will no longer need a password to connect or disconnect."
-msgstr "Lokið. Þú þarft ekki lengur lykilorð til að tengjast eða aftengjast."
+#~ msgid "Done. You will no longer need a password to connect or disconnect."
+#~ msgstr "Lokið. Þú þarft ekki lengur lykilorð til að tengjast eða aftengjast."
 
-#, rust-format
-msgid "Failed: {error}"
-msgstr "Mistókst: {error}"
+#~ msgid "Failed: {error}"
+#~ msgstr "Mistókst: {error}"
 
-msgid "Tailscale operator"
-msgstr "Tailscale-stjórnandi"
+#~ msgid "Tailscale operator"
+#~ msgstr "Tailscale-stjórnandi"
 
 msgid "OK"
 msgstr "Í lagi"
@@ -1548,19 +1524,18 @@ msgstr ""
 msgid "Leave the network?"
 msgstr "Yfirgefa netið?"
 
-#, rust-format
-msgid ""
-"This device leaves the network and its name becomes free. Your account "
-"{user} is kept: you can come back later from this computer, without an "
-"invite.\n"
-"\n"
-"If you won't come back, delete the account and the name {user} becomes free "
-"too."
-msgstr ""
-"Þetta tæki yfirgefur netið og nafn þess losnar. Aðgangurinn þinn {user} er "
-"geymdur: þú getur komið aftur síðar frá þessari tölvu, án boðs.\n"
-"\n"
-"Ef þú kemur ekki aftur skaltu eyða aðganginum, þá losnar nafnið {user} líka."
+#~ msgid ""
+#~ "This device leaves the network and its name becomes free. Your account "
+#~ "{user} is kept: you can come back later from this computer, without an "
+#~ "invite.\n"
+#~ "\n"
+#~ "If you won't come back, delete the account and the name {user} becomes free "
+#~ "too."
+#~ msgstr ""
+#~ "Þetta tæki yfirgefur netið og nafn þess losnar. Aðgangurinn þinn {user} er "
+#~ "geymdur: þú getur komið aftur síðar frá þessari tölvu, án boðs.\n"
+#~ "\n"
+#~ "Ef þú kemur ekki aftur skaltu eyða aðganginum, þá losnar nafnið {user} líka."
 
 msgid "Leave and delete account"
 msgstr "Yfirgefa og eyða aðgangi"
@@ -1593,19 +1568,18 @@ msgstr "Útskráð/ur."
 msgid "Couldn't reach the server"
 msgstr "Ekki náðist í þjóninn"
 
-#, rust-format
-msgid ""
-"The control server didn't confirm the sign-out: {error}\n"
-"\n"
-"You can still sign out on this computer: BigLace forgets the saved key and "
-"account and disconnects. The server keeps listing this device until an "
-"administrator removes it."
-msgstr ""
-"Stjórnþjónninn staðfesti ekki útskráninguna: {error}\n"
-"\n"
-"Þú getur samt skráð þig út á þessari tölvu: BigLace gleymir vistaða lyklinum "
-"og aðganginum og aftengist. Þjónninn heldur áfram að sýna þetta tæki þar til "
-"kerfisstjóri fjarlægir það."
+#~ msgid ""
+#~ "The control server didn't confirm the sign-out: {error}\n"
+#~ "\n"
+#~ "You can still sign out on this computer: BigLace forgets the saved key and "
+#~ "account and disconnects. The server keeps listing this device until an "
+#~ "administrator removes it."
+#~ msgstr ""
+#~ "Stjórnþjónninn staðfesti ekki útskráninguna: {error}\n"
+#~ "\n"
+#~ "Þú getur samt skráð þig út á þessari tölvu: BigLace gleymir vistaða lyklinum "
+#~ "og aðganginum og aftengist. Þjónninn heldur áfram að sýna þetta tæki þar til "
+#~ "kerfisstjóri fjarlægir það."
 
 msgid "Sign out on this computer"
 msgstr "Skrá út á þessari tölvu"
@@ -1842,8 +1816,8 @@ msgstr "Leyfa fjaraðgang?"
 msgid "<b>{user}</b> wants to <b>see and control</b> this screen."
 msgstr "<b>{user}</b> vill <b>sjá og stjórna</b> þessum skjá."
 
-msgid "Person"
-msgstr "Einstaklingur"
+#~ msgid "Person"
+#~ msgstr "Einstaklingur"
 
 msgid "Device"
 msgstr "Tæki"
@@ -2502,6 +2476,9 @@ msgstr ""
 msgid "Mute or unmute the microphone in a BigLace room"
 msgstr "Þagga eða kveikja á hljóðnemanum í BigLace-herbergi"
 
+msgid "End everyone's remote access to this computer"
+msgstr "Ljúka fjaraðgangi allra að þessari tölvu"
+
 msgid "BigLace doesn't know that computer's network card yet"
 msgstr "BigLace þekkir ekki enn netkort þeirrar tölvu"
 
@@ -2871,8 +2848,8 @@ msgid ""
 "{name} can't be reached on the local network — try again when it's nearby"
 msgstr "ekki næst í {name} á staðarnetinu — reyndu aftur þegar tækið er nálægt"
 
-msgid "End remote access"
-msgstr "Ljúka fjaraðgangi"
+msgid "End remote access (Ctrl+Alt+X)"
+msgstr "Ljúka fjaraðgangi (Ctrl+Alt+X)"
 
 msgid "How everyone sees you in conversations."
 msgstr "Hvernig allir sjá þig í samtölum."
@@ -3276,9 +3253,8 @@ msgstr "Nota sem vefmyndavél"
 msgid "Use {name} as a webcam?"
 msgstr "Nota {name} sem vefmyndavél?"
 
-#: src/window/webcam_ui.rs
-msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
-msgstr "Veldu hvað þessi tölva má nota. Síminn spyr áður en þetta hefst og hvor aðili sem er getur stöðvað það."
+#~ msgid "Pick what this computer gets. The phone asks before it starts, and either side can stop it."
+#~ msgstr "Veldu hvað þessi tölva má nota. Síminn spyr áður en þetta hefst og hvor aðili sem er getur stöðvað það."
 
 #: src/window/webcam_ui.rs
 msgid "Camera"
@@ -3907,3 +3883,430 @@ msgstr "{user} svaraði ekki"
 #, rust-format
 msgid "The connection to {user} was lost. Ask them to send the files again."
 msgstr "Tengingin við {user} rofnaði. Biddu um að skrárnar verði sendar aftur."
+
+#: src/window/room_stage.rs
+msgid "Keep this person large, whoever speaks"
+msgstr "Halda þessum einstaklingi stórum, sama hver talar"
+
+#: src/window/room_stage.rs
+msgid "Full screen"
+msgstr "Allur skjárinn"
+
+#: src/window/room_stage.rs
+msgid "Exit full screen"
+msgstr "Hætta í öllum skjánum"
+
+#: src/window/rooms.rs
+msgid "PC sound"
+msgstr "Hljóð tölvunnar"
+
+#: src/window/rooms.rs
+msgid "Nobody is watching your screen yet"
+msgstr "Enginn horfir á skjáinn þinn enn"
+
+#: src/window/rooms.rs
+msgid "More"
+msgstr "Meira"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen"
+msgstr "Þú ert að deila skjánum þínum"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen · 1 watching"
+msgstr "Þú ert að deila skjánum þínum · 1 horfir"
+
+#: src/window/rooms.rs
+#, rust-format
+msgid "You're sharing your screen · {count} watching"
+msgstr "Þú ert að deila skjánum þínum · {count} horfa"
+
+#: src/window/rooms.rs
+msgid "Sharing"
+msgstr "Deilir"
+
+#: src/window/rooms.rs
+msgid "Share"
+msgstr "Deila"
+
+#: src/window/rooms.rs
+msgid "Share your screen"
+msgstr "Deila skjánum þínum"
+
+#: src/window/rooms.rs
+msgid "Everyone in the room will see your screen."
+msgstr "Allir í herberginu munu sjá skjáinn þinn."
+
+#: src/window/rooms.rs
+msgid "Who can use your mouse and keyboard"
+msgstr "Hver má nota músina og lyklaborðið þitt"
+
+#: src/window/rooms.rs
+msgid "Nobody"
+msgstr "Enginn"
+
+#: src/window/rooms.rs
+msgid "Everyone only watches"
+msgstr "Allir horfa bara"
+
+#: src/window/rooms.rs
+msgid "Can use your screen"
+msgstr "Má nota skjáinn þinn"
+
+#: src/window/rooms.rs
+msgid "Live on YouTube"
+msgstr "Í beinni á YouTube"
+
+#: src/window/rooms.rs
+msgid "Stream on YouTube"
+msgstr "Streyma á YouTube"
+
+#: src/window/rooms.rs
+msgid "Stop streaming"
+msgstr "Hætta streymi"
+
+#: src/window/rooms.rs
+msgid "Paste the stream key from YouTube Studio (Create, Go live, Stream). It stays in your keyring for the next time."
+msgstr "Límdu streymislykilinn úr YouTube Studio (Búa til, Fara í beina útsendingu, Streymi). Hann geymist í lyklakippunni þinni til næsta skiptis."
+
+#: src/window/rooms.rs
+msgid "Stream key"
+msgstr "Streymislykill"
+
+#: src/window/rooms.rs
+msgid "Go live"
+msgstr "Fara í beina útsendingu"
+
+#: src/window/rooms.rs
+msgid "Could not go live: {error}"
+msgstr "Ekki tókst að fara í beina útsendingu: {error}"
+
+#: src/window/rooms.rs
+msgid "Could not keep the stream key: {error}"
+msgstr "Ekki tókst að geyma streymislykilinn: {error}"
+
+#: src/window/rooms.rs
+msgid "The YouTube stream stopped: {error}"
+msgstr "YouTube-streymið stöðvaðist: {error}"
+
+#: src/window/rooms.rs
+msgid "Change key"
+msgstr "Skipta um lykil"
+
+#: src/window/rooms.rs
+msgid "{user} is streaming the room live on YouTube"
+msgstr "{user} streymir herberginu beint á YouTube"
+
+#: src/room/camera.rs
+msgid "the chosen camera is not connected"
+msgstr "myndavélin sem var valin er ekki tengd"
+
+#: src/room/mod.rs
+msgid "The camera stopped and was turned off"
+msgstr "Myndavélin stöðvaðist og slökkt var á henni"
+
+#: src/window/rooms.rs
+msgid "Camera at 30 fps"
+msgstr "Myndavél á 30 ramma/s"
+
+#: src/window/rooms.rs
+msgid "Fewer frames a second, for a lighter computer and connection"
+msgstr "Færri rammar á sekúndu, til að létta á tölvunni og tengingunni"
+
+#: src/room/mod.rs
+msgid "The microphone can't be used: {error}"
+msgstr "Ekki er hægt að nota hljóðnemann: {error}"
+
+#: src/window/rooms.rs
+msgid "Conversation width"
+msgstr "Breidd samtalsins"
+
+#: src/window/rooms.rs
+msgid "Raise hand"
+msgstr "Rétta upp hönd"
+
+#: src/window/rooms.rs
+msgid "Lower hand"
+msgstr "Taka niður hönd"
+
+#: src/window/rooms.rs
+msgid "Lower your hand"
+msgstr "Taka niður höndina"
+
+#: src/window/rooms.rs
+msgid "Ask to speak; it lowers once you talk"
+msgstr "Biddu um orðið; höndin fer niður þegar þú talar"
+
+#: src/window/rooms.rs
+msgid "{user} raised their hand"
+msgstr "{user} rétti upp hönd"
+
+#: src/window/room_stage.rs
+msgid "Hand raised"
+msgstr "Hönd á lofti"
+
+#: src/window/room_stage.rs
+msgid "hand raised"
+msgstr "hönd á lofti"
+
+#: src/window/chat.rs
+msgid "This computer only"
+msgstr "Aðeins á þessari tölvu"
+
+#: src/window/chat.rs
+msgid "The other computers too"
+msgstr "Líka á hinum tölvunum"
+
+#: src/window/composer.rs
+msgid "Address"
+msgstr "Vefslóð"
+
+#: src/window/dialogs.rs
+msgid "You no longer need to type the password to connect or disconnect."
+msgstr "Þú þarft ekki lengur að slá inn lykilorðið til að tengjast eða aftengjast."
+
+#: src/window/dialogs.rs
+msgid "Keep typing the password to connect and disconnect."
+msgstr "Haltu áfram að slá inn lykilorðið til að tengjast og aftengjast."
+
+#: src/window/dialogs.rs
+msgid "Couldn't allow it"
+msgstr "Ekki tókst að leyfa það"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "The name {user} becomes free; coming back takes an invite"
+msgstr "Nafnið {user} losnar; til að koma aftur þarf boð"
+
+#: src/window/dialogs.rs
+#, rust-format
+msgid "Your account {user} is kept: you can come back from this computer, without an invite"
+msgstr "Aðgangurinn þinn {user} helst: þú getur komið aftur úr þessari tölvu, án boðs"
+
+#: src/window/dialogs.rs
+msgid "The server didn't answer"
+msgstr "Þjónninn svaraði ekki"
+
+#: src/window/groups.rs
+msgid "Let them help"
+msgstr "Leyfa að hjálpa"
+
+#: src/window/mod.rs
+msgid "Ends the call and closes the window"
+msgstr "Lýkur símtalinu og lokar glugganum"
+
+#: src/window/mod.rs
+msgid "The call goes on, with your microphone on"
+msgstr "Símtalið heldur áfram, með kveikt á hljóðnemanum"
+
+#: src/window/mod.rs
+msgid "Turns off your microphone and closes the window"
+msgstr "Slekkur á hljóðnemanum og lokar glugganum"
+
+#: src/window/mod.rs
+msgid "You stay in the room, with your microphone on"
+msgstr "Þú verður áfram í herberginu, með kveikt á hljóðnemanum"
+
+#: src/window/webcam_ui.rs
+msgid "The phone asks before it starts, and either side can stop it."
+msgstr "Síminn spyr áður en hann byrjar, og hvor aðilinn sem er getur stöðvað."
+
+#: src/window/groups.rs
+msgid "Connect to the network first."
+msgstr "Tengstu netinu fyrst."
+
+#: src/window/mod.rs
+msgid "Hang up?"
+msgstr "Leggja á?"
+
+#: src/window/mod.rs
+msgid "Leave the room?"
+msgstr "Fara úr herberginu?"
+
+#: src/window/mod.rs
+msgid "Keep in background"
+msgstr "Halda áfram í bakgrunni"
+
+#: src/window/dialogs.rs
+msgid "You can still sign out on this computer: BigLace forgets the saved key and account and disconnects. The server keeps listing this device until an administrator removes it."
+msgstr "Þú getur samt skráð þig út á þessari tölvu: BigLace gleymir vistaða lyklinum og aðganginum og aftengist. Þjónninn heldur áfram að sýna þetta tæki þar til kerfisstjóri fjarlægir það."
+
+#: src/window/rooms.rs
+msgid "or"
+msgstr "eða"
+
+#: src/window/rooms.rs
+msgid "System default"
+msgstr "Sjálfgefinn í kerfinu"
+
+#: src/window/live_dialog.rs
+msgid "Picture"
+msgstr "Mynd"
+
+#: src/window/live_dialog.rs
+msgid "Frames per second"
+msgstr "Rammar á sekúndu"
+
+#: src/window/live_dialog.rs
+msgid "Full HD (1080p)"
+msgstr "Full HD (1080p)"
+
+#: src/window/live_dialog.rs
+msgid "2K (1440p)"
+msgstr "2K (1440p)"
+
+#: src/window/live_dialog.rs
+msgid "4K (2160p)"
+msgstr "4K (2160p)"
+
+#: src/window/live_dialog.rs
+msgid "{size}, {rate} fps"
+msgstr "{size}, {rate} rammar/s"
+
+#: src/window/live_dialog.rs
+msgid "Your connection has to upload up to {rate} Mbit/s."
+msgstr "Tengingin þín þarf að geta sent allt að {rate} Mbit/s."
+
+#: src/window/live_dialog.rs
+msgid "Kept in your keyring"
+msgstr "Geymdur í lyklakippunni þinni"
+
+#: src/window/live_dialog.rs
+msgid "Change"
+msgstr "Skipta"
+
+#: src/window/rooms.rs
+msgid "Change quality"
+msgstr "Breyta gæðum"
+
+#: src/window/rooms.rs
+msgid "This computer can't keep up with {quality}: people watching see the picture skip"
+msgstr "Þessi tölva ræður ekki við {quality}: áhorfendur sjá myndina hökta"
+
+#: src/window/live_dialog.rs
+msgid "This computer streams in Full HD at 30 frames per second. A sharper or smoother picture needs a graphics card BigLace can use for it."
+msgstr "Þessi tölva streymir í Full HD með 30 römmum á sekúndu. Til að fá skarpari eða jafnari mynd þarf skjákort sem BigLace getur notað til þess."
+
+#: src/window/rooms.rs
+msgid "Your connection can't keep up with {quality}: people watching see the picture skip"
+msgstr "Tengingin þín ræður ekki við {quality}: áhorfendur sjá myndina hökta"
+
+#: src/window/live_videos.rs
+msgid "Opening, intermission and ending"
+msgstr "Upphaf, hlé og lok"
+
+#: src/window/live_videos.rs
+msgid "Videos in place of the room"
+msgstr "Myndskeið í stað herbergisins"
+
+#: src/window/live_videos.rs
+msgid "Repeat the opening"
+msgstr "Endurtaka upphafið"
+
+#: src/window/live_videos.rs
+msgid "Until you show the room. Otherwise it plays once, and the room follows."
+msgstr "Þar til þú sýnir herbergið. Annars er það spilað einu sinni og svo birtist herbergið."
+
+#: src/window/live_videos.rs
+msgid "Opening"
+msgstr "Upphaf"
+
+#: src/window/live_videos.rs
+msgid "Before the room shows"
+msgstr "Áður en herbergið birtist"
+
+#: src/window/live_videos.rs
+msgid "Intermission"
+msgstr "Hlé"
+
+#: src/window/live_videos.rs
+msgid "While you take a break"
+msgstr "Á meðan þú tekur þér hlé"
+
+#: src/window/live_videos.rs
+msgid "Ending"
+msgstr "Lok"
+
+#: src/window/live_videos.rs
+msgid "Before the stream stops"
+msgstr "Áður en streymið stöðvast"
+
+#: src/window/live_videos.rs
+msgid "No video"
+msgstr "Ekkert myndskeið"
+
+#: src/window/live_videos.rs
+msgid "Aurora"
+msgstr "Norðurljós"
+
+#: src/window/live_videos.rs
+msgid "Landscape"
+msgstr "Landslag"
+
+#: src/window/live_videos.rs
+msgid "Choose a video…"
+msgstr "Velja myndskeið…"
+
+#: src/window/live_videos.rs
+msgid "Choose a video"
+msgstr "Veldu myndskeið"
+
+#: src/window/live_videos.rs
+msgid "Videos"
+msgstr "Myndskeið"
+
+#: src/window/live_videos.rs
+msgid "{file} is not there anymore"
+msgstr "{file} er ekki lengur þar"
+
+#: src/window/live_videos.rs
+msgid "BigLace can't play {file}"
+msgstr "BigLace getur ekki spilað {file}"
+
+#: src/window/rooms.rs
+msgid "Start the intermission"
+msgstr "Hefja hlé"
+
+#: src/window/rooms.rs
+msgid "Show the room"
+msgstr "Sýna herbergið"
+
+#: src/window/rooms.rs
+msgid "Stop now"
+msgstr "Hætta núna"
+
+#: src/window/rooms.rs
+msgid "The opening is on the stream"
+msgstr "Upphafið er sýnt í streyminu"
+
+#: src/window/rooms.rs
+msgid "The intermission is on the stream"
+msgstr "Hléið er sýnt í streyminu"
+
+#: src/window/rooms.rs
+msgid "The ending is on the stream"
+msgstr "Lokin eru sýnd í streyminu"
+
+#: src/window/rooms.rs
+msgid "People watching don't see or hear the room"
+msgstr "Áhorfendur sjá hvorki né heyra herbergið"
+
+#: src/window/rooms.rs
+msgid "The stream stops after it"
+msgstr "Streymið stöðvast að þeim loknum"
+
+#: src/window/rooms.rs
+msgid "This video can't play"
+msgstr "Ekki er hægt að spila þetta myndskeið"
+
+#: src/window/rooms.rs
+msgid "People watching see a black picture and don't hear the room"
+msgstr "Áhorfendur sjá svarta mynd og heyra ekki í herberginu"
+
+#: src/window/live_videos.rs
+msgid "It repeats"
+msgstr "Það endurtekur sig"
+
+#: src/window/live_dialog.rs
+msgid "People watching see this video, and don't see or hear the room, until you show it again."
+msgstr "Áhorfendur sjá þetta myndskeið, en hvorki sjá né heyra herbergið, þar til þú sýnir það aftur."

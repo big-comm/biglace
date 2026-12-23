@@ -88,33 +88,34 @@ fn controls(btn: &gtk4::Button, video: bool, toast: &libadwaita::ToastOverlay) {
 
 /// What to take from the phone, then ask it.
 fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, target: &str, name: &str) {
-    let dlg = big_gtk_kit::alert::Alert::new(
-        Some(win),
-        Some(&trf!("Use {name} as a webcam?", "name" => name)),
-        Some(&tr!("Pick what this computer gets. The phone asks before it starts, and either side can stop it.")),
+    let dlg = big_gtk_kit::alert::Alert::new(Some(win), None, None);
+    let face = super::alert_face::face(
+        dlg.dialog(),
+        &super::alert_face::symbol("camera-web-symbolic", super::alert_face::Tone::Plain),
+        &trf!("Use {name} as a webcam?", "name" => name),
+        &tr!("The phone asks before it starts, and either side can stop it."),
     );
-    let video = gtk4::CheckButton::builder().label(tr!("Camera")).active(true).build();
-    let front = gtk4::CheckButton::builder().label(tr!("Front camera")).active(true).margin_start(24).build();
-    let back = gtk4::CheckButton::builder().label(tr!("Back camera")).group(&front).margin_start(24).build();
-    let audio = gtk4::CheckButton::builder().label(tr!("Microphone")).active(true).build();
-    video.bind_property("active", &front, "sensitive").sync_create().build();
-    video.bind_property("active", &back, "sensitive").sync_create().build();
-    let choices = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
-    choices.set_halign(gtk4::Align::Center);
-    choices.append(&video);
-    choices.append(&front);
-    choices.append(&back);
-    choices.append(&audio);
-    dlg.set_extra_child(Some(&choices));
+    let video = libadwaita::SwitchRow::builder().title(tr!("Camera")).active(true).build();
+    video.add_prefix(&gtk4::Image::from_icon_name("camera-photo-symbolic"));
+    let cameras = gtk4::StringList::new(&[&tr!("Front camera"), &tr!("Back camera")]);
+    let which = big_gtk_kit::dropdown::build(libadwaita::ComboRow::builder().title(tr!("Which camera")).model(&cameras));
+    let audio = libadwaita::SwitchRow::builder().title(tr!("Microphone")).active(true).build();
+    audio.add_prefix(&gtk4::Image::from_icon_name("audio-input-microphone-symbolic"));
+    video.bind_property("active", &which, "sensitive").sync_create().build();
+    let rows = super::alert_face::rows();
+    rows.append(&video);
+    rows.append(&which);
+    rows.append(&audio);
+    face.append(&rows);
     dlg.add_response("cancel", &tr!("Cancel"));
     dlg.add_response("start", &tr!("Start"));
     dlg.set_response_appearance("start", libadwaita::ResponseAppearance::Suggested);
     dlg.set_default_response(Some("start"));
     dlg.set_close_response("cancel");
     // Nothing to start without one of them.
-    for check in [&video, &audio] {
+    for switch in [&video, &audio] {
         let (dlg, video, audio) = (dlg.downgrade(), video.downgrade(), audio.downgrade());
-        check.connect_toggled(move |_| {
+        switch.connect_active_notify(move |_| {
             if let (Some(d), Some(v), Some(a)) = (dlg.upgrade(), video.upgrade(), audio.upgrade()) {
                 d.set_response_enabled("start", v.is_active() || a.is_active());
             }
@@ -125,7 +126,7 @@ fn ask(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, ta
         if r != "start" {
             return;
         }
-        let (v, a, b) = (video.is_active(), audio.is_active(), back.is_active());
+        let (v, a, b) = (video.is_active(), audio.is_active(), which.selected() == 1);
         let (target, name, toast) = (target.clone(), name.clone(), toast.clone());
         super::show_toast(&toast, &tr!("Confirm on the phone to start."), 6);
         super::run_in_background(
