@@ -42,7 +42,7 @@ pub struct Composer {
     pub view: gtk4::TextView,
     /// Opens the app's emoji picker (Ctrl+; and the context menu).
     emoji: OpenEmoji,
-    /// Gets pictures and files pasted with Ctrl+V.
+    /// Gets pasted pictures and files.
     paste_files: PasteFiles,
     /// Who can be "@mentioned" here (set by the page, per conversation).
     mention_source: MentionSource,
@@ -305,22 +305,19 @@ impl Composer {
         entry.grab_focus();
     }
 
-    /// Where pictures and files pasted with Ctrl+V go (sent).
+    /// Where pasted pictures and files go (sent).
     pub fn on_paste_files(&self, send: impl Fn(Vec<std::path::PathBuf>) + 'static) {
         *self.paste_files.borrow_mut() = Some(Box::new(send));
     }
 
-    /// Ctrl+V with a picture (a screenshot…) or copied files in the
-    /// clipboard sends them; text pastes as usual.
+    /// Pasting (Ctrl+V, Shift+Insert, the context menu) with a picture (a
+    /// screenshot…) or copied files in the clipboard sends them; text pastes
+    /// as usual.
     fn setup_paste(&self) {
-        let keys = gtk4::EventControllerKey::new();
-        keys.set_propagation_phase(gtk4::PropagationPhase::Capture);
-        let (view, hook) = (self.view.clone(), self.paste_files.clone());
-        keys.connect_key_pressed(move |_, key, _, mods| {
-            let ctrl_v = mods.contains(gtk4::gdk::ModifierType::CONTROL_MASK)
-                && matches!(key, gtk4::gdk::Key::v | gtk4::gdk::Key::V);
-            if !ctrl_v || hook.borrow().is_none() {
-                return gtk4::glib::Propagation::Proceed;
+        let hook = self.paste_files.clone();
+        self.view.connect_paste_clipboard(move |view| {
+            if hook.borrow().is_none() {
+                return;
             }
             let clipboard = view.clipboard();
             let formats = clipboard.formats();
@@ -343,9 +340,8 @@ impl Composer {
                         }
                     },
                 );
-                return gtk4::glib::Propagation::Stop;
-            }
-            if formats.contains_type(gtk4::gdk::Texture::static_type()) && !formats.contain_mime_type("text/plain") {
+                view.stop_signal_emission_by_name("paste-clipboard");
+            } else if formats.contains_type(gtk4::gdk::Texture::static_type()) && !formats.contain_mime_type("text/plain") {
                 let hook = hook.clone();
                 clipboard.read_texture_async(gtk4::gio::Cancellable::NONE, move |r| {
                     let Ok(Some(texture)) = r else { return };
@@ -361,11 +357,29 @@ impl Composer {
                         }
                     }
                 });
-                return gtk4::glib::Propagation::Stop;
+                view.stop_signal_emission_by_name("paste-clipboard");
             }
-            gtk4::glib::Propagation::Proceed
         });
-        self.view.add_controller(keys);
+        // GTK offers "Paste" in its menu only for text, and decides it right
+        // before the menu shows.
+        let menus = self.view.observe_children();
+        menus.connect_items_changed(|children, at, _, added| {
+            for menu in (at..at + added).filter_map(|i| children.item(i).and_downcast::<gtk4::PopoverMenu>()) {
+                menu.connect_map(|menu| {
+                    let Some(view) = menu.parent() else { return };
+                    let formats = view.clipboard().formats();
+                    if formats.contains_type(gtk4::gdk::FileList::static_type())
+                        || formats.contains_type(gtk4::gdk::Texture::static_type())
+                    {
+                        view.action_set_enabled("clipboard.paste", true);
+                    }
+                });
+            }
+        });
+        // The list reports changes only while someone holds it.
+        self.view.connect_destroy(move |_| {
+            let _ = &menus;
+        });
     }
 
     /// What Ctrl+; and "Emoji" in the context menu do.
