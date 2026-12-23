@@ -156,7 +156,7 @@ pub fn load() -> Theme {
 
 fn save(t: &Theme) {
     if let Ok(json) = serde_json::to_vec_pretty(t) {
-        let _ = big_os_kit::storage::atomic_write(&path(), &json);
+        let _ = crate::os::storage::atomic_write(&path(), &json);
     }
 }
 

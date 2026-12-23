@@ -459,11 +459,14 @@ fn open_viewer_as(
     // Opens a connection on a thread: (its outcome, its events). Called
     // again to come back after a restart.
     let connect = {
+        #[cfg(target_os = "linux")]
         let name = name.to_string();
         move || {
             let (tx, rx) = async_channel::bounded::<client::Event>(4);
             let (open_tx, open_rx) = async_channel::bounded::<Result<client::Session, client::OpenError>>(1);
-            let (dial, name) = (dial.clone(), name.clone());
+            let dial = dial.clone();
+            #[cfg(target_os = "linux")]
+            let name = name.clone();
             std::thread::spawn(move || {
                 let opened = match &dial {
                     Dial::Screen(ip) => client::open(ip, tx),

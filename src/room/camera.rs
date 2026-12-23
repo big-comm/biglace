@@ -168,7 +168,8 @@ pub struct Device {
     /// `pipewire:<node name>` for cameras that only exist in PipeWire
     /// (e.g. BigCam's processed camera).
     pub path: String,
-    /// Its PipeWire node name, when PipeWire manages it (how it's opened).
+    /// How it's opened: its PipeWire node name, when PipeWire manages it;
+    /// outside Linux, the element that captures it.
     pub node: Option<String>,
     /// The size asked of it (see [`best_size`]).
     size: Option<String>,
@@ -227,7 +228,45 @@ fn best_size(caps: &gst::CapsRef) -> Option<String> {
         .map(|(s, width, height)| format!("{},width={width},height={height}", s.name()))
 }
 
-/// Cameras plugged in (V4L2 capture devices).
+/// What identifies `device` across restarts and how it's opened, for `Device`.
+/// `None` for a listing of the same camera that BigLace doesn't open.
+#[cfg(target_os = "linux")]
+fn identify(device: &gst::Device) -> Option<(String, Option<String>)> {
+    // PipeWire lists each camera too: that's the way to open it, shared
+    // with other programs instead of taking the device for ourselves.
+    let node = property(device, "node.name");
+    let path = property(device, "api.v4l2.path").or_else(|| property(device, "device.path"));
+    let path = path.or_else(|| node.as_ref().map(|n| format!("pipewire:{n}")))?;
+    Some((path, node))
+}
+
+#[cfg(target_os = "windows")]
+fn identify(device: &gst::Device) -> Option<(String, Option<String>)> {
+    property(device, "device.api").filter(|api| api == "mediafoundation")?;
+    let path = property(device, "device.path")?;
+    let element = format!("mfvideosrc device-path={}", quoted(&path));
+    Some((path, Some(element)))
+}
+
+#[cfg(target_os = "macos")]
+fn identify(device: &gst::Device) -> Option<(String, Option<String>)> {
+    let id = property(device, "avf.unique_id")?;
+    let source = device.create_element(None).ok().filter(|e| e.find_property("device-index").is_some())?;
+    let element = format!("avfvideosrc device-index={}", source.property::<i32>("device-index"));
+    Some((id, Some(element)))
+}
+
+/// `value` as a quoted value of a pipeline description.
+#[cfg(any(target_os = "windows", test))]
+fn quoted(value: &str) -> String {
+    format!("\"{}\"", value.replace('\\', r"\\").replace('"', "\\\""))
+}
+
+fn property(device: &gst::Device, name: &str) -> Option<String> {
+    device.properties()?.get::<String>(name).ok().filter(|v| !v.is_empty())
+}
+
+/// Cameras plugged in.
 pub fn devices() -> Vec<Device> {
     if gst::init().is_err() {
         return vec![];
@@ -239,20 +278,9 @@ pub fn devices() -> Vec<Device> {
     }
     let mut out: Vec<Device> = Vec::new();
     for d in monitor.devices() {
-        let props = d.properties();
-        let get = |k: &str| props.as_ref().and_then(|p| p.get::<String>(k).ok()).filter(|v| !v.is_empty());
-        // PipeWire lists each camera too: that's the way to open it, shared
-        // with other programs instead of taking the device for ourselves.
-        let node = get("node.name");
+        let Some((path, node)) = identify(&d) else { continue };
         let caps = d.caps();
         let size = caps.as_ref().and_then(|c| best_size(c));
-        let path = match get("api.v4l2.path").or_else(|| get("device.path")) {
-            Some(p) => p,
-            None => match &node {
-                Some(n) => format!("pipewire:{n}"),
-                None => continue,
-            },
-        };
         if let Some(known) = out.iter_mut().find(|x| x.path == path) {
             if known.node.is_none() && node.is_some() {
                 known.node = node;
@@ -268,28 +296,37 @@ pub fn devices() -> Vec<Device> {
     out
 }
 
-/// The source part of the capture pipeline: the session's PipeWire, which
-/// shares the camera with other programs (BigCam's framed camera too).
+/// The source part of the capture pipeline.
 fn source_desc(device: Option<&Device>) -> String {
     // Development and tests on machines without a camera.
     if std::env::var_os("BIGLACE_FAKE_CAMERA").is_some() {
         return "videotestsrc name=camera is-live=true pattern=ball ! video/x-raw,width=1920,height=1080,framerate=30/1".into();
     }
+    // A camera another program has open keeps that program's format, whatever it is.
+    let size = device.and_then(|d| d.size.as_ref()).map(|s| format!("{s};")).unwrap_or_default();
+    format!("{} ! {size}image/jpeg;video/x-raw ! decodebin", capture_element(device.and_then(|d| d.node.as_deref())))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn capture_element(element: Option<&str>) -> String {
+    format!("{} name=camera", element.unwrap_or("autovideosrc"))
+}
+
+/// The session's PipeWire, which shares the camera with other programs
+/// (BigCam's framed camera too).
+#[cfg(target_os = "linux")]
+fn capture_element(node: Option<&str>) -> String {
     // A chosen camera that goes away (a phone leaving) stays gone instead of
     // WirePlumber switching the room to another one.
-    let (target, keep) = match device.and_then(|d| d.node.as_deref()) {
+    let (target, keep) = match node {
         Some(n) => (format!(" target-object={n}"), ",node.dont-fallback=(string)true,node.dont-reconnect=(string)true"),
         None => (String::new(), ""),
     };
     // Without the camera role WirePlumber takes the stream for an unknown
-    // kind and links it to nothing ("target not found"). A camera another
-    // program has open keeps that program's format, whatever it is.
-    let size = device.and_then(|d| d.size.as_ref()).map(|s| format!("{s};")).unwrap_or_default();
+    // kind and links it to nothing ("target not found").
     format!(
         "pipewiresrc name=camera{target} always-copy=true \
-         stream-properties=props,media.role=Camera,media.category=Capture,media.type=Video{keep} \
-         ! {size}image/jpeg;video/x-raw \
-         ! decodebin"
+         stream-properties=props,media.role=Camera,media.category=Capture,media.type=Video{keep}"
     )
 }
 
@@ -762,6 +799,15 @@ impl Decoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_camera_path_is_quoted() {
+        gst::init().unwrap();
+        let path = r#"\\?\usb#vid_046d&pid_0825#6&2f"#;
+        let pipeline = crate::pipeline::parse(&format!("filesrc name=camera location={} ! fakesink", quoted(path))).unwrap();
+        let source: gst::Element = crate::pipeline::element(&pipeline, "camera").unwrap();
+        assert_eq!(source.property::<String>("location"), path);
+    }
 
     /// The real camera, through PipeWire (run by hand
     /// on a machine with a camera: `cargo test real_camera -- --ignored`).

@@ -1,7 +1,8 @@
 use anyhow::{bail, Context, Result};
 use serde::Deserialize;
+#[cfg(unix)]
 use std::io;
-use big_os_kit::subprocess::BigSubprocessSpec;
+use crate::os::subprocess::BigSubprocessSpec;
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -247,7 +248,6 @@ fn authkey_arg(authkey: &str) -> (String, Option<AuthKeyFile>) {
 /// Windows placeholder so `authkey_arg`'s return type is uniform across
 /// platforms. `/proc`-style argv exposure doesn't apply there.
 #[cfg(not(unix))]
-#[allow(dead_code)]
 struct AuthKeyFile;
 
 fn dbg_output(label: &str, args: &[&str], status: i32, stdout: &str, stderr: &str) {
@@ -503,7 +503,7 @@ struct TsUser {
 fn tailscale<S: Into<std::ffi::OsString>>(
     args: impl IntoIterator<Item = S>,
     timeout: Duration,
-) -> Result<big_os_kit::subprocess::BigSubprocessOutput, big_os_kit::subprocess::BigSubprocessError> {
+) -> Result<crate::os::subprocess::BigSubprocessOutput, crate::os::subprocess::BigSubprocessError> {
     BigSubprocessSpec::builder().program(tailscale_cmd()).args(args).timeout(timeout).build().run()
 }
 

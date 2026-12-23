@@ -2,21 +2,24 @@
 //! first, to join one or start one it keeps too. A password, when the account
 //! takes none of this computer's keys, is asked once and replaced by the key.
 
+#[cfg(target_os = "linux")]
 use gtk4::prelude::*;
+#[cfg(target_os = "linux")]
 use libadwaita::prelude::*;
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 use crate::kept_sessions::{KeptSession, Listing};
+#[cfg(target_os = "linux")]
 use crate::{tr, trf};
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 const TERMINAL_ICON: &str = "utilities-terminal-symbolic";
 /// Sessions in view at once; the list scrolls past them.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 const VISIBLE_SESSIONS: usize = 7;
 
 /// The computer whose terminal opens: `name` for people, `host` and `login` for ssh.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 #[derive(Clone)]
 struct Remote {
     name: String,
@@ -33,14 +36,14 @@ pub(super) fn open(
     login: String,
     address: impl FnOnce() -> String + Send + 'static,
 ) {
-    #[cfg(not(unix))]
+    #[cfg(not(target_os = "linux"))]
     {
         let _ = (button, name);
         super::peer_row::spawn_launcher(toast.clone(), move || {
             crate::launchers::open_terminal(&address(), &login)
         });
     }
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     {
         set_busy(button, true);
         let (button, toast) = (button.clone(), toast.clone());
@@ -62,7 +65,7 @@ pub(super) fn open(
     }
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn set_busy(button: &gtk4::Button, busy: bool) {
     button.set_sensitive(!busy);
     if busy {
@@ -72,7 +75,7 @@ fn set_busy(button: &gtk4::Button, busy: bool) {
     }
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn ask(remote: &Remote, password: Option<&str>) -> Listing {
     match crate::launchers::ssh_target(&remote.host, &remote.login) {
         Some(target) => crate::kept_sessions::list(&target, password),
@@ -81,7 +84,7 @@ fn ask(remote: &Remote, password: Option<&str>) -> Listing {
     }
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn answer(
     button: &gtk4::Button,
     toast: &libadwaita::ToastOverlay,
@@ -105,14 +108,14 @@ fn answer(
 }
 
 /// An ordinary ssh terminal there.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn open_plain(toast: &libadwaita::ToastOverlay, remote: Remote) {
     super::peer_row::spawn_launcher(toast.clone(), move || {
         crate::launchers::open_terminal(&remote.host, &remote.login)
     });
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn join(toast: &libadwaita::ToastOverlay, remote: &Remote, session: &str) {
     let (remote, session) = (remote.clone(), session.to_owned());
     super::peer_row::spawn_launcher(toast.clone(), move || {
@@ -121,7 +124,7 @@ fn join(toast: &libadwaita::ToastOverlay, remote: &Remote, session: &str) {
 }
 
 /// "New session", or one of the sessions AshyTerm keeps open there.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) {
     let dialog = big_gtk_kit::dialog::Dialog::builder(Some(toast))
         .title(trf!("Terminal sessions on {name}", "name" => remote.name))
@@ -226,7 +229,7 @@ fn pick(toast: &libadwaita::ToastOverlay, remote: Remote, kept: &[KeptSession]) 
 }
 
 /// A long path keeps its last two folders, which tell sessions apart.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn short_path(path: &str) -> String {
     let parts: Vec<&str> = path.trim_end_matches('/').split('/').collect();
     match parts.as_slice() {
@@ -236,7 +239,7 @@ fn short_path(path: &str) -> String {
 }
 
 /// When a session started: the clock today, the date before.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn started(created: f64) -> String {
     if !created.is_finite() || created <= 0.0 {
         return String::new();
@@ -253,7 +256,7 @@ fn started(created: f64) -> String {
 }
 
 /// The account's password, used once to add this computer's key there.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn ask_password(
     button: &gtk4::Button,
     toast: &libadwaita::ToastOverlay,
@@ -314,7 +317,7 @@ fn ask_password(
     entry.grab_focus();
 }
 
-#[cfg(all(test, unix))]
+#[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::short_path;
 

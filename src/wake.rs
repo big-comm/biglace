@@ -176,7 +176,7 @@ pub fn remember(ip: &str, lans: &[Lan]) {
     }
     k.insert(ip.to_string(), lans.to_vec());
     if let Ok(json) = serde_json::to_vec(&*k) {
-        let _ = big_os_kit::storage::atomic_write(&known_path(), &json);
+        let _ = crate::os::storage::atomic_write(&known_path(), &json);
     }
 }
 

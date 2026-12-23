@@ -14,7 +14,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use big_os_kit::subprocess::BigSubprocessSpec;
+use crate::os::subprocess::BigSubprocessSpec;
 
 use serde::{Deserialize, Serialize};
 
@@ -91,7 +91,7 @@ fn resume_path() -> PathBuf {
 
 /// One-shot autostart, when BigLace doesn't start with the session anyway.
 fn autostart_once_path() -> PathBuf {
-    big_os_kit::settings::config_home().join("autostart").join("biglace-resume.desktop")
+    crate::os::settings::config_home().join("autostart").join("biglace-resume.desktop")
 }
 
 /// This computer can restart and come back (Linux, helper installed).
@@ -161,14 +161,14 @@ fn write_resume(login: &str, device: &str, relogin: bool) -> Result<(), String> 
         asked_session: session_id(),
         locked_session: String::new(),
     };
-    big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default()).map_err(|e| e.to_string())?;
+    crate::os::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default()).map_err(|e| e.to_string())?;
     if !crate::autostart::is_enabled() {
         let exe = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|_| "biglace".into());
         let entry = format!(
             "[Desktop Entry]\nType=Application\nName=BigLace\nExec={exe} --hidden\nIcon={}\nX-GNOME-Autostart-enabled=true\nNoDisplay=true\n",
             crate::APP_ID
         );
-        let _ = big_os_kit::storage::atomic_write_private(&autostart_once_path(), entry.as_bytes());
+        let _ = crate::os::storage::atomic_write_private(&autostart_once_path(), entry.as_bytes());
     }
     Ok(())
 }
@@ -235,7 +235,7 @@ pub fn after_start() {
     }
     resume.locked_boot = boot;
     resume.locked_session = session;
-    let _ = big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default());
+    let _ = crate::os::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&resume).unwrap_or_default());
     // GNOME refuses remote access while locked: there the screen stays as
     // it was before the restart (open to the person helping) and locks
     // when their session ends — or if they don't come back soon.
@@ -431,12 +431,12 @@ mod tests {
             asked_session: String::new(),
             locked_session: String::new(),
         };
-        big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&r).unwrap()).unwrap();
+        crate::os::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&r).unwrap()).unwrap();
         assert!(resume_allows("tales", "notebook"));
         assert!(!resume_allows("tales", "outro"));
         assert!(!resume_allows("bruna", "notebook"));
         let old = Resume { until: now() - 1, ..r };
-        big_os_kit::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&old).unwrap()).unwrap();
+        crate::os::storage::atomic_write_private(&resume_path(), &serde_json::to_vec(&old).unwrap()).unwrap();
         assert!(!resume_allows("tales", "notebook"), "expired");
         assert!(!resume_path().exists(), "and forgotten");
         std::env::remove_var("XDG_CONFIG_HOME");

@@ -60,7 +60,7 @@ pub fn revoke(keys: &[AuthorizedKey]) -> std::io::Result<bool> {
         return Ok(false);
     };
     // sshd refuses a file others can write; a power cut must not bring the key back.
-    big_os_kit::storage::atomic_write_private_durable(&file, kept.as_bytes())?;
+    crate::os::storage::atomic_write_private_durable(&file, kept.as_bytes())?;
     Ok(true)
 }
 

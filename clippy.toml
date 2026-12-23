@@ -46,7 +46,7 @@ disallowed-methods = [
     { path = "gstreamer::parse::launch", reason = "build a pipeline with `pipeline::parse`, take its elements with `pipeline::element` and start it with `pipeline::play`, which leaves a failed start at NULL" },
     { path = "gtk4::SearchEntry::builder", reason = "GTK leaves a search field unnamed for a screen reader; use `window::search_entry`" },
     { path = "gtk4::SearchEntry::new", reason = "GTK leaves a search field unnamed for a screen reader; use `window::search_entry`" },
-    { path = "std::fs::rename", reason = "replace a file's contents with `big_os_kit::storage::atomic_write` (or `atomic_write_private`); move an entry with `big_os_kit::file_io::rename_no_replace`" },
+    { path = "std::fs::rename", reason = "replace a file's contents with `crate::os::storage::atomic_write` (or `atomic_write_private`); move an entry with `crate::os::file_io::rename_no_replace` (src/os/portable.rs outside Linux)" },
 ]
 disallowed-types = [
     # >>> big-gtk-kit bans, written from the kit revision Cargo.lock pins
@@ -55,5 +55,5 @@ disallowed-types = [
     { path = "libadwaita::ViewSwitcher", reason = "needs an `AdwViewStack`, which leaks (libadwaita 1.9); use `big_gtk_kit::view_switcher::toggles_for` over a `gtk::Stack`" },
     # <<< big-gtk-kit bans
     # BigLace's own owners.
-    { path = "std::process::Command", reason = "run a program with `big_os_kit::subprocess::BigSubprocessSpec`, or `crate::subprocess::stdout` for its text" },
+    { path = "std::process::Command", reason = "run a program with `crate::os::subprocess::BigSubprocessSpec`, or `crate::subprocess::stdout` for its text (src/os/portable.rs outside Linux)" },
 ]

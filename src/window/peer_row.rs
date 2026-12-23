@@ -263,7 +263,8 @@ pub fn build(peer: &Peer, ctx: &PeerCtx) -> libadwaita::ExpanderRow {
     // The row shows its suffixes in the reverse order they're added: added
     // screen, terminal, files, send, they read send, files, terminal, screen.
     // One of our phones as this computer's webcam.
-    if peer.online
+    if crate::webcam::AVAILABLE
+        && peer.online
         && peer.agent.as_ref().is_some_and(|a| a.supports(crate::webcam::CAPABILITY))
         && crate::chat::my_user().is_some_and(|me| me == peer.user)
     {

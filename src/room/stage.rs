@@ -206,6 +206,8 @@ pub fn start(offer: Option<String>) -> Result<(), String> {
                     let damage = dirty.as_ref().and_then(|d| crate::remote::damage_x11::watch(d.clone(), pointer));
                     (dirty.clone().filter(|_| damage.is_some()), damage)
                 };
+                #[cfg(not(target_os = "linux"))]
+                let dirty = dirty.clone();
                 match host::stream_screen(&send, &pipelines, dirty, &stage.stop, true, &stage.want_key, &stage.no_viewers) {
                     Ok(true) if stage.restart.swap(false, Ordering::AcqRel) => continue 'source,
                     Ok(true) => tailscale::dbg("stage: nobody watching, capture paused"),

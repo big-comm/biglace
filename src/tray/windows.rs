@@ -131,6 +131,8 @@ fn run_tray_thread(
     loop {
         // Pump Win32 messages so tray-icon's hidden window can dispatch
         // events. Without this, click events never fire.
+        // SAFETY: `msg` is a plain C struct, valid zeroed, that PeekMessageW
+        // fills before the other two read it, all on the thread of the window.
         unsafe {
             let mut msg: MSG = std::mem::zeroed();
             while PeekMessageW(&mut msg, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 {

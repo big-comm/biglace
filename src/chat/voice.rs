@@ -7,8 +7,8 @@ use std::time::Instant;
 use gstreamer as gst;
 use gstreamer::prelude::*;
 
-/// Microphone → Opus in Ogg (what the other side plays).
-const RECORD_DESC: &str = "pulsesrc \
+/// What follows the microphone: Opus in Ogg (what the other side plays).
+const RECORD_CHAIN: &str = "\
      ! audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=1 \
      ! level name=level interval=50000000 post-messages=true \
      ! opusenc bitrate=32000 audio-type=voice \
@@ -31,7 +31,7 @@ impl Recorder {
         let dir = super::chat_dir().join("media");
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let path = dir.join(format!("voice-{}.ogg", super::new_id()?));
-        let pipeline = crate::pipeline::parse(RECORD_DESC).map_err(|e| e.to_string())?;
+        let pipeline = crate::pipeline::parse(&format!("{} {RECORD_CHAIN}", crate::room::microphone::SOURCE)).map_err(|e| e.to_string())?;
         let sink: gst::Element = crate::pipeline::element(&pipeline, "sink").map_err(|e| e.to_string())?;
         sink.set_property("location", path.to_string_lossy().as_ref());
         if let Err(e) = crate::pipeline::play(&pipeline) {

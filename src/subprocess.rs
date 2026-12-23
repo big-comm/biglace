@@ -3,7 +3,7 @@
 use std::ffi::OsString;
 use std::time::Duration;
 
-use big_os_kit::subprocess::BigSubprocessSpec;
+use crate::os::subprocess::BigSubprocessSpec;
 
 /// What `program` printed, or why it failed: its name with what it printed
 /// on stderr, else its exit status. Killed once `timeout` has passed.

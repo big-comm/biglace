@@ -13,6 +13,7 @@
 //! - `server_setup`: installing BigScale on the person's own server over SSH ("Create my network").
 //! - `launchers`: the terminal, file manager and log viewer this app spawns.
 //! - `ssh_watch`: people coming into this computer over SSH (terminal or files).
+//! - `os`: files and programs, the same calls on Linux, Windows and macOS.
 //! - `pipeline`: GStreamer pipelines built from a launch description.
 //! - `link`: our phones' connection (battery, calls, links, notifications).
 //! - `clipboard`: the clipboard shared with our phones.
@@ -28,12 +29,22 @@
 //! - `tailscale`: the tailscaled daemon and its state.
 //! - `tray`, `window`: the tray indicator and the main window.
 
+#![cfg_attr(
+    not(target_os = "linux"),
+    allow(dead_code, reason = "the screen's host, the local network and the desktop's shortcuts are Linux's, and what serves only them stays shared")
+)]
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+
 mod agent;
 mod askpass;
 #[cfg(unix)]
 mod authorized_keys;
 mod access;
 mod autostart;
+#[cfg(target_os = "linux")]
+mod power;
+#[cfg(not(target_os = "linux"))]
+#[path = "power/unavailable.rs"]
 mod power;
 mod wake;
 mod avatars;
@@ -44,12 +55,13 @@ mod config;
 mod device_key;
 mod i18n;
 mod invite;
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 mod kept_sessions;
 mod server_setup;
 #[cfg(target_os = "linux")]
 mod lan;
 mod network;
+mod os;
 mod launchers;
 #[cfg(target_os = "linux")]
 mod ssh_watch;

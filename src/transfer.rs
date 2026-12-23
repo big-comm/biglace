@@ -602,7 +602,7 @@ fn fetch_all(id: &str, offer: &Incoming, dir: &Path, stop: &AtomicU8) -> Result<
         if !running() {
             return Err("stopped".into());
         }
-        big_os_kit::file_io::rename_no_replace(&part, &files::unique_path(dir, &item.name)).map_err(|e| e.to_string())?;
+        crate::os::file_io::rename_no_replace(&part, &files::unique_path(dir, &item.name)).map_err(|e| e.to_string())?;
         before += item.size;
     }
     Ok(offer.items.len())

@@ -316,7 +316,8 @@ fn share(stream: TcpStream, protocol: u32, only_420: bool, identity: &Identity) 
     tailscale::dbg(&format!("remote: session ended for {}@{}", identity.login, identity.device));
 }
 
-/// Where the viewer's input goes on this host.
+/// Where the viewer's input goes on this host: nowhere outside Linux, where no
+/// screen is shared.
 enum SinkOut {
     #[cfg(target_os = "linux")]
     X11(Option<Box<super::input_x11::Injector>>),
@@ -350,11 +351,11 @@ impl InputSink {
 
     /// The portal ended its session by itself, its input lost.
     pub(crate) fn portal_closed(&self) -> bool {
-        match &self.out {
+        match self.out {
             #[cfg(target_os = "linux")]
             SinkOut::X11(_) => false,
             #[cfg(target_os = "linux")]
-            SinkOut::Portal { tx, .. } => tx.is_closed(),
+            SinkOut::Portal { ref tx, .. } => tx.is_closed(),
         }
     }
 
@@ -369,14 +370,15 @@ impl InputSink {
         }
     }
 
+    #[cfg_attr(not(target_os = "linux"), expect(unused_variables, reason = "no kind of sink exists there"))]
     fn send(&mut self, event: Input) {
-        match &mut self.out {
+        match self.out {
             #[cfg(target_os = "linux")]
-            SinkOut::X11(Some(inj)) => inj.apply(&event),
+            SinkOut::X11(Some(ref mut inj)) => inj.apply(&event),
             #[cfg(target_os = "linux")]
             SinkOut::X11(None) => {}
             #[cfg(target_os = "linux")]
-            SinkOut::Portal { tx, sent, .. } => {
+            SinkOut::Portal { ref tx, ref mut sent, .. } => {
                 if tx.send_blocking(event).is_ok() {
                     *sent += 1;
                 }

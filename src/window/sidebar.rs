@@ -435,6 +435,8 @@ pub fn build() -> Sidebar {
         .build();
     notify_row.add_suffix(&switch_notify);
     notify_row.set_activatable_widget(Some(&switch_notify));
+    // `notify_peer_change` has no way to show one on macOS.
+    notify_row.set_visible(cfg!(not(target_os = "macos")));
     grp_prefs.add(&notify_row);
 
     let clipboard_row = libadwaita::ActionRow::builder()
@@ -476,6 +478,8 @@ pub fn build() -> Sidebar {
     let switch_lan = gtk4::Switch::builder().valign(gtk4::Align::Center).tooltip_text(tr!("Toggle the local network")).build();
     lan_row.add_suffix(&switch_lan);
     lan_row.set_activatable_widget(Some(&switch_lan));
+    // Devices nearby are found through Avahi.
+    lan_row.set_visible(cfg!(target_os = "linux"));
     grp_prefs.add(&lan_row);
 
     // ── Connect / Disconnect button ──

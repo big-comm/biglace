@@ -49,6 +49,9 @@ struct Active {
     flowing: bool,
 }
 
+/// Whether a phone can be this system's camera: it goes through PipeWire.
+pub const AVAILABLE: bool = cfg!(target_os = "linux");
+
 static ACTIVE: Mutex<Option<Active>> = Mutex::new(None);
 
 /// A paired phone on the local network asks it this way (see `crate::lan::pairing`).

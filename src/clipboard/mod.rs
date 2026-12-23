@@ -4,12 +4,15 @@
 //! Seeing a copy made in another program depends on the session:
 //! - Wayland with ext-data-control (KWin, wlroots): [`data_control`];
 //! - GNOME: the BigLace shell extension, over D-Bus ([`gnome`]);
-//! - X11, and the rest: GTK's clipboard, which on Wayland only learns of a
+//! - X11, Windows, macOS and the rest: GTK's clipboard, which on Wayland only learns of a
 //!   copy while a BigLace window has focus.
 
+#[cfg(target_os = "linux")]
 mod data_control;
+#[cfg(target_os = "linux")]
 pub mod gnome;
 
+#[cfg(target_os = "linux")]
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
@@ -107,6 +110,7 @@ pub fn from_phone(text: Option<String>, image: Option<String>) -> Option<Content
     c.fits().then_some(c)
 }
 
+#[cfg(target_os = "linux")]
 thread_local! {
     /// Wayland's clipboard without focus, when the compositor offers it (main thread).
     static DATA_CONTROL: RefCell<Option<data_control::Clipboard>> = const { RefCell::new(None) };
@@ -114,6 +118,7 @@ thread_local! {
 
 /// Follow this computer's clipboard (main thread, once, at startup).
 pub fn watch(display: &gdk::Display) {
+    #[cfg(target_os = "linux")]
     if display.backend().is_wayland() {
         match data_control::Clipboard::start() {
             Ok(c) => {
@@ -150,19 +155,25 @@ fn read_gdk(cb: &gdk::Clipboard) {
 /// Put what a phone sent on this computer's clipboard (main thread).
 pub fn apply(display: &gdk::Display, c: Content) {
     fresh(&c);
-    if gnome::set(&c) {
-        return;
+    #[cfg(target_os = "linux")]
+    {
+        if gnome::set(&c) {
+            return;
+        }
+        match DATA_CONTROL.with(|d| d.borrow().as_ref().map(|dc| dc.set(c.clone()))) {
+            Some(Ok(())) => return,
+            Some(Err(e)) => {
+                crate::tailscale::dbg(&format!("clipboard: can't set: {e}"));
+                return;
+            }
+            None => {}
+        }
     }
-    let done = DATA_CONTROL.with(|d| d.borrow().as_ref().map(|dc| dc.set(c.clone())));
-    match done {
-        Some(Ok(())) => {}
-        Some(Err(e)) => crate::tailscale::dbg(&format!("clipboard: can't set: {e}")),
-        None => match c {
-            Content::Text(t) => display.clipboard().set_text(&t),
-            Content::Png(p) => match gdk::Texture::from_bytes(&glib::Bytes::from_owned(p)) {
-                Ok(t) => display.clipboard().set_texture(&t),
-                Err(e) => crate::tailscale::dbg(&format!("clipboard: bad picture: {e}")),
-            },
+    match c {
+        Content::Text(t) => display.clipboard().set_text(&t),
+        Content::Png(p) => match gdk::Texture::from_bytes(&glib::Bytes::from_owned(p)) {
+            Ok(t) => display.clipboard().set_texture(&t),
+            Err(e) => crate::tailscale::dbg(&format!("clipboard: bad picture: {e}")),
         },
     }
 }

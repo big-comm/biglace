@@ -79,11 +79,17 @@ fn decode(body: &str) -> Option<Message> {
 impl History {
     /// The history under `dir`, with what the JSON files there held copied in.
     pub fn open(dir: &Path) -> rusqlite::Result<Self> {
-        use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
-        let _ = std::fs::DirBuilder::new().recursive(true).mode(0o700).create(dir);
+        let (mut folder, mut file) = (std::fs::DirBuilder::new(), std::fs::OpenOptions::new());
+        // On Windows the person's own folder is already closed to others.
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::DirBuilderExt::mode(&mut folder, 0o700);
+            std::os::unix::fs::OpenOptionsExt::mode(&mut file, 0o600);
+        }
+        let _ = folder.recursive(true).create(dir);
         let path = dir.join(FILE);
         // Made private before SQLite opens it: its journal files take its mode.
-        let _ = std::fs::OpenOptions::new().write(true).create(true).truncate(false).mode(0o600).open(&path);
+        let _ = file.write(true).create(true).truncate(false).open(&path);
         let db = Connection::open(&path)?;
         db.pragma_update(None, "journal_mode", "WAL")?;
         db.pragma_update(None, "synchronous", "NORMAL")?;
@@ -144,7 +150,7 @@ impl History {
                 target = aside.join(format!("{}.{n}", name.to_string_lossy()));
                 n += 1;
             }
-            let _ = big_os_kit::file_io::rename_no_replace(&path, &target);
+            let _ = crate::os::file_io::rename_no_replace(&path, &target);
         }
         Ok(())
     }

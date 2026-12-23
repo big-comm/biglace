@@ -39,7 +39,7 @@ pub fn migrate_if_enabled() {
 
 #[cfg(target_os = "linux")]
 fn autostart_path() -> PathBuf {
-    big_os_kit::settings::config_home().join("autostart").join(format!("{APP_ID}.desktop"))
+    crate::os::settings::config_home().join("autostart").join(format!("{APP_ID}.desktop"))
 }
 
 #[cfg(target_os = "linux")]
@@ -83,7 +83,7 @@ fn set_enabled_impl(enabled: bool) -> Result<()> {
          X-GNOME-Autostart-enabled=true\n"
     );
 
-    big_os_kit::storage::atomic_write(&path, data.as_bytes()).with_context(|| crate::tr!("Failed to enable start at login"))?;
+    crate::os::storage::atomic_write(&path, data.as_bytes()).with_context(|| crate::tr!("Failed to enable start at login"))?;
     Ok(())
 }
 
@@ -119,17 +119,17 @@ fn escape_desktop_exec(value: &str) -> String {
 }
 
 #[cfg(target_os = "windows")]
+const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+
+/// Whether `reg` with `args` did what it was asked.
+#[cfg(target_os = "windows")]
+fn reg(args: &[&str]) -> bool {
+    crate::subprocess::stdout("reg", args, std::time::Duration::from_secs(10)).is_ok()
+}
+
+#[cfg(target_os = "windows")]
 fn is_enabled_impl() -> bool {
-    std::process::Command::new("reg")
-        .args([
-            "query",
-            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
-            "/v",
-            APP_NAME,
-        ])
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
+    reg(&["query", RUN_KEY, "/v", APP_NAME])
 }
 
 #[cfg(target_os = "windows")]
@@ -140,42 +140,13 @@ fn set_enabled_impl(enabled: bool) -> Result<()> {
         // append `--hidden` so the login launch starts in the tray instead of
         // opening the window. The whole thing is one REG_SZ value.
         let value = format!("\"{}\" --hidden", exe.to_string_lossy());
-        let st = std::process::Command::new("reg")
-            .args([
-                "add",
-                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
-                "/v",
-                APP_NAME,
-                "/t",
-                "REG_SZ",
-                "/d",
-                &value,
-                "/f",
-            ])
-            .status()
-            .with_context(|| crate::tr!("Failed to enable start at login"))?;
-        if st.success() {
-            Ok(())
-        } else {
+        if !reg(&["add", RUN_KEY, "/v", APP_NAME, "/t", "REG_SZ", "/d", &value, "/f"]) {
             anyhow::bail!(crate::tr!("Failed to enable start at login"))
         }
-    } else {
-        let st = std::process::Command::new("reg")
-            .args([
-                "delete",
-                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
-                "/v",
-                APP_NAME,
-                "/f",
-            ])
-            .status()
-            .with_context(|| crate::tr!("Failed to disable start at login"))?;
-        if st.success() || !is_enabled_impl() {
-            Ok(())
-        } else {
-            anyhow::bail!(crate::tr!("Failed to disable start at login"))
-        }
+    } else if !reg(&["delete", RUN_KEY, "/v", APP_NAME, "/f"]) && is_enabled_impl() {
+        anyhow::bail!(crate::tr!("Failed to disable start at login"))
     }
+    Ok(())
 }
 
 #[cfg(target_os = "macos")]
@@ -220,7 +191,7 @@ fn set_enabled_impl(enabled: bool) -> Result<()> {
          </dict>\n\
          </plist>\n"
     );
-    big_os_kit::storage::atomic_write(&path, data.as_bytes()).with_context(|| crate::tr!("Failed to enable start at login"))?;
+    crate::os::storage::atomic_write(&path, data.as_bytes()).with_context(|| crate::tr!("Failed to enable start at login"))?;
     Ok(())
 }
 

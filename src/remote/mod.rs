@@ -349,6 +349,10 @@ impl PortalCheck {
     }
 }
 
+/// Whether BigLace can take this system's screen and sound, and apply a
+/// viewer's input to it. Where it can't, no control offers to share them.
+pub const SHARES_COMPUTER: bool = cfg!(target_os = "linux");
+
 /// Whether this device can be a remote-screen host: Linux with the GStreamer
 /// pieces the host pipeline needs — X11 (XTest) or Wayland (portal +
 /// PipeWire).

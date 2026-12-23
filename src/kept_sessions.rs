@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use big_os_kit::subprocess::BigSubprocessSpec;
+use crate::os::subprocess::BigSubprocessSpec;
 
 use crate::askpass::AskpassFile;
 
@@ -180,7 +180,6 @@ fn public_key() -> std::io::Result<String> {
 
 fn make_key(ssh_dir: &Path) -> std::io::Result<PathBuf> {
     let mut dir = std::fs::DirBuilder::new();
-    #[cfg(unix)]
     std::os::unix::fs::DirBuilderExt::mode(&mut dir, 0o700);
     dir.recursive(true).create(ssh_dir)?;
     let private = ssh_dir.join("id_ed25519");

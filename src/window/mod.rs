@@ -27,6 +27,7 @@ mod room_dock;
 mod room_stage;
 mod rooms;
 mod sidebar;
+mod sounds;
 mod support_ui;
 mod terminal_sessions;
 mod transfer_ui;
@@ -658,7 +659,7 @@ mod window_geometry {
 
     fn write(g: &Geometry) {
         if let Ok(json) = serde_json::to_vec(g) {
-            let _ = big_os_kit::storage::atomic_write(&path(), &json);
+            let _ = crate::os::storage::atomic_write(&path(), &json);
         }
     }
 
@@ -1522,6 +1523,7 @@ fn build_preferences(ui: &Ui) -> (libadwaita::PreferencesDialog, gtk4::Button) {
         });
     }
     operator.add_suffix(&gtk4::Image::from_icon_name("go-next-symbolic"));
+    operator.set_visible(cfg!(target_os = "linux"));
     system.add(&operator);
     page.add(&system);
 
@@ -1562,13 +1564,17 @@ fn setup_menu(ctx: &Ctx) {
     let menu = gtk4::gio::Menu::new();
     // Sections: how this device connects, what you do with the network,
     // then joining it, the app itself and leaving the connection.
-    big_gtk_kit::menu::append_shared_section(&menu, None, "network-mode", || {
-        let mode = gtk4::gio::Menu::new();
-        let item = gtk4::gio::MenuItem::new(None, None);
-        item.set_attribute_value("custom", Some(&NETWORK_MODE_SLOT.to_variant()));
-        mode.append_item(&item);
-        mode
-    });
+    // The local network without a server is Linux's: elsewhere, nothing to switch.
+    let switches_network = cfg!(target_os = "linux");
+    if switches_network {
+        big_gtk_kit::menu::append_shared_section(&menu, None, "network-mode", || {
+            let mode = gtk4::gio::Menu::new();
+            let item = gtk4::gio::MenuItem::new(None, None);
+            item.set_attribute_value("custom", Some(&NETWORK_MODE_SLOT.to_variant()));
+            mode.append_item(&item);
+            mode
+        });
+    }
     big_gtk_kit::menu::append_shared_section(&menu, None, "people", || {
         let people = gtk4::gio::Menu::new();
         people.append(Some(&tr!("Connect a phone")), Some("win.pair-phone"));
@@ -1596,6 +1602,7 @@ fn setup_menu(ctx: &Ctx) {
     big_gtk_kit::menu::append_shared_section(&menu, None, "app", || {
         let app_section = gtk4::gio::Menu::new();
         app_section.append(Some(&tr!("Preferences")), Some("win.preferences"));
+        #[cfg(not(target_os = "macos"))]
         app_section.append(Some(&tr!("View tailscaled logs")), Some("win.view-logs"));
         app_section.append(Some(&tr!("About BigLace")), Some("win.about"));
         app_section
@@ -1615,7 +1622,7 @@ fn setup_menu(ctx: &Ctx) {
         &ctx.ui.invites.menu_btn,
     ] {
         button.set_menu_model(Some(&menu));
-        if let Some(popover) = button.popover().and_downcast::<gtk4::PopoverMenu>() {
+        if let Some(popover) = button.popover().and_downcast::<gtk4::PopoverMenu>().filter(|_| switches_network) {
             popover.add_child(&sidebar::network_mode_switch(&ctx.ui.sidebar.switch_lan), NETWORK_MODE_SLOT);
         }
     }
@@ -1651,6 +1658,8 @@ fn setup_menu(ctx: &Ctx) {
         ctx.ui.win.add_action(&action);
     }
 
+    // Tailscale's app for macOS keeps its log where only its own menu reaches.
+    #[cfg(not(target_os = "macos"))]
     {
         let action = gtk4::gio::SimpleAction::new("view-logs", None);
         action.connect_activate(move |_, _| crate::launchers::open_logs());
@@ -2144,10 +2153,12 @@ fn wire_signals(ctx: &Ctx) {
                         .map_err(|e| crate::tailscale::dbg(&format!("start service: {e}")))
                         .is_ok();
                         #[cfg(target_os = "windows")]
-                        let ok = std::process::Command::new("sc")
+                        let ok = crate::os::subprocess::BigSubprocessSpec::builder()
+                            .program("sc")
                             .args(["start", "Tailscale"])
-                            .status()
-                            .is_ok_and(|s| sc_start_succeeded(s.code()));
+                            .build()
+                            .run()
+                            .is_ok_and(|out| sc_start_succeeded(out.status.code()));
                         #[cfg(not(any(target_os = "linux", target_os = "windows")))]
                         let ok = false;
                         ok

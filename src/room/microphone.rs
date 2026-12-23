@@ -7,6 +7,8 @@ use gstreamer as gst;
 use gstreamer::prelude::*;
 use serde::Deserialize;
 
+/// The element that listens to a microphone.
+pub const SOURCE: &str = "pulsesrc";
 /// What Pulse calls whichever source is the default.
 const DEFAULT: &str = "@DEFAULT_SOURCE@";
 

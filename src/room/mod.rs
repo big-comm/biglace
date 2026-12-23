@@ -30,6 +30,10 @@ pub mod camera;
 pub mod live_clip;
 mod live_gpu;
 pub mod live_picture;
+#[cfg(target_os = "linux")]
+pub mod microphone;
+#[cfg(not(target_os = "linux"))]
+#[path = "microphone/default_only.rs"]
 pub mod microphone;
 pub mod share_audio;
 pub mod stage;
@@ -54,7 +58,9 @@ const HAND_LOWERS_AFTER_US: u64 = 2_000_000;
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// The microphone (see [`microphone::follow`]).
-const MIC_CAPTURE: &str = "pulsesrc name=mic buffer-time=40000 latency-time=10000";
+fn mic_capture() -> String {
+    format!("{} name=mic buffer-time=40000 latency-time=10000", microphone::SOURCE)
+}
 
 /// `capture` → voice Opus (mono 48 kHz, 20 ms frames, DTX).
 fn mic_desc(capture: &str) -> String {
@@ -1280,7 +1286,7 @@ fn enter(group: &str, call_with: Option<String>, my_ip: String, roster: Vec<Part
         camera_history: Mutex::new(camera_history()),
         pacer: pacer::Pacer::new(),
     });
-    let mic = start_capture(&room, &mic_desc(MIC_CAPTURE), Room::broadcast);
+    let mic = start_capture(&room, &mic_desc(&mic_capture()), Room::broadcast);
     match &mic {
         Ok(p) => watch_levels(p, Arc::downgrade(&room), room.my_ip.clone()),
         Err(e) => emit(RoomEvent::Problem(crate::trf!("The microphone can't be used: {error}", "error" => e))),

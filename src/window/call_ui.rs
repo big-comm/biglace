@@ -18,8 +18,6 @@ const CALL_DECLINE: &str = "call-decline";
 const CALL_HANG_UP: &str = "call-hang-up";
 const NOTIFICATION_ID: &str = "biglace-call";
 
-const RINGTONE: &str = "/usr/share/sounds/freedesktop/stereo/phone-incoming-call.oga";
-const RINGBACK: &str = "/usr/share/sounds/freedesktop/stereo/phone-outgoing-calling.oga";
 
 /// "Voice call" and "Video call" for `user`, an account or a paired device's
 /// address (the chat header's call button).
@@ -130,8 +128,8 @@ fn follow(win: &libadwaita::ApplicationWindow, show_room: impl Fn() + 'static) -
                 big_gtk_kit::source::remove(id);
             }
             *tone.borrow_mut() = match &view {
-                CallView::Incoming { .. } => Tone::play(RINGTONE),
-                CallView::Outgoing { .. } => Tone::play(RINGBACK),
+                CallView::Incoming { .. } => Tone::play(super::sounds::INCOMING_CALL),
+                CallView::Outgoing { .. } => Tone::play(super::sounds::OUTGOING_CALL),
                 _ => None,
             };
             notify(&win, &view);
@@ -269,7 +267,7 @@ impl Tone {
         if !std::path::Path::new(path).exists() || gst::init().is_err() {
             return None;
         }
-        let player = gst::ElementFactory::make("playbin").property("uri", format!("file://{path}")).build().ok()?;
+        let player = gst::ElementFactory::make("playbin").property("uri", glib::filename_to_uri(path, None).ok()?).build().ok()?;
         let weak = player.downgrade();
         let watch = player
             .bus()?

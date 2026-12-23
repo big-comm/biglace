@@ -98,7 +98,7 @@ pub fn person_renamed(from: &str, to: &str) {
 
 fn save_rules(r: &BTreeMap<String, Rule>) {
     if let Ok(json) = serde_json::to_vec_pretty(r) {
-        if let Err(e) = big_os_kit::storage::atomic_write_private(&rules_path(), &json) {
+        if let Err(e) = crate::os::storage::atomic_write_private(&rules_path(), &json) {
             crate::tailscale::dbg(&format!("access: rules not saved: {e}"));
         }
     }
@@ -127,7 +127,7 @@ pub fn log(who: &str, device: &str, what: &str, outcome: &str) {
     }
     let mut text = lines.join("\n");
     text.push('\n');
-    if let Err(e) = big_os_kit::storage::atomic_write_private(&path, text.as_bytes()) {
+    if let Err(e) = crate::os::storage::atomic_write_private(&path, text.as_bytes()) {
         crate::tailscale::dbg(&format!("access: history not saved: {e}"));
     }
 }

@@ -19,7 +19,6 @@ jemalloc = ["dep:tikv-jemallocator"]
 gtk4        = { version = "0.11", features = ["v4_24"] }
 libadwaita  = { version = "0.9",  features = ["v1_10", "gtk_v4_24"] }
 big-gtk-kit = { git = "https://github.com/biglinux/big-gtk-kit", rev = "7aeea24dc101224383ceee1cf18163aba577d404" }
-big-os-kit  = { git = "https://github.com/biglinux/big-gtk-kit", rev = "7aeea24dc101224383ceee1cf18163aba577d404" }
 serde       = { version = "1",    features = ["derive"] }
 serde_json  = "1"
 toml        = "0.8"
@@ -42,10 +41,16 @@ getrandom = "0.2"
 # Socket options for the remote-desktop stream (send buffer size).
 socket2 = { version = "0.6", features = ["all"] }
 pulldown-cmark = { version = "0.13", default-features = false }
-# The clipboard on Wayland without a focused window (ext-data-control):
-# KWin and wlroots give it only to clients that speak the protocol.
-wayland-client = "0.31"
-wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+# Calls, rooms, voice messages and the remote screen: capture, encode, decode.
+gstreamer = { version = "0.25", features = ["v1_16"] }
+gstreamer-app = "0.25"
+gstreamer-video = "0.25"
+# The rooms' datagrams are sealed with it, and on Linux the local network
+# without a server (crate::lan) makes its certificate.
+openssl = "0.10"
+# Chat history: one row per message, read a page at a time (the system's
+# libsqlite3; Windows has none, so its section bundles one).
+rusqlite = { version = "0.43", default-features = false, features = ["cache"] }
 
 # jemalloc: long-running desktop processes on glibc accumulate fragmentation
 # and glibc's malloc doesn't return free pages to the kernel. jemalloc has a
@@ -60,19 +65,19 @@ tikv-jemallocator = { version = "0.6", default-features = false, features = ["ba
 # Native OS credential storage. Per-target features avoid pulling in the
 # wrong backend on cross-compiles (e.g. don't drag D-Bus into a Windows build).
 [target.'cfg(target_os = "linux")'.dependencies]
-# Local network without a server (crate::lan): a certificate made at each
-# start for TLS. Already in the build through native-tls.
-openssl = "0.10"
+# Files, folders and programs through Linux system calls; elsewhere the same
+# calls are in src/os/portable.rs.
+big-os-kit  = { git = "https://github.com/biglinux/big-gtk-kit", rev = "7aeea24dc101224383ceee1cf18163aba577d404" }
+# The clipboard on Wayland without a focused window (ext-data-control):
+# KWin and wlroots give it only to clients that speak the protocol.
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 keyring = { version = "3", default-features = false, features = ["sync-secret-service", "crypto-rust"] }
 # StatusNotifierItem (KDE/freedesktop tray spec, also honored by GNOME via the
 # AppIndicator extension). `async-io` picks the lighter zbus backend; `blocking`
 # wraps it in a sync API so we don't need a tokio runtime in main().
 ksni = { version = "0.3", default-features = false, features = ["async-io", "blocking"] }
-# Remote desktop (BigLace↔BigLace): capture/encode/decode with GStreamer,
-# input injection on X11 hosts via XTest.
-gstreamer = { version = "0.25", features = ["v1_16"] }
-gstreamer-app = "0.25"
-gstreamer-video = "0.25"
+# Remote desktop: input injection on X11 hosts via XTest.
 x11rb = { version = "0.14", features = ["xtest", "damage", "xfixes"] }
 # Wayland hosts: screen and input through the desktop's remote-desktop portal.
 ashpd = { version = "0.14", default-features = false, features = ["async-io", "remote_desktop", "screencast", "global_shortcuts"] }
@@ -84,24 +89,24 @@ xkbcommon = { version = "0.9", default-features = false }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 async-io = "2"
 rustix = { version = "1", default-features = false, features = ["time", "event", "process"] }
-# Chat history: one row per message, read a page at a time (system libsqlite3).
-rusqlite = { version = "0.43", default-features = false, features = ["cache"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 keyring = { version = "3", default-features = false, features = ["windows-native"] }
 # Tray icon (Shell_NotifyIcon under the hood). Needs a Win32 message pump,
 # which we run on a dedicated worker thread inside src/tray/windows.rs.
 tray-icon = { version = "0.24", default-features = false }
-# Just the message-pump bits; pulling the rest of windows-sys would balloon
-# compile time for no reason.
-windows-sys = { version = "0.59", features = ["Win32_UI_WindowsAndMessaging"] }
+# The message pump, moving a file without replacing one, and starting programs
+# with or without a console; the rest of windows-sys would balloon compile time.
+windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 # Action Center toasts (peer online/offline notifications). Falls back to
 # the PowerShell AUMID until biglace.exe registers its own — otherwise
 # Windows refuses to surface toasts from an unregistered app id.
 tauri-winrt-notification = "0.7"
+rusqlite = { version = "0.43", default-features = false, features = ["bundled"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 keyring = { version = "3", default-features = false, features = ["apple-native"] }
+rustix = { version = "1", default-features = false, features = ["std", "fs"] }
 
 [profile.release]
 opt-level     = "z"

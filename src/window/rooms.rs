@@ -15,8 +15,6 @@ use super::device_picker::{DevicePicker, DeviceWatch};
 use crate::tr;
 use crate::trf;
 
-const CHAT_CHIME: &str = "/usr/share/sounds/freedesktop/stereo/message-new-instant.oga";
-const HAND_CHIME: &str = "/usr/share/sounds/freedesktop/stereo/message.oga";
 /// A hand up longer than this was raised before we saw it (we joined, or they
 /// came back): it shows on the tile without a sound or a notice.
 const HAND_NEWS_US: u64 = 10_000_000;
@@ -392,6 +390,9 @@ impl RoomsPage {
         more.append(&camera_light);
         let btn_live = gtk4::Button::new();
         set_live_look(&btn_live, false);
+        for control in [share_sound.upcast_ref::<gtk4::Widget>(), btn_share.upcast_ref(), btn_control.upcast_ref(), btn_live.upcast_ref()] {
+            control.set_visible(crate::remote::SHARES_COMPUTER);
+        }
         let btn_break = gtk4::Button::new();
         super::room_stage::set_content(&btn_break, "media-playback-pause-symbolic", &tr!("Start the intermission"));
         btn_break.set_visible(false);
@@ -1037,7 +1038,7 @@ impl RoomsPage {
         }
         // People in a room look at the stage, and the desktop shows no banner
         // for the window in front: the room hears every message.
-        let chime = gtk4::MediaFile::for_filename(CHAT_CHIME);
+        let chime = gtk4::MediaFile::for_filename(super::sounds::MESSAGE);
         chime.play();
         self.chime.replace(Some(chime));
         if self.chat_split.shows_sidebar() {
@@ -1564,7 +1565,7 @@ impl RoomsPage {
         if raised.peek().is_none() {
             return;
         }
-        let chime = gtk4::MediaFile::for_filename(HAND_CHIME);
+        let chime = gtk4::MediaFile::for_filename(super::sounds::HAND);
         chime.play();
         self.chime.replace(Some(chime));
         for m in raised {

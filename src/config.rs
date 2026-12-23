@@ -182,44 +182,51 @@ pub fn os_user() -> String {
 /// `directories` for this — env vars are stable, deterministic, and what every
 /// OS guideline actually documents (XDG on Linux, %APPDATA% on Windows,
 /// ~/Library on macOS).
-#[cfg(target_os = "linux")]
 fn path() -> PathBuf {
     settings_dir().join("config.toml")
 }
 
-/// BigLace's folder in the person's settings (`~/.config/biglace`).
-#[cfg(target_os = "linux")]
+/// BigLace's folder in the person's settings: `~/.config/biglace`,
+/// `%APPDATA%\biglace`, `~/Library/Application Support/biglace`.
 pub fn settings_dir() -> PathBuf {
-    big_os_kit::settings::config_home().join("biglace")
+    #[cfg(target_os = "linux")]
+    let base = crate::os::settings::config_home();
+    #[cfg(target_os = "windows")]
+    let base = windows_folder("APPDATA", "Roaming");
+    #[cfg(target_os = "macos")]
+    let base = gtk4::glib::home_dir().join("Library/Application Support");
+    base.join("biglace")
 }
 
-/// BigLace's folder for what the person keeps (`~/.local/share/biglace`).
-#[cfg(target_os = "linux")]
+/// BigLace's folder for what the person keeps: `~/.local/share/biglace`,
+/// `%LOCALAPPDATA%\biglace`, the settings' folder on macOS.
 pub fn data_dir() -> PathBuf {
-    big_os_kit::settings::data_home().join("biglace")
+    #[cfg(target_os = "linux")]
+    let dir = crate::os::settings::data_home().join("biglace");
+    #[cfg(target_os = "windows")]
+    let dir = windows_folder("LOCALAPPDATA", "Local").join("biglace");
+    #[cfg(target_os = "macos")]
+    let dir = settings_dir();
+    dir
 }
 
-/// BigLace's folder for what it can fetch again (`~/.cache/biglace`).
-#[cfg(target_os = "linux")]
+/// BigLace's folder for what it can fetch again: `~/.cache/biglace`,
+/// `%LOCALAPPDATA%\biglace\cache`, `~/Library/Caches/biglace`.
 pub fn cache_dir() -> PathBuf {
-    big_os_kit::settings::cache_home().join("biglace")
+    #[cfg(target_os = "linux")]
+    let dir = crate::os::settings::cache_home().join("biglace");
+    #[cfg(target_os = "windows")]
+    let dir = data_dir().join("cache");
+    #[cfg(target_os = "macos")]
+    let dir = gtk4::glib::home_dir().join("Library/Caches/biglace");
+    dir
 }
 
+/// The person's folder `variable` names, or its usual place in their home for
+/// a service account without the variable.
 #[cfg(target_os = "windows")]
-fn path() -> PathBuf {
-    // %APPDATA% is the per-user roaming dir (e.g. C:\Users\foo\AppData\Roaming).
-    // Fall back to USERPROFILE then current dir so we never panic on a stripped
-    // service account profile.
-    let base = std::env::var("APPDATA")
-        .or_else(|_| std::env::var("USERPROFILE").map(|p| format!("{p}\\AppData\\Roaming")))
-        .unwrap_or_else(|_| ".".into());
-    PathBuf::from(base).join("biglace").join("config.toml")
-}
-
-#[cfg(target_os = "macos")]
-fn path() -> PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    PathBuf::from(home).join("Library/Application Support/biglace/config.toml")
+fn windows_folder(variable: &str, usual: &str) -> PathBuf {
+    std::env::var_os(variable).map_or_else(|| gtk4::glib::home_dir().join("AppData").join(usual), PathBuf::from)
 }
 
 /// A private (0600) file next to the config, for small secrets when the OS
@@ -229,13 +236,13 @@ pub fn private_file(name: &str) -> PathBuf {
 }
 
 pub fn write_private_file(name: &str, data: &[u8]) -> std::io::Result<()> {
-    big_os_kit::storage::atomic_write_private(&private_file(name), data)
+    crate::os::storage::atomic_write_private(&private_file(name), data)
 }
 
 /// [`write_private_file`] for what a power cut must not take: an identity or
 /// secret that can't be made again, or a list nothing else restores.
 pub fn write_durable_private_file(name: &str, data: &[u8]) -> std::io::Result<()> {
-    big_os_kit::storage::atomic_write_private_durable(&private_file(name), data)
+    crate::os::storage::atomic_write_private_durable(&private_file(name), data)
 }
 
 pub fn load() -> Config {
@@ -335,7 +342,7 @@ pub fn save_with_authkey(cfg: &Config) -> Result<Option<String>> {
 fn write_config_file(cfg: &Config) -> Result<()> {
     // Private: the config holds the network's metadata, though enrollment
     // keys live in the OS keyring.
-    big_os_kit::storage::atomic_write_private(&path(), toml::to_string(cfg)?.as_bytes())?;
+    crate::os::storage::atomic_write_private(&path(), toml::to_string(cfg)?.as_bytes())?;
     Ok(())
 }
 

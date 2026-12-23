@@ -228,6 +228,8 @@ fn handle(msg: FromPhone, ip: &str, device: &str, ringing_paused: &mut Vec<Strin
             if let Some(key) = crate::chat::lan_key(ip) {
                 crate::lan::pairing::offered(key, &capabilities);
             }
+            #[cfg(not(target_os = "linux"))]
+            let _ = capabilities;
         }
         FromPhone::Status { battery, charging, storage_free, storage_total } => {
             let s = PhoneStatus { battery: battery.min(100), charging, storage_free, storage_total };

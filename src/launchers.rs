@@ -2,14 +2,14 @@
 //! manager and the BigLace log viewer. Everything here only *spawns* user
 //! programs — talking to the tailscale daemon lives in `crate::tailscale`.
 
-#[cfg(windows)]
-use std::process::Command;
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 use std::time::{Duration, Instant};
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 use crate::tailscale::dbg;
-use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
+#[cfg(target_os = "linux")]
+use crate::os::subprocess::BigSubprocessOutputMode;
+use crate::os::subprocess::BigSubprocessSpec;
 use crate::tr;
 
 // ─── Desktop integration (Linux) ─────────────────────────────────────────────
@@ -22,7 +22,7 @@ use crate::tr;
 /// some GNOME app), so a fixed "nautilus, nemo, caja, dolphin…" probe order
 /// hands a KDE user a Nautilus window for a button they pressed in a Qt-less
 /// GTK app. Ordering by the running session fixes that.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Desktop {
     Kde,
@@ -34,7 +34,7 @@ pub(crate) enum Desktop {
     Other,
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 pub(crate) fn desktop_env() -> Desktop {
     // XDG_CURRENT_DESKTOP is the spec'd variable and can hold a colon-separated
     // list ("ubuntu:GNOME"); the other two are the practical fallbacks for
@@ -64,7 +64,7 @@ pub(crate) fn desktop_env() -> Desktop {
 /// GUI file managers to try, session-native one first. Every entry here can
 /// browse `sftp://` on its own (KIO on Qt, GVfs on GTK) — we never depend on
 /// an external mount step.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn file_manager_candidates() -> Vec<&'static str> {
     let native: &[&str] = match desktop_env() {
         Desktop::Kde | Desktop::Lxqt => &["dolphin"],
@@ -91,7 +91,7 @@ fn file_manager_candidates() -> Vec<&'static str> {
 /// plain `dolphin sftp://…` adds the location as a *tab* to whatever window is
 /// already open — leaving the visible view on the local folder it was showing.
 /// `--new-window` forces its own window at the remote location.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn file_manager_args(program: &str) -> &'static [&'static str] {
     match program {
         "dolphin" => &["--new-window"],
@@ -102,7 +102,7 @@ fn file_manager_args(program: &str) -> &'static [&'static str] {
 
 /// Launch a known GUI file manager at `url`, with whatever flags that
 /// particular one needs (see `file_manager_args`).
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn launch_file_manager(program: &str, url: &str) -> bool {
     spawn_and_settle(program, file_manager_args(program).iter().copied().chain([url]))
 }
@@ -114,7 +114,7 @@ fn launch_file_manager(program: &str, url: &str) -> bool {
 /// code counted as success and used to stop trying alternatives. Waiting
 /// briefly distinguishes "opened a window" (still running, or handed off to an
 /// existing instance and exited 0) from "refused the URL" (exited non-zero).
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn spawn_and_settle<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoIterator<Item = S>) -> bool {
     let spec = BigSubprocessSpec::builder()
         .program(program)
@@ -135,7 +135,7 @@ fn spawn_and_settle<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoI
         }
         if Instant::now() >= deadline {
             // Still alive: it took the URL and is drawing a window.
-            big_os_kit::subprocess::reap_detached(child);
+            crate::os::subprocess::reap_detached(child);
             return true;
         }
         std::thread::sleep(Duration::from_millis(50));
@@ -144,7 +144,7 @@ fn spawn_and_settle<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoI
 
 /// Full path of a `.desktop` entry, searched across the XDG data dirs in
 /// precedence order (user overrides first).
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn desktop_entry_path(desktop_id: &str) -> Option<std::path::PathBuf> {
     // Reject anything that could climb out of the applications directories —
     // `desktop_id` comes from `xdg-mime`, which reads user-writable config.
@@ -152,7 +152,7 @@ fn desktop_entry_path(desktop_id: &str) -> Option<std::path::PathBuf> {
         return None;
     }
     let mut roots: Vec<std::path::PathBuf> = Vec::new();
-    roots.extend(big_os_kit::settings::data_home_checked());
+    roots.extend(crate::os::settings::data_home_checked());
     let dirs = std::env::var("XDG_DATA_DIRS")
         .unwrap_or_else(|_| "/usr/local/share:/usr/share".to_string());
     roots.extend(dirs.split(':').filter(|d| !d.is_empty()).map(Into::into));
@@ -167,7 +167,7 @@ fn desktop_entry_path(desktop_id: &str) -> Option<std::path::PathBuf> {
 }
 
 /// The `Exec=` line of a `.desktop` entry's `[Desktop Entry]` group.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn desktop_entry_exec(desktop_id: &str) -> Option<String> {
     let text = std::fs::read_to_string(desktop_entry_path(desktop_id)?).ok()?;
     let mut in_main_group = false;
@@ -197,7 +197,7 @@ fn desktop_entry_exec(desktop_id: &str) -> Option<String> {
 /// instead of the peer. When the entry can't take a URL we skip `gtk-launch`
 /// and run its program directly, which at least gives the app a chance to
 /// parse the URL itself (Dolphin, Nemo and Thunar all do).
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn launch_desktop_handler(desktop_id: &str, url: &str) -> bool {
     let exec = desktop_entry_exec(desktop_id);
     let program = exec
@@ -270,7 +270,7 @@ fn bracket_ipv6(host: &str) -> String {
 ///
 /// Returns Err with a message to show the user when every path failed —
 /// silently doing nothing was indistinguishable from the app being broken.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 pub fn open_files(host: &str, user: &str) -> Result<(), String> {
     let Some(target) = ssh_target(host, user) else {
         return Err(tr!("Invalid device address."));
@@ -307,6 +307,43 @@ pub fn open_files(host: &str, user: &str) -> Result<(), String> {
     ))
 }
 
+/// Start a program for the person; false when it isn't installed.
+#[cfg(windows)]
+fn started<S: Into<std::ffi::OsString>>(program: &str, args: impl IntoIterator<Item = S>) -> bool {
+    BigSubprocessSpec::builder().program(program).args(args).build().spawn_detached().is_ok()
+}
+
+/// Hand `url` to the app macOS opens its scheme with; false when none does.
+#[cfg(target_os = "macos")]
+fn opened(url: &str) -> bool {
+    BigSubprocessSpec::builder().program("open").args([url]).build().run().is_ok_and(|out| out.status.success())
+}
+
+/// Finder has no SFTP: the app the person has for `sftp://` (Cyberduck,
+/// ForkLift, Transmit) opens it.
+#[cfg(target_os = "macos")]
+pub fn open_files(host: &str, user: &str) -> Result<(), String> {
+    let Some(target) = ssh_target(host, user) else {
+        return Err(tr!("Invalid device address."));
+    };
+    if opened(&sftp_url(&target)) {
+        return Ok(());
+    }
+    Err(tr!("No app on this Mac opens SFTP locations. Install one (Cyberduck, for example) and try again."))
+}
+
+/// An SSH session in Terminal, or in the app the person gave `ssh://` to.
+#[cfg(target_os = "macos")]
+pub fn open_terminal(host: &str, user: &str) -> Result<(), String> {
+    let Some(target) = ssh_target(host, user) else {
+        return Err(tr!("Invalid device address."));
+    };
+    if opened(&format!("ssh://{target}")) {
+        return Ok(());
+    }
+    Err(tr!("The terminal couldn't be opened."))
+}
+
 /// Windows has no native SFTP support in Explorer — the closest UX is
 /// WinSCP (a third-party tool with a two-pane file-manager UI). We try
 /// known install locations of WinSCP first; if absent we fall back to
@@ -327,35 +364,26 @@ pub fn open_files(host: &str, user: &str) -> Result<(), String> {
         r"C:\Program Files (x86)\WinSCP\WinSCP.exe",
     ];
     for path in WINSCP {
-        if std::path::Path::new(path).exists() && Command::new(path).arg(&url).spawn().is_ok() {
+        if std::path::Path::new(path).exists() && started(path, [&url]) {
             return Ok(());
         }
     }
     // PATH lookup, in case the user installed WinSCP via choco/scoop/portable.
-    if Command::new("winscp.exe").arg(&url).spawn().is_ok() {
+    if started("winscp.exe", [&url]) {
         return Ok(());
     }
 
     // 2. sshfs-win — opens File Explorer at \\sshfs.r\<user>@<host>. Requires
     // both `sshfs-win` and WinFSP to be installed; we don't probe for them
     // explicitly since spawn() will just fail silently if absent.
-    if !user.is_empty()
-        && Command::new("explorer.exe")
-            .arg(format!(r"\\sshfs.r\{user}@{host}"))
-            .spawn()
-            .is_ok()
-    {
+    if !user.is_empty() && started("explorer.exe", [format!(r"\\sshfs.r\{user}@{host}")]) {
         return Ok(());
     }
 
     // 3. Last resort: ask the shell to handle the URL. This usually pops the
     // "How do you want to open this?" dialog, which at least surfaces to the
     // user that no SFTP client is installed.
-    if Command::new("cmd")
-        .args(["/C", "start", "", &url])
-        .spawn()
-        .is_ok()
-    {
+    if started("cmd", ["/C", "start", "", &url]) {
         return Ok(());
     }
     Err(tr!(
@@ -363,7 +391,7 @@ pub fn open_files(host: &str, user: &str) -> Result<(), String> {
     ))
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn default_handler_for(mime: &str) -> Option<String> {
     let command = BigSubprocessSpec::builder()
         .program("xdg-mime")
@@ -386,7 +414,7 @@ fn default_handler_for(mime: &str) -> Option<String> {
 /// a bare name is looked up in `$PATH`. Done in-process — it used to fork a
 /// `sh -c "command -v …"` per candidate, which also put configuration values
 /// (`$TERMINAL`, GSettings, kdeglobals) through a shell.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn find_in_path(program: &str) -> Option<std::path::PathBuf> {
     use std::os::unix::fs::PermissionsExt;
     fn executable(path: &std::path::Path) -> bool {
@@ -406,7 +434,7 @@ fn find_in_path(program: &str) -> Option<std::path::PathBuf> {
 }
 
 /// Whether `program` is on PATH.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn program_exists(program: &str) -> bool {
     find_in_path(program).is_some()
 }
@@ -415,7 +443,7 @@ fn program_exists(program: &str) -> bool {
 /// and its own arguments. Settings like `$TERMINAL` or GNOME's
 /// `default-applications.terminal exec` legitimately carry flags; treating the
 /// whole string as a program name made those setups fall through to probing.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn split_command(value: &str) -> Option<(String, Vec<String>)> {
     let mut parts = value.split_whitespace().map(str::to_string);
     let program = parts.next()?;
@@ -423,17 +451,17 @@ fn split_command(value: &str) -> Option<(String, Vec<String>)> {
 }
 
 /// File name of a program path, for comparing against emulator names.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn program_name(program: &str) -> String {
     program.rsplit('/').next().unwrap_or(program).to_string()
 }
 
 /// Desktop-entry id of the terminal named in `xdg-terminals.list` (first
 /// non-comment line), per the freedesktop terminal-execution draft.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn xdg_terminals_list_entry() -> Option<String> {
     let mut roots: Vec<std::path::PathBuf> = Vec::new();
-    roots.extend(big_os_kit::settings::config_home_checked());
+    roots.extend(crate::os::settings::config_home_checked());
     let dirs = std::env::var("XDG_CONFIG_DIRS").unwrap_or_else(|_| "/etc/xdg".to_string());
     roots.extend(dirs.split(':').filter(|d| !d.is_empty()).map(Into::into));
 
@@ -453,7 +481,7 @@ fn xdg_terminals_list_entry() -> Option<String> {
 }
 
 /// How to start the user's terminal.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 struct TerminalLauncher {
     /// Program we invoke, and the args that precede the command to run.
     program: String,
@@ -479,7 +507,7 @@ struct TerminalLauncher {
 ///      Ashyterm, and it's why the button must not second-guess it.
 ///   3. GNOME's `default-applications.terminal` GSettings pair.
 ///   4. Plasma's `TerminalApplication` in `kdeglobals`.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn configured_terminal() -> Option<TerminalLauncher> {
     fn have(program: &str) -> bool {
         program_exists(program)
@@ -611,7 +639,7 @@ fn configured_terminal() -> Option<TerminalLauncher> {
 /// that comes the session's native emulator, and `xterm` sits last: probing it
 /// early (as the original list did) handed a Plasma user a bare 1980s xterm for
 /// a button they pressed in a themed app.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn terminal_candidates() -> Vec<(&'static str, &'static str)> {
     let native: &[(&str, &str)] = match desktop_env() {
         Desktop::Kde => &[("konsole", "-e")],
@@ -658,7 +686,7 @@ fn terminal_candidates() -> Vec<(&'static str, &'static str)> {
 ///
 ///   -e      python3 __init__.py → /bin/bash → ssh user@host      (pasted)
 ///   --ssh   python3 __init__.py → ssh -t -o ControlMaster=auto …  (exec'd)
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn launch_ssh_in_terminal(target: &str) -> bool {
     let configured = configured_terminal();
     let emulator = configured
@@ -677,7 +705,7 @@ fn launch_ssh_in_terminal(target: &str) -> bool {
 }
 
 /// Run `argv` inside the user's terminal emulator.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn launch_in_terminal(argv: &[&str]) -> bool {
     if let Some(TerminalLauncher { program, args, .. }) = configured_terminal() {
         dbg(&format!("terminal: using configured {program} {args:?}"));
@@ -698,7 +726,7 @@ fn launch_in_terminal(argv: &[&str]) -> bool {
 /// OS user (its hostname on Linux). When empty we fall back to `ssh <host>`,
 /// which makes ssh use the local username — usually wrong, but better than
 /// failing to launch at all.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 pub fn open_terminal(host: &str, user: &str) -> Result<(), String> {
     let Some(target) = ssh_target(host, user) else {
         return Err(tr!("Invalid device address."));
@@ -716,7 +744,7 @@ pub fn open_terminal(host: &str, user: &str) -> Result<(), String> {
 /// Open a terminal joined to `session` (an id [`crate::kept_sessions::list`]
 /// gave, or "new") of the AshyTerm on `host`. AshyTerm here runs it on the host
 /// in place of the login shell; another terminal runs `ssh -t` with it.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 pub fn open_kept_session(host: &str, user: &str, session: &str) -> Result<(), String> {
     let Some(target) = ssh_target(host, user) else {
         return Err(tr!("Invalid device address."));
@@ -742,7 +770,7 @@ pub fn open_kept_session(host: &str, user: &str, session: &str) -> Result<(), St
 
 /// AshyTerm runs `-e` on the host of `--ssh` from 1.20; older ones drop it and
 /// open a plain shell there.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 fn ashyterm_runs_host_command() -> bool {
     let spec = BigSubprocessSpec::builder()
         .program("ashyterm")
@@ -779,27 +807,15 @@ pub fn open_terminal(host: &str, user: &str) -> Result<(), String> {
     };
 
     // wt.exe new-tab ssh user@host
-    if Command::new("wt.exe")
-        .args(["new-tab", "ssh", &target])
-        .spawn()
-        .is_ok()
-    {
+    if started("wt.exe", ["new-tab", "ssh", &target]) {
         return Ok(());
     }
     // PowerShell with -NoExit so the window stays open after ssh exits.
-    if Command::new("powershell.exe")
-        .args(["-NoExit", "-Command", &format!("ssh.exe --% {target}")])
-        .spawn()
-        .is_ok()
-    {
+    if started("powershell.exe", ["-NoExit", "-Command", &format!("ssh.exe --% {target}")]) {
         return Ok(());
     }
     // Fall back to cmd /K so the window doesn't vanish on disconnect.
-    if Command::new("cmd.exe")
-        .args(["/K", &format!("ssh {target}")])
-        .spawn()
-        .is_ok()
-    {
+    if started("cmd.exe", ["/K", &format!("ssh {target}")]) {
         return Ok(());
     }
     Err(tr!(
@@ -838,7 +854,7 @@ pub(crate) fn ssh_target(host: &str, user: &str) -> Option<String> {
 
 /// Open a terminal that tails `tailscaled`'s journal. Useful for debugging
 /// connect failures without leaving biglace.
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 pub fn open_logs() {
     // `pkexec journalctl -fu tailscaled` would be ideal but pkexec inside a
     // terminal child often deadlocks on polkit's auth dialog. Plain
@@ -860,23 +876,17 @@ pub fn open_logs() {
 pub fn open_logs() {
     // `-NoExit` keeps the window open after Get-Content is interrupted.
     let cmd = r#"$d = Join-Path $env:ProgramData 'Tailscale\Logs'; if (Test-Path $d) { $f = Get-ChildItem $d -Filter *.txt | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if ($f) { Get-Content $f.FullName -Wait -Tail 200 } else { Write-Host 'no log files yet' } } else { Write-Host 'Tailscale log dir not found' }"#;
-    if Command::new("wt.exe")
-        .args(["new-tab", "powershell.exe", "-NoExit", "-Command", cmd])
-        .spawn()
-        .is_ok()
-    {
+    if started("wt.exe", ["new-tab", "powershell.exe", "-NoExit", "-Command", cmd]) {
         return;
     }
-    let _ = Command::new("powershell.exe")
-        .args(["-NoExit", "-Command", cmd])
-        .spawn();
+    started("powershell.exe", ["-NoExit", "-Command", cmd]);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     #[test]
     fn programs_are_resolved_without_a_shell() {
         assert!(find_in_path("sh").is_some());
@@ -918,7 +928,7 @@ mod tests {
         assert_eq!(ssh_target("host.example", "-oProxyCommand"), None);
     }
 
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     #[test]
     fn sftp_url_brackets_bare_ipv6_literals() {
         assert_eq!(sftp_url("alice@host.example"), "sftp://alice@host.example/");
@@ -935,7 +945,7 @@ mod tests {
         assert_eq!(sftp_url("[fd7a:115c::1]"), "sftp://[fd7a:115c::1]/");
     }
 
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     #[test]
     fn launcher_candidates_are_deduplicated_and_lead_with_the_session_native_app() {
         let managers = file_manager_candidates();
@@ -958,7 +968,7 @@ mod tests {
         assert_eq!(terminals.last().map(|(n, _)| *n), Some("xterm"));
     }
 
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     #[test]
     fn xdg_terminals_list_skips_comments_and_blank_lines() {
         let _env = crate::test_env_lock();
@@ -980,7 +990,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     #[test]
     fn desktop_entry_lookup_rejects_path_traversal() {
         let _env = crate::test_env_lock();
@@ -988,7 +998,7 @@ mod tests {
         assert!(desktop_entry_path("/etc/passwd").is_none());
     }
 
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     #[test]
     fn desktop_entry_exec_reads_the_main_group_only() {
         let _env = crate::test_env_lock();

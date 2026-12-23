@@ -509,7 +509,7 @@ impl Store {
 }
 
 fn write_private(path: &Path, data: &[u8]) {
-    if let Err(e) = big_os_kit::storage::atomic_write_private(path, data) {
+    if let Err(e) = crate::os::storage::atomic_write_private(path, data) {
         crate::tailscale::dbg(&format!("chat: {} not saved: {e}", path.display()));
     }
 }
@@ -1032,7 +1032,7 @@ pub fn open(id: &ConvId) {
 
 /// An id for a message, call or transfer, from the kernel's random source.
 pub(crate) fn new_id() -> Result<String, String> {
-    big_os_kit::random::random_hex_id().map_err(|e| format!("no random id: {e}"))
+    crate::os::random::random_hex_id().map_err(|e| format!("no random id: {e}"))
 }
 
 pub(crate) fn now_ms() -> u64 {
