@@ -1,13 +1,19 @@
-# BigLace
+<div align="center">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/big-comm/biglace?label=release&color=brightgreen)](https://github.com/big-comm/biglace/releases)
+<img src="usr/share/icons/hicolor/scalable/apps/org.communitybig.biglace.svg" width="128" height="128" alt="BigLace icon">
+
+# BigLace
 
 See, reach and talk to all your computers, phones and people on one private network.
 
+[![Latest release](https://img.shields.io/github/v/release/big-comm/biglace?label=release&color=brightgreen)](https://github.com/big-comm/biglace/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+</div>
+
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/overview-light.png">
-  <img src="docs/screenshots/overview-dark.png" alt="BigLace main window: this computer, the devices on the network with their address and status, and buttons to send files, open files, open a terminal and see the screen">
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/devices-light.png">
+  <img src="docs/screenshots/devices-dark.png" alt="BigLace main window: this computer, the devices on the network with their address and status, and buttons to send files, open files, open a terminal and see the screen">
 </picture>
 
 - Open the files, the terminal or the screen of any of your computers, wherever it is.
@@ -83,11 +89,6 @@ see its names, its owner and the login used for SSH.
 - Turn it on over the network, when it has Wake-on-LAN enabled, a network cable, and this or
   another BigLace computer on its local network.
 - Route your internet traffic through a device that offers itself as an exit node.
-
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/details-light.png">
-  <img src="docs/screenshots/details-dark.png" alt="A device opened in the list, with its DNS name, IPv4 and IPv6 addresses, owner, BigLace version and SSH login">
-</picture>
 
 ### Remote screen and support
 
