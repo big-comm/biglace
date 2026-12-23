@@ -3914,24 +3914,40 @@ msgid "Share your screen"
 msgstr "Jaga oma ekraani"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "Kõik ruumis näevad sinu ekraani."
+msgid "Everyone in the room"
+msgstr "Kõik ruumis"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "Ka need, kes hiljem liituvad"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "Kes sinu ekraani näeb"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "Teine inimene näeb sinu ekraani, kuid ei saa seda juhtida."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "Valitud inimene näeb sinu ekraani ning kasutab sinu hiirt ja klaviatuuri. Keegi teine seda ei näe."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "Näita ekraani"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "Anna juurdepääs"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "Jagad oma ekraani ainult kasutajaga {user}"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "Kes võib sinu hiirt ja klaviatuuri kasutada"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "Mitte keegi"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "Kõik ainult vaatavad"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "Võib sinu ekraani kasutada"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

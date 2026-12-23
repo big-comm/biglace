@@ -124,7 +124,7 @@ impl Tile {
                 if child != picture.upcast_ref::<gtk4::Widget>() || !screen.is_visible() {
                     return None;
                 }
-                let (x, y, width, height) = pip_place(root.width(), root.height(), pip.get());
+                let (x, y, width, height) = pip_place(root.width(), root.height(), pip.get(), upright(&picture));
                 Some(gdk::Rectangle::new(x, y, width, height))
             });
         }
@@ -139,7 +139,7 @@ impl Tile {
                 let (Some(tile), Some(screen), Some(camera)) = (tile.upgrade(), screen.upgrade(), camera.upgrade()) else {
                     return;
                 };
-                let (px, py, w, h) = pip_place(tile.width(), tile.height(), pip_start.get());
+                let (px, py, w, h) = pip_place(tile.width(), tile.height(), pip_start.get(), upright(&camera));
                 let on_camera = x >= f64::from(px) && x < f64::from(px + w) && y >= f64::from(py) && y < f64::from(py + h);
                 if !screen.is_visible() || !camera.is_visible() || !on_camera {
                     g.set_state(gtk4::EventSequenceState::Denied);
@@ -147,11 +147,11 @@ impl Tile {
                 }
                 start.set(pip_start.get());
             });
-            let (tile, pip) = (root.downgrade(), pip.clone());
+            let (tile, camera, pip) = (root.downgrade(), picture.downgrade(), pip.clone());
             drag.connect_drag_update(move |g, dx, dy| {
-                let Some(tile) = tile.upgrade() else { return };
+                let (Some(tile), Some(camera)) = (tile.upgrade(), camera.upgrade()) else { return };
                 g.set_state(gtk4::EventSequenceState::Claimed);
-                let (_, _, width, height) = pip_place(tile.width(), tile.height(), (0.0, 0.0));
+                let (_, _, width, height) = pip_place(tile.width(), tile.height(), (0.0, 0.0), upright(&camera));
                 let free = |all: i32, own: i32| f64::from((all - own - 2 * PIP_MARGIN).max(1));
                 let (fx, fy) = from.get();
                 pip.set((
@@ -495,7 +495,13 @@ impl Tile {
         }
         self.serial.set(f.serial);
         let tex = gdk::MemoryTexture::new(f.width as i32, f.height as i32, gdk::MemoryFormat::R8g8b8a8, &f.data, f.stride);
+        let was_upright = upright(&self.picture);
         self.picture.set_paintable(Some(&tex));
+        if upright(&self.picture) != was_upright {
+            // Filling a wide tile, an upright picture would lose most of its height.
+            self.picture.set_content_fit(if was_upright { gtk4::ContentFit::Cover } else { gtk4::ContentFit::Contain });
+            self.root.queue_allocate();
+        }
         if !self.picture.get_visible() {
             self.picture.set_visible(true);
             self.place_camera();
@@ -590,6 +596,11 @@ impl Tile {
             glib::ControlFlow::Break
         });
     }
+}
+
+/// The camera `picture` shows is taller than wide (a phone held upright).
+fn upright(picture: &gtk4::Picture) -> bool {
+    picture.paintable().is_some_and(|p| p.intrinsic_height() > p.intrinsic_width())
 }
 
 /// Development builds only (BIGLACE_PREVIEW=room): a made-up screen,
@@ -772,6 +783,7 @@ struct TileLook {
     hand: bool,
     speaking: bool,
     pip: (f64, f64),
+    upright: bool,
     photo: Option<gdk::Paintable>,
 }
 
@@ -1094,10 +1106,11 @@ impl Stage {
     /// Connect to every screen shared in the room, ours included, and let
     /// go of those no longer shared.
     fn follow_screens(&self) {
-        // A screen no longer shared leaves the stream, whoever brought its frames.
+        // A screen no longer shared, or only between two, stays out of the stream,
+        // whoever brought its frames.
         if let Ok(mut screens) = self.live_screens.lock() {
             let tiles = self.tiles.borrow();
-            screens.retain(|ip, _| tiles.iter().any(|t| t.ip == *ip && t.view.borrow().sharing));
+            screens.retain(|ip, _| tiles.iter().any(|t| t.ip == *ip && t.view.borrow().sharing && !t.view.borrow().private_share));
         }
         let wanted: Vec<(String, bool)> = {
             let paused = self.paused.borrow();
@@ -1184,10 +1197,14 @@ impl Stage {
                     client::Event::Frame(f) => {
                         shown = true;
                         let picture = live_picture::Picture { width: f.width, height: f.height, stride: f.stride, data: f.data.clone() };
-                        if let Ok(mut screens) = stage.live_screens.lock() {
-                            screens.insert(ip.clone(), picture);
+                        let tile = stage.tile(&ip);
+                        let private = tile.as_ref().is_some_and(|t| t.view.borrow().private_share);
+                        if !private {
+                            if let Ok(mut screens) = stage.live_screens.lock() {
+                                screens.insert(ip.clone(), picture);
+                            }
                         }
-                        if let Some(t) = stage.tile(&ip) {
+                        if let Some(t) = tile {
                             t.show_screen(f);
                         }
                     }
@@ -1241,6 +1258,15 @@ impl Stage {
         self.live_screens.clone()
     }
 
+    /// Where a window watching `ip`'s screen leaves its frames for the live
+    /// picture: nowhere it looks when the share is only between two.
+    pub fn live_screens_of(&self, ip: &str) -> live_picture::Screens {
+        if self.tile(ip).is_some_and(|t| t.view.borrow().private_share) {
+            return live_picture::Screens::default();
+        }
+        self.live_screens()
+    }
+
     /// What the live picture draws around the pictures, as of now.
     pub fn live_look(&self) -> LiveLook {
         let tiles = self.tiles.borrow();
@@ -1266,6 +1292,7 @@ impl Stage {
                         hand: pinned.is_none() && m.hand.is_some(),
                         speaking: pinned.is_none() && t.root.has_css_class("speaking"),
                         pip: t.pip.get(),
+                        upright: upright(&t.picture),
                         photo: t.photo.custom_image(),
                     }
                 })
@@ -1295,7 +1322,7 @@ impl Stage {
                 self.draw_live_photo(&under, t, &area);
             }
             if t.screen && t.camera && !t.me {
-                let (x, y, width, height) = live_picture::live_pip_place(r.width, r.height, t.pip);
+                let (x, y, width, height) = live_picture::live_pip_place(r.width, r.height, t.pip, t.upright);
                 let pip = gtk4::graphene::Rect::new((r.x + x) as f32, (r.y + y) as f32, width as f32, height as f32).scale(1.0 / scale, 1.0 / scale);
                 let frame = gtk4::gsk::RoundedRect::from_rect(pip.inset_r(-2.0, -2.0), 0.0);
                 over.append_border(&frame, &[2.0; 4], &[gdk::RGBA::new(1.0, 1.0, 1.0, 0.85); 4]);
@@ -1328,7 +1355,7 @@ impl Stage {
             let height = if !t.camera || (t.screen && t.me) {
                 0
             } else if t.screen {
-                live_picture::live_pip_place(r.width, r.height, t.pip).3
+                live_picture::live_pip_place(r.width, r.height, t.pip, t.upright).3
             } else {
                 r.height
             };
@@ -1342,7 +1369,7 @@ impl Stage {
             .tiles
             .iter()
             .zip(rects)
-            .map(|(t, rect)| live_picture::Tile { ip: t.ip.clone(), rect, camera: t.camera, me: t.me, pip: t.pip })
+            .map(|(t, rect)| live_picture::Tile { ip: t.ip.clone(), rect, camera: t.camera, me: t.me, pip: t.pip, upright: t.upright })
             .collect();
         Some(live_picture::Scene::new(tiles, under, over))
     }
@@ -1564,10 +1591,10 @@ mod tests {
     /// on a small tile it stays at the smallest.
     #[test]
     fn camera_over_share_follows_tile() {
-        let height = |width| u32::try_from(pip_place(width, width * 9 / 16, (0.0, 0.0)).3).unwrap_or(0);
+        let height = |width| u32::try_from(pip_place(width, width * 9 / 16, (0.0, 0.0), false).3).unwrap_or(0);
         assert_eq!(camera::layer_for(height(2560)), 1);
         assert_eq!(camera::layer_for(height(1280)), 0);
-        let (_, y, _, h) = pip_place(2560, 360, (0.0, 1.0));
+        let (_, y, _, h) = pip_place(2560, 360, (0.0, 1.0), false);
         assert!(y + h <= 360 - PIP_MARGIN, "a wide, short tile holds the whole camera");
     }
 }

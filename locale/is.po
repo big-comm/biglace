@@ -3934,24 +3934,40 @@ msgid "Share your screen"
 msgstr "Deila skjánum þínum"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "Allir í herberginu munu sjá skjáinn þinn."
+msgid "Everyone in the room"
+msgstr "Allir í herberginu"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "Líka þeir sem bætast við síðar"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "Hver sér skjáinn þinn"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "Hinn aðilinn sér skjáinn þinn en getur ekki stjórnað honum."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "Sá sem þú velur sér skjáinn þinn og notar músina og lyklaborðið þitt. Enginn annar sér hann."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "Sýna skjá"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "Veita aðgang"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "Þú deilir skjánum þínum aðeins með {user}"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "Hver má nota músina og lyklaborðið þitt"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "Enginn"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "Allir horfa bara"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "Má nota skjáinn þinn"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

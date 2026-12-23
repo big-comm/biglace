@@ -3971,24 +3971,40 @@ msgid "Share your screen"
 msgstr "Képernyő megosztása"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "A szobában mindenki látni fogja a képernyődet."
+msgid "Everyone in the room"
+msgstr "Mindenki a szobában"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "Az is, aki később csatlakozik"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "Ki látja a képernyődet"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "A másik személy látja a képernyődet, de nem vezérelheti."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "A kiválasztott személy látja a képernyődet, és használja az egeredet és a billentyűzetedet. Senki más nem látja."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "Képernyő mutatása"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "Hozzáférés megadása"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "A képernyődet csak vele osztod meg: {user}"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "Ki használhatja az egeredet és a billentyűzetedet"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "Senki"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "Mindenki csak néz"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "Használhatja a képernyődet"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

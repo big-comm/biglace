@@ -3977,24 +3977,40 @@ msgid "Share your screen"
 msgstr "Partajați ecranul"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "Toți cei din cameră vă vor vedea ecranul."
+msgid "Everyone in the room"
+msgstr "Toți cei din cameră"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "Și cei care intră mai târziu"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "Cine vă va vedea ecranul"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "Cealaltă persoană vă vede ecranul, dar nu îl poate controla."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "Persoana aleasă vă vede ecranul și vă folosește mouse-ul și tastatura. Nimeni altcineva nu îl vede."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "Arată ecranul"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "Acordă acces"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "Vă partajați ecranul doar cu {user}"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "Cine poate folosi mouse-ul și tastatura dvs."
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "Nimeni"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "Toți doar urmăresc"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "Vă poate folosi ecranul"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

@@ -660,7 +660,7 @@ mod tests {
         live.show_room();
         let tiles = live_picture::arrange(1, None);
         live.show(Scene::new(
-            vec![live_picture::Tile { ip: "a".into(), rect: tiles[0], camera: false, me: false, pip: (0.0, 0.0) }],
+            vec![live_picture::Tile { ip: "a".into(), rect: tiles[0], camera: false, me: false, pip: (0.0, 0.0), upright: false }],
             gst::glib::Bytes::from_static(&[]),
             gst::glib::Bytes::from_static(&[]),
         ));

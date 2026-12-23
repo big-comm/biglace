@@ -3921,24 +3921,40 @@ msgid "Share your screen"
 msgstr "画面を共有"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "ルームの全員にあなたの画面が表示されます。"
+msgid "Everyone in the room"
+msgstr "ルームの全員"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "後から参加する人も含みます"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "あなたの画面を見る人"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "相手はあなたの画面を見られますが、操作はできません。"
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "選んだ人があなたの画面を見て、あなたのマウスとキーボードを使用します。ほかの人には表示されません。"
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "画面を見せる"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "アクセスを許可"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "{user} さんだけに画面を共有しています"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "マウスとキーボードを使用できる人"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "なし"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "全員が見るだけ"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "あなたの画面を操作できます"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

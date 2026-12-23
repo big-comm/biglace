@@ -3945,24 +3945,40 @@ msgid "Share your screen"
 msgstr "Dela din skärm"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "Alla i rummet kommer att se din skärm."
+msgid "Everyone in the room"
+msgstr "Alla i rummet"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "Även de som ansluter senare"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "Vem som ser din skärm"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "Den andra personen ser din skärm men kan inte styra den."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "Personen du väljer ser din skärm och använder din mus och ditt tangentbord. Ingen annan ser den."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "Visa skärm"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "Ge åtkomst"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "Du delar din skärm bara med {user}"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "Vem som får använda din mus och ditt tangentbord"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "Ingen"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "Alla tittar bara"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "Får använda din skärm"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

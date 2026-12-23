@@ -3821,24 +3821,40 @@ msgid "Share your screen"
 msgstr "שיתוף המסך שלך"
 
 #: src/window/rooms.rs
-msgid "Everyone in the room will see your screen."
-msgstr "כל מי שבחדר יראה את המסך שלך."
+msgid "Everyone in the room"
+msgstr "כל מי שבחדר"
+
+#: src/window/rooms.rs
+msgid "Also whoever joins later"
+msgstr "גם מי שיצטרף אחר כך"
+
+#: src/window/rooms.rs
+msgid "Who will see your screen"
+msgstr "מי יראה את המסך שלך"
+
+#: src/window/rooms.rs
+msgid "The other person sees your screen and can't touch it."
+msgstr "האדם השני רואה את המסך שלך, אבל לא יכול לשלוט בו."
+
+#: src/window/rooms.rs
+msgid "The person you choose sees your screen and uses your mouse and keyboard. Nobody else sees it."
+msgstr "האדם שבחרת רואה את המסך שלך ומשתמש בעכבר ובמקלדת שלך. אף אחד אחר לא רואה אותו."
+
+#: src/window/rooms.rs
+msgid "Show screen"
+msgstr "הצגת המסך"
+
+#: src/window/rooms.rs
+msgid "Give access"
+msgstr "מתן גישה"
+
+#: src/window/rooms.rs
+msgid "You're sharing your screen only with {user}"
+msgstr "המסך שלך משותף רק עם {user}"
 
 #: src/window/rooms.rs
 msgid "Who can use your mouse and keyboard"
 msgstr "מי יכול להשתמש בעכבר ובמקלדת שלך"
-
-#: src/window/rooms.rs
-msgid "Nobody"
-msgstr "אף אחד"
-
-#: src/window/rooms.rs
-msgid "Everyone only watches"
-msgstr "כולם רק צופים"
-
-#: src/window/rooms.rs
-msgid "Can use your screen"
-msgstr "יכול להשתמש במסך שלך"
 
 #: src/window/rooms.rs
 msgid "Live on YouTube"

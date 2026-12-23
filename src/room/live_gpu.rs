@@ -283,7 +283,7 @@ mod tests {
         let under = Bytes::from_owned(under);
         let scene = |people: &[&str]| {
             let tiles = people.iter().zip(arrange(people.len(), None));
-            let tiles = tiles.map(|(ip, rect)| Tile { ip: (*ip).into(), rect, camera: *ip == "cam", me: false, pip: (0.0, 0.0) }).collect();
+            let tiles = tiles.map(|(ip, rect)| Tile { ip: (*ip).into(), rect, camera: *ip == "cam", me: false, pip: (0.0, 0.0), upright: false }).collect();
             Scene::new(tiles, under.clone(), over.clone())
         };
         for (width, height) in [(1920, 1080), (3840, 2160)] {

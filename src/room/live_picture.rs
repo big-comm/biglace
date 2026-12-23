@@ -61,21 +61,23 @@ pub fn per_line(count: usize) -> usize {
 
 /// Where the camera floats over a shared screen in a tile of `width` by
 /// `height`: under a third of the tile across, at `(x, y)` of the free room.
-/// It grows with the tile, so a larger tile asks for a sharper camera.
-pub fn pip_place(width: i32, height: i32, (x, y): (f64, f64)) -> (i32, i32, i32, i32) {
+/// It grows with the tile, so a larger tile asks for a sharper camera. An
+/// `upright` picture (a phone's) keeps the height and takes less width.
+pub fn pip_place(width: i32, height: i32, (x, y): (f64, f64), upright: bool) -> (i32, i32, i32, i32) {
     let fits = (height - 2 * PIP_MARGIN).max(0) * 16 / 9;
     let w = (width * 30 / 100).min(fits).max(96.min(width));
     let h = w * 9 / 16;
+    let w = if upright { h * 9 / 16 } else { w };
     let free = |all: i32, own: i32| f64::from((all - own - 2 * PIP_MARGIN).max(0));
     (PIP_MARGIN + (x * free(width, w)) as i32, PIP_MARGIN + (y * free(height, h)) as i32, w, h)
 }
 
 /// `pip_place` in a live tile, sized as on a stage `LAYER_LINES` tall, so
 /// it keeps its place beside the layers' borders and names.
-pub fn live_pip_place(width: i32, height: i32, pip: (f64, f64)) -> (i32, i32, i32, i32) {
+pub fn live_pip_place(width: i32, height: i32, pip: (f64, f64), upright: bool) -> (i32, i32, i32, i32) {
     let up = |v: i32| v * HEIGHT / LAYER_LINES;
     let down = |v: i32| v * LAYER_LINES / HEIGHT;
-    let (x, y, w, h) = pip_place(down(width), down(height), pip);
+    let (x, y, w, h) = pip_place(down(width), down(height), pip, upright);
     (up(x), up(y), up(w), up(h))
 }
 
@@ -134,7 +136,8 @@ pub fn arrange(count: usize, large: Option<usize>) -> Vec<Rect> {
 }
 
 /// One person on the canvas: their shared screen fills the tile,
-/// letterboxed, under their camera; or their camera fills it.
+/// letterboxed, under their camera; or their camera fills it, an upright
+/// one whole.
 pub struct Tile {
     pub ip: String,
     pub rect: Rect,
@@ -143,6 +146,8 @@ pub struct Tile {
     pub me: bool,
     /// Where their camera floats over the screen (`pip_place`'s fractions).
     pub pip: (f64, f64),
+    /// Their camera's picture is taller than wide.
+    pub upright: bool,
 }
 
 /// The room as the stream shows it, until it changes.
@@ -226,13 +231,14 @@ impl Scene {
             let camera_place = match screen {
                 Some(_) if tile.me => None,
                 Some(_) => {
-                    let (x, y, width, height) = live_pip_place(tile.rect.width, tile.rect.height, tile.pip);
+                    let (x, y, width, height) = live_pip_place(tile.rect.width, tile.rect.height, tile.pip, tile.upright);
                     Some(Rect { x: tile.rect.x + x, y: tile.rect.y + y, width, height })
                 }
                 None => Some(tile.rect),
             };
             if let (Some(camera), Some(place)) = (camera, camera_place) {
-                placed.extend(Placed::new(Shown::Camera(tile.ip.clone()), camera, place, Fit::Cover));
+                let how = if camera.height > camera.width { Fit::Contain } else { Fit::Cover };
+                placed.extend(Placed::new(Shown::Camera(tile.ip.clone()), camera, place, how));
             }
         }
         placed
@@ -283,9 +289,9 @@ impl Placed {
 /// How a picture takes its place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Fit {
-    /// Fills the place, its overflow cut off (a camera).
+    /// Fills the place, its overflow cut off (a wide camera).
     Cover,
-    /// Whole inside the place, centered (a screen).
+    /// Whole inside the place, centered (a screen, an upright camera).
     Contain,
 }
 
@@ -507,8 +513,8 @@ mod tests {
         let screens = HashMap::from([("a".to_string(), green)]);
         let scene = Scene::new(
             vec![
-                Tile { ip: "a".into(), rect: tiles[0], camera: false, me: false, pip: (0.0, 0.0) },
-                Tile { ip: "b".into(), rect: tiles[1], camera: false, me: false, pip: (0.0, 0.0) },
+                Tile { ip: "a".into(), rect: tiles[0], camera: false, me: false, pip: (0.0, 0.0), upright: false },
+                Tile { ip: "b".into(), rect: tiles[1], camera: false, me: false, pip: (0.0, 0.0), upright: false },
             ],
             Bytes::from_owned(under),
             Bytes::from_owned(over),
@@ -529,5 +535,20 @@ mod tests {
         assert_eq!(at(GAP / 2, GAP / 2), [10, 20, 30, 255], "the background between tiles");
         // Half-transparent black over green: half the green stays.
         assert_eq!(at(name.x + 1, name.y + 1), [0, 100, 0, 255], "the name lies over the picture");
+    }
+
+    #[test]
+    fn upright_camera_shows_whole() {
+        for (ip, width, height) in [("upright-phone", 540u32, 960u32), ("wide-webcam", 960, 540)] {
+            super::super::camera::preview_picture(ip, width, height, Bytes::from_owned(vec![0u8; (width * height * 4) as usize]));
+        }
+        let place = Rect { x: 0, y: 0, width: 1000, height: 900 };
+        let tile = |ip: &str, upright: bool| Tile { ip: ip.into(), rect: place, camera: true, me: false, pip: (0.0, 0.0), upright };
+        let scene = Scene::new(vec![tile("upright-phone", true), tile("wide-webcam", false)], Bytes::from_static(&[]), Bytes::from_static(&[]));
+        let shown: Vec<_> = scene.placed(&HashMap::new()).iter().map(|p| (p.from.width, p.from.height, p.to.width, p.to.height)).collect();
+        assert_eq!(shown[0], (540, 960, 506, 900), "whole, as tall as the tile");
+        assert_eq!(shown[1], (600, 540, 1000, 900), "fills the tile, its sides cut");
+        let (_, _, width, height) = pip_place(1600, 900, (0.0, 0.0), true);
+        assert_eq!((width, height), (151, 270), "9:16 over a screen too");
     }
 }
