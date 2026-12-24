@@ -461,31 +461,39 @@ fn player(m: &Message, conv: &ConvId, local: Option<&std::path::Path>, busy: boo
             None => {
                 let s = gtk4::MediaFile::for_filename(p);
                 let (btn2, area2, played2, status2, length2) =
-                    (btn.downgrade(), area.clone(), played.clone(), status.clone(), length.clone());
+                    (btn.downgrade(), area.downgrade(), played.clone(), status.downgrade(), length.clone());
                 s.connect_timestamp_notify(move |s| {
                     let d = s.duration();
                     if d > 0 && s.is_playing() {
                         played2.set(s.timestamp() as f64 / d as f64);
-                        status2.set_text(&voice::clock((s.timestamp() / 1000) as u64));
-                        area2.queue_draw();
+                        // Still playing after its conversation closed: nothing to show.
+                        if let (Some(area), Some(status)) = (area2.upgrade(), status2.upgrade()) {
+                            status.set_text(&voice::clock((s.timestamp() / 1000) as u64));
+                            area.queue_draw();
+                        }
                     }
                 });
-                let (area3, played3, status3) = (area.clone(), played.clone(), status.clone());
+                let (area3, played3, status3) = (area.downgrade(), played.clone(), status.downgrade());
                 s.connect_ended_notify(move |s| {
                     if s.is_ended() {
                         if let Some(btn) = btn2.upgrade() {
                             btn.set_icon_name("media-playback-start-symbolic");
                         }
                         played3.set(0.0);
-                        status3.set_text(&length2);
-                        area3.queue_draw();
+                        if let (Some(area), Some(status)) = (area3.upgrade(), status3.upgrade()) {
+                            status.set_text(&length2);
+                            area.queue_draw();
+                        }
                     }
                 });
                 {
                     let btn3 = btn.downgrade();
                     s.connect_playing_notify(move |s| {
-                        let Some(btn) = btn3.upgrade() else { return };
                         let playing = s.is_playing();
+                        if !playing {
+                            PLAYING.with(|cur| cur.borrow_mut().take_if(|current| current == s));
+                        }
+                        let Some(btn) = btn3.upgrade() else { return };
                         btn.set_icon_name(if playing { "media-playback-pause-symbolic" } else { "media-playback-start-symbolic" });
                         btn.set_tooltip_text(Some(&if playing { tr!("Pause") } else { tr!("Play") }));
                     });
@@ -497,14 +505,9 @@ fn player(m: &Message, conv: &ConvId, local: Option<&std::path::Path>, busy: boo
         if stream.is_playing() {
             stream.pause();
         } else {
-            PLAYING.with(|cur| {
-                if let Some(other) = cur.borrow().as_ref() {
-                    if other != &stream {
-                        other.pause();
-                    }
-                }
-                *cur.borrow_mut() = Some(stream.clone());
-            });
+            if let Some(other) = PLAYING.with(|cur| cur.replace(Some(stream.clone()))) {
+                other.pause();
+            }
             if stream.is_ended() {
                 stream.seek(0);
             }

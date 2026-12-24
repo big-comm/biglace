@@ -353,10 +353,16 @@ impl ChatPage {
             .css_classes(["flat", "circular", "chat-tool"])
             .tooltip_text(tr!("Emoji"))
             .build();
+        // Without a label, a screen reader names the button after everything in its open popover.
+        btn_emoji.update_property(&[gtk4::accessible::Property::Label(&tr!("Emoji"))]);
         // Ctrl+; and "Insert emoji" open this picker, not GTK's own.
         {
-            let btn = btn_emoji.clone();
-            composer.on_emoji(move || btn.popup());
+            let btn = btn_emoji.downgrade();
+            composer.on_emoji(move || {
+                if let Some(btn) = btn.upgrade() {
+                    btn.popup();
+                }
+            });
         }
         let btn_attach = gtk4::Button::builder()
             .icon_name("mail-attachment-symbolic")
@@ -1121,17 +1127,29 @@ impl ChatPage {
         }
     }
 
+    fn clear_messages(&self) {
+        self.state.rendered.borrow_mut().clear();
+        *self.state.last.borrow_mut() = None;
+        while let Some(child) = self.messages.first_child() {
+            self.messages.remove(&child);
+        }
+    }
+
+    /// The open conversation is no longer ours to see: it goes, with a recording not sent yet.
+    pub fn close_conv(&self) {
+        self.stop_recording(false);
+        *self.state.current.borrow_mut() = None;
+        self.clear_messages();
+        self.stack.set_visible_child_name("none");
+    }
+
     fn open_conv(&self, id: &ConvId) {
         // Already in the list (not one of the people without a conversation): only its row gets selected.
         let listed = chat::conversations().iter().any(|c| c.id == *id)
             || (id.is_group() && !chat::local_only() && chat::my_groups().contains(&id.name));
         chat::open(id);
         *self.state.current.borrow_mut() = Some(id.clone());
-        self.state.rendered.borrow_mut().clear();
-        *self.state.last.borrow_mut() = None;
-        while let Some(child) = self.messages.first_child() {
-            self.messages.remove(&child);
-        }
+        self.clear_messages();
         self.conv_title.set_text(&chat::title(id));
         if id.is_lan() {
             // "Maria (notebook)": initials from the words, not the parenthesis.
@@ -1310,8 +1328,7 @@ impl ChatPage {
             ChatEvent::Typing { conv, user } => self.show_typing(&conv, &user),
             ChatEvent::Removed(conv) => {
                 if self.state.current.borrow().as_ref() == Some(&conv) {
-                    *self.state.current.borrow_mut() = None;
-                    self.stack.set_visible_child_name("none");
+                    self.close_conv();
                 }
                 if let Some(app) = self.win.application().filter(|_| !self.embedded.get()) {
                     app.withdraw_notification(&notification_id(&conv));
@@ -1330,8 +1347,7 @@ impl ChatPage {
                 // A BigScale conversation open now may be another network's.
                 let hidden = self.state.current.borrow().as_ref().is_some_and(|c| !(c.is_lan() && chat::shown(c)));
                 if hidden {
-                    *self.state.current.borrow_mut() = None;
-                    self.stack.set_visible_child_name("none");
+                    self.close_conv();
                 }
                 self.refresh_list();
                 self.update_badge();
@@ -1439,11 +1455,7 @@ impl ChatPage {
             seen = seen.filter(|_| page.len() < PAGE);
             page = chat::recent(conv, PAGE);
         }
-        self.state.rendered.borrow_mut().clear();
-        *self.state.last.borrow_mut() = None;
-        while let Some(child) = self.messages.first_child() {
-            self.messages.remove(&child);
-        }
+        self.clear_messages();
         *self.state.first.borrow_mut() = page.first().map(|m| m.id.clone());
         for m in &page {
             fetch_missing(conv, m);
@@ -2044,7 +2056,7 @@ fn fetch_missing(id: &ConvId, m: &Message) {
 }
 
 /// Move the view of `scroll` once its content was laid out again.
-fn once_changed(scroll: &gtk4::ScrolledWindow, f: impl FnOnce(&gtk4::Adjustment) + 'static) {
+pub(super) fn once_changed(scroll: &gtk4::ScrolledWindow, f: impl FnOnce(&gtk4::Adjustment) + 'static) {
     let f = Cell::new(Some(f));
     let handler: Rc<Cell<Option<glib::SignalHandlerId>>> = Rc::default();
     let weak = scroll.downgrade();

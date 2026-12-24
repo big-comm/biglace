@@ -1,9 +1,6 @@
 //! Noto's animated emoji (reactions/, CC BY 4.0, see reactions/NOTICE.txt),
 //! played while shown, for the reactions offered on a message.
 
-use std::cell::RefCell;
-use std::collections::HashMap;
-
 use gtk4::gdk_pixbuf::prelude::*;
 use gtk4::gdk_pixbuf::PixbufAnimation;
 use gtk4::{gio, glib, prelude::*};
@@ -28,25 +25,14 @@ fn source(emoji: &str) -> Option<&'static [u8]> {
     })
 }
 
-thread_local! {
-    /// Decoded once per emoji: every menu opened afterwards reuses it.
-    static DECODED: RefCell<HashMap<&'static str, Option<PixbufAnimation>>> = RefCell::default();
-}
-
-fn animation(emoji: &'static str) -> Option<PixbufAnimation> {
-    DECODED.with_borrow_mut(|decoded| {
-        decoded
-            .entry(emoji)
-            .or_insert_with(|| {
-                let bytes = glib::Bytes::from_static(source(emoji)?);
-                let stream = gio::MemoryInputStream::from_bytes(&bytes);
-                // allow-noisy-log: a reaction left static says why, as the rest of the app reports failures.
-                PixbufAnimation::from_stream(&stream, gio::Cancellable::NONE)
-                    .inspect_err(|e| eprintln!("[biglace] reaction {emoji}: {e}"))
-                    .ok()
-            })
-            .clone()
-    })
+/// Opened again for each menu: gdk-pixbuf keeps every frame shown for as long
+/// as the animation lives, 4 MB for one emoji.
+fn animation(emoji: &str) -> Option<PixbufAnimation> {
+    let stream = gio::MemoryInputStream::from_bytes(&glib::Bytes::from_static(source(emoji)?));
+    // allow-noisy-log: a reaction left static says why, as the rest of the app reports failures.
+    PixbufAnimation::from_stream(&stream, gio::Cancellable::NONE)
+        .inspect_err(|e| eprintln!("[biglace] reaction {emoji}: {e}"))
+        .ok()
 }
 
 /// `emoji` at `size` pixels: animated while mapped, as text where it has no

@@ -142,6 +142,15 @@ pub fn build(on_pick: impl Fn(&str) + 'static) -> gtk4::Popover {
         popover.connect_show(move |p| {
             if !built.replace(true) {
                 p.set_child(Some(&content(p, on_pick.clone())));
+                // The search, ready to type in: only what was laid out takes the focus.
+                let drawn = std::cell::Cell::new(false);
+                p.add_tick_callback(move |p, _| {
+                    if !drawn.replace(true) {
+                        return glib::ControlFlow::Continue;
+                    }
+                    p.child_focus(gtk4::DirectionType::TabForward);
+                    glib::ControlFlow::Break
+                });
             }
         });
     }
@@ -163,10 +172,9 @@ fn grid(model: &gtk4::StringList) -> gtk4::GridView {
         let (Some(cell), Some(emoji)) = (item.child().and_downcast::<gtk4::Label>(), item.item().and_downcast::<gtk4::StringObject>()) else { return };
         let emoji = emoji.string();
         cell.set_text(&emoji);
-        // The empty cells that end a section's last line.
-        let filled = !emoji.is_empty();
-        item.set_activatable(filled);
-        item.set_focusable(filled);
+        // The empty cells that end a section's last line; they take the focus
+        // so the arrow keys can cross them.
+        item.set_activatable(!emoji.is_empty());
     });
     let grid = gtk4::GridView::builder()
         .model(&gtk4::NoSelection::new(Some(model.clone())))
@@ -199,10 +207,17 @@ fn show_sections(model: &gtk4::StringList, recent: &[String]) -> Starts {
     starts
 }
 
+/// The emoji whose names have every word of `query`.
+fn matching(query: &str) -> Vec<&'static str> {
+    let query = fold(query);
+    let words: Vec<&str> = query.split_whitespace().collect();
+    all().iter().filter(|e| words.iter().all(|w| e.search.contains(w))).map(|e| e.text.as_str()).collect()
+}
+
 /// The last section starting at or before the first line on screen.
 fn title_at(starts: &Starts, adj: &gtk4::Adjustment, cells: u32) -> Option<String> {
     let lines = f64::from(cells.div_ceil(PER_LINE));
-    let line = if adj.upper() > 0.0 { (adj.value() / adj.upper() * lines + 0.5) as u32 } else { 0 };
+    let line = if adj.upper() > 0.0 { (adj.value() / adj.upper() * lines + 0.1) as u32 } else { 0 };
     starts.iter().rev().find(|(_, start)| start / PER_LINE <= line).map(|(title, _)| title.clone())
 }
 
@@ -241,8 +256,20 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
     scroll.vadjustment().connect_changed(name_section.clone());
     scroll.vadjustment().connect_value_changed(name_section);
 
+    // What was picked leads the next time the sections are shown: moving it
+    // under the pointer while picking would be a surprise.
+    let picked = Rc::new(std::cell::Cell::new(false));
+    let restore = {
+        let (model, starts, recent, picked) = (model.clone(), starts.clone(), recent.clone(), picked.clone());
+        move || {
+            if picked.take() || starts.borrow().is_empty() {
+                let sections = show_sections(&model, &recent.borrow());
+                *starts.borrow_mut() = sections;
+            }
+        }
+    };
+
     let pick = {
-        let recent = recent.clone();
         Rc::new(move |emoji: &str| {
             on_pick(emoji);
             let mut recent = recent.borrow_mut();
@@ -250,6 +277,7 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
             recent.insert(0, emoji.to_string());
             recent.truncate(RECENT_MAX);
             save_recent(&recent);
+            picked.set(true);
         })
     };
     {
@@ -264,29 +292,31 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
 
     // Search: the results instead of the sections.
     {
-        let (model, starts, recent, title) = (model.clone(), starts.clone(), recent.clone(), title);
+        let (model, starts, restore, grid) = (model.clone(), starts.clone(), restore.clone(), grid.downgrade());
         search.connect_search_changed(move |s| {
-            let q = fold(s.text().trim());
-            if q.is_empty() {
-                *starts.borrow_mut() = show_sections(&model, &recent.borrow());
+            let query = s.text();
+            if query.trim().is_empty() {
+                restore();
                 return;
             }
             starts.borrow_mut().clear();
-            let words: Vec<&str> = q.split_whitespace().collect();
-            let found: Vec<&str> =
-                all().iter().filter(|e| words.iter().all(|w| e.search.contains(w))).map(|e| e.text.as_str()).collect();
-            model.splice(0, model.n_items(), &found);
+            model.splice(0, model.n_items(), &matching(&query));
+            if let Some(grid) = grid.upgrade().filter(|_| model.n_items() > 0) {
+                grid.scroll_to(0, gtk4::ListScrollFlags::NONE, None);
+            }
             title.set_text(&tr!("Search results"));
         });
     }
-    {
-        let model = model.clone();
-        search.connect_activate(move |_| {
-            if let Some(first) = model.string(0).filter(|e| !e.is_empty()) {
-                pick(&first);
-            }
-        });
-    }
+    // Enter takes the first result of what is typed, listed already or not.
+    search.connect_activate(move |s| {
+        let query = s.text();
+        if query.trim().is_empty() {
+            return;
+        }
+        if let Some(first) = matching(&query).first() {
+            pick(first);
+        }
+    });
 
     // Category tabs.
     let tabs = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
@@ -296,19 +326,25 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
     let section_tabs = sections().into_iter().map(|(_, icon, title)| (icon, title));
     for (i, (icon, name)) in std::iter::once(recent_tab).chain(section_tabs).enumerate() {
         let tab = gtk4::Button::builder().icon_name(icon).css_classes(["flat"]).tooltip_text(name.as_str()).build();
-        let (scroll, search, model, starts, recent) =
-            (scroll.downgrade(), search.downgrade(), model.clone(), starts.clone(), recent.clone());
+        let (scroll, search, model, starts, restore) =
+            (scroll.downgrade(), search.downgrade(), model.clone(), starts.clone(), restore.clone());
         tab.connect_clicked(move |_| {
             let (Some(scroll), Some(search)) = (scroll.upgrade(), search.upgrade()) else { return };
+            let searching = starts.borrow().is_empty();
             search.set_text("");
-            if starts.borrow().is_empty() {
-                *starts.borrow_mut() = show_sections(&model, &recent.borrow());
+            if searching {
+                restore();
             }
             let Some(start) = starts.borrow().get(i).map(|(_, start)| *start) else { return };
-            let adj = scroll.vadjustment();
             let lines = model.n_items().div_ceil(PER_LINE).max(1);
             // Every line is as tall as the others.
-            adj.set_value(adj.upper() * f64::from(start / PER_LINE) / f64::from(lines));
+            let jump = move |adj: &gtk4::Adjustment| adj.set_value(adj.upper() * f64::from(start / PER_LINE) / f64::from(lines));
+            if searching {
+                // Still as tall as the results were.
+                super::chat::once_changed(&scroll, jump);
+            } else {
+                jump(&scroll.vadjustment());
+            }
         });
         tabs.append(&tab);
     }
@@ -318,13 +354,11 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
         popover.connect_show(move |_| {
             let (Some(search), Some(scroll)) = (search.upgrade(), scroll.upgrade()) else { return };
             search.set_text("");
-            // What was picked last time leads now: moving it under the pointer while picking would be a surprise.
-            *starts.borrow_mut() = show_sections(&model, &recent.borrow());
+            restore();
             scroll.vadjustment().set_value(0.0);
             search.grab_focus();
         });
     }
-    search.grab_focus();
     outer
 }
 

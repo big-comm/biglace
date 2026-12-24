@@ -1159,6 +1159,7 @@ impl RoomsPage {
                 self.btn_chat.set_active(false);
                 self.btn_chat.set_visible(false);
                 self.show_chat(false);
+                self.chat.close_conv();
                 self.sharing.borrow_mut().clear();
                 self.offering.borrow_mut().clear();
                 self.others.borrow_mut().clear();
