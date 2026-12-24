@@ -333,8 +333,9 @@ progressbar.file-progress > trough > progress { min-height: 3px; border-radius: 
 
 /* Emoji picker (Telegram-like). */
 popover.emoji-picker > contents { padding: 0; border-radius: 16px; }
-.emoji-grid flowboxchild { padding: 0; border-radius: 10px; }
-.emoji-grid flowboxchild:hover { background-color: alpha(@card_fg_color, 0.10); }
+.emoji-grid { background: none; }
+.emoji-grid > child { padding: 0; border-radius: 10px; }
+.emoji-grid > child.activatable:hover { background-color: alpha(@card_fg_color, 0.10); }
 .emoji-cell { font-family: "Noto Color Emoji", emoji; font-size: 26px; padding: 3px; }
 .emoji-section { font-weight: 700; font-size: 0.85em; opacity: 0.6; }
 .emoji-tabs { border-top: 1px solid alpha(@card_fg_color, 0.08); padding: 4px; }
