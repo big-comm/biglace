@@ -218,8 +218,9 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
     }
 
     let fill_recent = {
-        let (recent_grid, recent_title, search) = (recent_grid.clone(), recent_title.clone(), search.clone());
+        let (recent_grid, recent_title, search) = (recent_grid.downgrade(), recent_title.downgrade(), search.downgrade());
         move |list: &[String]| {
+            let (Some(recent_grid), Some(recent_title), Some(search)) = (recent_grid.upgrade(), recent_title.upgrade(), search.upgrade()) else { return };
             while let Some(c) = recent_grid.first_child() {
                 recent_grid.remove(&c);
             }
@@ -236,7 +237,7 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
 
     // Picking: from any grid.
     let pick = {
-        let (recent, on_pick, popover) = (recent.clone(), on_pick.clone(), popover.clone());
+        let (recent, on_pick) = (recent.clone(), on_pick.clone());
         let fill_recent = fill_recent.clone();
         Rc::new(move |text: &str| {
             on_pick(text);
@@ -250,7 +251,6 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
             // Refresh "recent" after this click is handled.
             let fill_recent = fill_recent.clone();
             glib::idle_add_local_once(move || fill_recent(&snapshot));
-            let _ = &popover;
         })
     };
     for g in grids.iter().chain([&recent_grid, &results]) {

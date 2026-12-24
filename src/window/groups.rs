@@ -460,16 +460,20 @@ impl GroupsPage {
                 .build();
             photo_btn.update_property(&[gtk4::accessible::Property::Label(&tr!("Change the group's photo"))]);
             {
-                let (page, group, popover) = (self.clone(), g.name.clone(), popover.clone());
+                let (page, group, popover) = (self.clone(), g.name.clone(), popover.downgrade());
                 change.connect_clicked(move |_| {
-                    popover.popdown();
+                    if let Some(popover) = popover.upgrade() {
+                        popover.popdown();
+                    }
                     page.change_group_photo(&group);
                 });
             }
             {
-                let (page, group, popover) = (self.clone(), g.name.clone(), popover);
+                let (page, group, popover) = (self.clone(), g.name.clone(), popover.downgrade());
                 remove.connect_clicked(move |_| {
-                    popover.popdown();
+                    if let Some(popover) = popover.upgrade() {
+                        popover.popdown();
+                    }
                     page.set_group_photo(&group, None);
                 });
             }

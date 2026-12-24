@@ -2347,7 +2347,7 @@ impl ChatPage {
         menu_click.set_button(0);
         menu_click.set_propagation_phase(gtk4::PropagationPhase::Capture);
         {
-            let (page, msg, anchor) = (self.clone(), m.clone(), b.clone());
+            let (page, msg) = (self.clone(), m.clone());
             menu_click.connect_pressed(move |g, _, x, y| {
                 let button = g.current_button();
                 if page.state.selecting.get() && button == gtk4::gdk::BUTTON_PRIMARY {
@@ -2355,17 +2355,21 @@ impl ChatPage {
                     page.toggle_select(&msg.id);
                 } else if button == gtk4::gdk::BUTTON_SECONDARY {
                     g.set_state(gtk4::EventSequenceState::Claimed);
-                    page.show_actions(&anchor, &msg, x, y);
+                    if let Some(bubble) = g.widget() {
+                        page.show_actions(&bubble, &msg, x, y);
+                    }
                 }
             });
         }
         b.add_controller(menu_click);
         let press = gtk4::GestureLongPress::new();
         {
-            let (page, msg, anchor) = (self.clone(), m.clone(), b.clone());
+            let (page, msg) = (self.clone(), m.clone());
             press.connect_pressed(move |g, x, y| {
                 g.set_state(gtk4::EventSequenceState::Claimed);
-                page.show_actions(&anchor, &msg, x, y);
+                if let Some(bubble) = g.widget() {
+                    page.show_actions(&bubble, &msg, x, y);
+                }
             });
         }
         b.add_controller(press);
@@ -2375,7 +2379,7 @@ impl ChatPage {
     /// The actions popover for message `m`, as in Telegram: its reactions,
     /// animated, in a capsule on top; reply, copy, forward, pin, edit,
     /// select and delete in a card below it.
-    fn show_actions(&self, anchor: &gtk4::Box, m: &Message, x: f64, y: f64) {
+    fn show_actions(&self, anchor: &gtk4::Widget, m: &Message, x: f64, y: f64) {
         let Some(conv) = self.current() else { return };
         let pop = gtk4::Popover::builder().has_arrow(false).build();
         pop.add_css_class("msg-actions");
@@ -2396,9 +2400,11 @@ impl ChatPage {
             if destructive {
                 b.add_css_class("destructive");
             }
-            let pop = pop.clone();
+            let pop = pop.downgrade();
             b.connect_clicked(move |_| {
-                pop.popdown();
+                if let Some(pop) = pop.upgrade() {
+                    pop.popdown();
+                }
                 act();
             });
             card.append(&b);
@@ -2436,16 +2442,18 @@ impl ChatPage {
     }
 
     /// The first reactions, animated; the arrow brings the rest and then any emoji.
-    fn reaction_capsule(&self, pop: &gtk4::Popover, anchor: &gtk4::Box, id: &str) -> gtk4::Box {
+    fn reaction_capsule(&self, pop: &gtk4::Popover, anchor: &gtk4::Widget, id: &str) -> gtk4::Box {
         let row = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
         row.add_css_class("react-capsule");
         row.set_halign(gtk4::Align::Start);
         let pick = |emoji: &'static str| {
             let b = gtk4::Button::builder().child(&super::animated_emoji::build(emoji, 30)).tooltip_text(emoji).build();
             b.add_css_class("react-pick");
-            let (page, id, pop) = (self.clone(), id.to_string(), pop.clone());
+            let (page, id, pop) = (self.clone(), id.to_string(), pop.downgrade());
             b.connect_clicked(move |_| {
-                pop.popdown();
+                if let Some(pop) = pop.upgrade() {
+                    pop.popdown();
+                }
                 page.react(&id, emoji);
             });
             b
@@ -2458,7 +2466,7 @@ impl ChatPage {
         more.add_css_class("react-more");
         row.append(&more);
         let rest: Vec<gtk4::Button> = rest.iter().map(|&emoji| pick(emoji)).collect();
-        let (page, id, pop, anchor) = (self.clone(), id.to_string(), pop.clone(), anchor.clone());
+        let (page, id, pop, anchor) = (self.clone(), id.to_string(), pop.downgrade(), anchor.downgrade());
         more.connect_clicked(move |more| {
             // First the other reactions, in place of the arrow; then any emoji.
             let row = more.parent().and_downcast::<gtk4::Box>();
@@ -2468,7 +2476,10 @@ impl ChatPage {
                 }
                 return;
             }
-            pop.popdown();
+            if let Some(pop) = pop.upgrade() {
+                pop.popdown();
+            }
+            let Some(anchor) = anchor.upgrade() else { return };
             let (page, id) = (page.clone(), id.clone());
             let picker = super::emoji_picker::build(move |e| page.react(&id, e));
             picker.set_parent(&anchor);

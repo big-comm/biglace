@@ -284,11 +284,12 @@ fn media(
 
     let (conv, id, file) = (conv.clone(), m.id.clone(), local.map(std::path::Path::to_path_buf));
     let act = {
-        let frame = frame.clone();
+        let frame = frame.downgrade();
         // Pictures and videos open full screen right here (like Telegram).
-        move || match &file {
-            Some(p) => super::media_viewer::show(&frame, p, video),
-            None => files::download(&conv, &id),
+        move || match (&file, frame.upgrade()) {
+            (Some(p), Some(frame)) => super::media_viewer::show(&frame, p, video),
+            (Some(_), None) => {}
+            (None, _) => files::download(&conv, &id),
         }
     };
     let act = Rc::new(act);
@@ -460,7 +461,7 @@ fn player(m: &Message, conv: &ConvId, local: Option<&std::path::Path>, busy: boo
             None => {
                 let s = gtk4::MediaFile::for_filename(p);
                 let (btn2, area2, played2, status2, length2) =
-                    (btn.clone(), area.clone(), played.clone(), status.clone(), length.clone());
+                    (btn.downgrade(), area.clone(), played.clone(), status.clone(), length.clone());
                 s.connect_timestamp_notify(move |s| {
                     let d = s.duration();
                     if d > 0 && s.is_playing() {
@@ -472,18 +473,21 @@ fn player(m: &Message, conv: &ConvId, local: Option<&std::path::Path>, busy: boo
                 let (area3, played3, status3) = (area.clone(), played.clone(), status.clone());
                 s.connect_ended_notify(move |s| {
                     if s.is_ended() {
-                        btn2.set_icon_name("media-playback-start-symbolic");
+                        if let Some(btn) = btn2.upgrade() {
+                            btn.set_icon_name("media-playback-start-symbolic");
+                        }
                         played3.set(0.0);
                         status3.set_text(&length2);
                         area3.queue_draw();
                     }
                 });
                 {
-                    let btn3 = btn.clone();
+                    let btn3 = btn.downgrade();
                     s.connect_playing_notify(move |s| {
+                        let Some(btn) = btn3.upgrade() else { return };
                         let playing = s.is_playing();
-                        btn3.set_icon_name(if playing { "media-playback-pause-symbolic" } else { "media-playback-start-symbolic" });
-                        btn3.set_tooltip_text(Some(&if playing { tr!("Pause") } else { tr!("Play") }));
+                        btn.set_icon_name(if playing { "media-playback-pause-symbolic" } else { "media-playback-start-symbolic" });
+                        btn.set_tooltip_text(Some(&if playing { tr!("Pause") } else { tr!("Play") }));
                     });
                 }
                 *media.borrow_mut() = Some(s.clone());

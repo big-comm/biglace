@@ -55,22 +55,26 @@ pub fn show(parent: &impl IsA<gtk4::Widget>, path: &std::path::Path, video: bool
     win.set_content(Some(&overlay));
 
     {
-        let (p, w) = (path.to_path_buf(), win.clone());
+        let (p, w) = (path.to_path_buf(), win.downgrade());
         open_with.connect_clicked(move |_| {
             let launcher = gtk4::FileLauncher::new(Some(&gio::File::for_path(&p)));
             launcher.set_always_ask(true);
-            launcher.launch(Some(&w), gio::Cancellable::NONE, |_| {});
+            launcher.launch(w.upgrade().as_ref(), gio::Cancellable::NONE, |_| {});
         });
     }
     {
-        let (p, w) = (path.to_path_buf(), win.clone());
+        let (p, w) = (path.to_path_buf(), win.downgrade());
         folder.connect_clicked(move |_| {
-            gtk4::FileLauncher::new(Some(&gio::File::for_path(&p))).open_containing_folder(Some(&w), gio::Cancellable::NONE, |_| {});
+            gtk4::FileLauncher::new(Some(&gio::File::for_path(&p))).open_containing_folder(w.upgrade().as_ref(), gio::Cancellable::NONE, |_| {});
         });
     }
     {
-        let w = win.clone();
-        close.connect_clicked(move |_| w.close());
+        let w = win.downgrade();
+        close.connect_clicked(move |_| {
+            if let Some(w) = w.upgrade() {
+                w.close();
+            }
+        });
     }
     // A plain window has no Esc of its own.
     {
@@ -118,8 +122,9 @@ fn picture_stage(path: &std::path::Path) -> gtk4::Widget {
 
     // Zoom 1 = fit the view; above it, the picture grows and scrolls.
     let apply = {
-        let (scroll, picture, zoom) = (scroll.clone(), picture, zoom.clone());
+        let (scroll, picture, zoom) = (scroll.downgrade(), picture, zoom.clone());
         Rc::new(move |z: f64, at: Option<(f64, f64)>| {
+            let Some(scroll) = scroll.upgrade() else { return };
             let z = z.clamp(1.0, MAX_ZOOM);
             let old = zoom.replace(z);
             let (vw, vh) = (f64::from(scroll.width().max(1)), f64::from(scroll.height().max(1)));
