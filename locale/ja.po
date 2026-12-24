@@ -2356,6 +2356,10 @@ msgstr "物"
 msgid "Symbols"
 msgstr "記号"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "動く絵文字"
+
 msgid "Flags"
 msgstr "旗"
 

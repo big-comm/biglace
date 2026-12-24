@@ -2353,6 +2353,10 @@ msgstr "Predmety"
 msgid "Symbols"
 msgstr "Symboly"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Animované emoji"
+
 msgid "Flags"
 msgstr "Vlajky"
 

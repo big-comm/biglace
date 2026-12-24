@@ -2381,6 +2381,10 @@ msgstr "Obiecte"
 msgid "Symbols"
 msgstr "Simboluri"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Emoji animate"
+
 msgid "Flags"
 msgstr "Steaguri"
 

@@ -2410,6 +2410,10 @@ msgstr "Objets"
 msgid "Symbols"
 msgstr "Symboles"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Émojis animés"
+
 msgid "Flags"
 msgstr "Drapeaux"
 

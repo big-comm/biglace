@@ -161,6 +161,8 @@ struct State {
     current: RefCell<Option<ConvId>>,
     /// Rendered messages of the current conversation.
     rendered: RefCell<HashMap<String, Rendered>>,
+    /// Which emoji sent alone already played in it, kept when their bubbles are drawn again.
+    played: RefCell<HashMap<String, Rc<Cell<bool>>>>,
     /// Last rendered message (to group blocks and day separators).
     last: RefCell<Option<Message>>,
     /// Older messages aren't drawn now: drawing them, or the conversation just
@@ -1167,6 +1169,7 @@ impl ChatPage {
             self.composer.set_markdown(&draft);
         }
         *self.state.current.borrow_mut() = Some(id.clone());
+        self.state.played.borrow_mut().clear();
         self.clear_messages();
         self.conv_title.set_text(&chat::title(id));
         if id.is_lan() {
@@ -2321,7 +2324,11 @@ impl ChatPage {
         text.set_xalign(0.0);
         text.set_selectable(!m.deleted);
         text.set_can_focus(false);
-        b.append(&text);
+        let seen = || self.state.played.borrow_mut().entry(m.id.clone()).or_default().clone();
+        match jumbo.then(|| super::animated_emoji::once(m.text.trim(), 96, seen())).flatten() {
+            Some(emoji) => b.append(&emoji),
+            None => b.append(&text),
+        }
 
         // Reactions: one chip per emoji, ours highlighted; click to toggle.
         if !m.reactions.is_empty() {

@@ -2362,6 +2362,10 @@ msgstr "Предмети"
 msgid "Symbols"
 msgstr "Символи"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Анимирани емоджита"
+
 msgid "Flags"
 msgstr "Знамена"
 

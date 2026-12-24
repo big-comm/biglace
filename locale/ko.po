@@ -2329,6 +2329,10 @@ msgstr "사물"
 msgid "Symbols"
 msgstr "기호"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "움직이는 이모지"
+
 msgid "Flags"
 msgstr "깃발"
 

@@ -2350,6 +2350,10 @@ msgstr "Nesneler"
 msgid "Symbols"
 msgstr "Semboller"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Hareketli emojiler"
+
 msgid "Flags"
 msgstr "Bayraklar"
 

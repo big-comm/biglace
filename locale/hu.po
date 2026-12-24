@@ -2371,6 +2371,10 @@ msgstr "Tárgyak"
 msgid "Symbols"
 msgstr "Szimbólumok"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Animált emodzsik"
+
 msgid "Flags"
 msgstr "Zászlók"
 

@@ -2351,6 +2351,10 @@ msgstr "Hlutir"
 msgid "Symbols"
 msgstr "Tákn"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Hreyfð tjákn"
+
 msgid "Flags"
 msgstr "Fánar"
 

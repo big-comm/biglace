@@ -2350,6 +2350,10 @@ msgstr "Esineet"
 msgid "Symbols"
 msgstr "Symbolit"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Animoidut emojit"
+
 msgid "Flags"
 msgstr "Liput"
 

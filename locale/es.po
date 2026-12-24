@@ -2375,6 +2375,10 @@ msgstr "Objetos"
 msgid "Symbols"
 msgstr "Símbolos"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Emojis animados"
+
 msgid "Flags"
 msgstr "Banderas"
 

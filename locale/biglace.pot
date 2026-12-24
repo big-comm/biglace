@@ -3390,6 +3390,10 @@ msgid "Flags"
 msgstr ""
 
 #: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr ""
+
+#: src/window/emoji_picker.rs
 msgid "Search emoji"
 msgstr ""
 

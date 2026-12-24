@@ -2368,6 +2368,10 @@ msgstr "Objekter"
 msgid "Symbols"
 msgstr "Symboler"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Animerte emojier"
+
 msgid "Flags"
 msgstr "Flagg"
 

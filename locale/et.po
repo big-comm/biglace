@@ -2338,6 +2338,10 @@ msgstr "Objektid"
 msgid "Symbols"
 msgstr "Sümbolid"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Animeeritud emojid"
+
 msgid "Flags"
 msgstr "Lipud"
 

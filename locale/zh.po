@@ -2256,6 +2256,10 @@ msgstr "物品"
 msgid "Symbols"
 msgstr "符号"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "动态表情"
+
 msgid "Flags"
 msgstr "旗帜"
 

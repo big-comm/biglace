@@ -2370,6 +2370,10 @@ msgstr "Przedmioty"
 msgid "Symbols"
 msgstr "Symbole"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Animowane emoji"
+
 msgid "Flags"
 msgstr "Flagi"
 

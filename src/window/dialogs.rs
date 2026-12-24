@@ -29,6 +29,7 @@ pub fn show_about(parent: &libadwaita::ApplicationWindow) {
         .license_type(gtk4::License::MitX11)
         .comments(tr!("Mesh VPN client for BigScale/Headscale."))
         .build();
+    about.add_legal_section("Noto Emoji Animation", Some("© Google"), gtk4::License::Custom, Some(include_str!("reactions/NOTICE.txt")));
     about.present(Some(parent));
 }
 

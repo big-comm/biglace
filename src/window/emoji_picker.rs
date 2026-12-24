@@ -165,13 +165,25 @@ fn grid(model: &gtk4::StringList) -> gtk4::GridView {
         let Some(item) = item.downcast_ref::<gtk4::ListItem>() else { return };
         let cell = gtk4::Label::new(None);
         cell.add_css_class("emoji-cell");
+        let cell = gtk4::Overlay::builder().child(&cell).build();
+        // The one under the pointer moves, not a whole page of them.
+        let pointer = gtk4::EventControllerMotion::new();
+        pointer.connect_enter(|pointer, _, _| {
+            let Some(cell) = pointer.widget().and_downcast::<gtk4::Overlay>() else { return };
+            if let Some(emoji) = cell.child().and_downcast::<gtk4::Label>() {
+                super::animated_emoji::play_over(&cell, &emoji.text(), 32);
+            }
+        });
+        cell.add_controller(pointer);
         item.set_child(Some(&cell));
     });
     factory.connect_bind(|_, item| {
         let Some(item) = item.downcast_ref::<gtk4::ListItem>() else { return };
-        let (Some(cell), Some(emoji)) = (item.child().and_downcast::<gtk4::Label>(), item.item().and_downcast::<gtk4::StringObject>()) else { return };
+        let (Some(cell), Some(emoji)) = (item.child().and_downcast::<gtk4::Overlay>(), item.item().and_downcast::<gtk4::StringObject>()) else { return };
+        let Some(text) = cell.child().and_downcast::<gtk4::Label>() else { return };
         let emoji = emoji.string();
-        cell.set_text(&emoji);
+        super::animated_emoji::stop_over(&cell);
+        text.set_text(&emoji);
         // The empty cells that end a section's last line; they take the focus
         // so the arrow keys can cross them.
         item.set_activatable(!emoji.is_empty());
@@ -192,7 +204,10 @@ type Starts = Vec<(String, u32)>;
 
 /// Fill `model` with the recent emoji and every section, each starting on a line of its own.
 fn show_sections(model: &gtk4::StringList, recent: &[String]) -> Starts {
-    let mut groups: Vec<(String, Vec<&str>)> = vec![(tr!("Recently used"), recent.iter().map(String::as_str).collect())];
+    let mut groups: Vec<(String, Vec<&str>)> = vec![
+        (tr!("Recently used"), recent.iter().map(String::as_str).collect()),
+        (tr!("Animated emoji"), super::animated_emoji::all().collect()),
+    ];
     for (i, (_, _, title)) in sections().into_iter().enumerate() {
         groups.push((title, all().iter().filter(|e| e.section == i).map(|e| e.text.as_str()).collect()));
     }
@@ -324,7 +339,8 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
     tabs.set_homogeneous(true);
     let recent_tab = ("emoji-recent-symbolic", tr!("Recently used"));
     let section_tabs = sections().into_iter().map(|(_, icon, title)| (icon, title));
-    for (i, (icon, name)) in std::iter::once(recent_tab).chain(section_tabs).enumerate() {
+    let animated_tab = ("media-playback-start-symbolic", tr!("Animated emoji"));
+    for (i, (icon, name)) in [recent_tab, animated_tab].into_iter().chain(section_tabs).enumerate() {
         let tab = gtk4::Button::builder().icon_name(icon).css_classes(["flat"]).tooltip_text(name.as_str()).build();
         let (scroll, search, model, starts, restore) =
             (scroll.downgrade(), search.downgrade(), model.clone(), starts.clone(), restore.clone());

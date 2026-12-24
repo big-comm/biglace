@@ -2354,6 +2354,10 @@ msgstr "Predmeti"
 msgid "Symbols"
 msgstr "Simboli"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Animirani emojiji"
+
 msgid "Flags"
 msgstr "Zastave"
 

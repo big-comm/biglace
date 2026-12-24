@@ -2363,6 +2363,10 @@ msgstr "Föremål"
 msgid "Symbols"
 msgstr "Symboler"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Animerade emojier"
+
 msgid "Flags"
 msgstr "Flaggor"
 

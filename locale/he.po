@@ -2277,6 +2277,10 @@ msgstr "חפצים"
 msgid "Symbols"
 msgstr "סמלים"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "אימוג׳י מונפשים"
+
 msgid "Flags"
 msgstr "דגלים"
 

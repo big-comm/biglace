@@ -2416,6 +2416,10 @@ msgstr "Αντικείμενα"
 msgid "Symbols"
 msgstr "Σύμβολα"
 
+#: src/window/emoji_picker.rs
+msgid "Animated emoji"
+msgstr "Κινούμενα emoji"
+
 msgid "Flags"
 msgstr "Σημαίες"
 
