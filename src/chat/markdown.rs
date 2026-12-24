@@ -297,51 +297,98 @@ pub fn mentions_user(text: &str, user: &str) -> bool {
     mentions(text).iter().any(|(_, n)| n.eq_ignore_ascii_case(user))
 }
 
-/// Web addresses typed bare ("https://…", "www.…"): byte range and the
-/// address the link opens. Punctuation closing a sentence stays outside.
+/// Endings that tell a bare domain ("biglinux.com.br"). Left out: those that
+/// are also common file names (main.rs, README.md, run.sh, setup.py).
+const DOMAIN_ENDINGS: &[&str] = &[
+    "ac", "ad", "ae", "ai", "am", "app", "ar", "at", "au", "be", "bg", "biz", "blog", "br", "ca", "ch",
+    "chat", "cl", "cloud", "cn", "co", "com", "community", "cr", "cz", "de", "dev", "dk", "ec", "edu", "ee",
+    "es", "eu", "fi", "fm", "fr", "gg", "gl", "gov", "gr", "hk", "hr", "hu", "id", "ie", "il", "in", "info",
+    "io", "ir", "is", "it", "jp", "ke", "kr", "live", "lt", "lu", "lv", "ly", "me", "mil", "mobi", "mx",
+    "my", "net", "news", "ng", "nl", "no", "nz", "one", "online", "org", "page", "pe", "ph", "pk", "pl",
+    "pro", "pt", "ro", "ru", "sa", "se", "sg", "shop", "si", "site", "sk", "social", "space", "store", "su",
+    "tech", "th", "to", "today", "tools", "top", "tr", "tv", "tw", "ua", "uk", "us", "uy", "uz", "ve",
+    "video", "vn", "website", "wiki", "work", "world", "ws", "xyz", "za",
+];
+
+/// Web addresses typed bare ("https://…", "www.…", "biglinux.com.br"): byte
+/// range and the address the link opens.
 fn bare_urls(t: &str) -> Vec<(std::ops::Range<usize>, String)> {
     let mut out = Vec::new();
-    let mut from = 0;
-    while let Some(found) = ["https://", "http://", "www."]
-        .iter()
-        .filter_map(|p| t[from..].find(p).map(|i| (from + i, *p)))
-        .min_by_key(|(i, _)| *i)
-    {
-        let (start, prefix) = found;
-        let word_start = !t[..start].chars().last().is_some_and(|c| c.is_alphanumeric() || "/.@_-".contains(c));
-        let mut end = t[start..].find(|c: char| c.is_whitespace() || "<>\"'`".contains(c)).map_or(t.len(), |n| start + n);
-        // Trailing punctuation, and a ")" or "]" the address didn't open;
-        // never into the prefix ("www." alone is no address). Brackets are
-        // counted once: a run of them trims in one pass.
-        let count = |c: char| t[start..end].matches(c).count();
-        let (mut parens, mut squares) = (count('(') as isize - count(')') as isize, count('[') as isize - count(']') as isize);
-        while let Some(c) = t[start + prefix.len()..end].chars().last() {
-            let trim = match c {
-                ')' if parens < 0 => {
-                    parens += 1;
-                    true
-                }
-                ']' if squares < 0 => {
-                    squares += 1;
-                    true
-                }
-                _ => ".,;:!?".contains(c),
-            };
-            if !trim {
-                break;
-            }
-            end -= c.len_utf8();
+    let (mut from, mut prev) = (0, None);
+    for (start, c) in t.char_indices() {
+        let word_start = !prev.is_some_and(|p: char| p.is_alphanumeric() || "/.@_-".contains(p));
+        prev = Some(c);
+        if start < from || !word_start {
+            continue;
         }
-        let rest = &t[start + prefix.len()..end];
-        if word_start && !rest.is_empty() && (prefix != "www." || rest.contains('.')) {
-            let href = if prefix == "www." { format!("https://{}", &t[start..end]) } else { t[start..end].to_string() };
-            out.push((start..end, href));
-            from = end;
-        } else {
-            from = start + prefix.len();
+        let typed = &t[start..];
+        let prefix = ["https://", "http://", "www."].into_iter().find(|p| typed.starts_with(p));
+        let end = match prefix {
+            Some(prefix) => {
+                let end = address_end(typed, prefix.len());
+                let rest = &typed[prefix.len()..end];
+                (!rest.is_empty() && (prefix != "www." || rest.contains('.'))).then_some(end)
+            }
+            None => bare_domain(typed),
+        };
+        if let Some(end) = end {
+            let shown = &typed[..end];
+            let href = if matches!(prefix, None | Some("www.")) { format!("https://{shown}") } else { shown.to_string() };
+            out.push((start..start + end, href));
+            from = start + end;
         }
     }
     out
+}
+
+/// Where the address at the start of `typed` stops: at a space, without the
+/// punctuation closing a sentence or a ")" or "]" it didn't open; never before `least`.
+fn address_end(typed: &str, least: usize) -> usize {
+    let mut end = typed.find(|c: char| c.is_whitespace() || "<>\"'`".contains(c)).unwrap_or(typed.len());
+    // Brackets are counted once: a run of them trims in one pass.
+    let count = |c: char| typed[..end].matches(c).count() as isize;
+    let (mut parens, mut squares) = (count('(') - count(')'), count('[') - count(']'));
+    while let Some(c) = typed[least..end].chars().last() {
+        let trim = match c {
+            ')' if parens < 0 => {
+                parens += 1;
+                true
+            }
+            ']' if squares < 0 => {
+                squares += 1;
+                true
+            }
+            _ => ".,;:!?".contains(c),
+        };
+        if !trim {
+            break;
+        }
+        end -= c.len_utf8();
+    }
+    end
+}
+
+/// Where the domain at the start of `typed`, with its port and path, stops;
+/// `None` when it is no domain.
+fn bare_domain(typed: &str) -> Option<usize> {
+    let run = typed.find(|c: char| !(c.is_ascii_alphanumeric() || c == '.' || c == '-')).unwrap_or(typed.len());
+    let mut after = typed[run..].chars();
+    let next = after.next();
+    if next.is_some_and(|c| c.is_alphanumeric() || "_@+".contains(c)) {
+        return None;
+    }
+    let host = typed[..run].trim_end_matches(['.', '-']);
+    let (names, ending) = host.rsplit_once('.')?;
+    let known = DOMAIN_ENDINGS.contains(&ending.to_ascii_lowercase().as_str());
+    if !known || names.split('.').any(|n| n.is_empty() || n.starts_with('-') || n.ends_with('-')) {
+        return None;
+    }
+    let goes_on = match next {
+        Some('/' | '?' | '#') => true,
+        Some(':') => after.next().is_some_and(|c| c.is_ascii_digit()),
+        _ => false,
+    };
+    Some(if goes_on && host.len() == run { address_end(typed, run) } else { host.len() })
 }
 
 /// Escaped text with bare web addresses and "@name"s as links.
@@ -486,6 +533,24 @@ mod tests {
         // Not inside links or code.
         assert!(!to_pango("[@bruno](https://x.y)").contains("mention:"));
         assert!(!to_pango("`@bruno`").contains("mention:"));
+    }
+
+    #[test]
+    fn bare_domains_become_links() {
+        for (typed, href) in [
+            ("talesam.org", "https://talesam.org"),
+            ("veja Biglinux.com.br.", "https://Biglinux.com.br"),
+            ("(a.org/x_(y))", "https://a.org/x_(y)"),
+            ("a.org:8080/x?", "https://a.org:8080/x"),
+            ("site:a.org", "https://a.org"),
+            ("httpbin.org/?u=https://a.org", "https://httpbin.org/?u=https://a.org"),
+        ] {
+            let found: Vec<_> = bare_urls(typed).into_iter().map(|(_, href)| href).collect();
+            assert_eq!(found, [href], "{typed:?}");
+        }
+        for typed in ["main.rs", "leia.txt", "backup.org.txt", "ana@a.org", "ana.me@a.org", "ana.me+x@a.org", "1.119.3", "a..org", "-a.org", "org", "@ana.me", "ação.br"] {
+            assert_eq!(bare_urls(typed), [], "{typed:?}");
+        }
     }
 
     #[test]
