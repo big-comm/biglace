@@ -350,6 +350,19 @@ impl ChatPage {
             let composer = composer.clone();
             super::emoji_picker::build(move |e| composer.insert(e))
         };
+        {
+            // Back to the message, for Enter to send it, once GTK has given
+            // the focus back to the button.
+            let view = composer.view.downgrade();
+            picker.connect_closed(move |_| {
+                let view = view.clone();
+                glib::idle_add_local_once(move || {
+                    if let Some(view) = view.upgrade() {
+                        view.grab_focus();
+                    }
+                });
+            });
+        }
         let btn_emoji = gtk4::MenuButton::builder()
             .icon_name("emoji-people-symbolic")
             .popover(&picker)

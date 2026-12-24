@@ -129,7 +129,8 @@ fn save_recent(list: &[String]) {
     let _ = crate::config::write_private_file(RECENT_FILE, list.join("\n").as_bytes());
 }
 
-/// A popover to attach to a button; `on_pick` gets each chosen emoji.
+/// A popover to attach to a button; `on_pick` gets each chosen emoji, and it closes
+/// (with Ctrl held, only when Ctrl is let go).
 pub fn build(on_pick: impl Fn(&str) + 'static) -> gtk4::Popover {
     let popover = gtk4::Popover::new();
     popover.add_css_class("emoji-picker");
@@ -284,8 +285,33 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
         }
     };
 
+    // Closes once Ctrl, held to pick several, is let go.
+    let several = Rc::new(std::cell::Cell::new(false));
+    let keys = gtk4::EventControllerKey::new();
+    keys.set_propagation_phase(gtk4::PropagationPhase::Capture);
+    {
+        let several = several.clone();
+        keys.connect_key_released(move |keys, key, _, _| {
+            if matches!(key, gtk4::gdk::Key::Control_L | gtk4::gdk::Key::Control_R) && several.take() {
+                if let Some(popover) = keys.widget().and_downcast::<gtk4::Popover>() {
+                    popover.popdown();
+                }
+            }
+        });
+    }
+    popover.add_controller(keys);
+
     let pick = {
+        let popover = popover.downgrade();
         Rc::new(move |emoji: &str| {
+            // Closed first, so the focus can go where the emoji went.
+            if let Some(popover) = popover.upgrade() {
+                let keyboard = popover.display().default_seat().and_then(|seat| seat.keyboard());
+                several.set(keyboard.is_some_and(|k| k.modifier_state().contains(gtk4::gdk::ModifierType::CONTROL_MASK)));
+                if !several.get() {
+                    popover.popdown();
+                }
+            }
             on_pick(emoji);
             let mut recent = recent.borrow_mut();
             recent.retain(|x| x != emoji);
