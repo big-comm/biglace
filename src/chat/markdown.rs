@@ -300,15 +300,18 @@ pub fn mentions_user(text: &str, user: &str) -> bool {
 /// Endings that tell a bare domain ("biglinux.com.br"). Left out: those that
 /// are also common file names (main.rs, README.md, run.sh, setup.py).
 const DOMAIN_ENDINGS: &[&str] = &[
-    "ac", "ad", "ae", "ai", "am", "app", "ar", "at", "au", "be", "bg", "biz", "blog", "br", "ca", "ch",
-    "chat", "cl", "cloud", "cn", "co", "com", "community", "cr", "cz", "de", "dev", "dk", "ec", "edu", "ee",
-    "es", "eu", "fi", "fm", "fr", "gg", "gl", "gov", "gr", "hk", "hr", "hu", "id", "ie", "il", "in", "info",
-    "io", "ir", "is", "it", "jp", "ke", "kr", "live", "lt", "lu", "lv", "ly", "me", "mil", "mobi", "mx",
-    "my", "net", "news", "ng", "nl", "no", "nz", "one", "online", "org", "page", "pe", "ph", "pk", "pl",
-    "pro", "pt", "ro", "ru", "sa", "se", "sg", "shop", "si", "site", "sk", "social", "space", "store", "su",
-    "tech", "th", "to", "today", "tools", "top", "tr", "tv", "tw", "ua", "uk", "us", "uy", "uz", "ve",
-    "video", "vn", "website", "wiki", "work", "world", "ws", "xyz", "za",
+    "ac", "ad", "ae", "am", "app", "ar", "au", "bg", "biz", "blog", "br", "ca", "ch", "chat", "cl", "cloud",
+    "cn", "co", "com", "community", "cr", "cz", "dev", "dk", "ec", "edu", "ee", "es", "eu", "fi", "fm",
+    "fr", "gg", "gl", "gov", "gr", "hk", "hr", "hu", "ie", "il", "info", "io", "ir", "jp", "ke", "kr",
+    "live", "lt", "lu", "lv", "ly", "mil", "mobi", "mx", "my", "net", "news", "ng", "nl", "nz", "one",
+    "online", "org", "page", "pe", "ph", "pk", "pt", "ro", "ru", "sa", "sg", "shop", "si", "site", "sk",
+    "social", "space", "store", "su", "tech", "th", "today", "tools", "top", "tr", "tv", "tw", "ua", "uk",
+    "us", "uy", "uz", "ve", "video", "vn", "website", "wiki", "work", "world", "ws", "xyz", "za",
 ];
+
+/// Endings that are also words or file names ("cheguei.no", "script.pl"): a
+/// domain only with a path after it ("t.me/biglinux").
+const WORD_ENDINGS: &[&str] = &["ai", "at", "be", "de", "id", "in", "is", "it", "me", "no", "pl", "pro", "se", "to"];
 
 /// Web addresses typed bare ("https://…", "www.…", "biglinux.com.br"): byte
 /// range and the address the link opens.
@@ -379,7 +382,8 @@ fn bare_domain(typed: &str) -> Option<usize> {
     }
     let host = typed[..run].trim_end_matches(['.', '-']);
     let (names, ending) = host.rsplit_once('.')?;
-    let known = DOMAIN_ENDINGS.contains(&ending.to_ascii_lowercase().as_str());
+    let ending = ending.to_ascii_lowercase();
+    let known = DOMAIN_ENDINGS.contains(&ending.as_str()) || (next == Some('/') && WORD_ENDINGS.contains(&ending.as_str()));
     if !known || names.split('.').any(|n| n.is_empty() || n.starts_with('-') || n.ends_with('-')) {
         return None;
     }
@@ -543,12 +547,15 @@ mod tests {
             ("(a.org/x_(y))", "https://a.org/x_(y)"),
             ("a.org:8080/x?", "https://a.org:8080/x"),
             ("site:a.org", "https://a.org"),
+            ("t.me/biglinux", "https://t.me/biglinux"),
             ("httpbin.org/?u=https://a.org", "https://httpbin.org/?u=https://a.org"),
         ] {
             let found: Vec<_> = bare_urls(typed).into_iter().map(|(_, href)| href).collect();
             assert_eq!(found, [href], "{typed:?}");
         }
-        for typed in ["main.rs", "leia.txt", "backup.org.txt", "ana@a.org", "ana.me@a.org", "ana.me+x@a.org", "1.119.3", "a..org", "-a.org", "org", "@ana.me", "ação.br"] {
+        for typed in [
+            "cheguei.no caminho", "falou.me liga", "script.pl", "config.h.in", "main.rs", "leia.txt", "backup.org.txt", "ana@a.org", "ana.me@a.org", "ana.me+x@a.org", "1.119.3", "a..org", "-a.org", "org", "@ana.me", "ação.br",
+        ] {
             assert_eq!(bare_urls(typed), [], "{typed:?}");
         }
     }
