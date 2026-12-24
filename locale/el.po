@@ -42,9 +42,6 @@ msgid "Failed to connect — check the server URL and key."
 msgstr ""
 "Αποτυχία σύνδεσης — ελέγξτε τη διεύθυνση URL του διακομιστή και το κλειδί."
 
-msgid "Failed to run pkexec tailscale"
-msgstr "Αποτυχία εκτέλεσης του pkexec tailscale"
-
 msgid "Enter the server URL before connecting."
 msgstr "Εισαγάγετε τη διεύθυνση URL του διακομιστή πριν από τη σύνδεση."
 
@@ -4428,3 +4425,19 @@ msgstr "Καμία εφαρμογή σε αυτό το Mac δεν ανοίγει
 #: src/launchers.rs
 msgid "The terminal couldn't be opened."
 msgstr "Δεν ήταν δυνατό το άνοιγμα του τερματικού."
+
+#: src/tailscale.rs
+msgid "This computer didn't let BigLace control Tailscale: the password wasn't given, or nothing here could ask for it. Run this command in a terminal and try again:"
+msgstr "Αυτός ο υπολογιστής δεν επέτρεψε στο BigLace να ελέγξει το Tailscale: ο κωδικός δεν δόθηκε ή τίποτα εδώ δεν μπορούσε να τον ζητήσει. Εκτελέστε αυτή την εντολή σε ένα τερματικό και δοκιμάστε ξανά:"
+
+#: src/window/dialogs.rs
+msgid "Still on the network"
+msgstr "Ακόμα στο δίκτυο"
+
+#: src/window/dialogs.rs
+msgid "Try again"
+msgstr "Δοκιμή ξανά"
+
+#: src/window/invites.rs
+msgid "This network has no BigScale panel, so there is no code to show. To bring this computer into the network your phone uses, leave this network and choose “Sign in with my phone”."
+msgstr "Αυτό το δίκτυο δεν έχει πίνακα BigScale, οπότε δεν υπάρχει κωδικός για εμφάνιση. Για να βάλετε αυτόν τον υπολογιστή στο δίκτυο που χρησιμοποιεί το τηλέφωνό σας, αποχωρήστε από αυτό το δίκτυο και επιλέξτε «Σύνδεση με το τηλέφωνό μου»."

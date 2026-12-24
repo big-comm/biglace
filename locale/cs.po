@@ -41,9 +41,6 @@ msgstr "Nepodařilo se spustit tailscale"
 msgid "Failed to connect — check the server URL and key."
 msgstr "Nepodařilo se připojit – zkontrolujte adresu serveru a klíč."
 
-msgid "Failed to run pkexec tailscale"
-msgstr "Nepodařilo se spustit pkexec tailscale"
-
 msgid "Enter the server URL before connecting."
 msgstr "Před připojením zadejte URL serveru."
 
@@ -4313,3 +4310,19 @@ msgstr "Žádná aplikace na tomto Macu neotevírá umístění SFTP. Nainstaluj
 #: src/launchers.rs
 msgid "The terminal couldn't be opened."
 msgstr "Terminál se nepodařilo otevřít."
+
+#: src/tailscale.rs
+msgid "This computer didn't let BigLace control Tailscale: the password wasn't given, or nothing here could ask for it. Run this command in a terminal and try again:"
+msgstr "Tento počítač nedovolil aplikaci BigLace ovládat Tailscale: heslo nebylo zadáno, nebo tu nebylo nic, co by si ho mohlo vyžádat. Spusťte tento příkaz v terminálu a zkuste to znovu:"
+
+#: src/window/dialogs.rs
+msgid "Still on the network"
+msgstr "Stále jste v síti"
+
+#: src/window/dialogs.rs
+msgid "Try again"
+msgstr "Zkusit znovu"
+
+#: src/window/invites.rs
+msgid "This network has no BigScale panel, so there is no code to show. To bring this computer into the network your phone uses, leave this network and choose “Sign in with my phone”."
+msgstr "Tato síť nemá panel BigScale, takže není žádný kód k zobrazení. Chcete-li tento počítač přidat do sítě, kterou používá váš telefon, opusťte tuto síť a zvolte „Přihlásit se telefonem“."

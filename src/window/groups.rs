@@ -19,7 +19,7 @@ use super::invites::InvitesPage;
 /// Sentence for a failed group or room operation.
 pub(super) fn explain(err: &MemberError) -> String {
     match err {
-        MemberError::Unsupported => tr!(
+        MemberError::NoPanel | MemberError::Unsupported => tr!(
             "Groups from BigLace need a newer BigScale server. Ask your administrator to update it."
         ),
         MemberError::NotAMember => {

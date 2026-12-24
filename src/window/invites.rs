@@ -126,6 +126,9 @@ fn show_pair_code(picture: &gtk4::Picture, status: &gtk4::Label, again: &gtk4::B
             tick();
             glib::timeout_add_seconds_local(1, tick);
         }
+        Err(MemberError::NoPanel) => status.set_text(&tr!(
+            "This network has no BigScale panel, so there is no code to show. To bring this computer into the network your phone uses, leave this network and choose “Sign in with my phone”."
+        )),
         Err(MemberError::Unsupported) => status.set_text(&tr!(
             "This network's server doesn't pair phones yet. Ask your administrator to update the panel, or invite the phone instead."
         )),
@@ -173,7 +176,7 @@ fn watch_for_new_device(dlg: &big_gtk_kit::dialog::Dialog, toast: &libadwaita::T
 /// Sentence for a member-API failure.
 pub(super) fn explain(err: &MemberError) -> String {
     match err {
-        MemberError::Unsupported => tr!(
+        MemberError::NoPanel | MemberError::Unsupported => tr!(
             "Invites from BigLace need a BigScale server that supports them. \
              Ask your administrator to update the server, or to create the invite in the panel."
         ),

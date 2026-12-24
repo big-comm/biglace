@@ -41,9 +41,6 @@ msgstr "Не вдалося запустити tailscale"
 msgid "Failed to connect — check the server URL and key."
 msgstr "Не вдалося підключитися — перевірте URL сервера та ключ."
 
-msgid "Failed to run pkexec tailscale"
-msgstr "Не вдалося запустити pkexec tailscale"
-
 msgid "Enter the server URL before connecting."
 msgstr "Введіть URL-адресу сервера перед підключенням."
 
@@ -4351,3 +4348,19 @@ msgstr "На цьому Mac немає програми, яка відкрива
 #: src/launchers.rs
 msgid "The terminal couldn't be opened."
 msgstr "Не вдалося відкрити термінал."
+
+#: src/tailscale.rs
+msgid "This computer didn't let BigLace control Tailscale: the password wasn't given, or nothing here could ask for it. Run this command in a terminal and try again:"
+msgstr "Цей комп'ютер не дозволив BigLace керувати Tailscale: пароль не було введено або тут ніщо не могло його запитати. Виконайте цю команду в терміналі та спробуйте ще раз:"
+
+#: src/window/dialogs.rs
+msgid "Still on the network"
+msgstr "Ви все ще в мережі"
+
+#: src/window/dialogs.rs
+msgid "Try again"
+msgstr "Спробувати ще раз"
+
+#: src/window/invites.rs
+msgid "This network has no BigScale panel, so there is no code to show. To bring this computer into the network your phone uses, leave this network and choose “Sign in with my phone”."
+msgstr "У цій мережі немає панелі BigScale, тому немає коду, який можна показати. Щоб додати цей комп'ютер до мережі, якою користується ваш телефон, вийдіть із цієї мережі та виберіть «Увійти з телефона»."

@@ -55,10 +55,6 @@ msgid "Failed to connect — check the server URL and key."
 msgstr ""
 
 #: src/tailscale.rs
-msgid "Failed to run pkexec tailscale"
-msgstr ""
-
-#: src/tailscale.rs
 #, rust-format
 msgid "Couldn't read the saved pre-auth key: {error}"
 msgstr ""
@@ -4750,4 +4746,20 @@ msgstr ""
 
 #: src/launchers.rs
 msgid "The terminal couldn't be opened."
+msgstr ""
+
+#: src/tailscale.rs
+msgid "This computer didn't let BigLace control Tailscale: the password wasn't given, or nothing here could ask for it. Run this command in a terminal and try again:"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Still on the network"
+msgstr ""
+
+#: src/window/dialogs.rs
+msgid "Try again"
+msgstr ""
+
+#: src/window/invites.rs
+msgid "This network has no BigScale panel, so there is no code to show. To bring this computer into the network your phone uses, leave this network and choose “Sign in with my phone”."
 msgstr ""

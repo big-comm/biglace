@@ -41,9 +41,6 @@ msgstr "tailscale 실행 실패"
 msgid "Failed to connect — check the server URL and key."
 msgstr "연결 실패 — 서버 URL과 키를 확인하세요."
 
-msgid "Failed to run pkexec tailscale"
-msgstr "pkexec tailscale 실행 실패"
-
 msgid "Enter the server URL before connecting."
 msgstr "연결하기 전에 서버 URL을 입력하세요."
 
@@ -4278,3 +4275,19 @@ msgstr "이 Mac에는 SFTP 위치를 여는 앱이 없습니다. 앱(예: Cyberd
 #: src/launchers.rs
 msgid "The terminal couldn't be opened."
 msgstr "터미널을 열 수 없습니다."
+
+#: src/tailscale.rs
+msgid "This computer didn't let BigLace control Tailscale: the password wasn't given, or nothing here could ask for it. Run this command in a terminal and try again:"
+msgstr "이 컴퓨터가 BigLace의 Tailscale 제어를 허용하지 않았습니다. 암호가 입력되지 않았거나, 암호를 물어볼 프로그램이 없습니다. 터미널에서 이 명령을 실행한 다음 다시 시도하세요:"
+
+#: src/window/dialogs.rs
+msgid "Still on the network"
+msgstr "아직 네트워크에 있음"
+
+#: src/window/dialogs.rs
+msgid "Try again"
+msgstr "다시 시도"
+
+#: src/window/invites.rs
+msgid "This network has no BigScale panel, so there is no code to show. To bring this computer into the network your phone uses, leave this network and choose “Sign in with my phone”."
+msgstr "이 네트워크에는 BigScale 패널이 없어서 표시할 코드가 없습니다. 이 컴퓨터를 휴대폰이 사용하는 네트워크에 참여시키려면 이 네트워크에서 나간 다음 “내 휴대폰으로 로그인”을(를) 선택하세요."

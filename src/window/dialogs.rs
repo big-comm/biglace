@@ -75,7 +75,6 @@ pub fn confirm_sign_out(
     parent: &libadwaita::ApplicationWindow,
     overlay: &libadwaita::ToastOverlay,
     cfg: &Rc<RefCell<config::Config>>,
-    sidebar: &Sidebar,
     online: bool,
 ) {
     if !cfg.borrow().enrolled && cfg.borrow().authkey.is_empty() {
@@ -153,11 +152,10 @@ pub fn confirm_sign_out(
     let parent_w = parent.clone();
     let overlay_w = overlay.clone();
     let cfg_w = cfg.clone();
-    let sidebar_w = sidebar.clone();
     dlg.connect_response(None, move |_, resp| {
         match resp {
-            "ok" => sign_out(&parent_w, &overlay_w, &cfg_w, &sidebar_w, false, online),
-            "delete" => sign_out(&parent_w, &overlay_w, &cfg_w, &sidebar_w, true, online),
+            "ok" => sign_out(&parent_w, &overlay_w, &cfg_w, false, online),
+            "delete" => sign_out(&parent_w, &overlay_w, &cfg_w, true, online),
             "forget" => forget_local_identity(&parent_w, &overlay_w, &cfg_w, false),
             _ => {}
         }
@@ -169,79 +167,104 @@ pub fn confirm_sign_out(
 /// with it the tunnel the reply travels on).
 const LEAVE_GRACE: std::time::Duration = std::time::Duration::from_secs(2);
 
-/// Tear down the current session, leaving the UI in the "not signed in"
-/// state. First asks the panel to remove this device (frees its name; with
-/// `delete_account`, the account too), then runs `tailscale logout` — on a
-/// background thread, as both can block on the network.
+/// Leave the network, leaving the UI in the "not signed in" state. First asks
+/// the panel to remove this device (frees its name; with `delete_account`, the
+/// account too), then signs Tailscale out ([`sign_out_locally`]).
 fn sign_out(
     parent: &libadwaita::ApplicationWindow,
     overlay: &libadwaita::ToastOverlay,
     cfg: &Rc<RefCell<config::Config>>,
-    _sidebar: &Sidebar,
     delete_account: bool,
     online: bool,
 ) {
-    // Both steps below can take seconds: say something right away.
+    // Both steps can take seconds: say something right away.
     super::show_toast(overlay, &tr!("Signing out…"), 3);
-    let parent_w = parent.clone();
-    let overlay_w = overlay.clone();
-    let cfg_w = cfg.clone();
+    // Offline, the panel is unreachable: asking would only stall the
+    // sign-out on a connect timeout.
+    if !online {
+        sign_out_locally(parent, overlay, cfg, None);
+        return;
+    }
+    let (parent_w, overlay_w, cfg_w) = (parent.clone(), overlay.clone(), cfg.clone());
     super::run_in_background(
         move || {
-            // Offline, the panel is unreachable: asking would only stall the
-            // sign-out on a connect timeout.
-            let left = if online {
-                crate::invite::leave(delete_account)
-            } else {
-                Err(crate::invite::MemberError::Unsupported)
-            };
-            if delete_account && left.is_err() {
+            let left = crate::invite::leave(delete_account).ok();
+            if left.is_some() {
+                std::thread::sleep(LEAVE_GRACE);
+            }
+            left
+        },
+        move |left| {
+            if delete_account && left.is_none() {
                 // Signing out anyway would leave the account behind while
                 // the person believes it's gone.
-                return Err(None);
+                super::show_toast(
+                    &overlay_w,
+                    &tr!("Couldn't delete the account: the panel can't be reached. Connect and try again."),
+                    8,
+                );
+                return;
             }
-            match left {
-                Ok(left) => {
-                    std::thread::sleep(LEAVE_GRACE);
-                    // The server already dropped the device: logging out
-                    // only has to clear local state, its reply is moot.
-                    if tailscale::logout().is_err() {
-                        if let Err(e) = tailscale::disconnect() {
-                            eprintln!("[biglace] sign-out: disconnect failed: {e}");
-                        }
-                    }
-                    Ok(Some(left))
-                }
-                Err(_) => tailscale::logout().map(|()| None).map_err(|e| Some(e.to_string())),
-            }
-        },
-        move |result| match result {
-            Ok(left) => {
-                let account_gone = left.as_ref().is_some_and(|l| l.account_deleted);
-                forget_local_identity(&parent_w, &overlay_w, &cfg_w, account_gone);
-                if let Some(l) = left.filter(|l| delete_account && !l.account_deleted) {
-                    super::show_toast(
-                        &overlay_w,
-                        &trf!(
-                            "Signed out. Your account was kept: {count} other device(s) still use it.",
-                            "count" => l.other_devices.to_string()
-                        ),
-                        8,
-                    );
-                }
-            }
-            Err(None) => super::show_toast(
-                &overlay_w,
-                &tr!("Couldn't delete the account: the panel can't be reached. Connect and try again."),
-                8,
-            ),
-            // `tailscale logout` has to reach the control server. When that
-            // server is down — exactly when someone may want to switch
-            // accounts — the old code just toasted the error and left the user
-            // stuck signed in. Offer to forget the identity on this computer.
-            Err(Some(error)) => offer_local_sign_out(&parent_w, &overlay_w, &cfg_w, &error),
+            sign_out_locally(&parent_w, &overlay_w, &cfg_w, left.map(|l| (delete_account, l)));
         },
     );
+}
+
+/// `tailscale logout`, then forget the identity. `left` is the panel's answer
+/// when it already dropped this device, and whether deleting the account was
+/// asked.
+fn sign_out_locally(
+    parent: &libadwaita::ApplicationWindow,
+    overlay: &libadwaita::ToastOverlay,
+    cfg: &Rc<RefCell<config::Config>>,
+    left: Option<(bool, crate::invite::Left)>,
+) {
+    let (parent_w, overlay_w, cfg_w) = (parent.clone(), overlay.clone(), cfg.clone());
+    let dropped = left.is_some();
+    super::run_in_background(
+        move || {
+            let mut result = tailscale::logout();
+            // The server already dropped the device, so its reply is moot:
+            // stopping the tunnel is enough.
+            if dropped && result.as_ref().is_err_and(|e| !e.is::<tailscale::NoPermission>()) {
+                result = tailscale::disconnect();
+            }
+            result.map_err(|e| (e, tailscale::get_status().online))
+        },
+        move |result| match result {
+            Ok(()) => signed_out_of_tailscale(&parent_w, &overlay_w, &cfg_w, left),
+            Err((e, online)) if e.is::<tailscale::NoPermission>() => offer_permission(&parent_w, &overlay_w, &cfg_w, left, online),
+            Err((e, online)) if dropped && !online => {
+                eprintln!("[biglace] sign-out: {e}");
+                signed_out_of_tailscale(&parent_w, &overlay_w, &cfg_w, left);
+            }
+            // `tailscale logout` has to reach the control server. When that
+            // server is down (exactly when someone may want to switch
+            // accounts), offer to forget the identity on this computer.
+            Err((e, _)) => offer_local_sign_out(&parent_w, &overlay_w, &cfg_w, &e.to_string()),
+        },
+    );
+}
+
+/// Forget the identity, and say when the account outlived a request to delete it.
+fn signed_out_of_tailscale(
+    parent: &libadwaita::ApplicationWindow,
+    overlay: &libadwaita::ToastOverlay,
+    cfg: &Rc<RefCell<config::Config>>,
+    left: Option<(bool, crate::invite::Left)>,
+) {
+    let account_gone = left.as_ref().is_some_and(|(_, l)| l.account_deleted);
+    forget_local_identity(parent, overlay, cfg, account_gone);
+    if let Some((_, l)) = left.filter(|(delete_account, l)| *delete_account && !l.account_deleted) {
+        super::show_toast(
+            overlay,
+            &trf!(
+                "Signed out. Your account was kept: {count} other device(s) still use it.",
+                "count" => l.other_devices.to_string()
+            ),
+            8,
+        );
+    }
 }
 
 /// The config after signing out: no enrollment key, not enrolled.
@@ -291,6 +314,42 @@ fn forget_local_identity(
     super::refresh_now(parent);
 }
 
+/// Say what lets BigLace sign Tailscale out. With the tunnel already down,
+/// forgetting the network without it is offered too.
+fn offer_permission(
+    parent: &libadwaita::ApplicationWindow,
+    overlay: &libadwaita::ToastOverlay,
+    cfg: &Rc<RefCell<config::Config>>,
+    left: Option<(bool, crate::invite::Left)>,
+    online: bool,
+) {
+    use super::alert_face::{error_text, face, symbol, Tone};
+    let dlg = big_gtk_kit::alert::Alert::new(Some(parent), None, None);
+    face(
+        dlg.dialog(),
+        &symbol("dialog-password-symbolic", Tone::Warning),
+        &if online { tr!("Still on the network") } else { tr!("Couldn't allow it") },
+        &tailscale::NoPermission::explanation(),
+    )
+    .append(&error_text(tailscale::NoPermission::COMMAND));
+    dlg.add_response("cancel", &tr!("Cancel"));
+    if !online {
+        dlg.add_response("local", &tr!("Sign out on this computer"));
+        dlg.set_response_appearance("local", libadwaita::ResponseAppearance::Destructive);
+    }
+    dlg.add_response("retry", &tr!("Try again"));
+    dlg.set_response_appearance("retry", libadwaita::ResponseAppearance::Suggested);
+    dlg.set_default_response(Some("retry"));
+    dlg.set_close_response("cancel");
+    let (parent_w, overlay_w, cfg_w) = (parent.clone(), overlay.clone(), cfg.clone());
+    dlg.connect_response(None, move |_, resp| match resp {
+        "retry" => sign_out_locally(&parent_w, &overlay_w, &cfg_w, left.clone()),
+        "local" => signed_out_of_tailscale(&parent_w, &overlay_w, &cfg_w, left.clone()),
+        _ => {}
+    });
+    dlg.present();
+}
+
 fn offer_local_sign_out(
     parent: &libadwaita::ApplicationWindow,
     overlay: &libadwaita::ToastOverlay,
@@ -319,17 +378,25 @@ fn offer_local_sign_out(
         if resp != "local" {
             return;
         }
-        // Stop the tunnel too (best effort; it may well be down already).
+        // Stop the tunnel too: forgetting the network with it still up would
+        // tell the person they left while the device stays reachable.
         let parent_t = parent_w.clone();
         let overlay_t = overlay_w.clone();
         let cfg_t = cfg_w.clone();
         super::run_in_background(
-            || {
-                if let Err(e) = tailscale::disconnect() {
+            || match tailscale::disconnect() {
+                Err(e) if tailscale::get_status().online => Err(e),
+                Err(e) => {
                     eprintln!("[biglace] sign-out: disconnect failed: {e}");
+                    Ok(())
                 }
+                Ok(()) => Ok(()),
             },
-            move |()| forget_local_identity(&parent_t, &overlay_t, &cfg_t, false),
+            move |stopped| match stopped {
+                Ok(()) => forget_local_identity(&parent_t, &overlay_t, &cfg_t, false),
+                Err(e) if e.is::<tailscale::NoPermission>() => offer_permission(&parent_t, &overlay_t, &cfg_t, None, true),
+                Err(e) => super::show_toast(&overlay_t, &trf!("Error: {error}", "error" => e), 8),
+            },
         );
     });
     dlg.present();
@@ -880,7 +947,7 @@ fn name_failure(e: &crate::invite::MemberError) -> String {
     match e {
         MemberError::Other(code) if code == "name_taken" => tr!("Someone just took that name. Choose another name."),
         MemberError::TooMany => tr!("You changed your name a moment ago. Wait a minute and try again."),
-        MemberError::Unsupported => tr!("Changing names needs a newer BigScale server. Ask your administrator to update it."),
+        MemberError::NoPanel | MemberError::Unsupported => tr!("Changing names needs a newer BigScale server. Ask your administrator to update it."),
         MemberError::Other(code) => trf!("Could not reach the panel: {error}", "error" => code),
         _ => tr!("The panel couldn't confirm this device. Make sure BigLace is up to date and stays open while connected, then try again."),
     }

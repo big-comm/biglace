@@ -1892,10 +1892,9 @@ fn setup_menu(ctx: &Ctx) {
         let win_w = ctx.ui.win.clone();
         let toast_w = ctx.ui.toast.clone();
         let cfg2 = ctx.cfg.clone();
-        let sidebar_w = ctx.ui.sidebar.clone();
         let online = ctx.current_online.clone();
         action.connect_activate(move |_, _| {
-            dialogs::confirm_sign_out(&win_w, &toast_w, &cfg2, &sidebar_w, online.get());
+            dialogs::confirm_sign_out(&win_w, &toast_w, &cfg2, online.get());
         });
         ctx.ui.win.add_action(&action);
     }

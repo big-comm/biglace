@@ -926,6 +926,29 @@ fn build_peers(ts: &TsStatus) -> Vec<Peer> {
 
 // ─── Actions ─────────────────────────────────────────────────────────────────
 
+/// Tailscale obeys only root and its operator, and pkexec got no password:
+/// refused, left unanswered, or no polkit agent runs here to ask for it.
+#[derive(Debug)]
+pub struct NoPermission;
+
+impl NoPermission {
+    /// What the person runs once to let their account control Tailscale; their
+    /// shell fills in the name.
+    pub const COMMAND: &str = "sudo tailscale set --operator=$USER";
+
+    pub fn explanation() -> String {
+        tr!("This computer didn't let BigLace control Tailscale: the password wasn't given, or nothing here could ask for it. Run this command in a terminal and try again:")
+    }
+}
+
+impl std::fmt::Display for NoPermission {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}\n{}", Self::explanation(), Self::COMMAND)
+    }
+}
+
+impl std::error::Error for NoPermission {}
+
 /// Run `tailscale <args>`; if it fails because the user is not the configured
 /// operator, retry once via `pkexec` and use that single elevation to also
 /// mark the current user as operator — so subsequent calls don't need a
@@ -985,7 +1008,11 @@ fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
         .args(&sh_args)
         .timeout(Duration::from_secs(120))
         .build();
-    let pk = command.run().with_context(|| tr!("Failed to run pkexec tailscale"))?;
+    // Not started, or the password prompt left unanswered until the timeout.
+    let pk = command.run().map_err(|e| {
+        dbg(&format!("pkexec tailscale: {e}"));
+        NoPermission
+    })?;
 
     let pk_err = String::from_utf8_lossy(&pk.stderr);
     let pk_out = String::from_utf8_lossy(&pk.stdout);
@@ -999,6 +1026,10 @@ fn run_tailscale_with_fallback(args: &[&str]) -> Result<()> {
 
     if pk.status.success() {
         return Ok(());
+    }
+    // pkexec's own exit codes: dismissed, and not authorized.
+    if matches!(pk.status.code(), Some(126 | 127)) {
+        bail!(NoPermission);
     }
 
     let msg = pk_err.trim();

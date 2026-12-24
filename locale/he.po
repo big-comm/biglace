@@ -39,9 +39,6 @@ msgstr "הפעלת tailscale נכשלה"
 msgid "Failed to connect — check the server URL and key."
 msgstr "ההתחברות נכשלה — בדוק את כתובת השרת והמפתח."
 
-msgid "Failed to run pkexec tailscale"
-msgstr "הפעלת pkexec tailscale נכשלה"
-
 msgid "Enter the server URL before connecting."
 msgstr "הזן את כתובת ה-URL של השרת לפני ההתחברות."
 
@@ -4227,3 +4224,19 @@ msgstr "אין ב־Mac הזה יישום שפותח מיקומי SFTP. יש לה
 #: src/launchers.rs
 msgid "The terminal couldn't be opened."
 msgstr "לא ניתן היה לפתוח את המסוף."
+
+#: src/tailscale.rs
+msgid "This computer didn't let BigLace control Tailscale: the password wasn't given, or nothing here could ask for it. Run this command in a terminal and try again:"
+msgstr "המחשב הזה לא אפשר ל־BigLace לשלוט ב־Tailscale: הסיסמה לא הוזנה, או שלא היה כאן דבר שיכול לבקש אותה. יש להריץ את הפקודה הזו במסוף ולנסות שוב:"
+
+#: src/window/dialogs.rs
+msgid "Still on the network"
+msgstr "עדיין ברשת"
+
+#: src/window/dialogs.rs
+msgid "Try again"
+msgstr "ניסיון נוסף"
+
+#: src/window/invites.rs
+msgid "This network has no BigScale panel, so there is no code to show. To bring this computer into the network your phone uses, leave this network and choose “Sign in with my phone”."
+msgstr "לרשת הזו אין לוח BigScale, ולכן אין קוד להצגה. כדי להביא את המחשב הזה לרשת שהטלפון שלך משתמש בה, יש לעזוב את הרשת הזו ולבחור ב„כניסה עם הטלפון שלי”."

@@ -41,9 +41,6 @@ msgstr "Tailscale'i käivitamine ebaõnnestus"
 msgid "Failed to connect — check the server URL and key."
 msgstr "Ühenduse loomine ebaõnnestus – kontrolli serveri URL-i ja võtit."
 
-msgid "Failed to run pkexec tailscale"
-msgstr "pkexec tailscale'i käivitamine ebaõnnestus"
-
 msgid "Enter the server URL before connecting."
 msgstr "Enne ühendamist sisesta serveri URL."
 
@@ -4315,3 +4312,19 @@ msgstr "Ükski rakendus selles Macis ei ava SFTP-asukohti. Paigalda mõni (näit
 #: src/launchers.rs
 msgid "The terminal couldn't be opened."
 msgstr "Terminali ei saanud avada."
+
+#: src/tailscale.rs
+msgid "This computer didn't let BigLace control Tailscale: the password wasn't given, or nothing here could ask for it. Run this command in a terminal and try again:"
+msgstr "See arvuti ei lubanud BigLace'il Tailscale'i juhtida: parooli ei sisestatud või ei saanud siin miski seda küsida. Käivita see käsk terminalis ja proovi uuesti:"
+
+#: src/window/dialogs.rs
+msgid "Still on the network"
+msgstr "Endiselt võrgus"
+
+#: src/window/dialogs.rs
+msgid "Try again"
+msgstr "Proovi uuesti"
+
+#: src/window/invites.rs
+msgid "This network has no BigScale panel, so there is no code to show. To bring this computer into the network your phone uses, leave this network and choose “Sign in with my phone”."
+msgstr "Sellel võrgul pole BigScale'i paneeli, seega pole koodi, mida näidata. Et tuua see arvuti võrku, mida su telefon kasutab, lahku sellest võrgust ja vali „Logi sisse telefoniga“."

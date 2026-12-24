@@ -41,9 +41,6 @@ msgstr "Kunne ikke køre tailscale"
 msgid "Failed to connect — check the server URL and key."
 msgstr "Kunne ikke oprette forbindelse – kontrollér server-URL'en og nøglen."
 
-msgid "Failed to run pkexec tailscale"
-msgstr "Kunne ikke køre pkexec tailscale"
-
 msgid "Enter the server URL before connecting."
 msgstr "Indtast server-URL'en, før du opretter forbindelse."
 
@@ -4359,3 +4356,19 @@ msgstr "Ingen app på denne Mac kan åbne SFTP-placeringer. Installer en (for ek
 #: src/launchers.rs
 msgid "The terminal couldn't be opened."
 msgstr "Terminalen kunne ikke åbnes."
+
+#: src/tailscale.rs
+msgid "This computer didn't let BigLace control Tailscale: the password wasn't given, or nothing here could ask for it. Run this command in a terminal and try again:"
+msgstr "Denne computer lod ikke BigLace styre Tailscale: Adgangskoden blev ikke angivet, eller intet her kunne spørge om den. Kør denne kommando i en terminal, og prøv igen:"
+
+#: src/window/dialogs.rs
+msgid "Still on the network"
+msgstr "Stadig på netværket"
+
+#: src/window/dialogs.rs
+msgid "Try again"
+msgstr "Prøv igen"
+
+#: src/window/invites.rs
+msgid "This network has no BigScale panel, so there is no code to show. To bring this computer into the network your phone uses, leave this network and choose “Sign in with my phone”."
+msgstr "Dette netværk har intet BigScale-panel, så der er ingen kode at vise. Hvis du vil have denne computer på det netværk, din telefon bruger, skal du forlade dette netværk og vælge “Log ind med min telefon”."

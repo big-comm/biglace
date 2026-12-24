@@ -740,7 +740,9 @@ impl CreatedInvite {
 /// Why the member API can't be used.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MemberError {
-    /// Not on a BigScale network, or its panel predates member invites.
+    /// Not a BigScale network (a plain Tailscale or Headscale one).
+    NoPanel,
+    /// The panel predates what was asked.
     Unsupported,
     /// The panel doesn't take this device as a person (tagged device…).
     NotAMember,
@@ -763,7 +765,7 @@ fn member_call(
     path: &str,
     body: Option<serde_json::Value>,
 ) -> std::result::Result<ureq::Response, MemberError> {
-    let base = panel::panel_tailnet_url().ok_or(MemberError::Unsupported)?;
+    let base = panel::panel_tailnet_url().ok_or(MemberError::NoPanel)?;
     let agent = panel::shared_agent().map_err(|e| MemberError::Other(e.to_string()))?;
     let body = body.map(|b| b.to_string());
     // Signed with this device's key: the source address alone is not proof

@@ -41,9 +41,6 @@ msgstr "Nem sikerült futtatni a tailscale-t"
 msgid "Failed to connect — check the server URL and key."
 msgstr "Nem sikerült csatlakozni – ellenőrizze a szerver URL-jét és a kulcsot."
 
-msgid "Failed to run pkexec tailscale"
-msgstr "Nem sikerült futtatni a pkexec tailscale-t"
-
 msgid "Enter the server URL before connecting."
 msgstr "Adja meg a szerver URL-t a csatlakozás előtt."
 
@@ -4371,3 +4368,19 @@ msgstr "Ezen a Macen egyik alkalmazás sem nyit meg SFTP-helyeket. Telepíts egy
 #: src/launchers.rs
 msgid "The terminal couldn't be opened."
 msgstr "A terminált nem sikerült megnyitni."
+
+#: src/tailscale.rs
+msgid "This computer didn't let BigLace control Tailscale: the password wasn't given, or nothing here could ask for it. Run this command in a terminal and try again:"
+msgstr "Ez a számítógép nem engedte, hogy a BigLace vezérelje a Tailscale-t: a jelszót nem adták meg, vagy itt semmi sem tudta bekérni. Futtassa ezt a parancsot egy terminálban, majd próbálja újra:"
+
+#: src/window/dialogs.rs
+msgid "Still on the network"
+msgstr "Még a hálózaton"
+
+#: src/window/dialogs.rs
+msgid "Try again"
+msgstr "Újra"
+
+#: src/window/invites.rs
+msgid "This network has no BigScale panel, so there is no code to show. To bring this computer into the network your phone uses, leave this network and choose “Sign in with my phone”."
+msgstr "Ennek a hálózatnak nincs BigScale-panelje, ezért nincs megjeleníthető kód. Ha ezt a számítógépet a telefonja hálózatába szeretné léptetni, lépjen ki ebből a hálózatból, és válassza ezt: „Belépés a telefonommal”."
