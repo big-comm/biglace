@@ -302,7 +302,7 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
     popover.add_controller(keys);
 
     let pick = {
-        let popover = popover.downgrade();
+        let (popover, several) = (popover.downgrade(), several.clone());
         Rc::new(move |emoji: &str| {
             // Closed first, so the focus can go where the emoji went.
             if let Some(popover) = popover.upgrade() {
@@ -396,6 +396,8 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
         let (search, scroll) = (search.downgrade(), scroll.downgrade());
         popover.connect_show(move |_| {
             let (Some(search), Some(scroll)) = (search.upgrade(), scroll.upgrade()) else { return };
+            // Ctrl may have been let go after it closed.
+            several.set(false);
             search.set_text("");
             restore();
             scroll.vadjustment().set_value(0.0);
