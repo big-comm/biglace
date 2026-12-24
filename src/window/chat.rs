@@ -1112,6 +1112,15 @@ impl ChatPage {
         pop.popup();
     }
 
+    /// Open `id` from a message: here, or on the Chat page when this shows only a room's chat.
+    fn go_to(&self, id: &ConvId) {
+        if !self.embedded.get() {
+            self.open_conv(id);
+        } else if let Some(app) = self.win.application() {
+            app.activate_action(super::CHAT_OPEN, Some(&id.key().to_variant()));
+        }
+    }
+
     fn open_conv(&self, id: &ConvId) {
         // Already in the list (not one of the people without a conversation): only its row gets selected.
         let listed = chat::conversations().iter().any(|c| c.id == *id)
@@ -2266,7 +2275,7 @@ impl ChatPage {
             text.connect_activate_link(move |_, uri| match uri.strip_prefix("mention:") {
                 Some(name) => {
                     if chat::my_user().as_deref() != Some(name) && crate::chat::name_ok(name) {
-                        page.open_conv(&ConvId::direct(name));
+                        page.go_to(&ConvId::direct(name));
                     }
                     glib::Propagation::Stop
                 }
@@ -2571,7 +2580,10 @@ impl ChatPage {
                 move |r| match r {
                     Ok(()) => {
                         page2.end_selection();
-                        page2.open_conv(&to);
+                        // Beside a room, its chat stays.
+                        if !page2.embedded.get() {
+                            page2.open_conv(&to);
+                        }
                         super::show_toast(&page2.toast, &tr!("Forwarded."), 3);
                     }
                     Err(e) => super::show_toast(&page2.toast, &trf!("Could not forward: {error}", "error" => e), 6),
