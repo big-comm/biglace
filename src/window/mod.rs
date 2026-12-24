@@ -13,6 +13,7 @@ mod emoji_picker;
 mod device_picker;
 mod dialogs;
 mod groups;
+mod idle_memory;
 mod invites;
 mod join_dialog;
 mod launcher_badge;
@@ -595,6 +596,9 @@ fn start_workers(ctx: Ctx) {
         glib::timeout_add_seconds_local(30, move || {
             tick.set(tick.get().wrapping_add(1));
             let hidden = !ctx2.ui.win.is_visible();
+            if hidden && tick.get().is_multiple_of(2) {
+                idle_memory::return_free_memory();
+            }
             let notifying = ctx2.cfg.borrow().notify_peer_changes;
             if !hidden || notifying || tick.get().is_multiple_of(4) {
                 refresh_state(&ctx2);
@@ -807,6 +811,7 @@ fn setup_close_to_tray(ctx: &Ctx, tray_active: bool) {
     if !tray_active {
         return;
     }
+    idle_memory::release_while_hidden(&ctx.ui.win);
     // Use the callback's own widget arg instead of capturing a strong clone of
     // the window into a handler connected to that same window — the latter is a
     // reference cycle GObject never breaks.
