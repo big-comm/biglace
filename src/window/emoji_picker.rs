@@ -332,7 +332,8 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
             let (Some(scroll), Some(search)) = (scroll.upgrade(), search.upgrade()) else { return };
             let searching = starts.borrow().is_empty();
             search.set_text("");
-            if searching {
+            // The first tab is where what was just picked goes.
+            if searching || i == 0 {
                 restore();
             }
             let Some(start) = starts.borrow().get(i).map(|(_, start)| *start) else { return };

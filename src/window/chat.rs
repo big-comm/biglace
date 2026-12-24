@@ -182,6 +182,8 @@ struct State {
     /// Answering this message / editing this one of ours.
     reply_to: RefCell<Option<String>>,
     editing: RefCell<Option<String>>,
+    /// What was typed and not sent in each conversation left.
+    drafts: RefCell<HashMap<ConvId, String>>,
     /// Selection mode and what's selected.
     selecting: Cell<bool>,
     selected: RefCell<HashSet<String>>,
@@ -1127,6 +1129,17 @@ impl ChatPage {
         }
     }
 
+    /// Leave the open conversation: what is being typed is for its people only.
+    fn keep_draft(&self) {
+        self.cancel_reply();
+        let Some(id) = self.state.current.take() else { return };
+        let draft = self.composer.markdown();
+        if !draft.trim().is_empty() {
+            self.state.drafts.borrow_mut().insert(id, draft);
+        }
+        self.composer.clear();
+    }
+
     fn clear_messages(&self) {
         self.state.rendered.borrow_mut().clear();
         *self.state.last.borrow_mut() = None;
@@ -1138,7 +1151,7 @@ impl ChatPage {
     /// The open conversation is no longer ours to see: it goes, with a recording not sent yet.
     pub fn close_conv(&self) {
         self.stop_recording(false);
-        *self.state.current.borrow_mut() = None;
+        self.keep_draft();
         self.clear_messages();
         self.stack.set_visible_child_name("none");
     }
@@ -1148,6 +1161,11 @@ impl ChatPage {
         let listed = chat::conversations().iter().any(|c| c.id == *id)
             || (id.is_group() && !chat::local_only() && chat::my_groups().contains(&id.name));
         chat::open(id);
+        self.keep_draft();
+        // Before it is the open conversation: nobody is typing in it.
+        if let Some(draft) = self.state.drafts.borrow_mut().remove(id) {
+            self.composer.set_markdown(&draft);
+        }
         *self.state.current.borrow_mut() = Some(id.clone());
         self.clear_messages();
         self.conv_title.set_text(&chat::title(id));
@@ -1187,7 +1205,6 @@ impl ChatPage {
         if self.state.recorder.borrow().is_some() {
             self.stop_recording(false);
         }
-        self.cancel_reply();
         self.end_selection();
         self.clear_search();
         self.update_pinned();
