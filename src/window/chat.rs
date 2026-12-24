@@ -1369,6 +1369,8 @@ impl ChatPage {
                 if hidden {
                     self.close_conv();
                 }
+                // Another network's people may have the same names.
+                self.state.drafts.borrow_mut().retain(|conv, _| conv.is_lan());
                 self.refresh_list();
                 self.update_badge();
             }
