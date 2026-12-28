@@ -151,6 +151,17 @@ pub fn attach(button: &gtk4::Button, view: &gtk4::TextView, on_pick: impl Fn(&st
     button.set_focus_on_click(false);
     button.update_property(&[gtk4::accessible::Property::HasPopup(true)]);
 
+    for (signal, open) in [("show", true), ("closed", false)] {
+        let button = button.downgrade();
+        popover.connect_local(signal, false, move |_| {
+            if let Some(button) = button.upgrade() {
+                button.update_state(&[gtk4::accessible::State::Expanded(Some(open))]);
+            }
+            None
+        });
+    }
+    button.update_state(&[gtk4::accessible::State::Expanded(Some(false))]);
+
     let over_button = gtk4::EventControllerMotion::new();
     let over_popover = gtk4::EventControllerMotion::new();
     // Over the button and over the popover, which counts as inside the button and
@@ -332,6 +343,7 @@ fn grid(model: &gtk4::StringList) -> gtk4::GridView {
         .min_columns(PER_LINE)
         .max_columns(PER_LINE)
         .single_click_activate(true)
+        .focus_on_click(false)
         .build();
     grid.add_css_class("emoji-grid");
     grid
@@ -486,7 +498,7 @@ fn content(popover: &gtk4::Popover, several: bool, on_pick: Rc<dyn Fn(&str)>) ->
     let section_tabs = sections().into_iter().map(|(_, icon, title)| (icon, title));
     let animated_tab = ("media-playback-start-symbolic", tr!("Animated emoji"));
     for (i, (icon, name)) in [recent_tab, animated_tab].into_iter().chain(section_tabs).enumerate() {
-        let tab = gtk4::Button::builder().icon_name(icon).css_classes(["flat"]).tooltip_text(name.as_str()).build();
+        let tab = gtk4::Button::builder().icon_name(icon).focus_on_click(false).css_classes(["flat"]).tooltip_text(name.as_str()).build();
         let (scroll, search, model, starts, restore) =
             (scroll.downgrade(), search.downgrade(), model.clone(), starts.clone(), restore.clone());
         tab.connect_clicked(move |_| {

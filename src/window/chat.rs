@@ -201,6 +201,12 @@ struct State {
     unread_hook: UnreadHook,
 }
 
+/// Two texts as one message, `second` a paragraph below.
+fn joined(first: &str, second: &str) -> String {
+    let texts = [first, second].map(str::trim_end);
+    texts.into_iter().filter(|t| !t.trim().is_empty()).collect::<Vec<_>>().join("\n\n")
+}
+
 impl ChatPage {
     pub fn build(win: &libadwaita::ApplicationWindow, toast: &libadwaita::ToastOverlay, badge: &gtk4::Label) -> Self {
         let toolbar = libadwaita::ToolbarView::new();
@@ -1110,9 +1116,17 @@ impl ChatPage {
         let Some(id) = self.state.current.take() else { return };
         let draft = self.composer.markdown();
         if !draft.trim().is_empty() {
-            self.state.drafts.borrow_mut().insert(id, draft);
+            self.add_draft(id, draft);
         }
         self.composer.clear();
+    }
+
+    /// What waits in `id` goes into the message box.
+    fn take_draft(&self, id: &ConvId) {
+        let draft = self.state.drafts.borrow_mut().remove(id);
+        if let Some(draft) = draft {
+            self.composer.set_markdown(&draft);
+        }
     }
 
     fn clear_messages(&self) {
@@ -1138,9 +1152,7 @@ impl ChatPage {
         chat::open(id);
         self.keep_draft();
         // Before it is the open conversation: nobody is typing in it.
-        if let Some(draft) = self.state.drafts.borrow_mut().remove(id) {
-            self.composer.set_markdown(&draft);
-        }
+        self.take_draft(id);
         *self.state.current.borrow_mut() = Some(id.clone());
         self.state.played.borrow_mut().clear();
         self.clear_messages();
@@ -1267,6 +1279,9 @@ impl ChatPage {
         let editing = self.state.editing.borrow_mut().take();
         let reply_to = self.state.reply_to.borrow_mut().take();
         self.reply_reveal.set_reveal_child(false);
+        if editing.is_some() {
+            self.take_draft(&id);
+        }
         let toast = self.toast.clone();
         super::run_in_background(
             move || match editing {
@@ -1337,6 +1352,9 @@ impl ChatPage {
                 self.refresh_list();
             }
             ChatEvent::ShownChanged => {
+                if let Some(captions) = self.captions.get() {
+                    captions.close();
+                }
                 // A BigScale conversation open now may be another network's.
                 let hidden = self.state.current.borrow().as_ref().is_some_and(|c| !(c.is_lan() && chat::shown(c)));
                 if hidden {
@@ -1627,31 +1645,36 @@ impl ChatPage {
     /// Ask for a caption, then send `paths`. What was typed and not sent starts it.
     fn send_files(&self, paths: Vec<std::path::PathBuf>) {
         let Some(id) = self.current().filter(|_| !paths.is_empty()) else { return };
-        if self.state.editing.borrow().is_some() {
-            self.cancel_reply();
+        let captions = self.captions.get_or_init(|| super::caption_dialog::CaptionDialog::new(&self.win));
+        if captions.is_open() {
+            captions.add(paths);
+            return;
         }
-        let typed = self.composer.markdown();
-        self.composer.clear();
-        let captions = self.captions.get_or_init(|| {
-            let captions = super::caption_dialog::CaptionDialog::new(&self.win);
-            let state = Rc::downgrade(&self.state);
-            captions.composer.on_mention_candidates(move || {
-                state.upgrade().and_then(|s| s.current.borrow().as_ref().map(chat::people)).unwrap_or_default()
-            });
-            captions
-        });
+        // A message being edited stays in the box: it is no caption.
+        let typed = if self.state.editing.borrow().is_some() {
+            String::new()
+        } else {
+            let typed = self.composer.markdown();
+            self.composer.clear();
+            typed
+        };
+        let conv = id.clone();
+        captions.composer.on_mention_candidates(move || chat::people(&conv));
+        let reply_to = self.state.reply_to.borrow().clone();
         let page = self.clone();
         captions.ask(&self.win, paths, &typed, move |answer| match answer {
-            Answer::Send { paths, caption } => page.send_captioned(id, paths, caption),
+            Answer::Send { paths, caption } => page.send_captioned(id, paths, caption, reply_to),
             Answer::Cancel { caption } => page.put_back(&id, caption),
         });
     }
 
-    /// Send `paths` in order, `caption` under the last one.
-    fn send_captioned(&self, id: ConvId, paths: Vec<std::path::PathBuf>, caption: String) {
-        let reply_to = self.state.reply_to.take();
-        self.cancel_reply();
+    /// Send `paths` in order; `caption` and the reply go with the last one.
+    fn send_captioned(&self, id: ConvId, paths: Vec<std::path::PathBuf>, caption: String, reply_to: Option<String>) {
+        if reply_to.is_some() && *self.state.reply_to.borrow() == reply_to {
+            self.cancel_reply();
+        }
         let page = self.clone();
+        let epoch = chat::network_epoch();
         glib::spawn_future_local(async move {
             let last = paths.len().saturating_sub(1);
             for (i, path) in paths.into_iter().enumerate() {
@@ -1667,12 +1690,17 @@ impl ChatPage {
                     notice
                 });
                 let conv = id.clone();
-                let sent = gtk4::gio::spawn_blocking(move || files::send_file(&conv, &path, &text, reply_to.as_deref())).await;
+                let sent = gtk4::gio::spawn_blocking(move || files::send_file(&conv, &path, &text, reply_to.as_deref(), epoch))
+                    .await
+                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
                 if let Some(notice) = preparing {
                     notice.dismiss();
                 }
-                if let Err(e) = sent.unwrap_or_else(|_| Err("send_file panicked".into())) {
+                if let Err(e) = sent {
                     super::show_toast(&page.toast, &trf!("Could not send: {error}", "error" => e), 6);
+                    if !id.is_lan() && chat::network_epoch() != epoch {
+                        return;
+                    }
                     if i == last {
                         page.put_back(&id, caption.clone());
                     }
@@ -1687,11 +1715,18 @@ impl ChatPage {
             return;
         }
         if self.state.current.borrow().as_ref() != Some(id) || self.state.editing.borrow().is_some() {
-            self.state.drafts.borrow_mut().insert(id.clone(), text);
+            self.add_draft(id.clone(), text);
             return;
         }
         let since = self.composer.markdown();
-        self.composer.set_markdown(&if since.trim().is_empty() { text } else { format!("{text}\n\n{since}") });
+        self.composer.set_markdown(&joined(&text, &since));
+    }
+
+    /// Keep `text` for when `id` opens again, after what waits there already.
+    fn add_draft(&self, id: ConvId, text: String) {
+        let mut drafts = self.state.drafts.borrow_mut();
+        let draft = drafts.entry(id).or_default();
+        *draft = joined(draft, &text);
     }
 
     fn pick_files(&self) {
@@ -1702,7 +1737,7 @@ impl ChatPage {
         });
     }
 
-    /// Files dropped on the conversation are sent.
+    /// Files dropped on the conversation go out, once they have their caption.
     fn setup_drop(&self, target_widget: &gtk4::Overlay) {
         let target = gtk4::DropTarget::new(gtk4::gdk::FileList::static_type(), gtk4::gdk::DragAction::COPY);
         {
@@ -2571,6 +2606,9 @@ impl ChatPage {
         self.reply_reveal.set_reveal_child(false);
         if was_editing {
             self.composer.clear();
+            if let Some(id) = self.current() {
+                self.take_draft(&id);
+            }
         }
     }
 

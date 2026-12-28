@@ -68,7 +68,7 @@ impl Composer {
             .right_margin(14)
             .build();
         view.add_css_class("chat-input");
-        // GTK's own emoji chooser is replaced by the app's (see on_emoji).
+        // GTK's own emoji chooser is replaced by the app's (see `emoji_button`).
         view.set_input_hints(gtk4::InputHints::NO_EMOJI);
         view.update_property(&[gtk4::accessible::Property::Label(&tr!("Message"))]);
         let buf = view.buffer();
@@ -306,7 +306,7 @@ impl Composer {
         entry.grab_focus();
     }
 
-    /// Where pasted pictures and files go (sent).
+    /// Where pasted pictures and files go.
     pub fn on_paste_files(&self, send: impl Fn(Vec<std::path::PathBuf>) + 'static) {
         *self.paste_files.borrow_mut() = Some(Box::new(send));
     }

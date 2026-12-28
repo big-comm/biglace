@@ -989,6 +989,11 @@ pub fn conversations() -> Vec<Summary> {
     all
 }
 
+/// Changes with each move to another BigScale network, whose people may have the same names.
+pub fn network_epoch() -> Option<u64> {
+    store().lock().ok().map(|s| s.epoch)
+}
+
 /// We moved to BigScale network `new` from `old`: its conversations and
 /// what waits to go show instead of `old`'s (kept for when we're back).
 pub fn switch_network(old: &str, new: &str) {

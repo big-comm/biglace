@@ -122,17 +122,13 @@ impl CaptionDialog {
         let weak = Rc::downgrade(&this);
         cancel.connect_clicked(move |_| {
             if let Some(this) = weak.upgrade() {
-                let dialog = this.opening.borrow().as_ref().and_then(|o| o.dialog.upgrade());
-                if let Some(dialog) = dialog {
-                    dialog.close();
-                }
+                this.close();
             }
         });
         let weak = Rc::downgrade(&this);
         this.composer.on_paste_files(move |more| {
             if let Some(this) = weak.upgrade() {
-                this.paths.borrow_mut().extend(more);
-                this.show_files();
+                this.add(more);
             }
         });
         let too_long = this.too_long.downgrade();
@@ -144,7 +140,27 @@ impl CaptionDialog {
         this
     }
 
+    pub fn is_open(&self) -> bool {
+        self.opening.borrow().is_some()
+    }
+
+    /// More files for the caption being written.
+    pub fn add(self: &Rc<Self>, more: Vec<PathBuf>) {
+        self.paths.borrow_mut().extend(more);
+        self.show_files();
+    }
+
+    /// Give up what is being asked, if anything.
+    pub fn close(&self) {
+        let dialog = self.opening.borrow().as_ref().and_then(|o| o.dialog.upgrade());
+        self.cancel();
+        if let Some(dialog) = dialog {
+            dialog.close();
+        }
+    }
+
     /// Ask what goes with `paths`, starting from `caption`; `answer` runs once.
+    /// Not while it [is open](Self::is_open).
     pub fn ask(
         self: &Rc<Self>,
         win: &libadwaita::ApplicationWindow,
@@ -152,7 +168,6 @@ impl CaptionDialog {
         caption: &str,
         answer: impl FnOnce(Answer) + 'static,
     ) {
-        self.cancel();
         // The dialog before this one may still be sliding out with it.
         if let Some(before) = self.content.parent().and_downcast::<libadwaita::Clamp>() {
             before.set_child(gtk4::Widget::NONE);
@@ -167,10 +182,15 @@ impl CaptionDialog {
         dialog.dialog().set_follows_content_size(true);
         dialog.dialog().set_focus(Some(&self.composer.view));
         *self.opening.borrow_mut() = Some(Opening { dialog: dialog.downgrade(), answer: Box::new(answer) });
-        let weak = Rc::downgrade(self);
+        let (weak, holder) = (Rc::downgrade(self), holder.downgrade());
         dialog.connect_closed(move |_| {
-            if let Some(this) = weak.upgrade() {
+            // Emptied by the next one, which may open before this one is gone.
+            let current = holder.upgrade().is_some_and(|h| h.child().is_some());
+            if let Some(this) = weak.upgrade().filter(|_| current) {
                 this.cancel();
+                // The pictures are not kept in memory until the next time.
+                this.paths.take();
+                this.show_files();
             }
         });
         dialog.present();
@@ -235,7 +255,7 @@ impl CaptionDialog {
                 });
             }
             icon.set_size_request(ICON, ICON);
-            let row = libadwaita::ActionRow::builder().use_markup(false).title(name).subtitle(size).title_lines(1).build();
+            let row = libadwaita::ActionRow::builder().use_markup(false).title(&name).subtitle(size).title_lines(1).build();
             row.add_prefix(&icon);
             if !single {
                 let remove = gtk4::Button::builder()
@@ -244,6 +264,10 @@ impl CaptionDialog {
                     .valign(gtk4::Align::Center)
                     .tooltip_text(tr!("Remove"))
                     .build();
+                remove.update_property(&[
+                    gtk4::accessible::Property::Label(&tr!("Remove")),
+                    gtk4::accessible::Property::Description(&name),
+                ]);
                 let this = Rc::downgrade(self);
                 remove.connect_clicked(move |_| {
                     if let Some(this) = this.upgrade() {

@@ -177,9 +177,10 @@ pub fn kind_of(path: &Path) -> FileKind {
 // ─── Sending ────────────────────────────────────────────────────────────────
 
 /// Offer the file at `path` in `conv`, with `caption` (Markdown, may be empty)
-/// under it, as an answer to message `reply_to`. Blocking (makes the preview):
-/// call off the UI thread.
-pub fn send_file(conv: &ConvId, path: &Path, caption: &str, reply_to: Option<&str>) -> Result<(), String> {
+/// under it, as an answer to message `reply_to`, unless we moved off the network
+/// of `epoch` (see [`super::network_epoch`]). Blocking (makes the preview): call off
+/// the UI thread.
+pub fn send_file(conv: &ConvId, path: &Path, caption: &str, reply_to: Option<&str>, epoch: Option<u64>) -> Result<(), String> {
     let meta = std::fs::metadata(path).map_err(|e| e.to_string())?;
     if !meta.is_file() {
         return Err(crate::tr!("only files can be sent"));
@@ -224,6 +225,10 @@ pub fn send_file(conv: &ConvId, path: &Path, caption: &str, reply_to: Option<&st
         // A "picture" nothing here can open is sent as a plain file.
         None if offer.kind == FileKind::Image => offer.kind = FileKind::File,
         None => {}
+    }
+    // Reading a large file takes long enough to change networks meanwhile.
+    if !conv.is_lan() && super::network_epoch() != epoch {
+        return Err(crate::tr!("That person is no longer on the network."));
     }
     let extra = super::Extra { reply_to: reply_to.and_then(|id| super::reply_ref(conv, id)), ..Default::default() };
     super::post_with(conv, caption, Some((offer, path.to_path_buf())), extra).map(|_| ())
