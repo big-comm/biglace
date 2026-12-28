@@ -1684,6 +1684,10 @@ msgstr "ברוך הבא, {name}! הצטרפת לקבוצה {group}. מתחבר�
 msgid "Welcome, {name}! Connecting…"
 msgstr "ברוך הבא, {name}! מתחבר…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "הוספת כיתוב…"
+
 msgid "Message"
 msgstr "הודעה"
 

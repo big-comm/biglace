@@ -1758,6 +1758,10 @@ msgstr "Velkommen, {name}! Du ble med i gruppen {group}. Kobler til…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Velkommen, {name}! Kobler til…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Legg til en tekst…"
+
 msgid "Message"
 msgstr "Melding"
 

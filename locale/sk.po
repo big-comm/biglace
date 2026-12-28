@@ -1748,6 +1748,10 @@ msgstr "Vitajte, {name}! Pripojili ste sa ku skupine {group}. Pripája sa…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Vitajte, {name}! Pripája sa…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Pridať popis…"
+
 msgid "Message"
 msgstr "Správa"
 

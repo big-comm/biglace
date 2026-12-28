@@ -1754,6 +1754,10 @@ msgstr "Добре дошли, {name}! Присъединихте се към г
 msgid "Welcome, {name}! Connecting…"
 msgstr "Добре дошли, {name}! Свързване…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Добавяне на надпис…"
+
 msgid "Message"
 msgstr "Съобщение"
 

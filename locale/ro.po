@@ -1769,6 +1769,10 @@ msgstr "Bun venit, {name}! V-ați alăturat grupului {group}. Se conectează…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Bun venit, {name}! Se conectează…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Adaugă o descriere…"
+
 msgid "Message"
 msgstr "Mesaj"
 

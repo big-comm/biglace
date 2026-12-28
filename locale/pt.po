@@ -1757,6 +1757,10 @@ msgstr "Bem-vindo(a), {name}! Entrou no grupo {group}. A ligar…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Bem-vindo(a), {name}! A ligar…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Adicionar uma legenda…"
+
 msgid "Message"
 msgstr "Mensagem"
 

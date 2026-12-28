@@ -1728,6 +1728,10 @@ msgstr "환영합니다, {name}님! {group} 그룹에 참여했습니다. 연결
 msgid "Welcome, {name}! Connecting…"
 msgstr "환영합니다, {name}님! 연결 중…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "캡션 추가…"
+
 msgid "Message"
 msgstr "메시지"
 

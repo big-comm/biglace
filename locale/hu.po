@@ -1755,6 +1755,10 @@ msgstr "Üdv, {name}! Csatlakoztál a(z) {group} csoporthoz. Kapcsolódás…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Üdv, {name}! Kapcsolódás…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Felirat hozzáadása…"
+
 msgid "Message"
 msgstr "Üzenet"
 

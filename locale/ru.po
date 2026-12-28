@@ -1759,6 +1759,10 @@ msgstr "Добро пожаловать, {name}! Вы вступили в гру
 msgid "Welcome, {name}! Connecting…"
 msgstr "Добро пожаловать, {name}! Подключение…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Добавить подпись…"
+
 msgid "Message"
 msgstr "Сообщение"
 

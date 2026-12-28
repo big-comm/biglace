@@ -129,33 +129,155 @@ fn save_recent(list: &[String]) {
     let _ = crate::config::write_private_file(RECENT_FILE, list.join("\n").as_bytes());
 }
 
-/// A popover to attach to a button; `on_pick` gets each chosen emoji, and it closes
-/// (with Ctrl held, only when Ctrl is let go).
+/// How long the pointer rests on the button before the picker opens, or stays
+/// away from both before it closes.
+const HOVER: std::time::Duration = std::time::Duration::from_millis(250);
+
+/// A popover for one emoji: `on_pick` gets it, and it closes.
 pub fn build(on_pick: impl Fn(&str) + 'static) -> gtk4::Popover {
     let popover = gtk4::Popover::new();
-    popover.add_css_class("emoji-picker");
-    popover.set_has_arrow(false);
-    let built = Rc::new(std::cell::Cell::new(false));
-    let on_pick: Rc<dyn Fn(&str)> = Rc::new(on_pick);
-    {
-        let (built, on_pick) = (built, on_pick.clone());
-        // Built on first open: ~2000 emoji don't slow the app's start.
-        popover.connect_show(move |p| {
-            if !built.replace(true) {
-                p.set_child(Some(&content(p, on_pick.clone())));
-                // The search, ready to type in: only what was laid out takes the focus.
-                let drawn = std::cell::Cell::new(false);
-                p.add_tick_callback(move |p, _| {
-                    if !drawn.replace(true) {
-                        return glib::ControlFlow::Continue;
+    fill_on_show(&popover, false, on_pick);
+    popover
+}
+
+/// Open the picker over `button` while the pointer is on either of them, for any
+/// number of emoji, the focus staying in `view`. Returns what opens it from the
+/// keyboard: ready to search, closing once one is chosen.
+pub fn attach(button: &gtk4::Button, view: &gtk4::TextView, on_pick: impl Fn(&str) + 'static) -> impl Fn() + 'static {
+    let popover = gtk4::Popover::new();
+    popover.set_position(gtk4::PositionType::Top);
+    fill_on_show(&popover, true, on_pick);
+    popover.set_parent(button);
+    button.set_focus_on_click(false);
+    button.update_property(&[gtk4::accessible::Property::HasPopup(true)]);
+
+    let over_button = gtk4::EventControllerMotion::new();
+    let over_popover = gtk4::EventControllerMotion::new();
+    // Over the button and over the popover, which counts as inside the button and
+    // goes on having the pointer after closing under it, until it moves.
+    let pointer: Rc<dyn Fn() -> (bool, bool)> = {
+        let over = |motion: &gtk4::EventControllerMotion| {
+            let motion = motion.downgrade();
+            move || motion.upgrade().is_some_and(|m| m.contains_pointer())
+        };
+        let (button, popover) = (over(&over_button), over(&over_popover));
+        Rc::new(move || (button() && !popover(), popover()))
+    };
+    let open = {
+        let (popover, pointer) = (popover.downgrade(), pointer.clone());
+        move || {
+            if let Some(popover) = popover.upgrade().filter(|p| !p.is_visible()) {
+                // Away from the pointer it takes the focus, and a click elsewhere closes it.
+                popover.set_autohide(!pointer().0);
+                popover.popup();
+            }
+        }
+    };
+    let settle = {
+        let (button, popover, open) = (button.downgrade(), popover.downgrade(), open.clone());
+        let timer = big_gtk_kit::timer::OnceTimer::new();
+        move || {
+            let (button, popover, open, pointer) = (button.clone(), popover.clone(), open.clone(), pointer.clone());
+            timer.arm(HOVER, move || {
+                let (Some(button), Some(popover)) = (button.upgrade(), popover.upgrade()) else { return };
+                let (over_button, over_popover) = pointer();
+                if popover.is_visible() {
+                    if !over_button && !over_popover && !popover.is_autohide() {
+                        popover.popdown();
                     }
-                    p.child_focus(gtk4::DirectionType::TabForward);
-                    glib::ControlFlow::Break
-                });
+                } else if over_button && button.is_mapped() && button.root().and_downcast::<gtk4::Window>().is_some_and(|w| w.is_active()) {
+                    open();
+                }
+            });
+        }
+    };
+    for motion in [&over_button, &over_popover] {
+        let s = settle.clone();
+        motion.connect_enter(move |_, _, _| s());
+        let s = settle.clone();
+        motion.connect_leave(move |_| s());
+    }
+    button.add_controller(over_button);
+    popover.add_controller(over_popover);
+
+    // The first click on a picker the pointer opened keeps it open.
+    let clicked = Rc::new(std::cell::Cell::new(false));
+    {
+        let (popover, clicked, open) = (popover.downgrade(), clicked.clone(), open.clone());
+        button.connect_clicked(move |_| {
+            let Some(popover) = popover.upgrade() else { return };
+            if popover.is_visible() && clicked.get() {
+                popover.popdown();
+            } else {
+                open();
+                clicked.set(true);
             }
         });
     }
-    popover
+    {
+        let (button, view) = (button.downgrade(), view.downgrade());
+        popover.connect_closed(move |_| {
+            clicked.set(false);
+            // Once GTK has moved the focus that was in the picker.
+            let (button, view) = (button.clone(), view.clone());
+            glib::idle_add_local_once(move || {
+                let (Some(button), Some(view)) = (button.upgrade(), view.upgrade()) else { return };
+                let focus = button.root().and_then(|root| root.focus());
+                if focus.is_none_or(|f| f == button || f.is_ancestor(&button)) {
+                    view.grab_focus();
+                }
+            });
+        });
+    }
+    {
+        let popover = popover.downgrade();
+        let keys = gtk4::EventControllerKey::new();
+        keys.set_propagation_phase(gtk4::PropagationPhase::Capture);
+        keys.connect_key_pressed(move |_, key, _, _| match popover.upgrade() {
+            Some(popover) if key == gtk4::gdk::Key::Escape && popover.is_visible() => {
+                popover.popdown();
+                glib::Propagation::Stop
+            }
+            _ => glib::Propagation::Proceed,
+        });
+        view.add_controller(keys);
+    }
+    {
+        let popover = popover.downgrade();
+        button.connect_unmap(move |_| {
+            if let Some(popover) = popover.upgrade() {
+                popover.popdown();
+            }
+        });
+    }
+    button.connect_destroy(move |_| popover.unparent());
+    open
+}
+
+/// Built on first open: ~2000 emoji don't slow the app's start.
+fn fill_on_show(popover: &gtk4::Popover, several: bool, on_pick: impl Fn(&str) + 'static) {
+    popover.add_css_class("emoji-picker");
+    popover.set_has_arrow(false);
+    let built = std::cell::Cell::new(false);
+    let on_pick: Rc<dyn Fn(&str)> = Rc::new(on_pick);
+    popover.connect_show(move |p| {
+        if built.replace(true) {
+            return;
+        }
+        p.set_child(Some(&content(p, several, on_pick.clone())));
+        if !p.is_autohide() {
+            return;
+        }
+        // The search, ready to type in: only what was laid out takes the focus.
+        let drawn = std::cell::Cell::new(false);
+        p.add_tick_callback(move |p, _| {
+            if !drawn.replace(true) {
+                return glib::ControlFlow::Continue;
+            }
+            p.child_focus(gtk4::DirectionType::TabForward);
+            glib::ControlFlow::Break
+        });
+    });
 }
 
 /// The emoji on screen are the only ones drawn: the whole list, laid out at
@@ -176,6 +298,21 @@ fn grid(model: &gtk4::StringList) -> gtk4::GridView {
             }
         });
         cell.add_controller(pointer);
+        // GTK activates only the first of quick clicks on the same cell.
+        let clicks = gtk4::GestureClick::new();
+        let cell_item = item.downgrade();
+        clicks.connect_released(move |clicks, n_press, _, _| {
+            if let (Some(cell), Some(item)) = (clicks.widget().filter(|_| n_press > 1), cell_item.upgrade()) {
+                let _ = cell.activate_action("list.activate-item", Some(&item.position().to_variant()));
+            }
+        });
+        cell.add_controller(clicks);
+        // Not before: until GTK has placed the cell's parent, holding it here frees it.
+        cell.connect_map(|cell| {
+            if let Some(parent) = cell.parent() {
+                parent.set_focus_on_click(false);
+            }
+        });
         item.set_child(Some(&cell));
     });
     factory.connect_bind(|_, item| {
@@ -237,7 +374,8 @@ fn title_at(starts: &Starts, adj: &gtk4::Adjustment, cells: u32) -> Option<Strin
     starts.iter().rev().find(|(_, start)| start / PER_LINE <= line).map(|(title, _)| title.clone())
 }
 
-fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
+/// `several`: a click on an emoji leaves the picker open for more.
+fn content(popover: &gtk4::Popover, several: bool, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
     let outer = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
     outer.set_size_request(380, 420);
     let search = super::search_entry(&tr!("Search emoji"));
@@ -285,32 +423,12 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
         }
     };
 
-    // Closes once Ctrl, held to pick several, is let go.
-    let several = Rc::new(std::cell::Cell::new(false));
-    let keys = gtk4::EventControllerKey::new();
-    keys.set_propagation_phase(gtk4::PropagationPhase::Capture);
-    {
-        let several = several.clone();
-        keys.connect_key_released(move |keys, key, _, _| {
-            if matches!(key, gtk4::gdk::Key::Control_L | gtk4::gdk::Key::Control_R) && several.take() {
-                if let Some(popover) = keys.widget().and_downcast::<gtk4::Popover>() {
-                    popover.popdown();
-                }
-            }
-        });
-    }
-    popover.add_controller(keys);
-
     let pick = {
-        let (popover, several) = (popover.downgrade(), several.clone());
-        Rc::new(move |emoji: &str| {
+        let popover = popover.downgrade();
+        Rc::new(move |emoji: &str, by_key: bool| {
             // Closed first, so the focus can go where the emoji went.
-            if let Some(popover) = popover.upgrade() {
-                let keyboard = popover.display().default_seat().and_then(|seat| seat.keyboard());
-                several.set(keyboard.is_some_and(|k| k.modifier_state().contains(gtk4::gdk::ModifierType::CONTROL_MASK)));
-                if !several.get() {
-                    popover.popdown();
-                }
+            if let Some(popover) = popover.upgrade().filter(|_| by_key || !several) {
+                popover.popdown();
             }
             on_pick(emoji);
             let mut recent = recent.borrow_mut();
@@ -326,7 +444,8 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
         grid.connect_activate(move |grid, position| {
             let emoji = grid.model().and_then(|m| m.item(position)).and_downcast::<gtk4::StringObject>();
             if let Some(emoji) = emoji.filter(|e| !e.string().is_empty()) {
-                pick(&emoji.string());
+                // A click leaves the focus where it was.
+                pick(&emoji.string(), grid.state_flags().contains(gtk4::StateFlags::FOCUS_WITHIN));
             }
         });
     }
@@ -355,7 +474,7 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
             return;
         }
         if let Some(first) = matching(&query).first() {
-            pick(first);
+            pick(first, true);
         }
     });
 
@@ -394,14 +513,14 @@ fn content(popover: &gtk4::Popover, on_pick: Rc<dyn Fn(&str)>) -> gtk4::Box {
     outer.append(&tabs);
     {
         let (search, scroll) = (search.downgrade(), scroll.downgrade());
-        popover.connect_show(move |_| {
+        popover.connect_show(move |popover| {
             let (Some(search), Some(scroll)) = (search.upgrade(), scroll.upgrade()) else { return };
-            // Ctrl may have been let go after it closed.
-            several.set(false);
             search.set_text("");
             restore();
             scroll.vadjustment().set_value(0.0);
-            search.grab_focus();
+            if popover.is_autohide() {
+                search.grab_focus();
+            }
         });
     }
     outer

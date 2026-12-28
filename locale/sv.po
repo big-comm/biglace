@@ -1757,6 +1757,10 @@ msgstr "Välkommen, {name}! Du gick med i gruppen {group}. Ansluter…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Välkommen, {name}! Ansluter…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Lägg till en text…"
+
 msgid "Message"
 msgstr "Meddelande"
 

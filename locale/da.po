@@ -1765,6 +1765,10 @@ msgstr ""
 msgid "Welcome, {name}! Connecting…"
 msgstr "Velkommen, {name}! Opretter forbindelse…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Tilføj en tekst…"
+
 msgid "Message"
 msgstr "Besked"
 

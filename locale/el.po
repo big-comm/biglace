@@ -1799,6 +1799,10 @@ msgstr "Καλώς ήρθατε, {name}! Μπήκατε στην ομάδα {gro
 msgid "Welcome, {name}! Connecting…"
 msgstr "Καλώς ήρθατε, {name}! Σύνδεση…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Προσθήκη λεζάντας…"
+
 msgid "Message"
 msgstr "Μήνυμα"
 

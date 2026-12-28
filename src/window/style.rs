@@ -268,6 +268,9 @@ textview.chat-input, textview.chat-input > text { background: transparent; font-
 .chat-tool { min-width: 42px; min-height: 42px; margin-bottom: 1px; color: alpha(@view_fg_color, 0.6); }
 .chat-tool:hover { color: @accent_color; }
 .chat-send { color: @accent_color; }
+/* The caption of the files about to be sent. */
+.caption-preview { border-radius: 12px; background-color: alpha(@view_fg_color, 0.06); }
+.caption-field { padding: 0 4px; border-radius: 12px; background-color: alpha(@view_fg_color, 0.06); }
 /* Recording a voice message. */
 .chat-composer.recording { padding: 4px 10px 4px 8px; }
 .rec-dot {

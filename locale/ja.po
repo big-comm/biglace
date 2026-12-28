@@ -1750,6 +1750,10 @@ msgstr "ようこそ、{name} さん！グループ {group} に参加しまし�
 msgid "Welcome, {name}! Connecting…"
 msgstr "ようこそ、{name} さん！接続中…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "キャプションを追加…"
+
 msgid "Message"
 msgstr "メッセージ"
 

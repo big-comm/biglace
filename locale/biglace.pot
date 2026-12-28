@@ -3313,6 +3313,10 @@ msgstr ""
 msgid "Direct conversation"
 msgstr ""
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr ""
+
 #: src/window/composer.rs src/window/phone_link.rs
 msgid "Message"
 msgstr ""

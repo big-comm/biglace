@@ -176,9 +176,10 @@ pub fn kind_of(path: &Path) -> FileKind {
 
 // ─── Sending ────────────────────────────────────────────────────────────────
 
-/// Offer the file at `path` in `conv` (a direct conversation). Blocking
-/// (makes the preview): call off the UI thread.
-pub fn send_file(conv: &ConvId, path: &Path) -> Result<(), String> {
+/// Offer the file at `path` in `conv`, with `caption` (Markdown, may be empty)
+/// under it, as an answer to message `reply_to`. Blocking (makes the preview):
+/// call off the UI thread.
+pub fn send_file(conv: &ConvId, path: &Path, caption: &str, reply_to: Option<&str>) -> Result<(), String> {
     let meta = std::fs::metadata(path).map_err(|e| e.to_string())?;
     if !meta.is_file() {
         return Err(crate::tr!("only files can be sent"));
@@ -224,7 +225,8 @@ pub fn send_file(conv: &ConvId, path: &Path) -> Result<(), String> {
         None if offer.kind == FileKind::Image => offer.kind = FileKind::File,
         None => {}
     }
-    super::post(conv, "", Some((offer, path.to_path_buf()))).map(|_| ())
+    let extra = super::Extra { reply_to: reply_to.and_then(|id| super::reply_ref(conv, id)), ..Default::default() };
+    super::post_with(conv, caption, Some((offer, path.to_path_buf())), extra).map(|_| ())
 }
 
 /// Send a recorded voice message (see `voice`).

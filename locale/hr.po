@@ -1746,6 +1746,10 @@ msgstr "Dobro došli, {name}! Pridružili ste se grupi {group}. Povezivanje…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Dobro došli, {name}! Povezivanje…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Dodaj opis…"
+
 msgid "Message"
 msgstr "Poruka"
 

@@ -1733,6 +1733,10 @@ msgstr "Tere tulemast, {name}! Liitusid grupiga {group}. Ühendamine…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Tere tulemast, {name}! Ühendamine…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Lisa kirjeldus…"
+
 msgid "Message"
 msgstr "Sõnum"
 

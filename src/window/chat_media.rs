@@ -174,6 +174,13 @@ fn decode_later(path: &std::path::Path, size: (i32, i32)) -> Decoding {
     Decoding { wanted, texture: rx }
 }
 
+/// Give `show` the picture at `path`, decoded to fit `size` off the main loop;
+/// None when nothing here can open it.
+pub fn decoded(path: &std::path::Path, size: (i32, i32), show: impl FnOnce(Option<gdk::Texture>) + 'static) {
+    let job = decode_later(path, size);
+    glib::spawn_future_local(async move { show(job.texture.recv().await.ok().flatten()) });
+}
+
 /// Display size keeping the picture's shape.
 fn fit(w: u32, h: u32) -> (i32, i32) {
     if w == 0 || h == 0 {

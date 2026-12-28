@@ -1768,6 +1768,10 @@ msgstr "Welkom, {name}! Je bent lid geworden van de groep {group}. Verbinden…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Welkom, {name}! Verbinden…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Bijschrift toevoegen…"
+
 msgid "Message"
 msgstr "Bericht"
 

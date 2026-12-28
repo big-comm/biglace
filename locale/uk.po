@@ -1754,6 +1754,10 @@ msgstr "Ласкаво просимо, {name}! Ви приєдналися до 
 msgid "Welcome, {name}! Connecting…"
 msgstr "Ласкаво просимо, {name}! З'єднання…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Додати підпис…"
+
 msgid "Message"
 msgstr "Повідомлення"
 

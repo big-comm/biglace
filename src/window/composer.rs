@@ -40,6 +40,7 @@ pub struct Composer {
     /// The framed text box (with its placeholder).
     pub widget: gtk4::Overlay,
     pub view: gtk4::TextView,
+    placeholder: gtk4::Label,
     /// Opens the app's emoji picker (Ctrl+; and the context menu).
     emoji: OpenEmoji,
     /// Gets pasted pictures and files.
@@ -55,7 +56,7 @@ type PasteFiles = std::rc::Rc<std::cell::RefCell<Option<Box<dyn Fn(Vec<std::path
 /// Tallest the message box grows before it scrolls.
 const MAX_INPUT_HEIGHT: i32 = 180;
 
-/// Set later (the picker belongs to the page around the composer).
+/// Set by [`Composer::emoji_button`].
 type OpenEmoji = std::rc::Rc<std::cell::RefCell<Option<Box<dyn Fn()>>>>;
 
 impl Composer {
@@ -146,7 +147,7 @@ impl Composer {
                 }
             });
         }
-        let c = Self { widget, view, emoji: Default::default(), paste_files: Default::default(), mention_source: Default::default() };
+        let c = Self { widget, view, placeholder, emoji: Default::default(), paste_files: Default::default(), mention_source: Default::default() };
         c.setup_paste();
         c.setup_mentions();
         c.setup_actions(win);
@@ -382,7 +383,6 @@ impl Composer {
         });
     }
 
-    /// What Ctrl+; and "Emoji" in the context menu do.
     /// Who may be mentioned with "@" (asked each time the list opens).
     pub fn on_mention_candidates(&self, source: impl Fn() -> Vec<String> + 'static) {
         *self.mention_source.borrow_mut() = Some(Box::new(source));
@@ -535,8 +535,40 @@ impl Composer {
         self.view.add_controller(keys);
     }
 
-    pub fn on_emoji(&self, open: impl Fn() + 'static) {
+    /// The button that opens the emoji picker for this box; Ctrl+; and "Emoji" in
+    /// the context menu open the same one, not GTK's own.
+    pub fn emoji_button(&self) -> gtk4::Button {
+        let button = gtk4::Button::builder()
+            .icon_name("emoji-people-symbolic")
+            .valign(gtk4::Align::End)
+            .css_classes(["flat", "circular", "chat-tool"])
+            .build();
+        // No tooltip: it would cover the picker the pointer opens.
+        button.update_property(&[gtk4::accessible::Property::Label(&tr!("Emoji"))]);
+        let c = self.clone();
+        let open = super::emoji_picker::attach(&button, &self.view, move |emoji| c.insert(emoji));
         *self.emoji.borrow_mut() = Some(Box::new(open));
+        button
+    }
+
+    /// What the box asks for while empty (a message, unless told otherwise).
+    pub fn set_prompt(&self, prompt: &str) {
+        self.placeholder.set_text(prompt);
+        self.view.update_property(&[gtk4::accessible::Property::Label(prompt)]);
+    }
+
+    /// `send` runs on Enter; Shift+Enter is a new line.
+    pub fn on_enter(&self, send: impl Fn() + 'static) {
+        let keys = gtk4::EventControllerKey::new();
+        keys.connect_key_pressed(move |_, key, _, mods| {
+            let enter = matches!(key, gtk4::gdk::Key::Return | gtk4::gdk::Key::KP_Enter);
+            if enter && !mods.contains(gtk4::gdk::ModifierType::SHIFT_MASK) {
+                send();
+                return gtk4::glib::Propagation::Stop;
+            }
+            gtk4::glib::Propagation::Proceed
+        });
+        self.view.add_controller(keys);
     }
 
     pub fn insert(&self, text: &str) {

@@ -1741,6 +1741,10 @@ msgstr "Hoş geldiniz, {name}! {group} grubuna katıldınız. Bağlanılıyor…
 msgid "Welcome, {name}! Connecting…"
 msgstr "Hoş geldiniz, {name}! Bağlanılıyor…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Açıklama ekle…"
+
 msgid "Message"
 msgstr "Mesaj"
 

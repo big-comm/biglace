@@ -1735,6 +1735,10 @@ msgstr "Vítejte, {name}! Připojili jste se ke skupině {group}. Připojování
 msgid "Welcome, {name}! Connecting…"
 msgstr "Vítejte, {name}! Připojování…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Přidat popisek…"
+
 msgid "Message"
 msgstr "Zpráva"
 

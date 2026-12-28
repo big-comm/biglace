@@ -1743,6 +1743,10 @@ msgstr "Velkomin(n), {name}! Þú gekkst í hópinn {group}. Tengist…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Velkomin(n), {name}! Tengist…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Bæta við skýringartexta…"
+
 msgid "Message"
 msgstr "Skilaboð"
 

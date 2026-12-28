@@ -4,10 +4,11 @@
 
 use gtk4::{glib, prelude::*};
 use libadwaita::prelude::*;
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
+use super::caption_dialog::Answer;
 use super::chat_media::{self, FileView};
 use crate::chat::{self, files, markdown, voice, ChatEvent, ConvId, Message};
 use crate::tr;
@@ -52,6 +53,8 @@ pub struct ChatPage {
     scroll: gtk4::ScrolledWindow,
     messages: gtk4::Box,
     composer: super::composer::Composer,
+    /// Asks for the caption of the files to send, once some are.
+    captions: Rc<OnceCell<Rc<super::caption_dialog::CaptionDialog>>>,
     /// Microphone when there's nothing typed (direct conversations), send
     /// otherwise.
     action_stack: gtk4::Stack,
@@ -346,41 +349,7 @@ impl ChatPage {
 
         // Composer, like Telegram's: attach · text · emoji · mic/send.
         let composer = super::composer::Composer::new(win);
-        let picker = {
-            let composer = composer.clone();
-            super::emoji_picker::build(move |e| composer.insert(e))
-        };
-        {
-            // Back to the message, for Enter to send it, once GTK has given
-            // the focus back to the button.
-            let view = composer.view.downgrade();
-            picker.connect_closed(move |_| {
-                let view = view.clone();
-                glib::idle_add_local_once(move || {
-                    if let Some(view) = view.upgrade() {
-                        view.grab_focus();
-                    }
-                });
-            });
-        }
-        let btn_emoji = gtk4::MenuButton::builder()
-            .icon_name("emoji-people-symbolic")
-            .popover(&picker)
-            .valign(gtk4::Align::End)
-            .css_classes(["flat", "circular", "chat-tool"])
-            .tooltip_text(tr!("Emoji"))
-            .build();
-        // Without a label, a screen reader names the button after everything in its open popover.
-        btn_emoji.update_property(&[gtk4::accessible::Property::Label(&tr!("Emoji"))]);
-        // Ctrl+; and "Insert emoji" open this picker, not GTK's own.
-        {
-            let btn = btn_emoji.downgrade();
-            composer.on_emoji(move || {
-                if let Some(btn) = btn.upgrade() {
-                    btn.popup();
-                }
-            });
-        }
+        let btn_emoji = composer.emoji_button();
         let btn_attach = gtk4::Button::builder()
             .icon_name("mail-attachment-symbolic")
             .valign(gtk4::Align::End)
@@ -582,6 +551,7 @@ impl ChatPage {
             scroll,
             messages,
             composer,
+            captions: Rc::default(),
             action_stack,
             compose_stack,
             rec_time,
@@ -646,7 +616,6 @@ impl ChatPage {
         }
         page.setup_drop(&conv_overlay);
         {
-            // Ctrl+V with a picture or copied files: sent.
             let page2 = page.clone();
             page.composer.on_paste_files(move |paths| page2.send_files(paths));
         }
@@ -882,16 +851,7 @@ impl ChatPage {
         // Enter sends; Shift+Enter is a new line.
         {
             let p = page.clone();
-            let keys = gtk4::EventControllerKey::new();
-            keys.connect_key_pressed(move |_, key, _, mods| {
-                let enter = matches!(key, gtk4::gdk::Key::Return | gtk4::gdk::Key::KP_Enter);
-                if enter && !mods.contains(gtk4::gdk::ModifierType::SHIFT_MASK) {
-                    p.send_typed();
-                    return glib::Propagation::Stop;
-                }
-                glib::Propagation::Proceed
-            });
-            page.composer.view.add_controller(keys);
+            page.composer.on_enter(move || p.send_typed());
         }
         {
             let page = page.clone();
@@ -1664,40 +1624,74 @@ impl ChatPage {
         self.action_stack.set_visible_child_name(if typed { "send" } else { "mic" });
     }
 
+    /// Ask for a caption, then send `paths`. What was typed and not sent starts it.
     fn send_files(&self, paths: Vec<std::path::PathBuf>) {
-        let Some(id) = self.state.current.borrow().clone() else { return };
-        for path in paths {
-            let (id, toast) = (id.clone(), self.toast.clone());
-            let hashed = !id.is_lan() && std::fs::metadata(&path).is_ok_and(|m| m.len() >= PREPARING_NOTICE_SIZE);
-            let preparing = hashed.then(|| {
-                let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                let notice = libadwaita::Toast::builder()
-                    .title(glib::markup_escape_text(&trf!("Preparing {name} to send…", "name" => name)).as_str())
-                    .timeout(0)
-                    .build();
-                toast.add_toast(notice.clone());
-                notice
-            });
-            super::run_in_background(
-                move || files::send_file(&id, &path),
-                move |r| {
-                    if let Some(notice) = preparing {
-                        notice.dismiss();
-                    }
-                    if let Err(e) = r {
-                        // Ahead of a "Preparing" notice still waiting on another file.
-                        let text = trf!("Could not send: {error}", "error" => e);
-                        toast.add_toast(
-                            libadwaita::Toast::builder()
-                                .title(glib::markup_escape_text(&text).as_str())
-                                .timeout(6)
-                                .priority(libadwaita::ToastPriority::High)
-                                .build(),
-                        );
-                    }
-                },
-            );
+        let Some(id) = self.current().filter(|_| !paths.is_empty()) else { return };
+        if self.state.editing.borrow().is_some() {
+            self.cancel_reply();
         }
+        let typed = self.composer.markdown();
+        self.composer.clear();
+        let captions = self.captions.get_or_init(|| {
+            let captions = super::caption_dialog::CaptionDialog::new(&self.win);
+            let state = Rc::downgrade(&self.state);
+            captions.composer.on_mention_candidates(move || {
+                state.upgrade().and_then(|s| s.current.borrow().as_ref().map(chat::people)).unwrap_or_default()
+            });
+            captions
+        });
+        let page = self.clone();
+        captions.ask(&self.win, paths, &typed, move |answer| match answer {
+            Answer::Send { paths, caption } => page.send_captioned(id, paths, caption),
+            Answer::Cancel { caption } => page.put_back(&id, caption),
+        });
+    }
+
+    /// Send `paths` in order, `caption` under the last one.
+    fn send_captioned(&self, id: ConvId, paths: Vec<std::path::PathBuf>, caption: String) {
+        let reply_to = self.state.reply_to.take();
+        self.cancel_reply();
+        let page = self.clone();
+        glib::spawn_future_local(async move {
+            let last = paths.len().saturating_sub(1);
+            for (i, path) in paths.into_iter().enumerate() {
+                let (text, reply_to) = if i == last { (caption.clone(), reply_to.clone()) } else { Default::default() };
+                let hashed = !id.is_lan() && std::fs::metadata(&path).is_ok_and(|m| m.len() >= PREPARING_NOTICE_SIZE);
+                let preparing = hashed.then(|| {
+                    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                    let notice = libadwaita::Toast::builder()
+                        .title(glib::markup_escape_text(&trf!("Preparing {name} to send…", "name" => name)).as_str())
+                        .timeout(0)
+                        .build();
+                    page.toast.add_toast(notice.clone());
+                    notice
+                });
+                let conv = id.clone();
+                let sent = gtk4::gio::spawn_blocking(move || files::send_file(&conv, &path, &text, reply_to.as_deref())).await;
+                if let Some(notice) = preparing {
+                    notice.dismiss();
+                }
+                if let Err(e) = sent.unwrap_or_else(|_| Err("send_file panicked".into())) {
+                    super::show_toast(&page.toast, &trf!("Could not send: {error}", "error" => e), 6);
+                    if i == last {
+                        page.put_back(&id, caption.clone());
+                    }
+                }
+            }
+        });
+    }
+
+    /// `text`, not sent after all, is again what is being typed in `id`.
+    fn put_back(&self, id: &ConvId, text: String) {
+        if text.trim().is_empty() {
+            return;
+        }
+        if self.state.current.borrow().as_ref() != Some(id) || self.state.editing.borrow().is_some() {
+            self.state.drafts.borrow_mut().insert(id.clone(), text);
+            return;
+        }
+        let since = self.composer.markdown();
+        self.composer.set_markdown(&if since.trim().is_empty() { text } else { format!("{text}\n\n{since}") });
     }
 
     fn pick_files(&self) {
@@ -2477,7 +2471,7 @@ impl ChatPage {
                 false,
                 Box::new(move || page.toggle_pin(&id, pinned_now)),
             );
-            if m.mine && m.file.is_none() && m.forwarded_from.is_none() && !m.text.trim().is_empty() {
+            if m.mine && m.forwarded_from.is_none() && !m.text.trim().is_empty() {
                 let (page, msg) = (self.clone(), m.clone());
                 item("document-edit-symbolic", tr!("Edit"), false, Box::new(move || page.start_edit(&msg)));
             }

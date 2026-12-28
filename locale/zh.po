@@ -1666,6 +1666,10 @@ msgstr "欢迎，{name}！你已加入群组 {group}。正在连接…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "欢迎，{name}！正在连接…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "添加说明…"
+
 msgid "Message"
 msgstr "消息"
 

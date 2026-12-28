@@ -1740,6 +1740,10 @@ msgstr "Tervetuloa, {name}! Liityit ryhmään {group}. Yhdistetään…"
 msgid "Welcome, {name}! Connecting…"
 msgstr "Tervetuloa, {name}! Yhdistetään…"
 
+#: src/window/caption_dialog.rs
+msgid "Add a caption…"
+msgstr "Lisää kuvaus…"
+
 msgid "Message"
 msgstr "Viesti"
 

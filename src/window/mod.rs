@@ -2,6 +2,7 @@ mod access_page;
 mod alert_face;
 mod animated_emoji;
 mod call_ui;
+mod caption_dialog;
 mod chat;
 mod chat_media;
 mod media_viewer;
